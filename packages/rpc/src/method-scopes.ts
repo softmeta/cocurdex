@@ -331,6 +331,8 @@ export const DAEMON_METHOD_SCOPES: Record<DaemonMethod, HostAccessScope> = {
   "acpRegistry.update": "host.admin",
   "settings.pendingChanges.ack": "host.admin",
   "settings.values.report": "host.admin",
+  "onboarding.get": "host.admin",
+  "onboarding.update": "host.admin",
   "worktree.settings.save": "host.admin",
   "scriptRun.settings.save": "host.admin",
   "network.proxy.test": "host.admin",

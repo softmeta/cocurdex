@@ -1,4 +1,7 @@
-import type { WorkspaceWorktreeEnvironment } from "@cocurdex/shared";
+import {
+  ONBOARDING_STEPS,
+  type WorkspaceWorktreeEnvironment,
+} from "@cocurdex/shared";
 import { z } from "zod";
 import {
   boundedTextSchema,
@@ -248,5 +251,11 @@ export const workspacePayloadSchemas = {
   >()(z.object({ id: idSchema })),
   "settings.values.report": exact<Payload<"settings.values.report">>()(
     z.object({ values: z.record(z.string().max(256), z.unknown()) }),
+  ),
+  "onboarding.update": exact<Payload<"onboarding.update">>()(
+    z.object({
+      step: z.enum(ONBOARDING_STEPS).nullable().optional(),
+      completed: z.boolean().optional(),
+    }),
   ),
 } satisfies PayloadSchemas;

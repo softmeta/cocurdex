@@ -1,17 +1,127 @@
 {
   "action": {
-    "configureProviders": "配置服务商",
-    "dontShowAgain": "不再显示",
-    "enterApp": "前往 cocurdex",
+    "back": "上一步",
+    "later": "稍后再说",
+    "next": "继续",
     "openFolder": "打开文件夹",
-    "openFolderHint": "agent 会在你选择的文件夹里运行，这是 cocurdex 的主要用法。",
-    "skip": "跳过",
-    "startChat": "前往聊天"
+    "openFolderHint": "编码 agent 会在你选择的文件夹里读写代码、运行命令。随时可以再打开更多文件夹。",
+    "skip": "跳过引导"
   },
-  "description": "cocurdex 让编码 agent 在本地文件夹中工作。下面是这台机器上的可用情况。",
+  "assistant": {
+    "create": "创建助理",
+    "description": "选一个模型和思考强度。思考越深，回答越周全，但更慢、更费 token。",
+    "model": {
+      "description": "助理对话、简报和例行任务都用这个模型",
+      "title": "模型"
+    },
+    "name": {
+      "description": "你怎么称呼它",
+      "title": "名字"
+    },
+    "noModel": "还没有可用的模型。回到上一步添加一个服务商，或者先跳过，之后在助理侧栏新建。",
+    "noModelHint": "没有模型也可以继续，之后再建助理。",
+    "saveFailed": "无法保存助理",
+    "thinking": {
+      "description": "日常问答用中等就够了",
+      "title": "思考强度"
+    },
+    "title": "设置你的助理"
+  },
+  "memory": {
+    "description": "助理会把了解到的事记在本机的 Cocurdex 记忆库里。你还可以选一个外部记忆库来同步，换了也不会丢记忆。",
+    "enable": {
+      "description": "助理和 agent 会记住你的偏好与项目里的经验",
+      "title": "开启长期记忆"
+    },
+    "library": {
+      "description": "推荐 ai-memory：体积小，本地运行，开箱即用"
+    },
+    "preparesInBackground": "记忆库会在后台准备，不用等待。",
+    "saveFailed": "无法保存记忆设置",
+    "title": "选择记忆方式"
+  },
+  "progress": {
+    "label": "设置进度",
+    "steps": {
+      "assistant": "助理",
+      "memory": "记忆",
+      "providers": "模型",
+      "start": "开始",
+      "welcome": "欢迎",
+      "workspace": "项目"
+    }
+  },
   "providers": {
-    "description": "添加服务商并启用需要的模型。内置的 pi agent 需要它，其他 agent CLI 自带模型。",
+    "agentsDescription": "Cocurdex 会自动发现已安装的 agent CLI，登录后即可在项目里使用。",
+    "agentsTitle": "本机的编码 agent",
+    "description": "添加服务商并启用需要的模型。助理和内置的 pi agent 用这里的模型；Claude Code、Codex 等 agent CLI 自带模型。",
+    "noModelHint": "还没有可用的聊天模型：助理需要它，编码 agent CLI 不受影响。",
     "title": "配置模型服务商"
   },
-  "title": "欢迎使用 cocurdex"
+  "start": {
+    "description": "这些是 Cocurdex 的主要功能，选一个直接进去，或者先去找你的助理。都可以从左侧栏随时打开。",
+    "destinations": {
+      "chat": {
+        "description": "不绑定项目的普通对话",
+        "title": "聊天"
+      },
+      "decks": {
+        "description": "让 agent 帮你做演示文稿，导出 PPT 或 PDF",
+        "title": "幻灯片"
+      },
+      "issues": {
+        "description": "跟踪待办和缺陷，交给 agent 处理并看它的进度",
+        "title": "Issue"
+      },
+      "memory": {
+        "description": "查看、编辑和恢复助理记住的内容",
+        "title": "记忆"
+      },
+      "notes": {
+        "description": "写文档、PRD 和方案，agent 也能读写",
+        "title": "笔记"
+      },
+      "personal": {
+        "description": "和你的助理聊天，看简报、提醒和它委派出去的工作",
+        "title": "助理"
+      },
+      "routines": {
+        "description": "定时让助理做事，比如每天早上的简报",
+        "title": "例行任务"
+      },
+      "workspaces": {
+        "description": "在项目文件夹里开会话，让编码 agent 写代码、跑测试",
+        "title": "项目"
+      }
+    },
+    "enter": "进入 Cocurdex",
+    "featuresTitle": "主要功能",
+    "go": "前往",
+    "open": "前往{{name}}",
+    "title": "从哪里开始？"
+  },
+  "welcome": {
+    "description": "接下来几步会帮你配好模型、建好你的助理、选好记忆方式。每一步都可以跳过，之后在设置里随时修改。",
+    "highlights": {
+      "agents": {
+        "description": "Claude Code、Codex、内置的 pi 等 agent 在本地文件夹里改代码、跑命令，你随时审阅和接手。",
+        "title": "让编码 agent 在你的项目里干活"
+      },
+      "assistant": {
+        "description": "助理会记住你在意的事，每天给你简报、按时提醒，也能把项目里的活儿交给编码 agent。",
+        "title": "有一位记得你的助理"
+      },
+      "workspace": {
+        "description": "你能做的，agent 也能做；agent 的产出就是普通的笔记和 Issue，你可以直接编辑或撤销。",
+        "title": "笔记、Issue、幻灯片，人和 agent 一起用"
+      }
+    },
+    "highlightsTitle": "你可以用 Cocurdex",
+    "start": "开始设置",
+    "title": "欢迎使用 Cocurdex"
+  },
+  "workspace": {
+    "description": "编码 agent 在文件夹里工作，这是 Cocurdex 的主要用法。没有合适的项目也可以先跳过。",
+    "title": "打开一个项目文件夹"
+  }
 }

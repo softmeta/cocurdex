@@ -55,6 +55,7 @@ export * from "./network-proxy-runtime";
 export * from "./note-excerpt";
 export * from "./note-markdown";
 export * from "./notes";
+export * from "./onboarding";
 export * from "./orchestration";
 export * from "./pdf-annotations";
 export * from "./peer-messaging";

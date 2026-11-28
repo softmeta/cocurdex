@@ -948,6 +948,12 @@
       "title": "系统通知"
     }
   },
+  "onboarding": {
+    "description": "重新走一遍模型、助理和记忆的设置步骤",
+    "groupTitle": "引导",
+    "reopen": "重新打开",
+    "title": "新手引导"
+  },
   "placeholder": {
     "description": "这一组先保留为占位骨架。等你确定信息架构后，再把具体字段和交互补进去。",
     "title": "{{section}} 占位区"

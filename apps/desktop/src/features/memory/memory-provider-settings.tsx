@@ -21,10 +21,12 @@ import {
 } from "@/components/app";
 import { Button, Input, Spinner, Switch, Text } from "@/components/ui";
 import { desktopApi } from "@/lib";
+import {
+  MEMORY_PROVIDER_NONE,
+  useMemoryProviderOptions,
+} from "./memory-provider-options";
 import { revalidateMemory } from "./memory-queries";
 import { MemoryRsrsSettings } from "./memory-rsrs-settings";
-
-const NONE = "none";
 
 interface ProviderSettingsProps {
   settings: MemorySettings;
@@ -34,24 +36,8 @@ interface ProviderSettingsProps {
 
 function ProviderPicker({ settings, status, save }: ProviderSettingsProps) {
   const { t } = useTranslation("memory");
-  const rsrsUnsupported = status?.supported === false;
-  const options = [
-    { value: NONE, label: t("settings.provider.none") },
-    {
-      value: "rsrs",
-      label: "rsrs",
-      description: rsrsUnsupported
-        ? t("settings.rsrs.unsupported")
-        : t("settings.provider.rsrs"),
-      disabled: rsrsUnsupported,
-    },
-    {
-      value: "ai-memory",
-      label: "ai-memory",
-      description: t("settings.provider.aiMemory"),
-    },
-  ];
-  const value = settings.provider ?? NONE;
+  const options = useMemoryProviderOptions(status);
+  const value = settings.provider ?? MEMORY_PROVIDER_NONE;
   const selected = options.find((option) => option.value === value);
   return (
     <SettingRow

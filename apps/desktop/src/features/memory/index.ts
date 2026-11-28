@@ -1,6 +1,10 @@
 export { MemoryLibraryView } from "./library/memory-library-view-lazy";
 export { preloadMemory } from "./memory-preload";
 export {
+  MEMORY_PROVIDER_NONE,
+  useMemoryProviderOptions,
+} from "./memory-provider-options";
+export {
   MEMORY_SETTINGS_KEY,
   MEMORY_STATUS_KEY,
   revalidateMemory,

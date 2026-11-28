@@ -107,6 +107,10 @@ export async function handleDaemonRequest(
     case "settings.values.report":
       await service.settings.reportValues(request.params.values);
       return null;
+    case "onboarding.get":
+      return service.settings.getOnboarding();
+    case "onboarding.update":
+      return service.settings.updateOnboarding(request.params);
     case "system.homeDir":
       return homedir();
     case "system.fontFamilies":

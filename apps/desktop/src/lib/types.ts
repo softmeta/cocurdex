@@ -94,6 +94,8 @@ import type {
   MoveIssuePayload,
   NetworkProxySettings,
   NetworkProxyTestResult,
+  OnboardingState,
+  OnboardingUpdateInput,
   PairedDevice,
   PairedDeviceRecord,
   PdfAnnotationsOperation,
@@ -626,6 +628,8 @@ export interface ProductApi {
     checkUpdate?: boolean;
   }): Promise<MemoryDoctorReport>;
   getMemoryPolicy(): Promise<string>;
+  getOnboarding(): Promise<OnboardingState>;
+  updateOnboarding(input: OnboardingUpdateInput): Promise<OnboardingState>;
   getDaemonBackground(): Promise<DaemonBackgroundStatus>;
   setDaemonBackground(enabled: boolean): Promise<DaemonBackgroundStatus>;
   getHostRemoteAccess(): Promise<HostRemoteAccessStatus>;

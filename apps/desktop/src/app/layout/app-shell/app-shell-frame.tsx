@@ -1,16 +1,12 @@
 import type { MessageAttachment } from "@cocurdex/shared";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import type { Ref } from "react";
 import { useCallback, useRef } from "react";
 import {
   editorPanelOpenAtom,
   setChatComposerAttachmentAtom,
 } from "@/features/editor";
-import {
-  OnboardingView,
-  onboardingDismissedAtom,
-  onboardingEnteredAtom,
-} from "@/features/onboarding";
+import { OnboardingView, useOnboardingState } from "@/features/onboarding";
 import {
   providerConfigsAtom,
   providerModelsLoadedAtom,
@@ -173,20 +169,17 @@ export function AppShellFrame({
   const selectRailItem = useSetAtom(selectRailItemAtom);
   const isAssistantSidebar = sidebarTab === "personal";
   const providerModelsLoaded = useAtomValue(providerModelsLoadedAtom);
-  const onboardingDismissed = useAtomValue(onboardingDismissedAtom);
-  const onboardingNeededRef = useRef<boolean | null>(null);
+  const onboarding = useOnboardingState();
+  const freshInstallRef = useRef<boolean | null>(null);
   if (
-    onboardingNeededRef.current === null &&
+    freshInstallRef.current === null &&
     appBootstrapped &&
     providerModelsLoaded
   ) {
-    onboardingNeededRef.current =
+    freshInstallRef.current =
       workspaces.length === 0 && providerConfigs.length === 0;
   }
-  const onboardingNeeded = onboardingNeededRef.current;
-  const [onboardingEntered, setOnboardingEntered] = useAtom(
-    onboardingEnteredAtom,
-  );
+  const freshInstall = freshInstallRef.current;
   const composerRef = useChatContext(() => onChatDockVisibilityChange("open"));
   useChatBrowserContext();
   useOpenEntityBridge();
@@ -257,25 +250,20 @@ export function AppShellFrame({
     />
   );
 
-  if (!appBootstrapped || onboardingNeeded === null) {
+  if (!appBootstrapped || freshInstall === null || !onboarding) {
     return <BootSplash />;
   }
 
-  if (
-    activeScreen === "app" &&
-    onboardingNeeded &&
-    !onboardingDismissed &&
-    !onboardingEntered
-  ) {
+  const onboardingStep =
+    onboarding.completedAt === null
+      ? (onboarding.step ?? (freshInstall ? "welcome" : null))
+      : null;
+  if (activeScreen === "app" && onboardingStep) {
     return (
       <OnboardingView
-        onEnterApp={() => setOnboardingEntered(true)}
+        initialStep={onboardingStep}
+        onFinish={selectRailItem}
         onOpenWorkspace={() => void handleOpenWorkspaceFromDialog()}
-        onSkip={() => setOnboardingEntered(true)}
-        onStartChat={() => {
-          setOnboardingEntered(true);
-          selectRailItem("chat");
-        }}
         titlebarHeight={TITLEBAR_HEIGHT}
       />
     );

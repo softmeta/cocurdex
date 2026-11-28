@@ -5,15 +5,20 @@ import type {
   CommitMessageModelSelection,
   MemorySettings,
   NetworkProxySettings,
+  OnboardingState,
+  OnboardingUpdateInput,
   WorkspaceWorktreeEnvironment,
 } from "@cocurdex/shared";
 import {
   AGENT_RUN_LIMITS_SETTING_KEY,
+  applyOnboardingUpdate,
   DISABLED_AGENTS_SETTING_KEY,
   getNetworkProxySettings,
   MEMORY_SETTINGS_KEY,
+  ONBOARDING_SETTING_KEY,
   parseAgentRunLimits,
   parseDisabledAgentIds,
+  parseOnboardingState,
   ReasonError,
   resolveStoredAgentRunLimits,
 } from "@cocurdex/shared";
@@ -106,6 +111,26 @@ export class DaemonSettingsService {
       REPORTED_SETTING_VALUES_KEY,
       JSON.stringify({ ...mirror, ...values }),
     );
+  }
+
+  async getOnboarding(): Promise<OnboardingState> {
+    return parseOnboardingState(
+      await this.deps.state.getAppSetting(ONBOARDING_SETTING_KEY),
+    );
+  }
+
+  async updateOnboarding(input: OnboardingUpdateInput) {
+    const next = applyOnboardingUpdate(
+      await this.getOnboarding(),
+      input,
+      new Date().toISOString(),
+    );
+    await this.deps.state.setAppSetting(
+      ONBOARDING_SETTING_KEY,
+      JSON.stringify(next),
+    );
+    this.announceChanged();
+    return next;
   }
 
   listPendingChanges() {

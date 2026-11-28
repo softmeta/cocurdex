@@ -5,7 +5,7 @@ import {
   chatLayoutModes,
 } from "@/app/layout/chat-layout-preference";
 import { SettingRow, SettingsGroup } from "@/components";
-import { Switch } from "@/components/ui";
+import { Button, Switch } from "@/components/ui";
 import {
   type ActivityDisplayMode,
   activityDisplayModes,
@@ -19,6 +19,7 @@ import {
   sendShortcutAtom,
   sendShortcuts,
 } from "@/features/composer";
+import { reopenOnboarding } from "@/features/onboarding";
 import { useResolvedShortcutLabel } from "@/features/shortcuts";
 import type { LanguageMode } from "@/i18n/language";
 import {
@@ -30,6 +31,7 @@ import { CliPathSettingsPanel } from "./cli-path-settings";
 import { DaemonSettingsPanel } from "./daemon-settings";
 import { LanguagePicker } from "./language-picker";
 import type { NotificationSettings } from "./notifications";
+import { closeSettings } from "./settings-navigation";
 import { SettingsSelect } from "./settings-select";
 
 export function GeneralPanel({
@@ -239,6 +241,25 @@ export function GeneralPanel({
               })
             }
           />
+        </SettingRow>
+      </SettingsGroup>
+
+      <SettingsGroup title={t("onboarding.groupTitle")}>
+        <SettingRow
+          searchId="general.onboarding"
+          description={t("onboarding.description")}
+          title={t("onboarding.title")}
+        >
+          <Button
+            onClick={() => {
+              void reopenOnboarding().then(closeSettings);
+            }}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {t("onboarding.reopen")}
+          </Button>
         </SettingRow>
       </SettingsGroup>
 
