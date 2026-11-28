@@ -1,8 +1,7 @@
 import type { MemoryEntry, MemoryHistoryEntry } from "@cocurdex/shared";
-import { Brain, RotateCcw } from "lucide-react";
+import { Brain } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
-  Button,
   EmptyState,
   SidebarListRow,
   SidebarListRowLabel,
@@ -21,24 +20,27 @@ function formatDay(day: string | null, locale: string, undated: string) {
   );
 }
 
-function formatTime(value: string | null, locale: string) {
-  if (!value) return "";
-  const time = Date.parse(value);
-  if (!Number.isFinite(time)) return value;
+function formatDeletedAt(value: string | null, locale: string) {
+  const time = value ? Date.parse(value) : Number.NaN;
+  if (!Number.isFinite(time)) return "";
   return new Intl.DateTimeFormat(locale, {
-    dateStyle: "short",
-    timeStyle: "short",
+    month: "numeric",
+    day: "numeric",
   }).format(new Date(time));
 }
 
 function MemoryRow({
-  entry,
+  id,
+  title,
+  meta,
   depth,
   active,
   onSelect,
   onIntent,
 }: {
-  entry: MemoryEntry;
+  id: string;
+  title: string;
+  meta?: string;
   depth: number;
   active: boolean;
   onSelect: () => void;
@@ -49,7 +51,7 @@ function MemoryRow({
     <SidebarListRow
       ref={scrollRef}
       isActive={active}
-      data-memory-id={entry.id}
+      data-memory-id={id}
       style={{ paddingInlineStart: `${0.5 + depth}rem` }}
       render={
         <button
@@ -61,9 +63,12 @@ function MemoryRow({
         />
       }
     >
-      <SidebarListRowLabel className="text-start">
-        {entry.title}
-      </SidebarListRowLabel>
+      <SidebarListRowLabel className="text-start">{title}</SidebarListRowLabel>
+      {meta ? (
+        <Text className="shrink-0" size="meta" tone="muted">
+          {meta}
+        </Text>
+      ) : null}
     </SidebarListRow>
   );
 }
@@ -86,19 +91,15 @@ export function MemoryLibraryList({
   entries,
   deleted,
   selectedId,
-  canRestore,
   onSelect,
   onIntent,
-  onRestore,
 }: {
   mode: MemoryLibraryMode;
   entries: MemoryEntry[];
   deleted: MemoryHistoryEntry[];
   selectedId: string | null;
-  canRestore: boolean;
   onSelect: (id: string) => void;
   onIntent: (id: string) => void;
-  onRestore: (id: string) => void;
 }) {
   const { t, i18n } = useTranslation("memory");
   if (mode === "deleted") {
@@ -112,31 +113,18 @@ export function MemoryLibraryList({
       );
     }
     return (
-      <ul aria-label={t("library.deleted")} className="flex flex-col gap-0.5">
+      <ul aria-label={t("library.deleted")} className="flex flex-col">
         {deleted.map((row) => (
-          <li
-            className="flex min-h-8 items-center gap-2 px-2"
-            data-memory-id={row.entryId}
-            key={row.entryId}
-          >
-            <div className="flex min-w-0 flex-1 flex-col">
-              <Text className="truncate" size="body">
-                {row.title ?? row.entryId}
-              </Text>
-              <Text className="truncate" size="meta" tone="muted">
-                {formatTime(row.at, i18n.language)}
-              </Text>
-            </div>
-            {canRestore ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => onRestore(row.entryId)}
-              >
-                <RotateCcw className="size-3.5" />
-                {t("library.restore")}
-              </Button>
-            ) : null}
+          <li key={row.entryId}>
+            <MemoryRow
+              active={row.entryId === selectedId}
+              depth={0}
+              id={row.entryId}
+              meta={formatDeletedAt(row.at, i18n.language)}
+              title={row.title ?? row.entryId}
+              onIntent={() => onIntent(row.entryId)}
+              onSelect={() => onSelect(row.entryId)}
+            />
           </li>
         ))}
       </ul>
@@ -161,7 +149,8 @@ export function MemoryLibraryList({
             <MemoryRow
               active={entry.id === selectedId}
               depth={depth}
-              entry={entry}
+              id={entry.id}
+              title={entry.title}
               onIntent={() => onIntent(entry.id)}
               onSelect={() => onSelect(entry.id)}
             />
@@ -182,7 +171,8 @@ export function MemoryLibraryList({
             <MemoryRow
               active={entry.id === selectedId}
               depth={0}
-              entry={entry}
+              id={entry.id}
+              title={entry.title}
               key={entry.id}
               onIntent={() => onIntent(entry.id)}
               onSelect={() => onSelect(entry.id)}

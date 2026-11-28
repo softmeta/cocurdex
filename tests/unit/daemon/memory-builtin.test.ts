@@ -161,6 +161,8 @@ describe("built-in memory provider", () => {
     expect(deleted.map((row) => [row.entryId, row.action])).toEqual([
       [release, "delete"],
     ]);
+    expect((await provider.showDeleted(release))?.id).toBe(release);
+    expect(await provider.showDeleted(theme)).toBeNull();
   });
 
   it("imports an exported file once, keeping ids", async () => {

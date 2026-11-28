@@ -214,7 +214,7 @@ runScenario("memory-library", {
       },
     ],
     [
-      "a deleted memory is listed under recently deleted and restores from there",
+      "a deleted memory opens in full under recently deleted and restores from there",
       async ({ session }) => {
         await daemonRequest(session, "memory.forget", { id: state.ids.tea });
         await clickByRole(session, {
@@ -227,16 +227,61 @@ runScenario("memory-library", {
           name: await translate(session, "memory:library.deleted"),
         };
         await waitForRole(session, deleted, UI_TIMEOUT_MS);
+        const stored = await daemonRequest(session, "memory.show", {
+          id: state.ids.tea,
+          deleted: true,
+        });
+        check(
+          stored?.id === state.ids.tea,
+          "the store reads the deleted memory",
+          stored,
+        );
         await clickByRole(
           session,
           {
             role: "button",
-            name: await translate(session, "memory:library.restore"),
+            name: stored.title,
+            exact: false,
             within: deleted,
           },
           UI_TIMEOUT_MS,
         );
+        const form = {
+          role: "form",
+          name: await translate(session, "memory:library.detail"),
+        };
+        await waitForRole(
+          session,
+          {
+            role: "textbox",
+            name: await translate(session, "memory:library.content"),
+            within: form,
+          },
+          UI_TIMEOUT_MS,
+        );
+        const shown = await session.run(
+          (id) =>
+            document.querySelector(
+              `form[data-memory-id="${id}"] #memory-entry-content`,
+            )?.value ?? null,
+          state.ids.tea,
+        );
+        check(
+          shown === stored.content,
+          "the detail shows the deleted memory in full",
+          shown,
+        );
+        await clickByRole(session, {
+          role: "button",
+          name: await translate(session, "memory:library.restore"),
+          within: form,
+        });
         await waitForNoRole(session, deleted, UI_TIMEOUT_MS);
+        await waitForRole(
+          session,
+          await entryButton(session, stored.title),
+          UI_TIMEOUT_MS,
+        );
         const log = await daemonRequest(session, "memory.history", {
           id: state.ids.tea,
         });

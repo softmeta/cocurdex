@@ -603,7 +603,10 @@ export interface ProductApi {
     limit?: number;
     project?: string | null;
   }): Promise<MemoryRecallResult>;
-  showMemory(id: string): Promise<MemoryEntry | null>;
+  showMemory(
+    id: string,
+    options?: { deleted?: boolean },
+  ): Promise<MemoryEntry | null>;
   rememberMemory(input: MemoryRememberInput): Promise<MemoryRememberResult>;
   installMemory(force?: boolean): Promise<MemoryInstallResult>;
   syncMemory(dryRun?: boolean): Promise<MemoryLibrarySyncSummary>;

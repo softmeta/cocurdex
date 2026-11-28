@@ -155,7 +155,7 @@ export function memoryUsageLines() {
     "  cocurdex memory status [--refresh] [--json]",
     "  cocurdex memory on|off [--json]",
     "  cocurdex memory recall <query> [--limit <n>] [--project <name>] [--json]",
-    "  cocurdex memory show <id> [--json]",
+    "  cocurdex memory show <id> [--deleted] [--json]",
     "  cocurdex memory remember --title <title> [--content <text> | --file <path> | <text>] [--importance important|trivial] [--parent <id>] [--tags a,b] [--force] [--json]",
     ...memoryLibraryUsageLines(),
     "  cocurdex memory save-session <session-id> [--force] [--importance important|trivial] [--json]",
@@ -221,7 +221,12 @@ export async function handleMemoryCommand(
     const id = args[0] ?? stringFlag(parsed, "id");
     if (!id) throw new Error("Usage: cocurdex memory show <id>");
     printResult(
-      await withDaemon(() => requestDaemon("memory.show", { id })),
+      await withDaemon(() =>
+        requestDaemon("memory.show", {
+          id,
+          deleted: parsed.flags.has("deleted"),
+        }),
+      ),
       parsed,
     );
     return true;

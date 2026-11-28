@@ -261,7 +261,9 @@ async function handleMemoryRequest(
     case "memory.recall":
       return memory.recall(request.params);
     case "memory.show":
-      return memory.show(request.params.id);
+      return request.params.deleted
+        ? memory.showDeleted(request.params.id)
+        : memory.show(request.params.id);
     case "memory.remember":
       return memory.remember(request.params);
     case "memory.session.save":

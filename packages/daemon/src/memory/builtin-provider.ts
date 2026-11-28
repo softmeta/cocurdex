@@ -180,6 +180,11 @@ export class BuiltinMemoryProvider implements MemoryProvider {
     return { entry: entry ? toEntry(entry) : null, error: null };
   }
 
+  async showDeleted(id: string) {
+    const entry = this.entries.find(id);
+    return entry?.deletedAt ? toEntry(entry) : null;
+  }
+
   async list(input: MemoryProviderListInput) {
     return this.entries.list(input).map(toEntry);
   }
