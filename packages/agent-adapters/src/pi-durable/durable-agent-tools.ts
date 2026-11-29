@@ -1,5 +1,6 @@
 import type { AgentToolInvoker } from "@cocurdex/agent-core";
 import { type AgentToolDescriptor, agentToolFullName } from "@cocurdex/shared";
+import type { JsonValue } from "@earendil-works/chord/json";
 import {
   type ConversationId,
   defineExtension,
@@ -34,9 +35,17 @@ function renderDeferredTools(
   ].join("\n");
 }
 
+/** Any JSON value: daemon tools answer with JSON, which code mode scripts receive as a value. */
+const ANY_JSON_SCHEMA = {};
+
 function resultText(result: unknown) {
   if (typeof result === "string") return result;
   return JSON.stringify(result ?? null, null, 2);
+}
+
+function resultValue(result: unknown): JsonValue {
+  if (typeof result === "string") return result;
+  return JSON.parse(JSON.stringify(result ?? null)) as JsonValue;
 }
 
 /**
@@ -98,10 +107,14 @@ export class DurableAgentTools {
       parameters: descriptor.inputSchema,
       replay: descriptor.readOnly ? "safe" : "unsafe",
       deferred: descriptor.deferred,
+      structuredOutputSchema: ANY_JSON_SCHEMA,
       execute: async (args, api) => {
         const invoker = await this.invokerFor(api.conversationId);
         const result = await invoker.call(name, args ?? {});
-        return { output: [{ type: "text", text: resultText(result) }] };
+        return {
+          output: [{ type: "text", text: resultText(result) }],
+          structuredOutput: resultValue(result),
+        };
       },
     }) as ToolRegistration;
   }

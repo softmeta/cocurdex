@@ -1,3 +1,4 @@
+import { createAgentRequestsSchemaSql } from "./agent-requests/schema";
 import { createAgentCapabilityCacheSchemaSql } from "./agents/schema";
 import { createDecksSchemaSql } from "./decks/deck-schema";
 import { createDelegationsSchemaSql } from "./delegation/schema";
@@ -603,6 +604,7 @@ export function createSchemaSql() {
 
     ${createRoutinesSchemaSql()}
     ${createFollowUpsSchemaSql()}
+    ${createAgentRequestsSchemaSql()}
     ${createOutboxSchemaSql()}
     ${createDelegationsSchemaSql()}
     ${createMemoryEntriesSchemaSql()}

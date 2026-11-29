@@ -10,6 +10,7 @@ const READ_AND_DRAFT_TOOLS = [
   "find",
   "ls",
   "history_read",
+  "history_search",
   "applications_list",
   "applications_tools",
   "applications_read",
@@ -19,6 +20,9 @@ const READ_AND_DRAFT_TOOLS = [
   "memory_policy",
   "routine_list",
   "routine_runs",
+  "request_file",
+  "request_list",
+  "request_withdraw",
   ROUTINE_REPORT_TOOL,
 ];
 

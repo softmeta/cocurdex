@@ -1,8 +1,11 @@
 import { responseStreamKey, type SavedHost } from "@cocurdex/client-runtime";
 import {
   type AgentPlanApprovalOutcome,
+  buildMessageContextAttachment,
+  type ContextItemAttachment,
   type ImageAttachment,
   isChatSession,
+  type MessageAttachment,
   type SessionObservationSnapshot,
   type WorkspaceRecord,
 } from "@cocurdex/shared";
@@ -20,6 +23,7 @@ import {
   usePersonaOfSession,
 } from "@/assistant";
 import { hostConnection } from "@/connection";
+import { usePreferences } from "@/preferences";
 import {
   ChatSessionRuntime,
   SessionConfigChips,
@@ -32,6 +36,7 @@ import {
   useHeaderOverlap,
   useTransitionSettled,
 } from "@/ui";
+import { AgentRequestStrip } from "./agent-request-strip";
 import { Composer } from "./composer";
 import { conversationTranscript } from "./conversation-transcript";
 import { pickImages, uploadImage } from "./image-attachments";
@@ -42,6 +47,7 @@ import {
   type SessionPresentation,
   withTurnEnds,
 } from "./live-run";
+import type { PointedMessage } from "./message-actions-menu";
 import {
   type PendingSend,
   pendingSendItem,
@@ -150,6 +156,7 @@ export function SessionDetailScreen({
   );
   const conversation = persona !== null || chat;
   const presentation = sessionPresentation(persona !== null, chat);
+  const { activityDisplay } = usePreferences();
   const items = useMemo(() => {
     const transcriptItems = [
       ...(observation
@@ -177,6 +184,7 @@ export function SessionDetailScreen({
             transcriptItems,
             observation?.toolCalls ?? [],
             live,
+            activityDisplay,
           );
     return withTurnEnds(
       condensed,
@@ -192,6 +200,7 @@ export function SessionDetailScreen({
     presentation,
     persona,
     responseStalled,
+    activityDisplay,
   ]);
   const pending = observation
     ? pendingInteraction(observation.interactions)
@@ -238,12 +247,29 @@ export function SessionDetailScreen({
     },
   };
 
-  const send = async (content: string, attachments: ImageAttachment[]) => {
+  const [pointed, setPointed] = useState<ContextItemAttachment | null>(null);
+  const ask = (message: PointedMessage) =>
+    setPointed(
+      buildMessageContextAttachment({
+        sessionId,
+        id: message.id,
+        role: "assistant",
+        text: message.text,
+      }),
+    );
+
+  const send = async (content: string, images: ImageAttachment[]) => {
     const messageId = randomUUID();
+    const quoted = pointed;
+    const attachments: MessageAttachment[] = quoted
+      ? [quoted, ...images]
+      : images;
+    setPointed(null);
     const pending: PendingSend = {
       id: messageId,
       text: content,
-      images: attachments,
+      images,
+      quotes: quoted ? [quoted.title] : undefined,
     };
     setSends((current) => [...current, pending]);
     const sent = await attempt(() =>
@@ -262,6 +288,7 @@ export function SessionDetailScreen({
     );
     if (!sent) {
       setSends((current) => current.filter((entry) => entry.id !== messageId));
+      setPointed((current) => current ?? quoted);
     }
     return sent;
   };
@@ -386,6 +413,7 @@ export function SessionDetailScreen({
               },
             }),
           onFork: canFork ? fork : null,
+          onAsk: canInteract ? ask : null,
           assistantRole: persona?.role ?? null,
           onOpenTool: (toolCallId) =>
             router.push({
@@ -455,6 +483,14 @@ export function SessionDetailScreen({
                   {t("detail.actionFailed")}
                 </Text>
               ) : null}
+              {pending ? null : (
+                <AgentRequestStrip
+                  hostId={host.hostId}
+                  sessionId={sessionId}
+                  canResolve={canApprove}
+                  onFailed={() => setActionFailed(true)}
+                />
+              )}
               {pending ? (
                 <InteractionDock
                   pending={pending}
@@ -476,6 +512,11 @@ export function SessionDetailScreen({
                   onPickImages={pickImages}
                   onUploadImage={(image) => uploadImage(host.hostId, image)}
                   accessory={composerAccessory}
+                  quote={
+                    pointed
+                      ? { text: pointed.title, onClear: () => setPointed(null) }
+                      : null
+                  }
                 />
               )}
             </View>

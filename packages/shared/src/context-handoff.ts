@@ -34,6 +34,7 @@ export const CONTEXT_HANDOFF_BUDGET = {
 } as const;
 
 export const HISTORY_READ_TOOL_NAME = "history_read";
+export const HISTORY_SEARCH_TOOL_NAME = "history_search";
 
 const encoder = new TextEncoder();
 
@@ -125,12 +126,26 @@ function exitCodeOf(record: AgentToolCallRecord) {
   return typeof code === "number" ? code : null;
 }
 
+/** A string, or the text of content blocks (`[{ type: "text", text }]`) as Pi returns tool results. */
+function textOf(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (!Array.isArray(value)) return "";
+  return value
+    .flatMap((block) => {
+      const item = asRecord(block);
+      return item?.type === "text" && typeof item.text === "string"
+        ? [item.text]
+        : [];
+    })
+    .join("\n");
+}
+
 function outputOf(record: AgentToolCallRecord) {
   if (typeof record.rawOutput === "string") return record.rawOutput;
   const output = asRecord(record.rawOutput);
   const parts = OUTPUT_FIELDS.flatMap((field) => {
-    const value = output?.[field];
-    return typeof value === "string" && value.trim() ? [value] : [];
+    const value = textOf(output?.[field]);
+    return value.trim() ? [value] : [];
   });
   if (parts.length > 0) return parts.join("\n");
   return (record.content ?? [])
@@ -296,7 +311,7 @@ export interface ContextHandoffTextInput {
 function retrievalLine(input: ContextHandoffTextInput) {
   const example = JSON.stringify({ sessionId: input.sessionId, limit: 20 });
   const lines = [
-    `Read omitted items or full text with the Cocurdex tool ${HISTORY_READ_TOOL_NAME}, for example ${example}. Page with afterPosition or beforePosition, and read one item in full with itemId and textOffset.`,
+    `Read omitted items or full text with the Cocurdex tool ${HISTORY_READ_TOOL_NAME}, for example ${example}. Page with afterPosition or beforePosition, and read one item in full with itemId and textOffset. Find an earlier detail by keywords with ${HISTORY_SEARCH_TOOL_NAME} instead of paging for it.`,
   ];
   if (input.sourceSessionId && input.sourceSessionId !== input.sessionId) {
     lines.push(

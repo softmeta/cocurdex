@@ -26,6 +26,13 @@ async function fixture() {
   cleanups.push(async () => {
     await daemon.close();
   });
+  await vi.waitFor(() =>
+    expect(daemon.service.getActiveWork()).toEqual({
+      agentTurns: 0,
+      queuedInputs: 0,
+      workspaceSearches: 0,
+    }),
+  );
   const status = daemon.service.status();
   const shutdown = () =>
     requestDaemon(

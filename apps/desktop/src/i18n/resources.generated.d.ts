@@ -41,7 +41,13 @@ export default interface Resources {
       usingTools: "Using tools";
       workedFor: "Worked for {{duration}}";
     };
+    agentRequest: {
+      decline: "Decline";
+      done: "Done";
+      panelLabel: "Asked of you";
+    };
     assistantMessage: {
+      askAbout: "Ask about this";
       copy: "Copy response";
       copyRichText: "Copy Rich Text";
       turnUsage: {
@@ -122,6 +128,8 @@ export default interface Resources {
       fromRemote: "From {{sender}} on {{host}}";
       fromRoutine: "From routine {{name}}";
       fromScriptRun: "From script {{name}}";
+      requestDeclined: "You declined: {{title}}";
+      requestDone: "You did: {{title}}";
     };
     permissions: {
       actions: {
@@ -1769,6 +1777,7 @@ export default interface Resources {
         failed: "Failed";
         plan: "Plan ready";
         question: "Has a question";
+        request: "Asks you for something";
         routineFailed: "Routine failed";
         routineNeedsYou: "Needs you";
         routinePaused: "Paused after failures";

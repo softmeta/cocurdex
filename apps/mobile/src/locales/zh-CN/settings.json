@@ -3,6 +3,13 @@
     "title": "关于",
     "version": "版本"
   },
+  "activityDisplay": {
+    "condensed": "标准",
+    "description": "简洁只显示最终回复；标准将推理、工具调用和中间回复折叠为摘要；详细显示每一步。",
+    "expanded": "详细",
+    "hidden": "简洁",
+    "title": "对话视图"
+  },
   "appearance": {
     "dark": "深色",
     "light": "浅色",

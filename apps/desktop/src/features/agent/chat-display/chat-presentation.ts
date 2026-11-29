@@ -1,4 +1,4 @@
-import type { AgentRoleRecord } from "@cocurdex/shared";
+import type { AgentRoleRecord, ContextItemAttachment } from "@cocurdex/shared";
 import { useAtomValue } from "jotai";
 import { createContext, useContext } from "react";
 import { chatDisplaySettingsAtom } from "./chat-display-store";
@@ -24,4 +24,13 @@ export function useActivityDisplay(): ActivityDisplayMode {
   const presentation = useChatPresentation();
   const { activityDisplay } = useAtomValue(chatDisplaySettingsAtom);
   return presentation === "assistant" ? "hidden" : activityDisplay;
+}
+
+/** Puts a transcript message into this chat's composer as context; null when it cannot send. */
+export const ChatAskAboutContext = createContext<
+  ((attachment: ContextItemAttachment) => void) | null
+>(null);
+
+export function useChatAskAbout() {
+  return useContext(ChatAskAboutContext);
 }

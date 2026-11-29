@@ -19,7 +19,6 @@ import type {
   AppBootstrapData,
   ArchiveSessionsResult,
   CocurdexDaemonEvent,
-  ContextTransferRecord,
   CreateSessionPayload,
   FollowUpRecord,
   ForkSessionPayload,
@@ -45,18 +44,17 @@ import type {
 } from "@cocurdex/shared";
 import {
   AGENT_ROLE_NAME_TAKEN,
+  type AgentRequestRecord,
+  agentRequestNoticeMessageId,
   assertPersonalAgentRuntime,
-  buildContextHandoffText,
   buildPolicy,
   CHAT_WORKSPACE_ID,
-  contextHandoffBudget,
   type HostPrincipal,
   isAgentEvent,
   isAgentId,
   isChatSession,
   isChatWorkspaceId,
   isFeatureEnabled,
-  isHandoffVisibleMessage,
   isNameTaken,
   isPersonalSession,
   isPersonalWorkspaceId,
@@ -73,7 +71,6 @@ import {
   principalHasScope,
   ReasonError,
   resolveSessionWorkingPath,
-  resolveStartContext,
   resumesDurablePiTurn,
   sameName,
   toolMayMutateWorkspace,
@@ -83,12 +80,17 @@ import {
 } from "@cocurdex/shared";
 import { AcpRegistryService, AgentAuthService } from "./acp-registry";
 import {
+  AgentRequestService,
+  renderAgentRequestNotice,
+} from "./agent-requests";
+import {
   AgentToolBridge,
   registerAssistantTools,
   registerFollowUpTools,
   registerHistoryTools,
   registerMemoryTools,
   registerMessagingTools,
+  registerRequestTools,
   registerRoutineTools,
   registerScriptRunTools,
   registerSettingsTools,
@@ -136,24 +138,15 @@ import { PeerMessagingService } from "./peer-messaging";
 import {
   FollowUpService,
   followUpMessageId,
-  inboxTurnContent,
-  isPostedMessage,
   PersonalAgentService,
   personaGreetingPrompt,
-  personaMemoryScope,
   personaRoleFromHomeThread,
-  personaSystemSections,
   personaWritePartition,
-  postedMessagesSinceReply,
   renderFollowUpMessage,
-  unansweredInputsBefore,
 } from "./personal";
 import { DaemonProviderService } from "./provider";
 import { withServerProviderConnection } from "./provider/server-connection";
-import {
-  generateProviderSessionTitle,
-  generateSessionText,
-} from "./provider/session-title";
+import { generateSessionText } from "./provider/session-title";
 import {
   createCredentialVault,
   headlessCredentialStore,
@@ -166,20 +159,13 @@ import {
   RemoteHosts,
   remoteWorkGateway,
 } from "./remote-hosts";
-import {
-  createRoutineSessions,
-  ROUTINE_RUN_SECTION,
-  RoutineService,
-  routineRunPolicy,
-  routineRunSection,
-} from "./routines";
+import { createRoutineSessions, RoutineService } from "./routines";
 import { SLOW_REQUEST_THRESHOLD_MS } from "./rpc-request-log";
 import { AgentRuntimeManager, type RuntimePersistence } from "./runtime";
 import { ScriptRunModule } from "./script-run";
 import { DaemonSearchService } from "./search-service";
 import {
   applySessionConfiguration,
-  collectHandoffItems,
   decideDelivery,
   dispatchSessionTurn,
   forkProviderThreads,
@@ -188,14 +174,15 @@ import {
   readSessionActivity,
   resolveForkPoint,
   resolveRepeatedSend,
-  type SessionActivityReader,
   SessionCommandQueue,
   type SessionExecutionContext,
   SessionFollowUpQueue,
   SessionRunCoordinator,
   type SessionRuntimeMessage,
+  SessionTitles,
   type SessionTurnOutcome,
   selectArchivableRoots,
+  TurnStartContext,
 } from "./session-control";
 import {
   type NewSessionContext,
@@ -259,6 +246,7 @@ export class CocurdexDaemonService {
   readonly personalAgents: PersonalAgentService;
   readonly routines: RoutineService;
   readonly followUps: FollowUpService;
+  readonly agentRequests: AgentRequestService;
   readonly inbox: InboxService;
   readonly assistant: AssistantSessions;
   private readonly outbox: OutboxService;
@@ -271,6 +259,8 @@ export class CocurdexDaemonService {
   private stopping = false;
   readonly commitMessageService: DaemonCommitMessageService;
   readonly memory: MemoryService;
+  private readonly turnStart: TurnStartContext;
+  private readonly titles: SessionTitles;
   readonly mcp: DaemonMcpService;
   readonly applications: ApplicationService;
   readonly pdfAnnotationsService: DaemonPdfAnnotationsService;
@@ -480,6 +470,15 @@ export class CocurdexDaemonService {
           areas: ["personal"],
         }),
     });
+    this.agentRequests = new AgentRequestService({
+      repository: this.state.data.agentRequests,
+      deliver: (request) => this.deliverAgentRequestNotice(request),
+      announceChanged: () =>
+        this.events.emit("daemon.event", {
+          type: "data.changed",
+          areas: ["agent"],
+        }),
+    });
     this.outbox = new OutboxService({
       repository: this.state.data.pushOutbox,
       push: this.push,
@@ -531,6 +530,17 @@ export class CocurdexDaemonService {
       resolveSessionProvider: (session) =>
         this.providerCredentials.forSession(session),
       startRuntime: options.autoStartMemory !== false,
+    });
+    this.turnStart = new TurnStartContext({
+      state: this.state,
+      personalAgents: this.personalAgents,
+      memory: this.memory,
+      routines: this.routines,
+      announceAgentChange: () =>
+        this.events.emit("daemon.event", {
+          type: "data.changed",
+          areas: ["agent"],
+        }),
     });
     this.attachments = new DaemonAttachmentStore(options.userDataPath);
     this.workspaces = new WorkspaceHost({
@@ -730,7 +740,7 @@ export class CocurdexDaemonService {
     registerHistoryTools(this.agentTools.registry, {
       readSessionActivity: (caller, sessionId) =>
         readSessionActivity(
-          this.sessionActivityReader(),
+          this.turnStart.activityReader(),
           caller.sessionId,
           sessionId,
           (id) =>
@@ -740,15 +750,21 @@ export class CocurdexDaemonService {
     registerMemoryTools(this.agentTools.registry, {
       isEnabled: () => this.memory.areToolsEnabledSync(),
       recall: async (input, caller) => {
-        const scope = await this.personaMemoryScopeFor(caller.sessionId);
+        const scope = await this.turnStart.personaMemoryScopeFor(
+          caller.sessionId,
+        );
         return this.memory.recallIn(input, scope?.read ?? null);
       },
       show: async (id, caller) => {
-        const scope = await this.personaMemoryScopeFor(caller.sessionId);
+        const scope = await this.turnStart.personaMemoryScopeFor(
+          caller.sessionId,
+        );
         return this.memory.showIn(id, scope?.read ?? null);
       },
       remember: async (input, caller, target) => {
-        const scope = await this.personaMemoryScopeFor(caller.sessionId);
+        const scope = await this.turnStart.personaMemoryScopeFor(
+          caller.sessionId,
+        );
         return this.memory.rememberIn(
           input,
           scope ? personaWritePartition(scope, target) : null,
@@ -855,6 +871,12 @@ export class CocurdexDaemonService {
       create: (payload) => this.followUps.create(payload),
       cancel: (id) => this.followUps.cancel(id),
     });
+    registerRequestTools(this.agentTools.registry, {
+      create: (payload) => this.agentRequests.create(payload),
+      withdraw: (id, sessionId) => this.agentRequests.withdraw(id, sessionId),
+      listForSession: (sessionId) =>
+        this.agentRequests.listForSession(sessionId),
+    });
     registerSettingsTools(this.agentTools.registry, {
       getWorktreeEnvironment: (workspaceId) =>
         this.workspaces.getWorktreeEnvironment(workspaceId),
@@ -900,6 +922,11 @@ export class CocurdexDaemonService {
           ? []
           : this.mcp.serversForAgent(agentId),
       reclaim: {},
+    });
+    this.titles = new SessionTitles({
+      state: this.state,
+      runtime: this.runtime,
+      credentials: this.providerCredentials,
     });
     this.workspaceChanges = createWorkspaceChangeCoordinator({
       userDataPath: options.userDataPath,
@@ -1012,6 +1039,7 @@ export class CocurdexDaemonService {
       if (!this.stopping) {
         this.routines.start();
         this.followUps.start();
+        this.agentRequests.start();
         this.outbox.start();
       }
     } catch {
@@ -1079,6 +1107,24 @@ export class CocurdexDaemonService {
         followUpId: followUp.id,
         note: followUp.note,
         dueAt: followUp.dueAt,
+      },
+    });
+  }
+
+  private async deliverAgentRequestNotice(request: AgentRequestRecord) {
+    const session = await this.state.getSession(request.sessionId);
+    if (!session || session.archivedAt) return;
+    const outcome = request.status === "done" ? "done" : "declined";
+    await this.submitSessionMessage({
+      sessionId: request.sessionId,
+      messageId: agentRequestNoticeMessageId(request.id),
+      content: renderAgentRequestNotice(request),
+      delivery: "queue-after-run",
+      origin: {
+        kind: "agentRequest",
+        requestId: request.id,
+        title: request.title,
+        outcome,
       },
     });
   }
@@ -1924,28 +1970,17 @@ export class CocurdexDaemonService {
     return this.state.listContextTransfers(sessionId);
   }
 
-  async updateSessionTitle(payload: UpdateSessionTitlePayload) {
-    const updatedSession = await this.state.updateSessionTitle(
-      payload.sessionId,
-      payload.title,
-      {
-        expectedTitle: payload.expectedTitle,
-        updatedAt: payload.updatedAt,
-      },
-    );
-    if (!updatedSession || updatedSession.title !== payload.title) {
-      return updatedSession;
-    }
+  updateSessionTitle(payload: UpdateSessionTitlePayload) {
+    return this.titles.update(payload);
+  }
 
-    try {
-      await this.runtime.setSessionTitle(payload.sessionId, payload.title);
-    } catch (error) {
-      logDaemonDiagnostic("warn", "[SessionTitle] Native sync failed", {
-        error: error instanceof Error ? error.message : String(error),
-        sessionId: payload.sessionId,
-      });
-    }
-    return updatedSession;
+  async refineSessionTitle(
+    payload: RefineSessionTitlePayload,
+  ): Promise<SessionRecord | null> {
+    return this.titles.refine(
+      await this.getSession(payload.sessionId),
+      payload,
+    );
   }
 
   async setSessionPinned(payload: SetSessionPinnedPayload) {
@@ -1962,54 +1997,6 @@ export class CocurdexDaemonService {
       });
     }
     return session;
-  }
-
-  async refineSessionTitle(
-    payload: RefineSessionTitlePayload,
-  ): Promise<SessionRecord | null> {
-    const session = await this.getSession(payload.sessionId);
-    if (!session || session.title !== payload.expectedTitle) {
-      return session;
-    }
-    const title = await this.generateSessionTitle(session, payload);
-    if (!title || title === payload.expectedTitle) {
-      return session;
-    }
-    return this.updateSessionTitle({
-      sessionId: payload.sessionId,
-      title,
-      expectedTitle: payload.expectedTitle,
-    });
-  }
-
-  private async generateSessionTitle(
-    session: SessionRecord,
-    payload: RefineSessionTitlePayload,
-  ) {
-    try {
-      const runtimeTitle = await this.runtime.generateSessionTitle(
-        session.id,
-        payload.message,
-      );
-      if (runtimeTitle !== undefined) return runtimeTitle;
-    } catch (error) {
-      logDaemonDiagnostic("info", "titleGeneration.skipped", {
-        error: error instanceof Error ? error.message : String(error),
-        sessionId: session.id,
-      });
-      return null;
-    }
-    return generateProviderSessionTitle(
-      {
-        state: this.state,
-        readApiKey: (providerId) =>
-          this.providerCredentials.readApiKey(providerId),
-        resolveSessionProvider: (target) =>
-          this.providerCredentials.forSession(target),
-      },
-      session,
-      payload,
-    );
   }
 
   async listSessionSlashCommands(
@@ -2259,7 +2246,7 @@ export class CocurdexDaemonService {
         signal: run.signal,
         persistence,
         prepareStartContext: (session, message, history, persistence) =>
-          this.prepareStartContext(session, message, history, persistence),
+          this.turnStart.prepare(session, message, history, persistence),
       }).then(
         (message) => this.runs.settle(run, { kind: "resolved", message }),
         (error: unknown) => {
@@ -2672,6 +2659,7 @@ export class CocurdexDaemonService {
     await this.startupRecovery;
     this.routines.stop();
     await this.followUps.stop();
+    this.agentRequests.stop();
     this.outbox.stop();
     clearInterval(this.checkpointReconcileTimer);
     this.keepAwake.dispose();
@@ -2755,187 +2743,6 @@ export class CocurdexDaemonService {
       createdAt: payload.createdAt ?? new Date().toISOString(),
       ...(payload.origin ? { origin: payload.origin } : {}),
     };
-  }
-
-  private async prepareStartContext(
-    session: SessionRecord,
-    userMessage: MessageRecord,
-    history: MessageRecord[],
-    persistence: RuntimePersistence,
-  ) {
-    const pending = this.state.findPendingContextTransfer(session.id);
-    const runs = this.state.listRunsBySessionId(session.id);
-    const priorMessages = history.filter(
-      (message) => message.id !== userMessage.id,
-    );
-    const chatSession = isChatSession(session);
-    const sessionKind = session.sessionKind ?? "main";
-    const persona = this.personalAgents.personaForSession(session);
-    if (sessionKind === "personal" && !persona)
-      throw new Error("Personal assistant memory scope is unavailable.");
-    const memoryContext =
-      !chatSession && sessionKind === "subagent"
-        ? null
-        : await this.memory.buildTurnContext(
-            session,
-            userMessage.content,
-            chatSession ? "chat" : "agent",
-            persona ? personaMemoryScope(persona.id).read : null,
-            priorMessages,
-          );
-    const resolution = resolveStartContext({
-      targetAgentType: session.agentType,
-      priorMessages,
-      runs,
-      hasProviderThread: persistence.providerSession !== null,
-      pendingFork: pending?.kind === "fork",
-    });
-    const personaRole = persona
-      ? await this.state.getAgentRole(persona.roleId)
-      : null;
-    const routine = this.routines.runningRoutine(session.id);
-    const systemSections = persona
-      ? {
-          ...personaSystemSections({
-            instructions: personaRole?.instructions ?? null,
-            soul: persona.soul,
-            userAddress: persona.userAddress,
-          }),
-          ...(routine
-            ? { [ROUTINE_RUN_SECTION]: routineRunSection(routine) }
-            : {}),
-        }
-      : undefined;
-    const runPolicy = routine ? routineRunPolicy(routine.access) : null;
-    const memoryText = memoryContext?.brief ? `${memoryContext.brief}\n\n` : "";
-    if (resolution.kind === "native") {
-      if (pending?.kind === "fork") {
-        this.consumeNativeFork(pending, session, userMessage, priorMessages);
-      }
-      const content = persona
-        ? inboxTurnContent(
-            unansweredInputsBefore(priorMessages),
-            userMessage.content,
-          )
-        : userMessage.content;
-      return {
-        content: `${memoryText}${content}`,
-        history: persona
-          ? history.filter((message) => !isPostedMessage(message))
-          : history,
-        contextHandoff: undefined,
-        systemSections,
-        runPolicy,
-        postedMessages: persona ? postedMessagesSinceReply(priorMessages) : [],
-      };
-    }
-    const sourceSessionId =
-      resolution.transferKind === "fork"
-        ? (pending?.sourceSessionId ?? null)
-        : null;
-    const items = await collectHandoffItems(this.sessionActivityReader(), {
-      targetSessionId: session.id,
-      targetAgentType: session.agentType,
-      messages: resolution.messages,
-      runs,
-      fork: sourceSessionId ? pending : null,
-    });
-    const handoff = buildContextHandoffText({
-      transferKind: resolution.transferKind,
-      strategy: resolution.strategy,
-      items,
-      budget: contextHandoffBudget({
-        contextWindow: session.providerSnapshot?.modelContextWindow,
-        currentText: userMessage.content,
-        currentAttachments: userMessage.attachments,
-      }),
-      sessionId: session.id,
-      sourceSessionId,
-    });
-    const handoffText = handoff.text;
-    const consumedAt = new Date().toISOString();
-    const consumption = {
-      targetAgentType: session.agentType,
-      sourceAgentTypes:
-        resolution.sourceAgentTypes.length > 0
-          ? resolution.sourceAgentTypes
-          : (pending?.sourceAgentTypes ?? []),
-      strategy: resolution.strategy,
-      coveredMessageCount: resolution.messages.length,
-      handoffText,
-      consumedByMessageId: userMessage.id,
-      consumedAt,
-    };
-    if (pending && resolution.transferKind === "fork") {
-      this.state.consumeContextTransfer(pending.id, consumption);
-    } else {
-      this.state.insertContextTransfer({
-        id: crypto.randomUUID(),
-        kind: "agent_switch",
-        sourceSessionId: session.id,
-        targetSessionId: session.id,
-        sourceMessageId: priorMessages.at(-1)?.id ?? null,
-        status: "consumed",
-        createdAt: consumedAt,
-        ...consumption,
-      });
-    }
-    this.events.emit("daemon.event", {
-      type: "data.changed",
-      areas: ["agent"],
-    });
-    return {
-      content: `${memoryText}${userMessage.content}`,
-      history: resolution.freshProviderThread ? [userMessage] : history,
-      contextHandoff: {
-        text: handoff.text,
-        preamble: handoff.preamble,
-        entries: handoff.entries,
-      },
-      systemSections,
-      runPolicy,
-      postedMessages: [],
-    };
-  }
-
-  private async personaMemoryScopeFor(sessionId: string) {
-    const session = await this.state.getSession(sessionId);
-    const persona = session
-      ? this.personalAgents.personaForSession(session)
-      : null;
-    if (session?.sessionKind === "personal" && !persona)
-      throw new Error("Personal assistant memory scope is unavailable.");
-    return persona ? personaMemoryScope(persona.id) : null;
-  }
-
-  private sessionActivityReader(): SessionActivityReader {
-    return {
-      listMessages: (id) => this.state.listMessagesBySessionId(id),
-      listToolCalls: (id) => this.state.listToolCallsBySessionId(id),
-      listRuns: (id) => this.state.listRunsBySessionId(id),
-      listTransfers: (id) => this.state.listContextTransfers(id),
-    };
-  }
-
-  private consumeNativeFork(
-    transfer: ContextTransferRecord,
-    session: SessionRecord,
-    userMessage: MessageRecord,
-    priorMessages: readonly MessageRecord[],
-  ) {
-    this.state.consumeContextTransfer(transfer.id, {
-      targetAgentType: session.agentType,
-      sourceAgentTypes: transfer.sourceAgentTypes,
-      strategy: "native",
-      coveredMessageCount: priorMessages.filter(isHandoffVisibleMessage).length,
-      handoffText: null,
-      consumedByMessageId: userMessage.id,
-      consumedAt: new Date().toISOString(),
-    });
-    this.events.emit("daemon.event", {
-      type: "data.changed",
-      areas: ["agent"],
-    });
   }
 
   private async dispatchSteeringMessage(

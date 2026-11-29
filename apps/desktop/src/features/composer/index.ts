@@ -35,6 +35,7 @@ export {
   applyUsageEventAtom,
   bootstrapSessionUsageAtom,
   getSessionContextTokens,
+  mergeSessionUsageAtom,
   sessionUsageAtom,
 } from "./session-usage-store";
 export type { ComposerSendOutcome } from "./use-composer-submission";

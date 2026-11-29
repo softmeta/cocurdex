@@ -28,6 +28,7 @@ export function PendingTranscript({
         onOpenImage: () => undefined,
         onOpenTool: () => undefined,
         onFork: null,
+        onAsk: null,
       }}
       footer={<StatusLine text={t("detail.sending")} failed={false} />}
     />

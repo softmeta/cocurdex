@@ -1,8 +1,8 @@
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { closeDurableHosts } from "@cocurdex/agent-adapters";
 import { getDurableHost } from "@cocurdex/agent-adapters/internal/pi-durable/durable-host";
 import { createDurablePiSession } from "@cocurdex/agent-adapters/internal/pi-durable/durable-session";
-import type { DurableSqliteDatabase, DurableStore } from "@cocurdex/db";
 import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
 import { afterAll, describe, expect, it } from "vitest";
@@ -20,44 +20,14 @@ afterAll(async () => {
   await tempDirs.cleanup();
 });
 
-/** The daemon's durable store, whose next transaction fails once `failNext` is set. */
-function failingOnce(store: DurableStore) {
-  const control = { failNext: false };
-  const source = {
-    hasTable: (name: string) => store.hasTable(name),
-    importTables: (sourcePath: string, prefix: string) =>
-      store.importTables(sourcePath, prefix),
-    open(): DurableSqliteDatabase {
-      const handle = store.open();
-      return {
-        exec: (sql) => handle.exec(sql),
-        run: (sql, ...params) => handle.run(sql, ...params),
-        runCounted: (sql, ...params) => handle.runCounted(sql, ...params),
-        get: (sql, ...params) => handle.get(sql, ...params),
-        all: (sql, ...params) => handle.all(sql, ...params),
-        close: () => handle.close(),
-        transaction(callback) {
-          if (!control.failNext) return handle.transaction(callback);
-          control.failNext = false;
-          return Promise.reject(new Error("disk I/O error"));
-        },
-      };
-    },
-  };
-  return { control, source };
-}
-
 describe("a durable storage error", () => {
-  it("ends that turn, and the next turn reopens the same conversation", async () => {
+  it("ends that turn, and the next turn reopens the same conversation", {
+    timeout: 30_000,
+  }, async () => {
     const stub = await startStubLlmServer();
     try {
       const userDataPath = await tempDirs.create("cocurdex-durable-recovery-");
-      const failing = { control: { failNext: false } };
-      useCocurdexDatabase(userDataPath, (store) => {
-        const created = failingOnce(store);
-        failing.control = created.control;
-        return created.source;
-      });
+      const { database } = useCocurdexDatabase(userDataPath);
       const snapshot = stubSnapshot(stub.baseUrl);
       const providerConfig = { ...snapshot, apiKey: "stub-key" };
       const session = createDurablePiSession(
@@ -81,8 +51,14 @@ describe("a durable storage error", () => {
       stub.plan = { kind: "stream", chunks: ["Noted"] };
       await send("My cat is called Miso");
       const failed = await getDurableHost(userDataPath).harness();
-      failing.control.failNext = true;
-      await send("Still there?").catch(() => undefined);
+      const holder = new DatabaseSync(database.durableDatabasePath);
+      holder.exec("BEGIN IMMEDIATE");
+      try {
+        await send("Still there?").catch(() => undefined);
+      } finally {
+        holder.exec("ROLLBACK");
+        holder.close();
+      }
       await expect(failed.closed).resolves.toMatchObject({ kind: "failed" });
 
       stub.plan = { kind: "stream", chunks: ["Miso"] };

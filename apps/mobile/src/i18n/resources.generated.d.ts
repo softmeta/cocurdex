@@ -78,6 +78,7 @@ export default interface Resources {
         failed: "Run failed";
         plan: "Plan to review";
         question: "Has a question";
+        request: "Asks you for something";
         routineFailed: "Routine failed";
         routineNeedsYou: "Needs you";
         routinePaused: "Routine paused";
@@ -540,6 +541,7 @@ export default interface Resources {
       imageUnsupported: "Only PNG, JPEG, GIF, and WebP images can be attached.";
       placeholder: "Reply to the agent";
       removeImage: "Remove {{name}}";
+      removeQuote: "Remove quoted message";
       send: "Send";
       stop: "Stop";
     };
@@ -572,6 +574,8 @@ export default interface Resources {
       postedRoutine: "From routine {{name}}";
       promptNumber: "Prompt {{number}}";
       prompts: "Prompts";
+      requestDeclined: "You declined: {{title}}";
+      requestDone: "You did: {{title}}";
       sending: "Sending";
       working: "Working…";
     };
@@ -659,6 +663,7 @@ export default interface Resources {
       thinking: "Thinking";
     };
     message: {
+      askAbout: "Ask about this";
       copied: "Copied";
       copy: "Copy";
       fork: "Fork From Here";
@@ -757,6 +762,10 @@ export default interface Resources {
       save: "Save";
       saving: "Saving";
     };
+    request: {
+      decline: "Decline";
+      done: "Done";
+    };
     runtime: {
       default: "Default";
       fastMode: "Fast mode";
@@ -841,6 +850,13 @@ export default interface Resources {
     about: {
       title: "About";
       version: "Version";
+    };
+    activityDisplay: {
+      condensed: "Standard";
+      description: "Concise shows only final replies; Standard folds reasoning, tool calls, and interim replies into a summary; Verbose shows every step.";
+      expanded: "Verbose";
+      hidden: "Concise";
+      title: "Transcript view";
     };
     appearance: {
       dark: "Dark";

@@ -8,16 +8,25 @@ import type {
   SessionRecord,
   SessionTranscriptPage,
   SessionTranscriptSync,
-  StoredBootstrapData,
   StoredSyncPullResult,
   SyncPullInput,
   TurnChangeSet,
 } from "@cocurdex/shared";
 import { formatSyncCursor, resolveSyncCursor } from "./sync-cursor";
 
+export type SyncLiveState = Pick<
+  StoredSyncPullResult,
+  "queuedAgentInputs" | "queuedMessages" | "activeRuns"
+>;
+
 export interface SyncPullSources {
   readClock(): SyncClock;
-  bootstrap(): Promise<StoredBootstrapData>;
+  liveState(): Promise<SyncLiveState>;
+  listSessions(): Promise<SessionRecord[]>;
+  listSessionUsage(): Promise<StoredSyncPullResult["sessionUsage"]>;
+  listSessionUsageChangedSince(
+    changeSeq: number,
+  ): StoredSyncPullResult["sessionUsage"];
   listSessionsChangedSince(changeSeq: number): Promise<SessionRecord[]>;
   listTombstonesSince(changeSeq: number): SyncTombstone[];
   readTranscriptWindow(
@@ -129,15 +138,11 @@ export async function pullSync(
 ): Promise<StoredSyncPullResult> {
   const clock = sources.readClock();
   const since = resolveSyncCursor(input.cursor, clock);
-  const data = await sources.bootstrap();
   const shared = {
+    ...(await sources.liveState()),
     cursor: formatSyncCursor(clock),
     epoch: position.epoch,
     eventSeq: position.eventSeq,
-    queuedAgentInputs: data.queuedAgentInputs,
-    queuedMessages: data.queuedMessages,
-    activeRuns: data.activeRuns,
-    sessionUsage: data.sessionUsage,
     interactions: sources.getInteractions(),
   };
 
@@ -151,7 +156,8 @@ export async function pullSync(
     return {
       ...shared,
       mode: "full",
-      sessions: data.sessions,
+      sessions: await sources.listSessions(),
+      sessionUsage: await sources.listSessionUsage(),
       removedSessionIds: [],
       transcripts: Object.fromEntries(transcripts),
     };
@@ -184,6 +190,7 @@ export async function pullSync(
     ...shared,
     mode: "delta",
     sessions,
+    sessionUsage: sources.listSessionUsageChangedSince(since),
     removedSessionIds,
     transcripts: Object.fromEntries(transcripts),
   };

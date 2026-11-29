@@ -152,4 +152,5 @@ export {
   unwrapShellCommand,
   withoutWorkspaceCd,
 } from "./tool-call-display";
+export * from "./transcript-detail";
 export * from "./transcript-window";

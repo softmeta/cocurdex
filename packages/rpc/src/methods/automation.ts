@@ -1,5 +1,6 @@
 import type {
   AddApplicationPayload,
+  AgentRequestRecord,
   AgentRoleRecord,
   ApplicationConnection,
   ApplicationTool,
@@ -46,6 +47,7 @@ import type {
   RemoteWorkStartPayload,
   RemoteWorkStatus,
   RemoteWorkTarget,
+  ResolveAgentRequestPayload,
   RoutineRecord,
   RoutineRunRecord,
   SaveAgentRolePayload,
@@ -169,6 +171,8 @@ export type AutomationRequests = {
   "routine.run": { id: string };
   "routine.runs": { routineId?: string | null; limit?: number };
   "followUp.list": { agentId: string; status?: FollowUpStatus | null };
+  "agentRequest.list": { sessionId?: string | null };
+  "agentRequest.resolve": ResolveAgentRequestPayload;
   "followUp.create": CreateFollowUpPayload;
   "followUp.cancel": { id: string };
 };
@@ -258,6 +262,8 @@ export type AutomationResults = {
   "routine.run": RoutineRunRecord;
   "routine.runs": RoutineRunRecord[];
   "followUp.list": FollowUpRecord[];
+  "agentRequest.list": AgentRequestRecord[];
+  "agentRequest.resolve": AgentRequestRecord;
   "followUp.create": FollowUpRecord;
   "followUp.cancel": FollowUpRecord;
 };

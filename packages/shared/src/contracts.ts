@@ -349,6 +349,13 @@ export interface FollowUpMessageOrigin {
   dueAt: string;
 }
 
+export interface AgentRequestMessageOrigin {
+  kind: "agentRequest";
+  requestId: string;
+  title: string;
+  outcome: "done" | "declined";
+}
+
 export type MessageOrigin =
   | PeerMessageOrigin
   | DelegationMessageOrigin
@@ -357,7 +364,8 @@ export type MessageOrigin =
   | RoutineMessageOrigin
   | BriefMessageOrigin
   | GreetingMessageOrigin
-  | FollowUpMessageOrigin;
+  | FollowUpMessageOrigin
+  | AgentRequestMessageOrigin;
 
 export interface MessageRecord {
   id: string;

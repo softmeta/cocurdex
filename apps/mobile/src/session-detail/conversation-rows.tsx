@@ -5,6 +5,7 @@ import { RoleAvatar, type RoleAvatarSource } from "@/agents";
 import { MarkdownText } from "@/markdown";
 import { layout, space, type ThemeColors } from "@/theme";
 import { type MenuAnchor, menuAnchor, ShimmerText } from "@/ui";
+import type { PointedMessage } from "./message-actions-menu";
 import { PostedSourceLine } from "./posted-source-line";
 import { TimeSeparator } from "./time-separator";
 import type { CondensedItem } from "./transcript-activity";
@@ -72,7 +73,7 @@ export function ConversationRow({
   hostId: string;
   fileRoot: string | null | undefined;
   role: RoleAvatarSource | null;
-  onActions(text: string, anchor: MenuAnchor): void;
+  onActions(message: PointedMessage, anchor: MenuAnchor): void;
 }) {
   if (item.kind === "activity") {
     return <WorkingLine item={item} colors={colors} role={role} />;
@@ -92,7 +93,9 @@ export function ConversationRow({
       <Pressable
         accessible={false}
         disabled={item.streaming}
-        onLongPress={(event) => onActions(item.text, menuAnchor(event))}
+        onLongPress={(event) =>
+          onActions({ id: item.id, text: item.text }, menuAnchor(event))
+        }
         style={[styles.bubble, { backgroundColor: colors.chatSurfaceBubble }]}
         testID={`conversation-bubble-${item.id}`}
       >

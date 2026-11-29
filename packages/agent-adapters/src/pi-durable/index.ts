@@ -4,9 +4,4 @@ export {
   type DurableInFlightInput,
   listDurableInFlightInputs,
 } from "./durable-recovery";
-export {
-  DURABLE_TABLE_PREFIX,
-  type DurableStoreSource,
-  LEGACY_DURABLE_DATABASE_FILENAME,
-  useDurableStore,
-} from "./durable-store";
+export { useDurableStore } from "./durable-store";

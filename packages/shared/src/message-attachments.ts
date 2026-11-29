@@ -20,10 +20,45 @@ export interface ContextFolderAttachment {
 
 export interface ContextItemAttachment {
   kind: "context-item";
-  itemKind: "note" | "issue";
+  itemKind: "note" | "issue" | "message";
   id: string;
   title: string;
   body: string;
+  /** For a message: the session it is in and who wrote it. */
+  sessionId?: string;
+  role?: "user" | "assistant";
+  /** The body holds only the start of the item, cut at a size limit. */
+  truncated?: boolean;
+}
+
+export const CONTEXT_MESSAGE_LIMITS = {
+  titleChars: 60,
+  bodyChars: 20_000,
+} as const;
+
+/** A transcript message the user points at, to ask about it in the next message. */
+export function buildMessageContextAttachment(message: {
+  sessionId: string;
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+}): ContextItemAttachment {
+  const flat = message.text.replace(/\s+/g, " ").trim();
+  const { titleChars, bodyChars } = CONTEXT_MESSAGE_LIMITS;
+  const title =
+    flat.length > titleChars
+      ? `${flat.slice(0, titleChars - 1).trimEnd()}…`
+      : flat;
+  return {
+    kind: "context-item",
+    itemKind: "message",
+    id: message.id,
+    title,
+    body: message.text.slice(0, bodyChars),
+    sessionId: message.sessionId,
+    role: message.role,
+    ...(message.text.length > bodyChars ? { truncated: true } : {}),
+  };
 }
 
 export interface ImageAttachment {

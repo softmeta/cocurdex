@@ -1,3 +1,4 @@
+import type { ActivityDisplayMode } from "@cocurdex/client-runtime";
 import { File, Paths } from "expo-file-system";
 import { useSyncExternalStore } from "react";
 import { Appearance } from "react-native";
@@ -71,6 +72,11 @@ export function setTextSize(textSize: TextSize) {
 export function setCodeSize(codeSize: CodeSize) {
   if (codeSize === current.codeSize) return;
   update({ ...current, codeSize });
+}
+
+export function setActivityDisplay(activityDisplay: ActivityDisplayMode) {
+  if (activityDisplay === current.activityDisplay) return;
+  update({ ...current, activityDisplay });
 }
 
 function currentTextScale() {

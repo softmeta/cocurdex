@@ -24,6 +24,7 @@ import {
   type EntryRecord,
   type Extension,
   type Harness,
+  LiveDoc,
   type LiveState,
   type SubmissionRecord,
   type ToolRegistration,
@@ -42,6 +43,7 @@ import {
   requiresNativeSessionRecovery,
 } from "../shared/session-recovery";
 import { emitNativeWorkspaceEvidence } from "../workspace-changes/native-evidence";
+import { coldCompactionDue } from "./durable-cold-compaction";
 import {
   bindConversation,
   newestEntryId,
@@ -353,6 +355,41 @@ export function createDurablePiSession(
     };
   }
 
+  /**
+   * Compacts first when the conversation's prompt cache went cold and its context is large, so the
+   * turn starts small. A failed compaction shows in the transcript; the input still goes on.
+   */
+  async function compactIfCold(
+    target: Conversation,
+    turnProjector: DurableProjector,
+  ) {
+    const ref = (await target.agent(BACKGROUND_CONTEXT)).model;
+    const model = ref && host.resolvedModel(ref.provider, ref.modelId);
+    if (!model) return;
+    const view = await target.context(BACKGROUND_CONTEXT);
+    if (!coldCompactionDue(view, model, Date.now())) return;
+    const newest = await newestEntryId(target);
+    const floor = (
+      newest === undefined ? 0 : (newest as number) + 1
+    ) as EntryId;
+    const following = await follow(target, turnProjector, floor);
+    try {
+      const harness = await host.harness();
+      const task = await target.compact(undefined, BACKGROUND_CONTEXT);
+      await harness.waitForTask(task, BACKGROUND_CONTEXT);
+      turnProjector.applyLive(
+        (await harness.snapshot(LiveDoc, target.id, BACKGROUND_CONTEXT)) ?? {},
+      );
+    } catch (error) {
+      logAdapterDiagnostic("info", "pi-durable: cold compaction failed", {
+        sessionId,
+        errorKind: errorKindForLog(error),
+      });
+    } finally {
+      await following.finish();
+    }
+  }
+
   async function runTurn(
     messagePayload: SendAgentMessagePayload,
     accepted: MessageRecord,
@@ -367,6 +404,11 @@ export function createDurablePiSession(
     await configure(target, messagePayload);
     const steering = messagePayload.delivery === "steer-active-run";
     if (!prior) {
+      if (!steering) await compactIfCold(target, turnProjector);
+      if (!steering && stopRequested) {
+        emit({ type: "state.changed", sessionId, status: "idle" });
+        return turnProjector.response() ?? emptyResponse();
+      }
       await writePosted(target, messageId, messagePayload.postedMessages ?? []);
     }
     const content = buildInput(

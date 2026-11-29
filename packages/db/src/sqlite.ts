@@ -1,6 +1,10 @@
 import { existsSync, renameSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import {
+  type AgentRequestRepository,
+  createSqliteAgentRequestRepository,
+} from "./agent-requests";
+import {
   type AgentCapabilityCacheRepository,
   createSqliteAgentCapabilityCacheRepository,
 } from "./agents";
@@ -9,7 +13,7 @@ import {
   createSqliteDelegationRepository,
   type DelegationRepository,
 } from "./delegation";
-import { createDurableStore, type DurableStore } from "./durable-store";
+import { durableDatabasePath } from "./durable-database";
 import {
   createSqliteEntityLinksRepository,
   type EntityLinksRepository,
@@ -105,7 +109,8 @@ import { createSqliteSyncRepository, type SyncRepository } from "./sync";
 import { createSqliteTeamRepository, type TeamRepository } from "./team";
 
 export interface CocurdexDatabase {
-  durableStore: DurableStore;
+  /** Where pi-durable keeps its own database for this one. */
+  durableDatabasePath: string;
   notes: NotesRepository;
   decks: DecksRepository;
   entityLinks: EntityLinksRepository;
@@ -150,6 +155,7 @@ export interface CocurdexDatabase {
   personalAgents: PersonalAgentRepository;
   routines: RoutineRepository;
   followUps: FollowUpRepository;
+  agentRequests: AgentRequestRepository;
   memoryEntries: MemoryEntriesRepository;
   pushOutbox: PushOutboxRepository;
   delegations: DelegationRepository;
@@ -216,7 +222,10 @@ export function createCocurdexDatabase(databasePath: string): CocurdexDatabase {
   ensureIncrementalAutoVacuum(database);
 
   return {
-    durableStore: createDurableStore(database),
+    durableDatabasePath:
+      databasePath === ":memory:"
+        ? databasePath
+        : durableDatabasePath(databasePath),
     notes: createSqliteNotesRepository(database),
     decks: createSqliteDecksRepository(database),
     entityLinks: createSqliteEntityLinksRepository(database),
@@ -250,6 +259,7 @@ export function createCocurdexDatabase(databasePath: string): CocurdexDatabase {
     personalAgents: createSqlitePersonalAgentRepository(database),
     routines: createSqliteRoutineRepository(database),
     followUps: createSqliteFollowUpRepository(database),
+    agentRequests: createSqliteAgentRequestRepository(database),
     memoryEntries: createSqliteMemoryEntriesRepository(database),
     pushOutbox: createSqlitePushOutboxRepository(database),
     delegations: createSqliteDelegationRepository(database),

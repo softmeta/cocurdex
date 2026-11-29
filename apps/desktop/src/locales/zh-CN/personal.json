@@ -94,6 +94,7 @@
       "failed": "失败了",
       "plan": "计划待确认",
       "question": "有问题要问你",
+      "request": "请你帮忙处理",
       "routineFailed": "定时任务失败",
       "routineNeedsYou": "需要你处理",
       "routinePaused": "连续失败已暂停",

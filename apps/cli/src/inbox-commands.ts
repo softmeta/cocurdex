@@ -19,6 +19,8 @@ export function inboxUsageLines() {
     "  cocurdex inbox read <item-id> [--json]",
     "  cocurdex inbox brief [--tz <zone>] [--json]",
     "  cocurdex inbox brief post [--tz <zone>] [--locale en-US|zh-CN] [--json]",
+    "  cocurdex inbox requests [--session <session-id>] [--json]",
+    "  cocurdex inbox resolve <request-id> --done|--decline [--note <text>] [--json]",
   ];
 }
 
@@ -102,6 +104,42 @@ export async function handleInboxCommand(
     console.log(
       brief ? briefLines(brief).join("\n") : "Nothing to brief today.",
     );
+    return true;
+  }
+  if (action === "requests") {
+    const requests = await withDaemon(() =>
+      requestDaemon("agentRequest.list", {
+        sessionId: stringFlag(parsed, "session") ?? null,
+      }),
+    );
+    if (parsed.flags.has("json")) {
+      printResult(requests, parsed);
+      return true;
+    }
+    printRows(
+      requests,
+      ["id", "status", "kind", "title", "sessionId", "createdAt"],
+      parsed,
+    );
+    return true;
+  }
+  if (action === "resolve") {
+    const id = args[0];
+    const done = parsed.flags.get("done") === true;
+    const declined = parsed.flags.get("decline") === true;
+    if (!id || done === declined) {
+      throw new Error(
+        "Usage: cocurdex inbox resolve <request-id> --done|--decline [--note <text>]",
+      );
+    }
+    const request = await withDaemon(() =>
+      requestDaemon("agentRequest.resolve", {
+        id,
+        outcome: done ? "done" : "declined",
+        note: stringFlag(parsed, "note") ?? null,
+      }),
+    );
+    printResult(request, parsed);
     return true;
   }
   if (action === "read") {

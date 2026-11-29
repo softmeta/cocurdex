@@ -81,8 +81,14 @@ describe("sync.pull", () => {
     const database = await seed(service);
     const sessionIds = ["session-1", "session-2"];
 
+    await database.sessionUsage.add(
+      "session-2",
+      { inputTokens: 5, outputTokens: 1 },
+      now,
+    );
     const full = await service.pullSync({ sessionIds });
     expect(full.mode).toBe("full");
+    expect(Object.keys(full.sessionUsage)).toEqual(["session-2"]);
     expect(transcriptOf(full, "session-1")?.messages.map((m) => m.id)).toEqual([
       "m1",
       "m2",
@@ -91,6 +97,11 @@ describe("sync.pull", () => {
     await database.messages.append(message("m1", "session-1", "hello again"));
     await database.messages.delete("m2");
     await database.sessions.delete("session-2");
+    await database.sessionUsage.add(
+      "session-1",
+      { inputTokens: 10, outputTokens: 2 },
+      now,
+    );
 
     const delta = await service.pullSync({
       sessionIds,
@@ -99,6 +110,12 @@ describe("sync.pull", () => {
     });
     expect(delta.mode).toBe("delta");
     expect(delta.removedSessionIds).toEqual(["session-2"]);
+    expect(delta.sessionUsage).toEqual({
+      "session-1": expect.objectContaining({
+        inputTokens: 10,
+        outputTokens: 2,
+      }),
+    });
     expect(transcriptOf(delta, "session-2")).toBe(null);
     expect(transcriptOf(delta, "session-1")).toMatchObject({
       complete: false,
@@ -115,6 +132,7 @@ describe("sync.pull", () => {
       cursor: delta.cursor,
     });
     expect(idle.sessions).toEqual([]);
+    expect(idle.sessionUsage).toEqual({});
     expect(transcriptOf(idle, "session-1")).toMatchObject({
       messages: [],
       deletedMessageIds: [],

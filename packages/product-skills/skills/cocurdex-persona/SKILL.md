@@ -130,14 +130,18 @@ A persona can also hand work to another computer the user paired with this one (
 
 ## Inbox and brief
 
-The inbox gathers what needs the user from personas: pending approvals, questions, and plans and failed sessions from persona threads and the work sessions personas delegated, unread finished persona threads (never ordinary work or chat sessions), and routine results, runs that need the user, failures, and auto-pauses. Items are ordered by what needs the user, then failures, then results. The brief is today's summary built from the same data without a model: what needs the user, each routine's latest result today, and failures; it is `null` when there is nothing to report.
+The inbox gathers what needs the user from personas: pending approvals, questions, and plans and failed sessions from persona threads and the work sessions personas delegated, unread finished persona threads (never ordinary work or chat sessions), open requests those threads filed for the user (kind `request`, with its `requestId`), and routine results, runs that need the user, failures, and auto-pauses. Items are ordered by what needs the user, then failures, then results. The brief is today's summary built from the same data without a model: what needs the user, each routine's latest result today, and failures; it is `null` when there is nothing to report.
 
 ```bash
 cocurdex inbox [list] --json
 cocurdex inbox read <item-id> --json
 cocurdex inbox brief [--tz <zone>] --json
 cocurdex inbox brief post [--tz <zone>] [--locale en-US|zh-CN] --json
+cocurdex inbox requests [--session <session-id>] --json
+cocurdex inbox resolve <request-id> --done|--decline [--note <text>] --json
 ```
+
+- An agent that needs the user to do something it cannot (sign in, add a provider, install a tool) files a request with its `request_file` tool and keeps working; any session can, and a work session's requests show above its composer instead of in the inbox. `requests` lists the open ones (all of a session's with `--session`). `resolve` closes one as done or declined, once, and the asking session then receives the outcome and the note as a message; resolve only when the user did it or said no, never on their behalf.
 
 - `read` marks the item's thread visited, which clears it; do it only after the user has seen or handled the item.
 - Use the brief to answer "what happened today" or "what needs me" instead of reading every thread.

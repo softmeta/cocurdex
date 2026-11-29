@@ -355,6 +355,14 @@ export class DurableProjector {
       (failure.taskId as number) === this.activeCompactionTask
     ) {
       this.finishCompaction({ status: "failed", error: failure.error });
+      return;
+    }
+    const running = live.compactions?.some(
+      (status) => (status.taskId as number) === this.activeCompactionTask,
+    );
+    // A compaction with nothing to summarize ends without an entry.
+    if (this.activeCompactionTask !== null && !running) {
+      this.finishCompaction({ status: "completed" });
     }
   }
 

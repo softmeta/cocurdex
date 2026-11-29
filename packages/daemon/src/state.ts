@@ -52,7 +52,7 @@ import { createMessageDeltaBuffer } from "./message-delta-buffer";
 import { getDatabasePath } from "./paths";
 import { StorageMaintenance } from "./storage-maintenance";
 import { formatSyncCursor } from "./sync/sync-cursor";
-import type { SyncPullSources } from "./sync/sync-pull";
+import type { SyncLiveState, SyncPullSources } from "./sync/sync-pull";
 import { readTranscriptPage } from "./sync/transcript-page";
 import { withMessageSeq, withTimelineSeq } from "./timeline-seq-event";
 import { capToolCallOutput, withoutToolCallOutput } from "./tool-call-output";
@@ -98,7 +98,7 @@ export class DaemonState {
 
   constructor(readonly userDataPath: string) {
     this.database = createCocurdexDatabase(getDatabasePath(userDataPath));
-    useDurableStore(userDataPath, this.database.durableStore);
+    useDurableStore(userDataPath, this.database.durableDatabasePath);
     this.toolOutputs = createToolOutputStore(userDataPath);
     this.storageMaintenance = new StorageMaintenance({
       toolCalls: this.database.toolCalls,
@@ -148,27 +148,32 @@ export class DaemonState {
   }
 
   async bootstrap(): Promise<StoredBootstrapData> {
-    await this.waitForStartupRecovery();
+    const live = await this.liveState();
+    return {
+      ...live,
+      syncCursor: formatSyncCursor(this.database.sync.readClock()),
+      workspaces: await this.database.workspaces.list(),
+      sessions: await this.database.sessions.list(),
+      sessionUsage: await this.database.sessionUsage.list(),
+      editorViews: await this.database.editorViews.list(),
+    };
+  }
 
+  /** The state every pull sends whole: queued input and active runs. */
+  async liveState(): Promise<SyncLiveState> {
+    await this.waitForStartupRecovery();
     const queuedAgentInputs = await this.database.queuedAgentInputs.list();
     const queuedMessages = await Promise.all(
       queuedAgentInputs.map((input) =>
         this.database.messages.getById(input.messageId),
       ),
     );
-
-    const syncCursor = formatSyncCursor(this.database.sync.readClock());
     return {
-      syncCursor,
-      workspaces: await this.database.workspaces.list(),
-      sessions: await this.database.sessions.list(),
       queuedMessages: queuedMessages.filter(
         (message): message is MessageRecord => message != null,
       ),
       queuedAgentInputs,
       activeRuns: this.database.runs.listActive(),
-      sessionUsage: await this.database.sessionUsage.list(),
-      editorViews: await this.database.editorViews.list(),
     };
   }
 
@@ -288,6 +293,7 @@ export class DaemonState {
       personalAgents: this.database.personalAgents,
       routines: this.database.routines,
       followUps: this.database.followUps,
+      agentRequests: this.database.agentRequests,
       pushOutbox: this.database.pushOutbox,
       delegations: this.database.delegations,
       search: this.database.search,
@@ -374,7 +380,14 @@ export class DaemonState {
     return {
       ...runtime,
       readClock: () => database.sync.readClock(),
-      bootstrap: () => this.bootstrap(),
+      liveState: () => this.liveState(),
+      listSessions: async () => {
+        await this.waitForStartupRecovery();
+        return database.sessions.list();
+      },
+      listSessionUsage: () => database.sessionUsage.list(),
+      listSessionUsageChangedSince: (since) =>
+        database.sessionUsage.listChangedSince(since),
       listSessionsChangedSince: (since) =>
         database.sessions.listChangedSince(since),
       listTombstonesSince: (since) => database.sync.listTombstonesSince(since),

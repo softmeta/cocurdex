@@ -8,6 +8,7 @@ import type { CocurdexDaemonService } from "../service";
 import { assertLocalPrincipal } from "./principal-guards";
 
 const AUTOMATION_PREFIXES = [
+  "agentRequest.",
   "agentRole.",
   "application.",
   "delegation.",
@@ -242,6 +243,12 @@ export async function handleAutomationRequest(
       return service.followUps.create(request.params);
     case "followUp.cancel":
       return service.followUps.cancel(request.params.id);
+    case "agentRequest.list":
+      return request.params.sessionId
+        ? service.agentRequests.listForSession(request.params.sessionId)
+        : service.agentRequests.listOpen();
+    case "agentRequest.resolve":
+      return service.agentRequests.resolve(request.params);
   }
 }
 

@@ -1,6 +1,7 @@
 export * from "./acp-agent-profiles";
 export * from "./acp-registry";
 export * from "./agent-permission-modes";
+export * from "./agent-request";
 export * from "./agent-role";
 export * from "./agent-role-avatar-shapes";
 export * from "./agent-runtime-capabilities";

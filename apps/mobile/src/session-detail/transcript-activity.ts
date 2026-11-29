@@ -1,4 +1,6 @@
 import {
+  type ActivityDisplayMode,
+  DEFAULT_ACTIVITY_DISPLAY,
   summarizeToolActions,
   type ToolActionSummary,
 } from "@cocurdex/client-runtime";
@@ -104,40 +106,73 @@ function activity(
   ];
 }
 
-function condenseTurn(
+function liveActivity(
   turn: Turn,
-  live: LiveRun | null,
+  live: LiveRun,
+  tools: ToolItem[],
+  records: ReadonlyMap<string, AgentToolCallRecord>,
+): CondensedItem {
+  const calls = tools.flatMap((item) => {
+    const call = records.get(item.id);
+    return call ? [call] : [];
+  });
+  return {
+    kind: "activity",
+    id: `activity:${turn.prompt?.id ?? "active"}`,
+    items: tools,
+    summary: summarizeToolActions(calls),
+    replies: 0,
+    running: true,
+    phase: live.phase,
+    ...(live.startedAt === undefined ? {} : { startedAt: live.startedAt }),
+  };
+}
+
+function liveTurn(
+  turn: Turn,
+  live: LiveRun,
+  mode: ActivityDisplayMode,
   records: ReadonlyMap<string, AgentToolCallRecord>,
 ): CondensedItem[] {
-  if (live) {
-    const tools = turn.items.filter((item) => item.kind === "tool");
-    const calls = tools.flatMap((item) => {
-      const call = records.get(item.id);
-      return call ? [call] : [];
-    });
-    return [
-      ...(turn.prompt ? [turn.prompt] : []),
-      {
-        kind: "activity",
-        id: `activity:${turn.prompt?.id ?? "active"}`,
-        items: tools,
-        summary: summarizeToolActions(calls),
-        replies: 0,
-        running: true,
-        phase: live.phase,
-        ...(live.startedAt === undefined ? {} : { startedAt: live.startedAt }),
-      },
-      ...turn.items.flatMap((item) =>
-        item.kind === "assistant" ? [{ ...item, turnEnd: false }] : [],
-      ),
-    ];
+  const prompt = turn.prompt ? [turn.prompt] : [];
+  const replies = turn.items.flatMap((item) =>
+    item.kind === "assistant" ? [{ ...item, turnEnd: false }] : [],
+  );
+  if (mode === "expanded") {
+    const steps = turn.items.map((item) =>
+      item.kind === "assistant" ? { ...item, turnEnd: false } : item,
+    );
+    return [...prompt, ...steps, liveActivity(turn, live, [], records)];
   }
+  const tools =
+    mode === "hidden"
+      ? []
+      : turn.items.filter((item): item is ToolItem => item.kind === "tool");
+  return [...prompt, liveActivity(turn, live, tools, records), ...replies];
+}
+
+function settledTurn(
+  turn: Turn,
+  mode: ActivityDisplayMode,
+  records: ReadonlyMap<string, AgentToolCallRecord>,
+): CondensedItem[] {
   const answerId =
     turn.items.findLast((item) => item.kind === "assistant")?.id ?? null;
   const ordered = moveTrailingWorkBeforeAnswer(turn.items, answerId);
+  const result: CondensedItem[] = turn.prompt ? [turn.prompt] : [];
+  const withTurnEnd = (item: ActivityChild): CondensedItem =>
+    item.kind === "assistant"
+      ? { ...item, turnEnd: item.id === answerId }
+      : item;
+  if (mode === "hidden") {
+    const answer = ordered.find((item) => item.id === answerId);
+    return answer ? [...result, withTurnEnd(answer)] : result;
+  }
+  if (mode === "expanded") {
+    return [...result, ...ordered.map(withTurnEnd)];
+  }
   const isProcess = (item: ActivityChild) =>
     item.kind === "tool" || item.id !== answerId;
-  const result: CondensedItem[] = turn.prompt ? [turn.prompt] : [];
   let run: ActivityChild[] = [];
   for (const item of ordered) {
     if (isProcess(item)) {
@@ -146,11 +181,7 @@ function condenseTurn(
     }
     result.push(...activity(run, records));
     run = [];
-    result.push(
-      item.kind === "assistant"
-        ? { ...item, turnEnd: item.id === answerId }
-        : item,
-    );
+    result.push(withTurnEnd(item));
   }
   result.push(...activity(run, records));
   return result;
@@ -160,14 +191,13 @@ export function condenseTranscript(
   items: readonly TranscriptItem[],
   toolCalls: readonly AgentToolCallRecord[],
   live?: LiveRun,
+  mode: ActivityDisplayMode = DEFAULT_ACTIVITY_DISPLAY,
 ): CondensedItem[] {
   const records = new Map(toolCalls.map((call) => [call.id, call]));
   const turns = splitTurns(items);
   return turns.flatMap((turn, index) =>
-    condenseTurn(
-      turn,
-      live?.running && index === turns.length - 1 ? live : null,
-      records,
-    ),
+    live?.running && index === turns.length - 1
+      ? liveTurn(turn, live, mode, records)
+      : settledTurn(turn, mode, records),
   );
 }

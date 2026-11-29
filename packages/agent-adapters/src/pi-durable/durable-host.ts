@@ -27,6 +27,7 @@ import {
   createAssistantExtension,
   RunPolicy,
 } from "./durable-extensions";
+import { HistoryTools } from "./durable-history-tools";
 import { DurableMcpServers } from "./durable-mcp";
 import { WorkspaceResourceCache } from "./durable-resources";
 import { SearchTools } from "./durable-search-tools";
@@ -76,6 +77,7 @@ export class DurableHost {
     for (const extension of [
       coding,
       SearchTools,
+      HistoryTools,
       codemode,
       toolSearch,
       RunPolicy,
@@ -89,6 +91,7 @@ export class DurableHost {
       assistant: [
         coding,
         SearchTools,
+        HistoryTools,
         codemode,
         toolSearch,
         assistant,
@@ -145,6 +148,11 @@ export class DurableHost {
     }
     this.resolvedModels.set(modelKey(model.provider, model.id), model);
     return { provider: model.provider, modelId: model.id };
+  }
+
+  /** The model generation resolves for a conversation's model reference. */
+  resolvedModel(provider: string, modelId: string) {
+    return this.models().getModel(provider, modelId);
   }
 
   async close() {

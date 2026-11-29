@@ -12,6 +12,7 @@ export {
 } from "./preferences";
 export {
   currentPreferences,
+  setActivityDisplay,
   setAppearance,
   setCodeSize,
   setLanguage,

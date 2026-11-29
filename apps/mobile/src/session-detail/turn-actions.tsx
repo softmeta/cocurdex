@@ -57,10 +57,12 @@ export function TurnActions({
   text,
   turn,
   onFork,
+  onAsk,
 }: {
   text: string;
   turn?: TurnEnd;
   onFork: (() => void) | null;
+  onAsk: (() => void) | null;
 }) {
   const { t } = useTranslation("sessions");
   const [copied, setCopied] = useState(false);
@@ -88,6 +90,14 @@ export function TurnActions({
           label={t("message.fork")}
           onPress={onFork}
           testID="turn-fork"
+        />
+      ) : null}
+      {onAsk ? (
+        <ActionButton
+          icon={{ ios: "quote.bubble", android: "format_quote" }}
+          label={t("message.askAbout")}
+          onPress={onAsk}
+          testID="turn-ask"
         />
       ) : null}
       {turn ? <TurnMeta turn={turn} /> : null}

@@ -15,6 +15,28 @@ export const bootstrapSessionUsageAtom = atom(
   },
 );
 
+export const mergeSessionUsageAtom = atom(
+  null,
+  (
+    get,
+    set,
+    {
+      changed,
+      removedSessionIds,
+    }: {
+      changed: Record<string, AgentUsageRecord>;
+      removedSessionIds: string[];
+    },
+  ) => {
+    if (Object.keys(changed).length === 0 && removedSessionIds.length === 0) {
+      return;
+    }
+    const next = { ...get(sessionUsageAtom), ...changed };
+    for (const sessionId of removedSessionIds) delete next[sessionId];
+    set(sessionUsageAtom, next);
+  },
+);
+
 export const applyUsageEventAtom = atom(null, (get, set, event: AgentEvent) => {
   if (event.type !== "usage.updated") {
     return;

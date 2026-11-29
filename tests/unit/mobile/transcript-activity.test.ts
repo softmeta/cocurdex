@@ -72,6 +72,39 @@ function shape(items: ReturnType<typeof condenseTranscript>) {
 }
 
 describe("condenseTranscript", () => {
+  const turn = [user("u1"), tool("t1"), reply("a1"), tool("t2"), reply("a2")];
+
+  it("shows only each turn's answer when work is hidden, and no tool rows while live", () => {
+    expect(
+      shape(condenseTranscript(turn, records, undefined, "hidden")),
+    ).toEqual(["u1", "a2!"]);
+    const [, running] = condenseTranscript(turn, records, LIVE, "hidden");
+    expect(running).toMatchObject({
+      kind: "activity",
+      running: true,
+      items: [],
+    });
+  });
+
+  it("shows every step in order when expanded, with the status line last while live", () => {
+    expect(
+      shape(condenseTranscript(turn, records, undefined, "expanded")),
+    ).toEqual(["u1", "t1", "a1", "t2", "a2!"]);
+    const live = condenseTranscript(turn, records, LIVE, "expanded");
+    expect(live.slice(0, -1).map((item) => item.id)).toEqual([
+      "u1",
+      "t1",
+      "a1",
+      "t2",
+      "a2",
+    ]);
+    expect(live.at(-1)).toMatchObject({
+      kind: "activity",
+      running: true,
+      items: [],
+    });
+  });
+
   it("folds a finished turn's work and interim replies above its answer", () => {
     const items = [
       user("u1"),

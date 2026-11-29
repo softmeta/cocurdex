@@ -8,6 +8,7 @@ import {
   type DelegationSource,
   foldDelegationReports,
   type ImageAttachment,
+  isContextItemAttachment,
   isImageAttachment,
   type MessageRecord,
   type SessionInteractionSnapshot,
@@ -17,6 +18,7 @@ import {
 export type PostedSource =
   | { kind: "brief" }
   | { kind: "followUp" }
+  | { kind: "agentRequest"; title: string; outcome: "done" | "declined" }
   | { kind: "routine"; name: string }
   | { kind: "delegation"; sources: readonly DelegationSource[] };
 
@@ -26,6 +28,8 @@ export type TranscriptItem =
       id: string;
       text: string;
       images: ImageAttachment[];
+      /** Titles of the notes, issues, and messages the user attached as context. */
+      quotes?: readonly string[];
       report: DelegationSource | null;
       source?: PostedSource;
     }
@@ -83,9 +87,17 @@ function messageItem(
   }
   const images = message.attachments.filter(isImageAttachment);
   const text = message.content.trim() === "" ? "" : message.content;
-  if (message.role === "user" && message.origin?.kind === "followUp") {
+  const origin = message.role === "user" ? message.origin : undefined;
+  if (origin?.kind === "followUp" || origin?.kind === "agentRequest") {
     const note = stripPeerEnvelope(message.content);
-    const source: PostedSource = { kind: "followUp" };
+    const source: PostedSource =
+      origin.kind === "followUp"
+        ? { kind: "followUp" }
+        : {
+            kind: "agentRequest",
+            title: origin.title,
+            outcome: origin.outcome,
+          };
     return {
       kind: "user",
       id: message.id,
@@ -95,8 +107,21 @@ function messageItem(
       source,
     };
   }
-  if (message.role === "user" && (text !== "" || images.length > 0)) {
-    return { kind: "user", id: message.id, text, images, report: null };
+  const quotes = message.attachments
+    .filter(isContextItemAttachment)
+    .map((attachment) => attachment.title);
+  if (
+    message.role === "user" &&
+    (text !== "" || images.length > 0 || quotes.length > 0)
+  ) {
+    return {
+      kind: "user",
+      id: message.id,
+      text,
+      images,
+      ...(quotes.length > 0 ? { quotes } : {}),
+      report: null,
+    };
   }
   if (text === "") return null;
   if (message.role === "assistant") {

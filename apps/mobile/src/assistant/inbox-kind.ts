@@ -9,6 +9,8 @@ export function inboxKindLabel(t: TFunction<"assistant">, kind: InboxItemKind) {
       return t("inbox.kind.question");
     case "plan":
       return t("inbox.kind.plan");
+    case "request":
+      return t("inbox.kind.request");
     case "failed":
       return t("inbox.kind.failed");
     case "completed":

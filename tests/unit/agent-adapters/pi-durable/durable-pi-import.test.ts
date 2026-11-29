@@ -1,13 +1,10 @@
-import { existsSync, readdirSync } from "node:fs";
+import { copyFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import {
-  closeDurableHosts,
-  DURABLE_TABLE_PREFIX,
-  LEGACY_DURABLE_DATABASE_FILENAME,
-} from "@cocurdex/agent-adapters";
+import { closeDurableHosts } from "@cocurdex/agent-adapters";
 import { readDurableConversation } from "@cocurdex/agent-adapters/internal/pi-durable/durable-conversations";
 import { createDurablePiSession } from "@cocurdex/agent-adapters/internal/pi-durable/durable-session";
+import { DURABLE_DATABASE_FILENAME } from "@cocurdex/db";
 import type { AgentProviderSessionRecord } from "@cocurdex/shared";
 import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
@@ -26,6 +23,51 @@ afterAll(async () => {
   closeDatabases();
   await tempDirs.cleanup();
 });
+
+const DURABLE_TABLES = [
+  "document_revisions",
+  "durable_metadata",
+  "durable_schema",
+  "record_ids",
+  "conversations",
+  "submissions",
+  "documents",
+  "entries",
+  "tasks",
+];
+
+/**
+ * Turns the cocurdex.sqlite in `after` into a schema 54 one: pi-durable's tables from `before`,
+ * copied in under the pi_durable_ prefix they carried then.
+ */
+function seedSharedDurableTables(before: string, after: string) {
+  const target = path.join(after, "cocurdex.sqlite");
+  copyFileSync(path.join(before, "cocurdex.sqlite"), target);
+  const database = new DatabaseSync(target);
+  database
+    .prepare("ATTACH DATABASE ? AS source")
+    .run(path.join(before, DURABLE_DATABASE_FILENAME));
+  const objects = database
+    .prepare(
+      "SELECT type, name, sql FROM source.sqlite_master WHERE sql IS NOT NULL ORDER BY type = 'index', rowid",
+    )
+    .all();
+  const names = new RegExp(`\\b(${DURABLE_TABLES.join("|")})\\b`, "g");
+  for (const object of objects) {
+    const sql = String(object.sql).replace(names, "pi_durable_$1");
+    database.exec(
+      sql.replace(/^(CREATE (?:UNIQUE )?INDEX )(\w+)/, "$1pi_durable_$2"),
+    );
+    if (object.type === "table") {
+      database.exec(
+        `INSERT INTO pi_durable_${object.name} SELECT * FROM source.${object.name}`,
+      );
+    }
+  }
+  database.exec("DETACH DATABASE source");
+  database.exec("PRAGMA user_version = 54");
+  database.close();
+}
 
 function assistant(text: string) {
   return {
@@ -110,8 +152,8 @@ describe("chat sessions that ran on the pi coding agent", () => {
   });
 });
 
-describe("durable conversations kept in pi-durable.sqlite", () => {
-  it("move into cocurdex.sqlite and keep their context", async () => {
+describe("durable conversations kept in cocurdex.sqlite", () => {
+  it("move into their own file and keep their context", async () => {
     const stub = await startStubLlmServer();
     try {
       const before = await tempDirs.create("cocurdex-durable-legacy-a-");
@@ -151,44 +193,31 @@ describe("durable conversations kept in pi-durable.sqlite", () => {
       stub.plan = { kind: "stream", chunks: ["Noted"] };
       const providerSession = await turn(before, "My cat is called Miso", null);
       first.database.close();
-      const legacy = new DatabaseSync(
-        path.join(after, LEGACY_DURABLE_DATABASE_FILENAME),
-      );
-      legacy.prepare("ATTACH DATABASE ? AS source").run(first.databasePath);
-      const objects = legacy
-        .prepare(
-          "SELECT type, name, sql FROM source.sqlite_master WHERE name LIKE ? AND sql IS NOT NULL",
-        )
-        .all(`${DURABLE_TABLE_PREFIX}%`)
-        .map((row) => ({
-          type: String(row.type),
-          name: String(row.name),
-          sql: String(row.sql),
-        }));
-      for (const object of objects) {
-        legacy.exec(object.sql.replaceAll(DURABLE_TABLE_PREFIX, ""));
-      }
-      for (const { name } of objects.filter((o) => o.type === "table")) {
-        legacy.exec(
-          `INSERT INTO ${name.slice(DURABLE_TABLE_PREFIX.length)} SELECT * FROM source.${name}`,
-        );
-      }
-      legacy.close();
+      seedSharedDurableTables(before, after);
+      const stale = path.join(after, DURABLE_DATABASE_FILENAME);
+      writeFileSync(stale, "left by an earlier build");
 
-      useCocurdexDatabase(after);
+      const second = useCocurdexDatabase(after);
       stub.plan = { kind: "stream", chunks: ["Miso"] };
       await turn(after, "What is my cat called?", providerSession);
 
       const sent = JSON.stringify(stub.requests.at(-1)?.body.messages);
       expect(sent).toContain("My cat is called Miso");
+      second.database.close();
+      const migrated = new DatabaseSync(second.databasePath);
       expect(
-        existsSync(path.join(after, LEGACY_DURABLE_DATABASE_FILENAME)),
-      ).toBe(false);
+        migrated
+          .prepare(
+            "SELECT name FROM sqlite_master WHERE name LIKE 'pi\\_durable\\_%' ESCAPE '\\'",
+          )
+          .all(),
+      ).toEqual([]);
+      migrated.close();
       expect(
-        readdirSync(after).some((name) =>
-          name.startsWith(`${LEGACY_DURABLE_DATABASE_FILENAME}.migrated-`),
+        readdirSync(after).filter((name) =>
+          name.startsWith(`${DURABLE_DATABASE_FILENAME}.replaced-`),
         ),
-      ).toBe(true);
+      ).toHaveLength(1);
     } finally {
       await stub.close();
     }

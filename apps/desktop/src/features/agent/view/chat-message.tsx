@@ -8,7 +8,14 @@ import {
   type MessageRecord,
   pathBaseName,
 } from "@cocurdex/shared";
-import { Brain, FileText, ListTodo, Loader2, Sparkles } from "lucide-react";
+import {
+  Brain,
+  FileText,
+  ListTodo,
+  Loader2,
+  MessageSquareQuote,
+  Sparkles,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FileTypeIcon, LinkifiedText, MarkdownRenderer } from "@/components";
 import {
@@ -33,13 +40,19 @@ function getContextAttachmentLabel(attachment: ContextAttachment) {
   return formatContextFileChipLabel(attachment);
 }
 
+const CONTEXT_ITEM_ICONS = {
+  issue: ListTodo,
+  note: FileText,
+  message: MessageSquareQuote,
+} as const;
+
 function ContextAttachmentIcon({
   attachment,
 }: {
   attachment: ContextAttachment;
 }) {
   if (isContextItemAttachment(attachment)) {
-    const Icon = attachment.itemKind === "issue" ? ListTodo : FileText;
+    const Icon = CONTEXT_ITEM_ICONS[attachment.itemKind];
     return <Icon className="block size-full" />;
   }
   const isFolder = isContextFolderAttachment(attachment);
@@ -71,14 +84,16 @@ function ContextAttachmentChipContent({
 
 function renderAttachmentChip(attachment: ContextAttachment) {
   const key = getContextAttachmentKey(attachment);
-  if (isContextItemAttachment(attachment)) {
+  if (
+    isContextItemAttachment(attachment) &&
+    attachment.itemKind !== "message"
+  ) {
+    const entity = { kind: attachment.itemKind, id: attachment.id };
     return (
       <button
         className="mention-pill inline-flex min-h-[1lh] max-w-full cursor-pointer items-center gap-1 text-chat-link hover:text-chat-link-hover hover:underline"
         key={key}
-        onClick={() =>
-          openEntity({ kind: attachment.itemKind, id: attachment.id })
-        }
+        onClick={() => openEntity(entity)}
         type="button"
       >
         <ContextAttachmentChipContent attachment={attachment} />
