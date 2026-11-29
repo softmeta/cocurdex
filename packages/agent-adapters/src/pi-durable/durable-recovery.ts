@@ -40,6 +40,7 @@ export async function abortDurableConversations(
   userDataPath: string,
   conversationIds: readonly ConversationId[],
 ) {
+  if (conversationIds.length === 0) return;
   const harness = await getDurableHost(userDataPath).harness();
   for (const id of new Set(conversationIds)) {
     const conversation = await harness.conversation(id, BACKGROUND_CONTEXT);

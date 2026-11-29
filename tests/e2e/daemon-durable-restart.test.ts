@@ -311,6 +311,7 @@ describe("durable work runs across daemon restarts", () => {
       expect(await waitForScriptRun(daemon, draft.id)).toMatchObject({
         status: "completed",
       });
+      await waitForAnswer(daemon, requester.id);
       await daemon.stop();
       const database = createCocurdexDatabase(getDatabasePath(userDataPath));
       try {
