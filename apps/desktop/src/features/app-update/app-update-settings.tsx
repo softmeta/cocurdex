@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AppSelect } from "@/components";
+import { AppSelect, settingsSearchAnchor } from "@/components";
 import { Button, Progress, Spinner, Text } from "@/components/ui";
 import type { AppUpdateChannel, AppUpdateState } from "@/lib/types";
 import {
@@ -78,7 +78,7 @@ export function AppUpdateSettingsPanel() {
     <>
       <div
         className="flex items-start justify-between gap-6 py-3.5"
-        data-settings-search-id="about.updates"
+        {...settingsSearchAnchor("about.updates")}
       >
         <div className="min-w-0 flex-1">
           <div className="text-body font-medium text-foreground">
@@ -120,7 +120,7 @@ export function AppUpdateSettingsPanel() {
       </div>
       <div
         className="flex items-center justify-between gap-6 py-3.5"
-        data-settings-search-id="about.updateChannel"
+        {...settingsSearchAnchor("about.updateChannel")}
       >
         <div className="min-w-0 flex-1">
           <div className="text-body font-medium text-foreground">

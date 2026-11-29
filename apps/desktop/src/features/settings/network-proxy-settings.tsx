@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { type SettingsSearchId, settingsSearchAnchor } from "@/components";
 import { SettingsGroup } from "@/components/app";
 import { Button, Input, Spinner, Text } from "@/components/ui";
 import { desktopApi, useMountEffect } from "@/lib";
@@ -32,7 +33,7 @@ function SettingRow({
   children?: ReactNode;
   description?: string;
   footer?: ReactNode;
-  searchId?: string;
+  searchId?: SettingsSearchId;
   title: string;
   vertical?: boolean;
 }) {
@@ -40,7 +41,7 @@ function SettingRow({
     return (
       <div
         className="flex flex-col gap-2 py-3.5"
-        data-settings-search-id={searchId}
+        {...settingsSearchAnchor(searchId)}
       >
         <div className="min-w-0">
           <div className="text-body font-medium text-foreground">{title}</div>
@@ -58,7 +59,7 @@ function SettingRow({
   return (
     <div
       className="flex flex-col gap-2 py-3.5"
-      data-settings-search-id={searchId}
+      {...settingsSearchAnchor(searchId)}
     >
       <div className="flex items-center justify-between gap-6">
         <div className="min-w-0 flex-1">

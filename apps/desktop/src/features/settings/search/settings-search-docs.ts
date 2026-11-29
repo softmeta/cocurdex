@@ -59,6 +59,14 @@ export function buildSettingsSearchCorpus(
     const section = sectionById.get(entry.section);
     if (!section) continue;
     if (entry.requires && !desktopApi.capabilities[entry.requires]) continue;
+    const { scopes } = desktopApi.capabilities;
+    if (
+      entry.requiresScope &&
+      scopes &&
+      !scopes.includes(entry.requiresScope)
+    ) {
+      continue;
+    }
     docs.push({
       id: entry.id,
       section: entry.section,

@@ -2,6 +2,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { settingsSearchAnchor } from "@/components";
 
 import { AppSearchInput, SettingsGroup } from "@/components/app";
 import { Button, EmptyState } from "@/components/ui";
@@ -180,7 +181,7 @@ export function ShortcutsSettingsPanel() {
                     <div
                       key={definition.id}
                       className="flex items-center gap-3 py-1.5"
-                      data-settings-search-id={`shortcuts.${definition.id}`}
+                      {...settingsSearchAnchor(`shortcuts.${definition.id}`)}
                       title={conflictLabel ?? item.description}
                     >
                       <div className="min-w-0 flex-1">

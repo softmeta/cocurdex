@@ -18,6 +18,7 @@ import { useAtomValue } from "jotai";
 import { useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { settingsSearchAnchor } from "@/components";
 import { SettingsGroup } from "@/components/app";
 import { Spinner } from "@/components/ui";
 import {
@@ -254,7 +255,7 @@ export function GitSettingsPanel() {
       <SettingsGroup title={t("git.commitMessageModel.group")}>
         <div
           className="flex items-center justify-between gap-4 py-3"
-          data-settings-search-id="git.commitAgent"
+          {...settingsSearchAnchor("git.commitAgent")}
         >
           <div className="min-w-0 flex-1">
             <div className="text-sm font-medium">
@@ -289,7 +290,7 @@ export function GitSettingsPanel() {
         </div>
         <div
           className="flex items-center justify-between gap-4 py-3"
-          data-settings-search-id="git.commitModel"
+          {...settingsSearchAnchor("git.commitModel")}
         >
           <div className="min-w-0 flex-1">
             <div className="text-sm font-medium">

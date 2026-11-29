@@ -1,0 +1,6 @@
+language js
+
+JsxAttribute(name=$name) as $attr where {
+  $name <: r"^data-settings-search-id$",
+  register_diagnostic(span=$attr, message="Mark a settings search target with SettingRow's searchId or settingsSearchAnchor(id), so the id is checked against the settings search index.")
+}

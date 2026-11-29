@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { settingsSearchAnchor } from "@/components";
 import { Button, Spinner, Text } from "@/components/ui";
 import { desktopApi, useMountEffect } from "@/lib";
 import type { CliPathStatus } from "@/lib/types";
@@ -80,7 +81,7 @@ export function CliPathSettingsPanel() {
   return (
     <div
       className="flex flex-col gap-3 py-3.5"
-      data-settings-search-id="general.cli"
+      {...settingsSearchAnchor("general.cli")}
     >
       <div className="flex items-start justify-between gap-6">
         <div className="min-w-0 flex-1">

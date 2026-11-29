@@ -32,6 +32,9 @@ export {
   SettingNumberInput,
   SettingRow,
   SettingsGroup,
+  type SettingsSearchId,
+  type SettingsSearchIdRegistry,
+  settingsSearchAnchor,
 } from "./settings-fields";
 export {
   AppSidebarIconButton,

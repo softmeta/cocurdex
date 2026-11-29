@@ -2,6 +2,7 @@ import type { DaemonBackgroundStatus } from "@cocurdex/rpc";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { settingsSearchAnchor } from "@/components";
 import { Button, Spinner, Text } from "@/components/ui";
 import { cn, desktopApi, useMountEffect } from "@/lib";
 import type { DaemonRuntimeStatus } from "@/lib/types";
@@ -147,7 +148,7 @@ export function DaemonSettingsPanel() {
     <>
       <div
         className="flex flex-col gap-3 py-3.5"
-        data-settings-search-id="general.daemon"
+        {...settingsSearchAnchor("general.daemon")}
       >
         <div className="flex items-start justify-between gap-6">
           <div className="min-w-0 flex-1">

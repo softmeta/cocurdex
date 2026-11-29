@@ -137,6 +137,7 @@ export function AppSelect({
   }, [options, sections]);
 
   const hasChoices = flatOptions.length > 0;
+  const hasDescriptions = flatOptions.some((option) => option.description);
 
   const items = useMemo(
     () =>
@@ -190,7 +191,10 @@ export function AppSelect({
       </SelectTrigger>
       <SelectContent
         align={align}
-        className={contentClassName}
+        className={cn(
+          hasDescriptions && "[--popup-max-width:20rem]",
+          contentClassName,
+        )}
         position={position}
         side={side}
       >

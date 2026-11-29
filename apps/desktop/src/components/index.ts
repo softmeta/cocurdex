@@ -23,6 +23,8 @@ export {
   type AppStatusTone,
   SettingRow,
   SettingsGroup,
+  type SettingsSearchId,
+  settingsSearchAnchor,
 } from "./app";
 export { CollapsibleUserMessageBody, LinkifiedText } from "./chat";
 export {
