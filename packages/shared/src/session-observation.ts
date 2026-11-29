@@ -73,6 +73,7 @@ export interface SyncPullResult {
   queuedAgentInputs: QueuedAgentInputRecord[];
   queuedMessages: MessageRecord[];
   activeRuns: RunRecord[];
+  /** Every session's usage in a full pull; only the usage that changed in a delta. */
   sessionUsage: Record<string, AgentUsageRecord>;
   interactions: SessionInteractionSnapshot;
   transcripts: Record<string, SessionTranscriptSync | null>;

@@ -13,7 +13,10 @@ import {
   loadTurnStatsAtom,
   recordOlderBoundaryAtom,
 } from "@/features/agent";
-import { bootstrapSessionUsageAtom } from "@/features/composer";
+import {
+  bootstrapSessionUsageAtom,
+  mergeSessionUsageAtom,
+} from "@/features/composer";
 import {
   mergeSessionChangesAtom,
   reconcileSessionsAtom,
@@ -66,9 +69,14 @@ function applyTranscript(
 export function applySyncResult(store: Store, result: SyncPullResult) {
   if (result.mode === "full") {
     store.set(reconcileSessionsAtom, result.sessions);
+    store.set(bootstrapSessionUsageAtom, result.sessionUsage);
   } else {
     store.set(mergeSessionChangesAtom, {
       sessions: result.sessions,
+      removedSessionIds: result.removedSessionIds,
+    });
+    store.set(mergeSessionUsageAtom, {
+      changed: result.sessionUsage,
       removedSessionIds: result.removedSessionIds,
     });
   }
@@ -77,7 +85,6 @@ export function applySyncResult(store: Store, result: SyncPullResult) {
     messages: result.queuedMessages,
     pausedSessionIds: result.pausedQueueSessionIds,
   });
-  store.set(bootstrapSessionUsageAtom, result.sessionUsage);
   store.set(hydratePendingPermissionsAtom, result.interactions.permissions);
   store.set(hydratePendingQuestionsAtom, result.interactions.questions);
   store.set(hydratePendingPlanApprovalsAtom, result.interactions.planApprovals);

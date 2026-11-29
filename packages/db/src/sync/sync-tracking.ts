@@ -6,6 +6,7 @@ export const SYNC_TRACKED_TABLES = [
   "tool_calls",
   "turn_change_sets",
   "message_turn_stats",
+  "session_usage",
 ] as const;
 
 export type SyncTrackedTable = (typeof SYNC_TRACKED_TABLES)[number];
