@@ -147,6 +147,11 @@ export class DurableHost {
     return { provider: model.provider, modelId: model.id };
   }
 
+  /** The model generation resolves for a conversation's model reference. */
+  resolvedModel(provider: string, modelId: string) {
+    return this.models().getModel(provider, modelId);
+  }
+
   async close() {
     const opening = this.harnessPromise;
     this.harnessPromise = null;
