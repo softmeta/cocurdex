@@ -17,7 +17,7 @@ export function OnboardingStepFrame({
   return (
     <section aria-label={title} className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-8 pt-4 pb-10">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-8 pt-4 pb-10">
           <div className="flex flex-col gap-2">
             <Text as="h1" size="title" weight="medium">
               {title}
@@ -30,7 +30,7 @@ export function OnboardingStepFrame({
         </div>
       </div>
       <div className="shrink-0">
-        <div className="mx-auto w-full max-w-3xl px-8 pt-3 pb-8">{footer}</div>
+        <div className="mx-auto w-full max-w-4xl px-8 pt-3 pb-8">{footer}</div>
       </div>
     </section>
   );

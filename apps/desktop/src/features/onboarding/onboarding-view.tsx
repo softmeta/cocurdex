@@ -21,30 +21,45 @@ export interface OnboardingViewProps {
   onFinish(destination: OnboardingDestination): void;
 }
 
-function OnboardingProgress({ step }: { step: OnboardingStep }) {
+function OnboardingProgress({
+  step,
+  onSelect,
+}: {
+  step: OnboardingStep;
+  onSelect(step: OnboardingStep): void;
+}) {
   const { t } = useTranslation("onboarding");
   const current = ONBOARDING_STEPS.indexOf(step);
   return (
-    <ol aria-label={t("progress.label")} className="flex items-center gap-4">
+    <ol aria-label={t("progress.label")} className="flex items-center gap-1">
       {ONBOARDING_STEPS.map((item, index) => (
-        <li
-          aria-current={index === current ? "step" : undefined}
-          className="flex items-center gap-1.5"
-          key={item}
-        >
-          <span
-            className={cn(
-              "size-1.5 rounded-full bg-foreground/20",
-              index <= current && "bg-primary",
-            )}
-          />
-          <Text
-            size="meta"
-            tone={index === current ? "default" : "muted"}
-            weight={index === current ? "medium" : "normal"}
+        <li key={item}>
+          <button
+            aria-current={index === current ? "step" : undefined}
+            className="group flex items-center gap-1.5 rounded-control px-1.5 py-1 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring dark:hover:bg-muted/50"
+            onClick={() => {
+              if (index !== current) onSelect(item);
+            }}
+            type="button"
           >
-            {t(`progress.steps.${item}`)}
-          </Text>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex size-4 items-center justify-center rounded-full bg-foreground/10 text-2xs leading-none font-medium text-muted-foreground tabular-nums",
+                index <= current && "bg-primary text-primary-foreground",
+              )}
+            >
+              {index + 1}
+            </span>
+            <Text
+              className={cn(index !== current && "group-hover:text-foreground")}
+              size="meta"
+              tone={index === current ? "default" : "muted"}
+              weight={index === current ? "medium" : "normal"}
+            >
+              {t(`progress.steps.${item}`)}
+            </Text>
+          </button>
         </li>
       ))}
     </ol>
@@ -93,10 +108,10 @@ export function OnboardingView({
     <div className="flex h-screen flex-col overflow-hidden bg-app text-app-foreground">
       <div className="app-drag shrink-0" style={{ height: titlebarHeight }} />
       <header className="shrink-0">
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-8 pb-6">
+        <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-8 pb-6">
           <div className="flex items-center gap-4">
             <CocurdexMark className="size-6" interactive />
-            <OnboardingProgress step={step} />
+            <OnboardingProgress onSelect={goTo} step={step} />
           </div>
           <Button
             onClick={() => finish("personal")}

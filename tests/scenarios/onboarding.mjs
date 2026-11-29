@@ -171,6 +171,39 @@ runScenario("onboarding", {
       },
     ],
     [
+      "the progress steps jump to any step and save it",
+      async ({ session }) => {
+        const progress = {
+          role: "list",
+          name: await translate(session, "onboarding:progress.label"),
+        };
+        const jump = async (step) => {
+          await clickByRole(
+            session,
+            {
+              role: "button",
+              name: await translate(
+                session,
+                `onboarding:progress.steps.${step}`,
+              ),
+              within: progress,
+            },
+            UI_TIMEOUT_MS,
+          );
+          await waitForStep(session, step);
+        };
+        await jump("providers");
+        const saved = await daemonRequest(session, "onboarding.get");
+        check(
+          saved.step === "providers",
+          "a jumped-to step is persisted",
+          saved,
+        );
+        await jump("workspace");
+        return {};
+      },
+    ],
+    [
       "the last step opens the chosen feature",
       async ({ session }) => {
         await clickNext(session, "workspace");
