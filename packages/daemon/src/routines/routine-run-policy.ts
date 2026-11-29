@@ -10,6 +10,7 @@ const READ_AND_DRAFT_TOOLS = [
   "find",
   "ls",
   "history_read",
+  "history_search",
   "applications_list",
   "applications_tools",
   "applications_read",

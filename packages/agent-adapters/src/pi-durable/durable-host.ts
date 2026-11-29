@@ -27,6 +27,7 @@ import {
   createAssistantExtension,
   RunPolicy,
 } from "./durable-extensions";
+import { HistoryTools } from "./durable-history-tools";
 import { DurableMcpServers } from "./durable-mcp";
 import { WorkspaceResourceCache } from "./durable-resources";
 import { SearchTools } from "./durable-search-tools";
@@ -76,6 +77,7 @@ export class DurableHost {
     for (const extension of [
       coding,
       SearchTools,
+      HistoryTools,
       codemode,
       toolSearch,
       RunPolicy,
@@ -89,6 +91,7 @@ export class DurableHost {
       assistant: [
         coding,
         SearchTools,
+        HistoryTools,
         codemode,
         toolSearch,
         assistant,
