@@ -39,6 +39,13 @@ interface TerminalSession {
   cwd: string;
   workspaceId: string;
   lastActivity: PtyActivity | null;
+  /**
+   * The size to apply once the shell first writes. Until then node-pty on Windows queues a resize
+   * and runs it from its socket's data handler, where a pty that exited meanwhile throws past every
+   * caller (microsoft/node-pty `windowsTerminal.ts` `_deferNoArgs`).
+   */
+  pendingSize: { cols: number; rows: number } | null;
+  started: boolean;
 }
 
 export interface TerminalServiceOptions {
@@ -201,6 +208,15 @@ export class TerminalService {
     });
 
     pty.onData((data) => {
+      const session = this.sessions.get(payload.terminalId);
+      if (session?.pty === pty && !session.started) {
+        session.started = true;
+        const size = session.pendingSize;
+        session.pendingSize = null;
+        if (size) {
+          this.resizeSession(payload.terminalId, session, size.cols, size.rows);
+        }
+      }
       this.dataBuffer.append(payload.terminalId, payload.workspaceId, data);
     });
 
@@ -232,6 +248,8 @@ export class TerminalService {
       cwd: payload.cwd,
       workspaceId: payload.workspaceId,
       lastActivity: null,
+      pendingSize: null,
+      started: false,
     });
     this.ensureActivityPoller();
     if (this.clients === 0) this.scheduleDetachedCleanup();
@@ -269,6 +287,10 @@ export class TerminalService {
     cols: number,
     rows: number,
   ) {
+    if (!session.started) {
+      session.pendingSize = { cols, rows };
+      return;
+    }
     try {
       session.pty.resize(cols, rows);
     } catch (error) {
