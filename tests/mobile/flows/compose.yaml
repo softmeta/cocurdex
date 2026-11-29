@@ -409,6 +409,10 @@ appId: dev.cocurdex.mobile
     timeout: 10000
 - tapOn: ${TAB_SETTINGS}
 - waitForAnimationToEnd
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+- waitForAnimationToEnd
 - tapOn:
     id: settings-archived
 - extendedWaitUntil:
