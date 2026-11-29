@@ -1,8 +1,11 @@
 import { responseStreamKey, type SavedHost } from "@cocurdex/client-runtime";
 import {
   type AgentPlanApprovalOutcome,
+  buildMessageContextAttachment,
+  type ContextItemAttachment,
   type ImageAttachment,
   isChatSession,
+  type MessageAttachment,
   type SessionObservationSnapshot,
   type WorkspaceRecord,
 } from "@cocurdex/shared";
@@ -42,6 +45,7 @@ import {
   type SessionPresentation,
   withTurnEnds,
 } from "./live-run";
+import type { PointedMessage } from "./message-actions-menu";
 import {
   type PendingSend,
   pendingSendItem,
@@ -238,12 +242,29 @@ export function SessionDetailScreen({
     },
   };
 
-  const send = async (content: string, attachments: ImageAttachment[]) => {
+  const [pointed, setPointed] = useState<ContextItemAttachment | null>(null);
+  const ask = (message: PointedMessage) =>
+    setPointed(
+      buildMessageContextAttachment({
+        sessionId,
+        id: message.id,
+        role: "assistant",
+        text: message.text,
+      }),
+    );
+
+  const send = async (content: string, images: ImageAttachment[]) => {
     const messageId = randomUUID();
+    const quoted = pointed;
+    const attachments: MessageAttachment[] = quoted
+      ? [quoted, ...images]
+      : images;
+    setPointed(null);
     const pending: PendingSend = {
       id: messageId,
       text: content,
-      images: attachments,
+      images,
+      quotes: quoted ? [quoted.title] : undefined,
     };
     setSends((current) => [...current, pending]);
     const sent = await attempt(() =>
@@ -262,6 +283,7 @@ export function SessionDetailScreen({
     );
     if (!sent) {
       setSends((current) => current.filter((entry) => entry.id !== messageId));
+      setPointed((current) => current ?? quoted);
     }
     return sent;
   };
@@ -386,6 +408,7 @@ export function SessionDetailScreen({
               },
             }),
           onFork: canFork ? fork : null,
+          onAsk: canInteract ? ask : null,
           assistantRole: persona?.role ?? null,
           onOpenTool: (toolCallId) =>
             router.push({
@@ -476,6 +499,11 @@ export function SessionDetailScreen({
                   onPickImages={pickImages}
                   onUploadImage={(image) => uploadImage(host.hostId, image)}
                   accessory={composerAccessory}
+                  quote={
+                    pointed
+                      ? { text: pointed.title, onClear: () => setPointed(null) }
+                      : null
+                  }
                 />
               )}
             </View>

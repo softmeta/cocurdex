@@ -29,6 +29,7 @@
     "workedFor": "工作了 {{duration}}"
   },
   "assistantMessage": {
+    "askAbout": "就这条提问",
     "copy": "复制回复",
     "copyRichText": "复制富文本",
     "turnUsage": {

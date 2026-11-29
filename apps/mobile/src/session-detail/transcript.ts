@@ -8,6 +8,7 @@ import {
   type DelegationSource,
   foldDelegationReports,
   type ImageAttachment,
+  isContextItemAttachment,
   isImageAttachment,
   type MessageRecord,
   type SessionInteractionSnapshot,
@@ -26,6 +27,8 @@ export type TranscriptItem =
       id: string;
       text: string;
       images: ImageAttachment[];
+      /** Titles of the notes, issues, and messages the user attached as context. */
+      quotes?: readonly string[];
       report: DelegationSource | null;
       source?: PostedSource;
     }
@@ -95,8 +98,21 @@ function messageItem(
       source,
     };
   }
-  if (message.role === "user" && (text !== "" || images.length > 0)) {
-    return { kind: "user", id: message.id, text, images, report: null };
+  const quotes = message.attachments
+    .filter(isContextItemAttachment)
+    .map((attachment) => attachment.title);
+  if (
+    message.role === "user" &&
+    (text !== "" || images.length > 0 || quotes.length > 0)
+  ) {
+    return {
+      kind: "user",
+      id: message.id,
+      text,
+      images,
+      ...(quotes.length > 0 ? { quotes } : {}),
+      report: null,
+    };
   }
   if (text === "") return null;
   if (message.role === "assistant") {

@@ -255,8 +255,18 @@ export function validateSendSessionCommand(
       if (attachment.kind === "context-folder")
         text(attachment.folderPath, "folder path");
       else if (attachment.kind === "context-item") {
-        if (attachment.itemKind !== "note" && attachment.itemKind !== "issue")
+        if (
+          !["note", "issue", "message"].includes(attachment.itemKind as string)
+        )
           throw new ReasonError("payload.invalid", "Invalid context item kind");
+        if (attachment.sessionId !== undefined)
+          validateSessionId(attachment.sessionId);
+        if (
+          attachment.role !== undefined &&
+          attachment.role !== "user" &&
+          attachment.role !== "assistant"
+        )
+          throw new ReasonError("payload.invalid", "Invalid context item role");
         text(attachment.id, "context item ID", 256);
         text(attachment.title, "context item title", 4096, true);
         text(attachment.body, "context item body", 200_000, true);

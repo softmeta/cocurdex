@@ -5,6 +5,7 @@ export interface PendingSend {
   id: string;
   text: string;
   images: ImageAttachment[];
+  quotes?: readonly string[];
 }
 
 export function unconfirmedSends(
@@ -23,6 +24,7 @@ export function pendingSendItem(send: PendingSend): TranscriptItem {
     id: send.id,
     text: send.text,
     images: send.images,
+    quotes: send.quotes,
     report: null,
   };
 }

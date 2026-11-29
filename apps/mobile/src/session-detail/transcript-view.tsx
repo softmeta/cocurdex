@@ -19,7 +19,7 @@ import { ConversationRow } from "./conversation-rows";
 import { DelegationReportLine } from "./delegation-line";
 import { imageAttachmentRequest } from "./image-attachments";
 import type { SessionPresentation } from "./live-run";
-import { useMessageActions } from "./message-actions-menu";
+import { type PointedMessage, useMessageActions } from "./message-actions-menu";
 import { PostedSourceLine } from "./posted-source-line";
 import { TimeSeparator } from "./time-separator";
 import { TurnActions } from "./turn-actions";
@@ -40,6 +40,7 @@ export interface TranscriptActions {
   onOpenImage(attachment: ImageAttachment): void;
   onOpenTool(toolCallId: string): void;
   onFork: ((messageId: string) => void) | null;
+  onAsk: ((message: PointedMessage) => void) | null;
   assistantRole?: RoleAvatarSource | null;
 }
 
@@ -349,6 +350,26 @@ const TranscriptRow = memo(function TranscriptRow({
             hostId={actions.hostId}
           />
         ) : null}
+        {item.quotes?.map((quote, index) => (
+          <View
+            // biome-ignore lint/suspicious/noArrayIndexKey: titles may repeat and never reorder
+            key={index}
+            style={styles.quote}
+            testID="transcript-user-quote"
+          >
+            <SymbolView
+              name={{ ios: "quote.bubble", android: "format_quote" }}
+              size={12}
+              tintColor={colors.mutedForeground}
+            />
+            <Text
+              numberOfLines={1}
+              style={[styles.quoteText, { color: colors.mutedForeground }]}
+            >
+              {quote}
+            </Text>
+          </View>
+        ))}
         <UserImages images={item.images} actions={actions} colors={colors} />
         {item.text ? (
           <View style={[styles.bubble, { backgroundColor: bubble.background }]}>
@@ -381,6 +402,11 @@ const TranscriptRow = memo(function TranscriptRow({
             text={item.text}
             turn={item.turn}
             onFork={actions.onFork ? () => actions.onFork?.(item.id) : null}
+            onAsk={
+              actions.onAsk
+                ? () => actions.onAsk?.({ id: item.id, text: item.text })
+                : null
+            }
           />
         ) : null}
       </View>
@@ -411,6 +437,7 @@ function useStableActions(actions: TranscriptActions): TranscriptActions {
   latest.current = actions;
   const { hostId, fileRoot, assistantRole } = actions;
   const canFork = actions.onFork !== null;
+  const canAsk = actions.onAsk !== null;
   return useMemo(
     () => ({
       hostId,
@@ -421,8 +448,11 @@ function useStableActions(actions: TranscriptActions): TranscriptActions {
       onFork: canFork
         ? (messageId) => latest.current.onFork?.(messageId)
         : null,
+      onAsk: canAsk
+        ? (message: PointedMessage) => latest.current.onAsk?.(message)
+        : null,
     }),
-    [hostId, fileRoot, assistantRole, canFork],
+    [hostId, fileRoot, assistantRole, canFork, canAsk],
   );
 }
 
@@ -451,7 +481,7 @@ export function TranscriptView({
 }) {
   const colors = useThemeColors();
   const rowActions = useStableActions(actions);
-  const messageActions = useMessageActions();
+  const messageActions = useMessageActions(rowActions.onAsk);
   const openMessageActions = messageActions.open;
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const toggle = useCallback((id: string) => {
@@ -514,6 +544,13 @@ export function TranscriptView({
 
 const styles = StyleSheet.create({
   userTurn: { alignItems: "flex-end", gap: space.xs },
+  quote: {
+    maxWidth: `${layout.bubbleMaxWidthRatio * 100}%`,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+  },
+  quoteText: { flexShrink: 1, fontSize: 13 },
   image: { width: "60%", borderRadius: 16, overflow: "hidden" },
   imageFill: { width: "100%", height: "100%" },
   bubble: {

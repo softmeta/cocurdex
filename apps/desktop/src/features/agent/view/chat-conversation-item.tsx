@@ -4,13 +4,14 @@ import {
   type AgentToolCallRecord,
   type AgentTurnCompletedEvent,
   type AgentUsageRecord,
+  buildMessageContextAttachment,
   isContextAttachment,
   isDocumentAttachment,
   isImageAttachment,
   type MessageRecord,
 } from "@cocurdex/shared";
 import { useAtomValue } from "jotai";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, MessageSquareQuote } from "lucide-react";
 import type { RefObject } from "react";
 import { Fragment, memo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,6 +45,7 @@ import { cn } from "@/lib";
 import {
   type ChatPresentation,
   useActivityDisplay,
+  useChatAskAbout,
   useChatPresentation,
 } from "../chat-display";
 import { PermissionCard } from "../permission";
@@ -419,6 +421,7 @@ const AssistantMessageActions = memo(function AssistantMessageActions({
 }) {
   const { t } = useTranslation("agent");
   const isAssistantPresentation = useChatPresentation() === "assistant";
+  const askAbout = useChatAskAbout();
   const turnStats = useAtomValue(turnStatsByMessageAtom)[message.id];
   const [hasCopied, setHasCopied] = useState(false);
   const [copyMenuOpen, setCopyMenuOpen] = useState(false);
@@ -499,6 +502,29 @@ const AssistantMessageActions = memo(function AssistantMessageActions({
             </DropdownMenuGroup>
           </AppDropdownContent>
         </DropdownMenu>
+        {askAbout ? (
+          <Button
+            aria-label={t("assistantMessage.askAbout")}
+            className="size-6 text-chat-fg-muted hover:bg-transparent hover:text-chat-fg"
+            disabled={!message.content.trim()}
+            onClick={() =>
+              askAbout(
+                buildMessageContextAttachment({
+                  sessionId: message.sessionId,
+                  id: message.id,
+                  role: "assistant",
+                  text: message.content,
+                }),
+              )
+            }
+            size="icon-xs"
+            title={t("assistantMessage.askAbout")}
+            type="button"
+            variant="ghost"
+          >
+            <MessageSquareQuote className="size-3.5" />
+          </Button>
+        ) : null}
         {isAssistantPresentation ? null : (
           <ForkFromMessageButton
             messageId={message.id}

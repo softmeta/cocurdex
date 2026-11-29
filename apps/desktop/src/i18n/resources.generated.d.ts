@@ -42,6 +42,7 @@ export default interface Resources {
       workedFor: "Worked for {{duration}}";
     };
     assistantMessage: {
+      askAbout: "Ask about this";
       copy: "Copy response";
       copyRichText: "Copy Rich Text";
       turnUsage: {

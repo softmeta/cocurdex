@@ -540,6 +540,7 @@ export default interface Resources {
       imageUnsupported: "Only PNG, JPEG, GIF, and WebP images can be attached.";
       placeholder: "Reply to the agent";
       removeImage: "Remove {{name}}";
+      removeQuote: "Remove quoted message";
       send: "Send";
       stop: "Stop";
     };
@@ -659,6 +660,7 @@ export default interface Resources {
       thinking: "Thinking";
     };
     message: {
+      askAbout: "Ask about this";
       copied: "Copied";
       copy: "Copy";
       fork: "Fork From Here";

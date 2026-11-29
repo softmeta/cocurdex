@@ -33,6 +33,8 @@ export interface ComposerProps {
   inputTestID?: string;
   autoFocus?: boolean;
   accessory?: ReactNode;
+  /** A message the user pointed at; sent with the next message. */
+  quote?: { text: string; onClear(): void } | null;
 }
 
 function uploadFailure(error: unknown): ImageUploadFailure {
@@ -60,6 +62,7 @@ export function Composer({
   inputTestID = "composer-input",
   autoFocus = false,
   accessory,
+  quote = null,
 }: ComposerProps) {
   const { t } = useTranslation("sessions");
   const colors = useThemeColors();
@@ -73,7 +76,7 @@ export function Composer({
     draft.attachment ? [draft.attachment] : [],
   );
   const uploading = drafts.some((draft) => draft.uploading);
-  const hasContent = text.trim() !== "" || ready.length > 0;
+  const hasContent = text.trim() !== "" || ready.length > 0 || quote !== null;
   const stopping = running && !hasContent && !uploading;
   const submitDisabled =
     !canSend || sending || uploading || (!stopping && !hasContent);
@@ -147,6 +150,9 @@ export function Composer({
         </Text>
       ) : null}
       <View style={[styles.bar, compact && styles.compactBar, floatingSurface]}>
+        {quote ? (
+          <QuoteStrip text={quote.text} onClear={quote.onClear} />
+        ) : null}
         <AttachmentStrip
           drafts={drafts}
           onRemove={(key) =>
@@ -225,6 +231,38 @@ export function Composer({
   );
 }
 
+function QuoteStrip({ text, onClear }: { text: string; onClear(): void }) {
+  const { t } = useTranslation("sessions");
+  const colors = useThemeColors();
+  return (
+    <View style={styles.quote} testID="composer-quote">
+      <SymbolView
+        name={{ ios: "quote.bubble", android: "format_quote" }}
+        size={14}
+        tintColor={colors.mutedForeground}
+      />
+      <Text
+        numberOfLines={1}
+        style={[styles.quoteText, { color: colors.mutedForeground }]}
+      >
+        {text}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t("composer.removeQuote")}
+        hitSlop={space.md}
+        onPress={onClear}
+      >
+        <SymbolView
+          name={{ ios: "xmark", android: "close" }}
+          size={12}
+          tintColor={colors.mutedForeground}
+        />
+      </Pressable>
+    </View>
+  );
+}
+
 const COMPOSER_RADIUS = 26;
 const ROUND_SIZE = 36;
 const COMPACT_INPUT_INSET = 7;
@@ -269,4 +307,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   dimmed: { opacity: 0.4 },
+  quote: { flexDirection: "row", alignItems: "center", gap: space.xs },
+  quoteText: { flex: 1, minWidth: 0, fontSize: 14 },
 });

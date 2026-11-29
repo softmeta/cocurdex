@@ -10,10 +10,12 @@ export {
   normalizeChatDisplaySettings,
 } from "./chat-display-types";
 export {
+  ChatAskAboutContext,
   ChatAssistantRoleContext,
   type ChatPresentation,
   ChatPresentationContext,
   useActivityDisplay,
+  useChatAskAbout,
   useChatAssistantRole,
   useChatPresentation,
 } from "./chat-presentation";
