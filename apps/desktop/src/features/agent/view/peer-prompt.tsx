@@ -150,11 +150,13 @@ export function PeerPrompt({
     >
       <div className="flex min-w-0 max-w-3xl flex-col items-end gap-1">
         <PeerOriginHeader fromLead={fromLead} origin={origin} />
-        <article className="me-9 min-w-0 max-w-[calc(100%-var(--spacing)*9)] rounded-panel rounded-se-md border border-chat-border-soft bg-chat-surface-subtle px-3.5 py-2.5 text-chat-fg">
-          <CollapsibleUserMessageBody key={message.id} text={body}>
-            <MarkdownRenderer className="space-y-1.5" content={body} />
-          </CollapsibleUserMessageBody>
-        </article>
+        {body.trim() ? (
+          <article className="me-9 min-w-0 max-w-[calc(100%-var(--spacing)*9)] rounded-panel rounded-se-md border border-chat-border-soft bg-chat-surface-subtle px-3.5 py-2.5 text-chat-fg">
+            <CollapsibleUserMessageBody key={message.id} text={body}>
+              <MarkdownRenderer className="space-y-1.5" content={body} />
+            </CollapsibleUserMessageBody>
+          </article>
+        ) : null}
       </div>
     </div>
   );

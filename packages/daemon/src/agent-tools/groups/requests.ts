@@ -32,7 +32,6 @@ export function registerRequestTools(
     descriptor: {
       group: "request",
       name: "file",
-      deferred: true,
       description:
         "Ask the user to do something you cannot do yourself, such as signing in to a service, adding a provider or model, or installing a tool, without waiting for it. The request goes to the user's inbox and this call returns at once: keep working on whatever does not depend on it. When the user completes or declines it, a message with the outcome arrives in this conversation. Filing again with the same key while the request is open returns the open one.",
       inputSchema: {
