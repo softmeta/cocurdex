@@ -112,16 +112,37 @@ export const rightPanelPersonalContextAtom = atom(
   (get) => get(rightPanelModeAtom) === "personal",
 );
 
+function dropRevealOnlyStoredView(key: string, mode: RightPanelMode) {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (raw === null) return;
+    const view: unknown = JSON.parse(raw);
+    if (rightPanelTabSet(mode).revealOnly.some((item) => item === view)) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    return;
+  }
+}
+
+const PERSONAL_ACTIVE_VIEW_KEY = "cocurdex.right-panel-personal-active-view";
+const CHAT_ACTIVE_VIEW_KEY = "cocurdex.right-panel-chat-active-view";
+
+dropRevealOnlyStoredView(PERSONAL_ACTIVE_VIEW_KEY, "personal");
+dropRevealOnlyStoredView(CHAT_ACTIVE_VIEW_KEY, "chat");
+dropRevealOnlyStoredView(RIGHT_PANEL_ACTIVE_VIEW_KEY, "work");
+
 const personalActiveViewAtom = atomWithStorage<RightPanelView>(
-  "cocurdex.right-panel-personal-active-view",
+  PERSONAL_ACTIVE_VIEW_KEY,
   "overview",
   undefined,
   { getOnInit: true },
 );
 
 const chatActiveViewAtom = atomWithStorage<RightPanelView>(
-  "cocurdex.right-panel-chat-active-view",
-  "notes",
+  CHAT_ACTIVE_VIEW_KEY,
+  "browser",
   undefined,
   { getOnInit: true },
 );
@@ -156,7 +177,7 @@ export const rightPanelActiveViewAtom = atom(
 
 const LAST_VIEW_ATOMS = {
   work: atom<RightPanelView>("editor"),
-  chat: atom<RightPanelView>("notes"),
+  chat: atom<RightPanelView>("browser"),
   personal: atom<RightPanelView>("overview"),
   app: atom<RightPanelView>("notes"),
 } satisfies Record<RightPanelMode, unknown>;
