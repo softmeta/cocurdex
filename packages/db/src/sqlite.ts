@@ -1,6 +1,10 @@
 import { existsSync, renameSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import {
+  type AgentRequestRepository,
+  createSqliteAgentRequestRepository,
+} from "./agent-requests";
+import {
   type AgentCapabilityCacheRepository,
   createSqliteAgentCapabilityCacheRepository,
 } from "./agents";
@@ -150,6 +154,7 @@ export interface CocurdexDatabase {
   personalAgents: PersonalAgentRepository;
   routines: RoutineRepository;
   followUps: FollowUpRepository;
+  agentRequests: AgentRequestRepository;
   memoryEntries: MemoryEntriesRepository;
   pushOutbox: PushOutboxRepository;
   delegations: DelegationRepository;
@@ -250,6 +255,7 @@ export function createCocurdexDatabase(databasePath: string): CocurdexDatabase {
     personalAgents: createSqlitePersonalAgentRepository(database),
     routines: createSqliteRoutineRepository(database),
     followUps: createSqliteFollowUpRepository(database),
+    agentRequests: createSqliteAgentRequestRepository(database),
     memoryEntries: createSqliteMemoryEntriesRepository(database),
     pushOutbox: createSqlitePushOutboxRepository(database),
     delegations: createSqliteDelegationRepository(database),

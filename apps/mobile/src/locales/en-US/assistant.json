@@ -76,6 +76,7 @@
       "failed": "Run failed",
       "plan": "Plan to review",
       "question": "Has a question",
+      "request": "Asks you for something",
       "routineFailed": "Routine failed",
       "routineNeedsYou": "Needs you",
       "routinePaused": "Routine paused",

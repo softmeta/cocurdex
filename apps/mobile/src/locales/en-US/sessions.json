@@ -94,6 +94,8 @@
     "postedRoutine": "From routine {{name}}",
     "promptNumber": "Prompt {{number}}",
     "prompts": "Prompts",
+    "requestDeclined": "You declined: {{title}}",
+    "requestDone": "You did: {{title}}",
     "sending": "Sending",
     "working": "Working…"
   },
@@ -279,6 +281,10 @@
     "placeholder": "Session title",
     "save": "Save",
     "saving": "Saving"
+  },
+  "request": {
+    "decline": "Decline",
+    "done": "Done"
   },
   "runtime": {
     "default": "Default",

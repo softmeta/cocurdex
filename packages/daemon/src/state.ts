@@ -288,6 +288,7 @@ export class DaemonState {
       personalAgents: this.database.personalAgents,
       routines: this.database.routines,
       followUps: this.database.followUps,
+      agentRequests: this.database.agentRequests,
       pushOutbox: this.database.pushOutbox,
       delegations: this.database.delegations,
       search: this.database.search,

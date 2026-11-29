@@ -27,6 +27,7 @@ import {
   queuedEditComposerDraftKey,
 } from "@/features/composer";
 import { ScriptRunPanel, TeamPanel } from "@/features/sessions";
+import { AgentRequestPanel } from "../agent-requests/agent-request-panel";
 import { useChatPresentation } from "../chat-display";
 import { PermissionCard, permissionsBySessionAtom } from "../permission";
 import { PlanApprovalCard, PlanPanel, type SessionPlan } from "../plan";
@@ -220,6 +221,12 @@ export function ComposerDock({
           <TeamPanel
             key={composerProps.sessionId}
             pendingPromptBySession={pendingPromptBySession}
+            sessionId={composerProps.sessionId}
+          />
+        ) : null}
+        {composerProps.sessionId && !hideComposer ? (
+          <AgentRequestPanel
+            key={`agent-requests:${composerProps.sessionId}`}
             sessionId={composerProps.sessionId}
           />
         ) : null}

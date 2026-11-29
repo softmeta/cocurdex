@@ -25,6 +25,12 @@ export function PostedSourceLine({
   }
   let label: string = t("detail.postedBrief");
   if (source.kind === "followUp") label = t("detail.postedFollowUp");
+  if (source.kind === "agentRequest") {
+    label =
+      source.outcome === "done"
+        ? t("detail.requestDone", { title: source.title })
+        : t("detail.requestDeclined", { title: source.title });
+  }
   if (source.kind === "routine") {
     label = t("detail.postedRoutine", { name: source.name });
   }

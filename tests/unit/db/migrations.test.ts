@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { DatabaseSync } from "node:sqlite";
+import { createSqliteAgentRequestRepository } from "@cocurdex/db/internal/agent-requests/sqlite-agent-request-repository";
 import { createSqliteMemoryEntriesRepository } from "@cocurdex/db/internal/memory/sqlite-memory-entries-repository";
 import {
   COCURDEX_APPLICATION_ID,
@@ -1288,6 +1289,50 @@ describe("initializeDatabase", () => {
     ]);
     expect(database.prepare("SELECT title FROM issues").all()).toEqual([
       { title: "Decks" },
+    ]);
+  });
+
+  it("adds agent requests from version 53, one open per session and key, and keeps user data", () => {
+    const database = new DatabaseSync(":memory:");
+    initializeDatabase(database);
+    const now = "2026-11-29T00:00:00.000Z";
+    database.exec(`
+      DROP TABLE agent_requests;
+      INSERT INTO workspaces (id, name, root_paths, created_at, updated_at, last_opened_at)
+      VALUES ('w1', 'Shop', '[]', '${now}', '${now}', '${now}');
+      INSERT INTO sessions (id, workspace_id, title, agent_type, status, write_mode, created_at, updated_at)
+      VALUES ('s1', 'w1', 'Coach', 'pi', 'idle', 'read-only', '${now}', '${now}');
+      INSERT INTO messages (id, session_id, role, content, attachments_json, created_at)
+      VALUES ('m1', 's1', 'user', 'hello', '[]', '${now}');
+      PRAGMA user_version = 53;
+    `);
+
+    initializeDatabase(database);
+
+    const requests = createSqliteAgentRequestRepository(database);
+    const request = {
+      id: "q1",
+      sessionId: "s1",
+      kind: "sign-in" as const,
+      key: "mcp:linear",
+      title: "Sign in to Linear",
+      detail: "The Linear MCP server needs a sign-in.",
+      status: "open" as const,
+      note: null,
+      createdAt: now,
+      resolvedAt: null,
+      notifiedAt: null,
+    };
+    requests.insert(request);
+    expect(() => requests.insert({ ...request, id: "q2" })).toThrow();
+    expect(requests.close("q1", "done", null, now)).toBe(true);
+    requests.insert({ ...request, id: "q3" });
+    expect(requests.listOpen().map((open) => open.id)).toEqual(["q3"]);
+    expect(database.prepare("SELECT title FROM sessions").all()).toEqual([
+      { title: "Coach" },
+    ]);
+    expect(database.prepare("SELECT content FROM messages").all()).toEqual([
+      { content: "hello" },
     ]);
   });
 

@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { createAgentRequestsSchemaSql } from "./agent-requests/schema";
 import { createDecksSchemaSql } from "./decks/deck-schema";
 import {
   createDelegationsSchemaSql,
@@ -42,7 +43,7 @@ import { ensureTimelineSequence } from "./timeline-sequence";
 
 export const COCURDEX_APPLICATION_ID = 0x434f4355;
 export const FIRST_MIGRATABLE_SCHEMA_VERSION = 5;
-export const CURRENT_SCHEMA_VERSION = 53;
+export const CURRENT_SCHEMA_VERSION = 54;
 
 interface PragmaNumberRow {
   application_id?: number;
@@ -491,6 +492,10 @@ function createFollowUpsTable(database: DatabaseSync): void {
   database.exec(createFollowUpsSchemaSql());
 }
 
+function createAgentRequestsTable(database: DatabaseSync): void {
+  database.exec(createAgentRequestsSchemaSql());
+}
+
 function createMemoryEntriesTables(database: DatabaseSync): void {
   database.exec(createMemoryEntriesSchemaSql());
 }
@@ -759,6 +764,7 @@ const MIGRATION_STEPS = new Map<number, MigrationStep>([
   [50, addIssueViewPins],
   [51, orderNoteSiblingsByTitle],
   [52, linkMemoryEntriesPerProvider],
+  [53, createAgentRequestsTable],
 ]);
 
 function runMigrationStep(database: DatabaseSync, step: MigrationStep): void {

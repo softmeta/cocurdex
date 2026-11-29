@@ -83,6 +83,8 @@
     "postedRoutine": "来自定时任务 {{name}}",
     "promptNumber": "第 {{number}} 次提问",
     "prompts": "提问目录",
+    "requestDeclined": "你没做：{{title}}",
+    "requestDone": "你已完成：{{title}}",
     "sending": "发送中",
     "working": "正在工作"
   },
@@ -263,6 +265,10 @@
     "placeholder": "会话标题",
     "save": "保存",
     "saving": "正在保存"
+  },
+  "request": {
+    "decline": "不做",
+    "done": "已完成"
   },
   "runtime": {
     "default": "默认",

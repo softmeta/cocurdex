@@ -78,6 +78,7 @@ export default interface Resources {
         failed: "Run failed";
         plan: "Plan to review";
         question: "Has a question";
+        request: "Asks you for something";
         routineFailed: "Routine failed";
         routineNeedsYou: "Needs you";
         routinePaused: "Routine paused";
@@ -573,6 +574,8 @@ export default interface Resources {
       postedRoutine: "From routine {{name}}";
       promptNumber: "Prompt {{number}}";
       prompts: "Prompts";
+      requestDeclined: "You declined: {{title}}";
+      requestDone: "You did: {{title}}";
       sending: "Sending";
       working: "Working…";
     };
@@ -758,6 +761,10 @@ export default interface Resources {
       placeholder: "Session title";
       save: "Save";
       saving: "Saving";
+    };
+    request: {
+      decline: "Decline";
+      done: "Done";
     };
     runtime: {
       default: "Default";

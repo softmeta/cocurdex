@@ -17,6 +17,7 @@ export const agentToolGroupIds = [
   "applications",
   "assistant",
   "follow_up",
+  "request",
 ] as const;
 
 export type AgentToolGroupId = (typeof agentToolGroupIds)[number];

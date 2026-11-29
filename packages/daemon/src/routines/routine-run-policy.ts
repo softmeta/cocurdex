@@ -20,6 +20,9 @@ const READ_AND_DRAFT_TOOLS = [
   "memory_policy",
   "routine_list",
   "routine_runs",
+  "request_file",
+  "request_list",
+  "request_withdraw",
   ROUTINE_REPORT_TOOL,
 ];
 

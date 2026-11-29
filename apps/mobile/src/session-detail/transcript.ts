@@ -18,6 +18,7 @@ import {
 export type PostedSource =
   | { kind: "brief" }
   | { kind: "followUp" }
+  | { kind: "agentRequest"; title: string; outcome: "done" | "declined" }
   | { kind: "routine"; name: string }
   | { kind: "delegation"; sources: readonly DelegationSource[] };
 
@@ -86,9 +87,17 @@ function messageItem(
   }
   const images = message.attachments.filter(isImageAttachment);
   const text = message.content.trim() === "" ? "" : message.content;
-  if (message.role === "user" && message.origin?.kind === "followUp") {
+  const origin = message.role === "user" ? message.origin : undefined;
+  if (origin?.kind === "followUp" || origin?.kind === "agentRequest") {
     const note = stripPeerEnvelope(message.content);
-    const source: PostedSource = { kind: "followUp" };
+    const source: PostedSource =
+      origin.kind === "followUp"
+        ? { kind: "followUp" }
+        : {
+            kind: "agentRequest",
+            title: origin.title,
+            outcome: origin.outcome,
+          };
     return {
       kind: "user",
       id: message.id,

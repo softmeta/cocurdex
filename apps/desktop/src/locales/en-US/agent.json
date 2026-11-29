@@ -39,6 +39,11 @@
     "usingTools": "Using tools",
     "workedFor": "Worked for {{duration}}"
   },
+  "agentRequest": {
+    "decline": "Decline",
+    "done": "Done",
+    "panelLabel": "Asked of you"
+  },
   "assistantMessage": {
     "askAbout": "Ask about this",
     "copy": "Copy response",
@@ -120,7 +125,9 @@
     "fromFollowUp": "Your follow-up",
     "fromRemote": "From {{sender}} on {{host}}",
     "fromRoutine": "From routine {{name}}",
-    "fromScriptRun": "From script {{name}}"
+    "fromScriptRun": "From script {{name}}",
+    "requestDeclined": "You declined: {{title}}",
+    "requestDone": "You did: {{title}}"
   },
   "permissions": {
     "actions": {

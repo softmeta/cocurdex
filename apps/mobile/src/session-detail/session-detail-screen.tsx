@@ -35,6 +35,7 @@ import {
   useHeaderOverlap,
   useTransitionSettled,
 } from "@/ui";
+import { AgentRequestStrip } from "./agent-request-strip";
 import { Composer } from "./composer";
 import { conversationTranscript } from "./conversation-transcript";
 import { pickImages, uploadImage } from "./image-attachments";
@@ -478,6 +479,14 @@ export function SessionDetailScreen({
                   {t("detail.actionFailed")}
                 </Text>
               ) : null}
+              {pending ? null : (
+                <AgentRequestStrip
+                  hostId={host.hostId}
+                  sessionId={sessionId}
+                  canResolve={canApprove}
+                  onFailed={() => setActionFailed(true)}
+                />
+              )}
               {pending ? (
                 <InteractionDock
                   pending={pending}

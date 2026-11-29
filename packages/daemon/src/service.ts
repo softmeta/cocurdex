@@ -45,6 +45,8 @@ import type {
 } from "@cocurdex/shared";
 import {
   AGENT_ROLE_NAME_TAKEN,
+  type AgentRequestRecord,
+  agentRequestNoticeMessageId,
   assertPersonalAgentRuntime,
   buildContextHandoffText,
   buildPolicy,
@@ -83,12 +85,17 @@ import {
 } from "@cocurdex/shared";
 import { AcpRegistryService, AgentAuthService } from "./acp-registry";
 import {
+  AgentRequestService,
+  renderAgentRequestNotice,
+} from "./agent-requests";
+import {
   AgentToolBridge,
   registerAssistantTools,
   registerFollowUpTools,
   registerHistoryTools,
   registerMemoryTools,
   registerMessagingTools,
+  registerRequestTools,
   registerRoutineTools,
   registerScriptRunTools,
   registerSettingsTools,
@@ -259,6 +266,7 @@ export class CocurdexDaemonService {
   readonly personalAgents: PersonalAgentService;
   readonly routines: RoutineService;
   readonly followUps: FollowUpService;
+  readonly agentRequests: AgentRequestService;
   readonly inbox: InboxService;
   readonly assistant: AssistantSessions;
   private readonly outbox: OutboxService;
@@ -478,6 +486,15 @@ export class CocurdexDaemonService {
         this.events.emit("daemon.event", {
           type: "data.changed",
           areas: ["personal"],
+        }),
+    });
+    this.agentRequests = new AgentRequestService({
+      repository: this.state.data.agentRequests,
+      deliver: (request) => this.deliverAgentRequestNotice(request),
+      announceChanged: () =>
+        this.events.emit("daemon.event", {
+          type: "data.changed",
+          areas: ["agent"],
         }),
     });
     this.outbox = new OutboxService({
@@ -855,6 +872,12 @@ export class CocurdexDaemonService {
       create: (payload) => this.followUps.create(payload),
       cancel: (id) => this.followUps.cancel(id),
     });
+    registerRequestTools(this.agentTools.registry, {
+      create: (payload) => this.agentRequests.create(payload),
+      withdraw: (id, sessionId) => this.agentRequests.withdraw(id, sessionId),
+      listForSession: (sessionId) =>
+        this.agentRequests.listForSession(sessionId),
+    });
     registerSettingsTools(this.agentTools.registry, {
       getWorktreeEnvironment: (workspaceId) =>
         this.workspaces.getWorktreeEnvironment(workspaceId),
@@ -1012,6 +1035,7 @@ export class CocurdexDaemonService {
       if (!this.stopping) {
         this.routines.start();
         this.followUps.start();
+        this.agentRequests.start();
         this.outbox.start();
       }
     } catch {
@@ -1079,6 +1103,24 @@ export class CocurdexDaemonService {
         followUpId: followUp.id,
         note: followUp.note,
         dueAt: followUp.dueAt,
+      },
+    });
+  }
+
+  private async deliverAgentRequestNotice(request: AgentRequestRecord) {
+    const session = await this.state.getSession(request.sessionId);
+    if (!session || session.archivedAt) return;
+    const outcome = request.status === "done" ? "done" : "declined";
+    await this.submitSessionMessage({
+      sessionId: request.sessionId,
+      messageId: agentRequestNoticeMessageId(request.id),
+      content: renderAgentRequestNotice(request),
+      delivery: "queue-after-run",
+      origin: {
+        kind: "agentRequest",
+        requestId: request.id,
+        title: request.title,
+        outcome,
       },
     });
   }
@@ -2672,6 +2714,7 @@ export class CocurdexDaemonService {
     await this.startupRecovery;
     this.routines.stop();
     await this.followUps.stop();
+    this.agentRequests.stop();
     this.outbox.stop();
     clearInterval(this.checkpointReconcileTimer);
     this.keepAwake.dispose();

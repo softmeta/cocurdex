@@ -60,6 +60,7 @@ export class InboxService {
         })),
       },
       routines: routines.list(),
+      requests: state.data.agentRequests.listOpen(),
       latestRuns: routines.latestRuns(),
     });
   }

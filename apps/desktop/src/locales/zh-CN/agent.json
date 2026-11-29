@@ -28,6 +28,11 @@
     "usingTools": "工具调用中",
     "workedFor": "工作了 {{duration}}"
   },
+  "agentRequest": {
+    "decline": "不做",
+    "done": "已完成",
+    "panelLabel": "请你处理"
+  },
   "assistantMessage": {
     "askAbout": "就这条提问",
     "copy": "复制回复",
@@ -109,7 +114,9 @@
     "fromFollowUp": "你设的跟进",
     "fromRemote": "来自 {{host}} 上的 {{sender}}",
     "fromRoutine": "来自定时任务 {{name}}",
-    "fromScriptRun": "来自脚本 {{name}}"
+    "fromScriptRun": "来自脚本 {{name}}",
+    "requestDeclined": "你没做：{{title}}",
+    "requestDone": "你已完成：{{title}}"
   },
   "permissions": {
     "actions": {

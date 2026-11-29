@@ -1,4 +1,5 @@
 import {
+  type AgentRequestRecord,
   INBOX_FAILURE_KINDS,
   INBOX_NEEDS_YOU_KINDS,
   type InboxForm,
@@ -27,6 +28,7 @@ export interface InboxSources {
     planApprovals: readonly InboxPendingEntry[];
   };
   routines: readonly RoutineRecord[];
+  requests: readonly AgentRequestRecord[];
   latestRuns: ReadonlyMap<string, RoutineRunRecord>;
 }
 
@@ -74,14 +76,12 @@ export function buildInbox(sources: InboxSources): InboxItem[] {
   );
   const items: InboxItem[] = [];
 
+  const inScope = (session: SessionRecord) =>
+    !session.archivedAt &&
+    (isPersonalSession(session) || sources.delegatedSessionIds.has(session.id));
+
   for (const session of sources.sessions) {
-    if (session.archivedAt) continue;
-    if (
-      !isPersonalSession(session) &&
-      !sources.delegatedSessionIds.has(session.id)
-    ) {
-      continue;
-    }
+    if (!inScope(session)) continue;
     const base = {
       id: `session:${session.id}`,
       form: formOf(session),
@@ -119,6 +119,27 @@ export function buildInbox(sources: InboxSources): InboxItem[] {
     ) {
       items.push({ ...base, kind: "completed", detail: null, at });
     }
+  }
+
+  const sessions = new Map(
+    sources.sessions.map((session) => [session.id, session]),
+  );
+  for (const request of sources.requests) {
+    const session = sessions.get(request.sessionId);
+    if (!session || !inScope(session)) continue;
+    items.push({
+      id: `request:${request.id}`,
+      kind: "request",
+      form: formOf(session),
+      sessionId: session.id,
+      workspaceId: session.workspaceId,
+      routineId: null,
+      runId: null,
+      title: request.title,
+      detail: request.detail || null,
+      at: request.createdAt,
+      requestId: request.id,
+    });
   }
 
   for (const routine of sources.routines) {

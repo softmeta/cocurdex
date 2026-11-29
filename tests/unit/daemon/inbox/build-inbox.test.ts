@@ -115,6 +115,7 @@ describe("buildInbox", () => {
         planApprovals: [],
       },
       routines: [],
+      requests: [],
       latestRuns: new Map(),
     });
 
@@ -134,6 +135,7 @@ describe("buildInbox", () => {
       sessions: [session("brief-thread", { sessionKind: "personal" })],
       pending: noPending,
       routines: [routine("brief")],
+      requests: [],
       latestRuns: new Map([["brief", run("brief")]]),
     };
     const unread = buildInbox({
@@ -171,6 +173,7 @@ describe("buildInbox", () => {
       sessions: [],
       attention: [],
       pending: noPending,
+      requests: [],
       routines: [
         routine("flaky"),
         routine("stuck", { pausedReason: "failures" }),
@@ -199,6 +202,7 @@ describe("buildInbox", () => {
       sessions: [],
       attention: [],
       pending: noPending,
+      requests: [],
       routines: [
         routine("ask", { deliver: "silent" }),
         routine("blocked"),
@@ -247,6 +251,7 @@ describe("buildInbox", () => {
         planApprovals: [],
       },
       routines: [],
+      requests: [],
       latestRuns: new Map(),
     });
     expect(items).toEqual([]);
@@ -271,6 +276,7 @@ describe("buildInbox", () => {
         planApprovals: [],
       },
       routines: [],
+      requests: [],
       latestRuns: new Map(),
     });
     expect(items.map((item) => [item.kind, item.form])).toEqual([
@@ -294,6 +300,7 @@ describe("buildInbox", () => {
       ],
       pending: noPending,
       routines: [],
+      requests: [],
       latestRuns: new Map(),
     });
     expect(items).toEqual([]);
