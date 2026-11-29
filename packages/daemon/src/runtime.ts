@@ -11,23 +11,18 @@ import {
   type AgentId,
   type AgentMcpServer,
   type AgentPermissionRequestPayload,
-  type AgentPermissionRequestRecord,
   type AgentPermissionResolution,
   type AgentPlanApprovalDecision,
-  type AgentPlanApprovalRecord,
   type AgentPlanApprovalRequestPayload,
   type AgentPlanUpdatedEvent,
   type AgentProviderSessionRecord,
   type AgentQuestionRequestPayload,
-  type AgentQuestionRequestRecord,
   type AgentSessionConfigOption,
   type AgentSlashCommand,
   type AgentUsageRecord,
-  agentToolNameFromPermissionTitle,
   errorKindForLog,
   hashLogValue,
   hostForLog,
-  isAssistantSessionId,
   type MessageAttachment,
   type MessageRecord,
   mergeUsageRecords,
@@ -38,11 +33,16 @@ import {
 import type { AgentToolSessionBinding } from "./agent-tools";
 import { logDaemonDiagnostic } from "./diagnostics";
 import { createEventBroadcastCoalescer } from "./event-broadcast-coalescer";
+import { PendingInteractionManager } from "./pending-interactions";
 import {
   type ReclaimCandidate,
   RuntimeReclaimer,
   type RuntimeReclaimerDependencies,
 } from "./runtime-reclaim";
+import type {
+  SessionExecutionContext,
+  SessionRuntimeMessage,
+} from "./session-control";
 
 export interface RuntimePersistence {
   providerSession: AgentProviderSessionRecord | null;
@@ -70,21 +70,6 @@ function deliverContextHandoff(
   if (!handoff) return { content };
   if (injects) return { content, contextHandoff: handoff };
   return { content: `${handoff.text}\n\n${content}` };
-}
-
-interface PendingPermission {
-  request: AgentPermissionRequestRecord;
-  resolve(resolution: AgentPermissionResolution): void;
-}
-
-interface PendingQuestion {
-  question: AgentQuestionRequestRecord;
-  resolve(answer: string | null): void;
-}
-
-interface PendingPlanApproval {
-  approval: AgentPlanApprovalRecord;
-  resolve(decision: AgentPlanApprovalDecision): void;
 }
 
 export interface AgentToolsProvider {
@@ -138,12 +123,9 @@ export class AgentRuntimeManager {
   private readonly cancelledTurnTrackers = new Map<string, TurnTracker>();
   private readonly broadcastCoalescer;
   private readonly createAdapter;
-  private readonly pendingPermissions = new Map<string, PendingPermission>();
-  private readonly pendingPlanApprovals = new Map<
-    string,
-    PendingPlanApproval
-  >();
-  private readonly pendingQuestions = new Map<string, PendingQuestion>();
+  private readonly interactions = new PendingInteractionManager((event) =>
+    this.emitAgentEvent(event),
+  );
   private readonly sessionRuntimes = new Map<string, SessionRuntime>();
   private readonly sessionPlans = new Map<
     string,
@@ -209,19 +191,9 @@ export class AgentRuntimeManager {
   }
 
   private hasPendingSessionWork(sessionId: string) {
-    if (this.activeTurnTrackers.has(sessionId)) return true;
-    const ownedBySession = (record: { sessionId: string }) =>
-      record.sessionId === sessionId;
     return (
-      [...this.pendingPermissions.values()].some((pending) =>
-        ownedBySession(pending.request),
-      ) ||
-      [...this.pendingQuestions.values()].some((pending) =>
-        ownedBySession(pending.question),
-      ) ||
-      [...this.pendingPlanApprovals.values()].some((pending) =>
-        ownedBySession(pending.approval),
-      )
+      this.activeTurnTrackers.has(sessionId) ||
+      this.interactions.hasForSession(sessionId)
     );
   }
 
@@ -330,134 +302,44 @@ export class AgentRuntimeManager {
   }
 
   getPendingInteractions() {
-    return {
-      permissions: Array.from(
-        this.pendingPermissions.values(),
-        ({ request }) => request,
-      ),
-      questions: Array.from(
-        this.pendingQuestions.values(),
-        ({ question }) => question,
-      ),
-      planApprovals: Array.from(
-        this.pendingPlanApprovals.values(),
-        ({ approval }) => approval,
-      ),
-    };
+    return this.interactions.getAll();
   }
 
   getSessionInteractions(sessionId: string) {
-    const pending = this.getPendingInteractions();
-    return {
-      permissions: pending.permissions.filter(
-        (request) => request.sessionId === sessionId,
-      ),
-      questions: pending.questions.filter(
-        (question) => question.sessionId === sessionId,
-      ),
-      planApprovals: pending.planApprovals.filter(
-        (approval) => approval.sessionId === sessionId,
-      ),
-    };
+    return this.interactions.getForSession(sessionId);
   }
 
   requestAgentPermission(
     request: AgentPermissionRequestPayload,
   ): Promise<AgentPermissionResolution> {
-    if (
-      isAssistantSessionId(request.sessionId) &&
-      agentToolNameFromPermissionTitle(request.title) !== null
-    ) {
-      return Promise.resolve({ decision: "allow_once", optionId: null });
-    }
-    const record = this.createPermissionRecord(request);
-
-    return new Promise((resolve) => {
-      this.pendingPermissions.set(record.id, { request: record, resolve });
-      this.emitAgentEvent({
-        type: "permission.requested",
-        sessionId: record.sessionId,
-        request: record,
-      });
-    });
+    return this.interactions.requestPermission(request);
   }
 
   resolveAgentPermission(requestId: string, optionId: string) {
-    const pending = this.pendingPermissions.get(requestId);
-    const option = pending?.request.options.find(
-      (item) => item.id === optionId,
-    );
-
-    if (!option) {
-      return false;
-    }
-
-    return this.resolvePendingPermission(requestId, {
-      decision: option.kind,
-      optionId: option.id,
-    });
+    return this.interactions.resolvePermission(requestId, optionId);
   }
 
   requestAgentPlanApproval(
     request: AgentPlanApprovalRequestPayload,
   ): Promise<AgentPlanApprovalDecision> {
-    const record = this.createPlanApprovalRecord(request);
-    this.stalePendingPlanApprovalsForSession(record.sessionId);
-
-    return new Promise((resolve) => {
-      this.pendingPlanApprovals.set(record.id, { approval: record, resolve });
-      this.emitAgentEvent({
-        type: "plan.approval.requested",
-        sessionId: record.sessionId,
-        approval: record,
-      });
-    });
+    return this.interactions.requestPlanApproval(request);
   }
 
   resolveAgentPlanApproval(
     approvalId: string,
     decision: AgentPlanApprovalDecision,
   ) {
-    return this.resolvePendingPlanApproval(approvalId, decision, "resolved");
+    return this.interactions.resolvePlanApproval(approvalId, decision);
   }
 
   requestAgentQuestion(
     request: AgentQuestionRequestPayload,
   ): Promise<string | null> {
-    const record = this.createQuestionRecord(request);
-
-    return new Promise((resolve) => {
-      this.pendingQuestions.set(record.id, { question: record, resolve });
-      this.emitAgentEvent({
-        type: "question.requested",
-        sessionId: record.sessionId,
-        question: record,
-      });
-    });
+    return this.interactions.requestQuestion(request);
   }
 
   resolveAgentQuestion(questionId: string, answer: string) {
-    const pending = this.pendingQuestions.get(questionId);
-
-    if (!pending) {
-      return false;
-    }
-
-    this.pendingQuestions.delete(questionId);
-    const resolvedQuestion: AgentQuestionRequestRecord = {
-      ...pending.question,
-      answer,
-      status: "answered",
-      updatedAt: new Date().toISOString(),
-    };
-
-    this.emitAgentEvent({
-      type: "question.resolved",
-      sessionId: resolvedQuestion.sessionId,
-      question: resolvedQuestion,
-    });
-    pending.resolve(answer);
-    return true;
+    return this.interactions.resolveQuestion(questionId, answer);
   }
 
   async forkProviderSession(
@@ -567,9 +449,7 @@ export class AgentRuntimeManager {
 
     if (existingRuntime) {
       this.sessionRuntimes.delete(payload.session.id);
-      this.denyPendingPermissionsForSession(payload.session.id);
-      this.cancelPendingQuestionsForSession(payload.session.id);
-      this.abandonPendingPlanApprovalsForSession(payload.session.id);
+      this.interactions.clearForSession(payload.session.id);
       const stale = existingRuntime.runtime;
       void Promise.resolve()
         .then(() => stale.stop())
@@ -834,9 +714,7 @@ export class AgentRuntimeManager {
       turnTracker.cancelled = true;
       this.activeTurnTrackers.delete(sessionId);
     }
-    this.denyPendingPermissionsForSession(sessionId);
-    this.cancelPendingQuestionsForSession(sessionId);
-    this.abandonPendingPlanApprovalsForSession(sessionId);
+    this.interactions.clearForSession(sessionId);
     return turnTracker;
   }
 
@@ -862,182 +740,6 @@ export class AgentRuntimeManager {
   async flushEvents() {
     await this.persistQueue;
     this.broadcastCoalescer.flush();
-  }
-
-  private createPermissionRecord(
-    request: AgentPermissionRequestPayload,
-  ): AgentPermissionRequestRecord {
-    const now = new Date().toISOString();
-
-    return {
-      id: request.id ?? crypto.randomUUID(),
-      sessionId: request.sessionId,
-      providerId: request.providerId,
-      kind: request.kind,
-      title: request.title,
-      description: request.description ?? null,
-      rawInput: request.rawInput,
-      ...(request.rawInputVisible === undefined
-        ? {}
-        : { rawInputVisible: request.rawInputVisible }),
-      ...(request.access ? { access: request.access } : {}),
-      locations: request.locations ?? [],
-      options: request.options,
-      status: "pending",
-      createdAt: now,
-      updatedAt: now,
-    };
-  }
-
-  private createPlanApprovalRecord(
-    request: AgentPlanApprovalRequestPayload,
-  ): AgentPlanApprovalRecord {
-    const now = new Date().toISOString();
-
-    return {
-      id: request.id ?? crypto.randomUUID(),
-      sessionId: request.sessionId,
-      providerId: request.providerId,
-      planContent: request.planContent,
-      source: request.source,
-      status: "pending",
-      outcome: null,
-      feedback: null,
-      createdAt: now,
-      updatedAt: now,
-    };
-  }
-
-  private resolvePendingPlanApproval(
-    approvalId: string,
-    decision: AgentPlanApprovalDecision,
-    status: Exclude<AgentPlanApprovalRecord["status"], "pending">,
-  ) {
-    const pending = this.pendingPlanApprovals.get(approvalId);
-
-    if (!pending) {
-      return false;
-    }
-
-    this.pendingPlanApprovals.delete(approvalId);
-    const resolvedApproval: AgentPlanApprovalRecord = {
-      ...pending.approval,
-      status,
-      outcome: decision.outcome,
-      feedback: decision.feedback ?? null,
-      updatedAt: new Date().toISOString(),
-    };
-
-    this.emitAgentEvent({
-      type: "plan.approval.resolved",
-      sessionId: resolvedApproval.sessionId,
-      approval: resolvedApproval,
-    });
-    pending.resolve(decision);
-    return true;
-  }
-
-  private stalePendingPlanApprovalsForSession(sessionId: string) {
-    const approvalIds = Array.from(this.pendingPlanApprovals.values())
-      .filter((pending) => pending.approval.sessionId === sessionId)
-      .map((pending) => pending.approval.id);
-
-    for (const approvalId of approvalIds) {
-      this.resolvePendingPlanApproval(
-        approvalId,
-        { outcome: "cancelled" },
-        "stale",
-      );
-    }
-  }
-
-  private abandonPendingPlanApprovalsForSession(sessionId: string) {
-    const approvalIds = Array.from(this.pendingPlanApprovals.values())
-      .filter((pending) => pending.approval.sessionId === sessionId)
-      .map((pending) => pending.approval.id);
-
-    for (const approvalId of approvalIds) {
-      this.resolvePendingPlanApproval(
-        approvalId,
-        { outcome: "abandoned" },
-        "resolved",
-      );
-    }
-  }
-
-  private createQuestionRecord(
-    request: AgentQuestionRequestPayload,
-  ): AgentQuestionRequestRecord {
-    const now = new Date().toISOString();
-
-    return {
-      id: request.id ?? crypto.randomUUID(),
-      sessionId: request.sessionId,
-      providerId: request.providerId,
-      question: request.question,
-      ...(request.header ? { header: request.header } : {}),
-      ...(request.options ? { options: request.options } : {}),
-      ...(request.multiSelect !== undefined
-        ? { multiSelect: request.multiSelect }
-        : {}),
-      status: "pending",
-      answer: null,
-      createdAt: now,
-      updatedAt: now,
-    };
-  }
-
-  private resolvePendingPermission(
-    requestId: string,
-    resolution: AgentPermissionResolution,
-  ) {
-    const pending = this.pendingPermissions.get(requestId);
-
-    if (!pending) {
-      return false;
-    }
-
-    this.pendingPermissions.delete(requestId);
-    const now = new Date().toISOString();
-    const resolvedRequest: AgentPermissionRequestRecord = {
-      ...pending.request,
-      status: resolution.decision.startsWith("allow") ? "allowed" : "denied",
-      updatedAt: now,
-    };
-
-    this.emitAgentEvent({
-      type: "permission.resolved",
-      sessionId: resolvedRequest.sessionId,
-      request: resolvedRequest,
-      decision: resolution.decision,
-    });
-    pending.resolve(resolution);
-    return true;
-  }
-
-  private denyPendingPermissionsForSession(sessionId: string) {
-    const requestIds = Array.from(this.pendingPermissions.values())
-      .filter((pending) => pending.request.sessionId === sessionId)
-      .map((pending) => pending.request.id);
-
-    for (const requestId of requestIds) {
-      this.resolvePendingPermission(requestId, {
-        decision: "reject_once",
-        optionId: null,
-      });
-    }
-  }
-
-  private cancelPendingQuestionsForSession(sessionId: string) {
-    const questionIds = Array.from(this.pendingQuestions.values())
-      .filter((pending) => pending.question.sessionId === sessionId)
-      .map((pending) => pending.question.id);
-
-    for (const questionId of questionIds) {
-      const pending = this.pendingQuestions.get(questionId);
-      this.pendingQuestions.delete(questionId);
-      pending?.resolve(null);
-    }
   }
 
   private ensureSessionRuntime(
@@ -1132,8 +834,3 @@ export class AgentRuntimeManager {
     return mergeUsageRecords(current, delta);
   }
 }
-
-import type {
-  SessionExecutionContext,
-  SessionRuntimeMessage,
-} from "./session-control";

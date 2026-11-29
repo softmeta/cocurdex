@@ -1,0 +1,167 @@
+import type { AgentRequestService } from "../agent-requests";
+import { resolveApplicationPrincipal } from "../application-principal";
+import type { ApplicationService } from "../application-service";
+import type { DaemonSettingsService } from "../daemon-settings";
+import type { DelegationModule, RemoteWorkHost } from "../delegation";
+import type { MemoryService } from "../memory";
+import type { PeerMessagingService } from "../peer-messaging";
+import type { FollowUpService } from "../personal";
+import { type PersonalAgentService, personaWritePartition } from "../personal";
+import type { RoutineService } from "../routines";
+import type { ScriptRunModule } from "../script-run";
+import { readSessionActivity, type TurnStartContext } from "../session-control";
+import type { DaemonState } from "../state";
+import type { TeamModule } from "../team";
+import type { WorkspaceHost } from "../workspace-host";
+import { registerApplicationTools } from "./groups/applications";
+import { registerAssistantTools } from "./groups/assistant";
+import { registerFollowUpTools } from "./groups/follow-ups";
+import { registerHistoryTools } from "./groups/history";
+import { registerMemoryTools } from "./groups/memory";
+import { registerMessagingTools } from "./groups/messaging";
+import { registerRequestTools } from "./groups/requests";
+import { registerRoutineTools } from "./groups/routines";
+import { registerScriptRunTools } from "./groups/script-run";
+import { registerSettingsTools } from "./groups/settings";
+import { registerTeamTools } from "./groups/team";
+import { registerWorkTools } from "./groups/work";
+import type { AgentToolRegistry } from "./tool-registry";
+
+export interface DaemonAgentToolDeps {
+  state: Pick<DaemonState, "getSession" | "data">;
+  peerMessaging: PeerMessagingService;
+  team: TeamModule;
+  turnStart: TurnStartContext;
+  memory: MemoryService;
+  scriptRuns: ScriptRunModule;
+  applications: ApplicationService;
+  personalAgents: PersonalAgentService;
+  delegations: DelegationModule;
+  remoteWork: RemoteWorkHost;
+  routines: RoutineService;
+  followUps: FollowUpService;
+  agentRequests: AgentRequestService;
+  workspaces: WorkspaceHost;
+  settings: DaemonSettingsService;
+  deleteRoutine(id: string, keepSessionId?: string): Promise<void>;
+}
+
+export function registerDaemonAgentTools(
+  registry: AgentToolRegistry,
+  deps: DaemonAgentToolDeps,
+) {
+  registerMessagingTools(registry, {
+    listPeers: (fromSessionId) => deps.peerMessaging.listPeers(fromSessionId),
+    sendPeerMessage: (payload) => deps.peerMessaging.send(payload),
+  });
+  registerTeamTools(registry, deps.team);
+  registerHistoryTools(registry, {
+    readSessionActivity: (caller, sessionId) =>
+      readSessionActivity(
+        deps.turnStart.activityReader(),
+        caller.sessionId,
+        sessionId,
+        (id) => deps.state.data.delegations.get(id)?.requesterSessionId ?? null,
+      ),
+  });
+  registerMemoryTools(registry, {
+    isEnabled: () => deps.memory.areToolsEnabledSync(),
+    recall: async (input, caller) => {
+      const scope = await deps.turnStart.personaMemoryScopeFor(
+        caller.sessionId,
+      );
+      return deps.memory.recallIn(input, scope?.read ?? null);
+    },
+    show: async (id, caller) => {
+      const scope = await deps.turnStart.personaMemoryScopeFor(
+        caller.sessionId,
+      );
+      return deps.memory.showIn(id, scope?.read ?? null);
+    },
+    remember: async (input, caller, target) => {
+      const scope = await deps.turnStart.personaMemoryScopeFor(
+        caller.sessionId,
+      );
+      return deps.memory.rememberIn(
+        input,
+        scope ? personaWritePartition(scope, target) : null,
+      );
+    },
+    policy: (caller) =>
+      caller.sessionKind === "personal"
+        ? Promise.resolve(deps.memory.agentInstructions(true, true))
+        : deps.memory.policy(),
+  });
+  registerScriptRunTools(registry, deps.scriptRuns);
+  const personaOf = async (sessionId: string) => {
+    const session = await deps.state.getSession(sessionId);
+    return session
+      ? (deps.personalAgents.personaForSession(session)?.id ?? null)
+      : null;
+  };
+  registerApplicationTools(registry, deps.applications, (sessionId) =>
+    resolveApplicationPrincipal(sessionId, {
+      getSession: (id) => deps.state.getSession(id),
+      persona: (session) =>
+        deps.personalAgents.personaForSession(session)?.id ?? null,
+      delegation: (id) =>
+        deps.state.data.delegations.get(id)?.personaId ?? null,
+      teamLead: async (id) =>
+        (await deps.team.findForSession(id))?.team.leadSessionId ?? null,
+    }),
+  );
+  registerWorkTools(registry, {
+    personaOf,
+    catalog: (query) => deps.delegations.catalog(query),
+    start: (payload) => deps.delegations.start(payload),
+    list: (personaId) => deps.delegations.list(personaId),
+    send: (payload) => deps.delegations.send(payload),
+    stop: (target) => deps.delegations.stop(target),
+    reporting: (sessionId) =>
+      deps.delegations.reporting(sessionId) ||
+      deps.remoteWork.reporting(sessionId),
+    report: (sessionId, report) =>
+      deps.delegations.reporting(sessionId)
+        ? deps.delegations.recordReport(sessionId, report)
+        : deps.remoteWork.recordReport(sessionId, report),
+  });
+  registerAssistantTools(registry, {
+    personaOf,
+    setUserAddress: async (personaId, userAddress) =>
+      (await deps.personalAgents.update({ id: personaId, userAddress }))
+        .userAddress,
+  });
+  registerRoutineTools(registry, {
+    personaOf,
+    list: (agentId) => deps.routines.list(agentId),
+    get: (id) => deps.routines.get(id),
+    create: (payload) => deps.routines.create(payload),
+    update: (payload) => deps.routines.update(payload),
+    delete: (id, callerSessionId) => deps.deleteRoutine(id, callerSessionId),
+    run: (id) => deps.routines.runNow(id).run,
+    runs: (routineId, limit) => deps.routines.runs(routineId, limit),
+    reporting: (sessionId) => deps.routines.isReporting(sessionId),
+    report: (sessionId, report) => deps.routines.report(sessionId, report),
+  });
+  registerFollowUpTools(registry, {
+    personaOf,
+    list: (agentId) => deps.followUps.list(agentId),
+    get: (id) => deps.followUps.get(id),
+    create: (payload) => deps.followUps.create(payload),
+    cancel: (id) => deps.followUps.cancel(id),
+  });
+  registerRequestTools(registry, {
+    create: (payload) => deps.agentRequests.create(payload),
+    withdraw: (id, sessionId) => deps.agentRequests.withdraw(id, sessionId),
+    listForSession: (sessionId) => deps.agentRequests.listForSession(sessionId),
+  });
+  registerSettingsTools(registry, {
+    getWorktreeEnvironment: (workspaceId) =>
+      deps.workspaces.getWorktreeEnvironment(workspaceId),
+    proposeWorktreeEnvironment: (input) =>
+      deps.workspaces.proposeWorktreeEnvironment(input),
+    getSettingValue: (key, workspaceId) =>
+      deps.settings.getValue(key, workspaceId),
+    setSettingValue: (input) => deps.settings.setValue(input),
+  });
+}
