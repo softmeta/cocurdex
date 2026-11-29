@@ -1,8 +1,8 @@
-import { Minus, Monitor, Moon, Plus, Sun } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingRow, SettingsGroup } from "@/components/app";
-import { Switch, ToggleGroup, ToggleGroupItem } from "@/components/ui";
+import { Switch } from "@/components/ui";
 import { Slider } from "@/components/ui/slider";
 import { desktopApi, useResolvedTheme } from "@/lib";
 import {
@@ -11,6 +11,7 @@ import {
   fallbackUiFontOptions,
   fontOptionsForValue,
 } from "./appearance-fonts";
+import { ThemeModeToggle } from "./preferences";
 import { SettingsSearchableSelect } from "./settings-select";
 import {
   type AppearanceSettings,
@@ -248,39 +249,7 @@ export function AppearancePanel({
           description={t("appearance.theme.description")}
           title={t("appearance.theme.title")}
         >
-          <ToggleGroup
-            spacing={0.5}
-            type="single"
-            value={themeMode}
-            variant="segmented"
-            onValueChange={(value) => {
-              if (value === "light" || value === "dark" || value === "system") {
-                onThemeModeChange(value);
-              }
-            }}
-          >
-            <ToggleGroupItem
-              aria-label={t("appearance.modes.light")}
-              value="light"
-            >
-              <Sun className="me-1.5 size-3.5" />
-              {t("appearance.modes.light")}
-            </ToggleGroupItem>
-            <ToggleGroupItem
-              aria-label={t("appearance.modes.dark")}
-              value="dark"
-            >
-              <Moon className="me-1.5 size-3.5" />
-              {t("appearance.modes.dark")}
-            </ToggleGroupItem>
-            <ToggleGroupItem
-              aria-label={t("appearance.modes.system")}
-              value="system"
-            >
-              <Monitor className="me-1.5 size-3.5" />
-              {t("appearance.modes.system")}
-            </ToggleGroupItem>
-          </ToggleGroup>
+          <ThemeModeToggle onChange={onThemeModeChange} value={themeMode} />
         </SettingRow>
         <SettingRow
           searchId="appearance.preset"

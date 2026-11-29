@@ -280,6 +280,12 @@ export function AppShellFrame({
         memoryChosen={onboarding.state.memoryChosen}
         onFinish={selectRailItem}
         onOpenWorkspace={() => void handleOpenWorkspaceFromDialog()}
+        preferences={{
+          languageMode,
+          themeMode,
+          onLanguageModeChange,
+          onThemeModeChange,
+        }}
         titlebarHeight={TITLEBAR_HEIGHT}
       />
     );
