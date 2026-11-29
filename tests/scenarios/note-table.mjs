@@ -771,7 +771,7 @@ runScenario("note-table", {
       },
     ],
     [
-      "the rail toggle collapses and restores the notes sidebar",
+      "the titlebar toggle collapses and restores the notes sidebar",
       async ({ session }) => {
         const [toggleLabel, newNote] = await Promise.all(
           ["editor:actions.toggleSidebar", "notes:sidebar.newNote"].map((key) =>

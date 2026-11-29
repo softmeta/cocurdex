@@ -70,7 +70,7 @@ The window has no native title bar on any platform. macOS draws its traffic ligh
 
 ### Collapsed sidebars
 
-When a sidebar collapses, its expand toggle (`SidebarToggleButton`) moves into the leading slot of the adjacent view's header, in the same flex row as the title, so the title shifts right by the toggle's width. Float it at the view's top-start corner only when that view shows no header, and keep the content's inset wider than the toggle; never float it over a header, which it would cover.
+The window's left sidebar (the session list, an app's sidebar, the settings sections) has one toggle (`SidebarToggleButton`), fixed as the first control of the titlebar's leading group, right after `TITLEBAR_LEADING_RESERVE` and before history and search, mirroring the right panel's toggle at the top-trailing corner. It stays put whether the sidebar is open or collapsed, so the target never moves. A sidebar inside a pane (the editor's file tree) keeps its own toggle in that pane's toolbar.
 
 ### Secondary windows
 
