@@ -79,7 +79,23 @@ async function setup() {
       } as DaemonRequest<"session.send">,
       { principal: device, remoteAddress: "10.0.0.2" },
     );
-  return { service, workspace, outside, stored, send };
+  const updateQueued = (attachments: MessageAttachment[]) =>
+    handleDaemonRequest<"session.updateQueued">(
+      service,
+      {
+        id: "2",
+        method: "session.updateQueued",
+        params: {
+          sessionId: "session-1",
+          messageId: "message-1",
+          content: "look",
+          attachments,
+        },
+        token: "test",
+      } as DaemonRequest<"session.updateQueued">,
+      { principal: device, remoteAddress: "10.0.0.2" },
+    );
+  return { service, workspace, outside, stored, send, updateQueued };
 }
 
 describe("session.send attachment access", () => {
@@ -102,6 +118,13 @@ describe("session.send attachment access", () => {
     await expect(
       service.state.listSessionMessages("session-1"),
     ).resolves.toMatchObject({ messages: [] });
+  });
+
+  it("refuses a device's queued-message edit that attaches a path outside every workspace", async () => {
+    const { outside, updateQueued } = await setup();
+    await expect(
+      updateQueued([contextFile(path.join(outside, "secret.txt"))]),
+    ).rejects.toMatchObject({ reason: "path.outsideWorkspace" });
   });
 
   it("previews and annotates managed PDF uploads while refusing other private PDFs", async () => {

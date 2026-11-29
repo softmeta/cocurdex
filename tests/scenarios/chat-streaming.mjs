@@ -989,6 +989,61 @@ runScenario("chat-streaming", {
             key: "Escape",
             code: "Escape",
           });
+          const composerName = await translate(
+            session,
+            "sessions:composer.sendFollowUpCompact",
+          );
+          const composerText = (name) =>
+            [...document.querySelectorAll('[role="textbox"]')]
+              .find((node) => node.getAttribute("aria-label")?.includes(name))
+              ?.textContent.trim();
+          await clickByRole(session, {
+            role: "textbox",
+            name: composerName,
+            exact: false,
+          });
+          await session.send("Input.insertText", { text: "Unsent draft" });
+          await clickByRole(session, moreActions);
+          await clickByRole(session, {
+            role: "menuitem",
+            name: await translate(session, "agent:queue.edit"),
+          });
+          await session.waitUntil(
+            ({ name, text }) =>
+              [...document.querySelectorAll('[role="textbox"]')]
+                .find((node) => node.getAttribute("aria-label")?.includes(name))
+                ?.textContent.trim() === text,
+            { name: composerName, text: "Queued without interrupting." },
+            10_000,
+          );
+          check(
+            (await session.run(composerText, composerName)) !== "Unsent draft",
+            "editing a queued message must load it into the composer",
+          );
+          const cancelEdit = {
+            role: "button",
+            name: await translate(session, "agent:queue.cancel"),
+          };
+          await waitForRole(session, cancelEdit);
+          await session.send("Input.insertText", { text: " Edited." });
+          for (const type of ["keyDown", "keyUp"]) {
+            await session.send("Input.dispatchKeyEvent", {
+              type,
+              key: "Enter",
+              code: "Enter",
+              windowsVirtualKeyCode: 13,
+            });
+          }
+          await waitForNoRole(session, cancelEdit);
+          await session.waitUntil(
+            (text) => document.body.textContent.includes(text),
+            "Queued without interrupting. Edited.",
+            10_000,
+          );
+          check(
+            (await session.run(composerText, composerName)) === "Unsent draft",
+            "saving a queued edit must restore the composer's own draft",
+          );
           const stop = {
             role: "button",
             name: await translate(session, "common:actions.stop"),

@@ -24,6 +24,7 @@ import type {
   FollowUpRecord,
   ForkSessionPayload,
   GetToolCallResultInput,
+  MessageAttachment,
   MessageRecord,
   QueuedAgentInputRecord,
   RefineSessionTitlePayload,
@@ -2407,8 +2408,14 @@ export class CocurdexDaemonService {
     sessionId: string,
     messageId: string,
     content: string,
+    attachments?: MessageAttachment[],
   ) {
-    return this.queuedFollowUps.update(sessionId, messageId, content);
+    return this.queuedFollowUps.update(
+      sessionId,
+      messageId,
+      content,
+      attachments,
+    );
   }
 
   deleteQueuedAgentInput(sessionId: string, messageId: string) {

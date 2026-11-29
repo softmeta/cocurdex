@@ -1,4 +1,3 @@
-import type { ImageAttachment } from "@cocurdex/shared";
 import {
   isDocumentAttachment,
   isImageAttachment,
@@ -16,7 +15,7 @@ import {
   SendHorizontal,
   Trash2,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Button,
@@ -26,13 +25,7 @@ import {
   DropdownMenuTrigger,
   IconButton,
   Text,
-  Textarea,
 } from "@/components/ui";
-import {
-  DocumentAttachmentChips,
-  ImageAttachmentChips,
-  ImageAttachmentPreview,
-} from "@/features/composer";
 import { cn } from "@/lib";
 import { messageOriginLabel } from "../view/message-origin-label";
 import type { QueuedAgentInputItem } from "./queued-input-store";
@@ -44,7 +37,9 @@ interface QueuedInputShelfProps {
   onDelete(item: QueuedAgentInputItem): Promise<void>;
   onSendNow(item: QueuedAgentInputItem): Promise<void>;
   onSteer(item: QueuedAgentInputItem): Promise<void>;
-  onUpdate(item: QueuedAgentInputItem, content: string): Promise<void>;
+  /** The queued message the composer is editing, if any. */
+  editingMessageId?: string | null;
+  onEdit(item: QueuedAgentInputItem): void;
   onResume?(sessionId: string): Promise<void>;
 }
 
@@ -60,29 +55,19 @@ function QueuedInputRow({
   onDelete,
   onSendNow,
   onSteer,
-  onUpdate,
+  editingMessageId,
+  onEdit,
 }: QueuedInputRowProps) {
   const { t } = useTranslation("agent");
-  const [draft, setDraft] = useState(item.message.content);
-  const [editing, setEditing] = useState(false);
+  const editing = editingMessageId === item.messageId;
+  const editRequested = useRef(false);
   const [pendingAction, setPendingAction] = useState<
-    "delete" | "sendNow" | "steer" | "update" | null
+    "delete" | "sendNow" | "steer" | null
   >(null);
   const [error, setError] = useState<string | null>(null);
-  const [previewAttachment, setPreviewAttachment] =
-    useState<ImageAttachment | null>(null);
   const imageCount = item.message.attachments.filter(isImageAttachment).length;
   const documentCount =
     item.message.attachments.filter(isDocumentAttachment).length;
-
-  const imagePreview = previewAttachment ? (
-    <ImageAttachmentPreview
-      attachment={previewAttachment}
-      gallery={item.message.attachments.filter(isImageAttachment)}
-      onClose={() => setPreviewAttachment(null)}
-      onSelect={setPreviewAttachment}
-    />
-  ) : null;
 
   const runAction = async (
     action: NonNullable<typeof pendingAction>,
@@ -103,70 +88,18 @@ function QueuedInputRow({
     }
   };
 
-  if (editing) {
-    return (
-      <div className="flex min-w-0 flex-col gap-2 px-3 py-2.5">
-        <Textarea
-          aria-label={t("queue.editLabel")}
-          autoFocus
-          className="min-h-20 resize-y rounded-control border-chat-border-soft bg-chat-canvas text-body text-chat-fg"
-          disabled={pendingAction !== null}
-          onChange={(event) => setDraft(event.target.value)}
-          value={draft}
-        />
-        {imagePreview}
-        {error ? (
-          <Text size="meta" tone="destructive">
-            {error}
-          </Text>
-        ) : null}
-        <div className="flex min-w-0 items-end justify-between gap-2">
-          <ImageAttachmentChips
-            attachments={item.message.attachments}
-            onPreview={setPreviewAttachment}
-            size="chip"
-          />
-          <DocumentAttachmentChips attachments={item.message.attachments} />
-          <div className="ms-auto flex shrink-0 items-center gap-1.5">
-            <Button
-              disabled={pendingAction !== null}
-              onClick={() => {
-                setDraft(item.message.content);
-                setEditing(false);
-                setError(null);
-              }}
-              size="sm"
-              variant="ghost"
-            >
-              {t("queue.cancel")}
-            </Button>
-            <Button
-              disabled={
-                (!draft.trim() && item.message.attachments.length === 0) ||
-                pendingAction !== null
-              }
-              onClick={() => {
-                void runAction("update", async () => {
-                  await onUpdate(item, draft);
-                  setEditing(false);
-                });
-              }}
-              size="sm"
-            >
-              {t("queue.save")}
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="group min-w-0">
+    <div className={cn("group min-w-0", editing && "bg-chat-surface-subtle")}>
       <div className="flex min-w-0 items-center gap-1.5 px-2 py-1.5">
         <span className="flex shrink-0 items-center gap-1 text-chat-fg-subtle">
-          <ListEnd aria-hidden="true" className="size-4" />
-          <Text size="meta">{t("queue.status")}</Text>
+          {editing ? (
+            <Pencil aria-hidden="true" className="size-4" />
+          ) : (
+            <ListEnd aria-hidden="true" className="size-4" />
+          )}
+          <Text size="meta">
+            {editing ? t("queue.editingStatus") : t("queue.status")}
+          </Text>
         </span>
         {imageCount > 0 ? (
           <span className="flex shrink-0 items-center gap-1 text-chat-fg-subtle">
@@ -217,7 +150,15 @@ function QueuedInputRow({
               <MoreHorizontal className="size-4" />
             </IconButton>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-max">
+          <DropdownMenuContent
+            align="end"
+            className="w-max"
+            finalFocus={() => {
+              const returnFocus = !editRequested.current;
+              editRequested.current = false;
+              return returnFocus;
+            }}
+          >
             {!isRunning ? (
               <DropdownMenuItem
                 onClick={() => {
@@ -229,10 +170,11 @@ function QueuedInputRow({
               </DropdownMenuItem>
             ) : null}
             <DropdownMenuItem
+              disabled={editing}
               onClick={() => {
-                setDraft(item.message.content);
-                setEditing(true);
                 setError(null);
+                editRequested.current = true;
+                onEdit(item);
               }}
             >
               <Pencil className="size-4" />

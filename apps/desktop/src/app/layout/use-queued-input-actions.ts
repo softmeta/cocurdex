@@ -1,3 +1,4 @@
+import type { MessageAttachment } from "@cocurdex/shared";
 import { useSetAtom } from "jotai";
 import {
   discardQueuedInputAtom,
@@ -20,10 +21,12 @@ export function useQueuedInputActions() {
     onUpdateQueuedInput: async (
       item: QueuedAgentInputItem,
       content: string,
+      attachments: MessageAttachment[],
     ) => {
       const message = await desktopApi.updateQueuedInput({
         ...actionPayload(item),
         content,
+        attachments,
       });
       updateQueuedInput(message);
     },

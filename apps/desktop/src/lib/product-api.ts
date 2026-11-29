@@ -318,8 +318,7 @@ export const daemonProductApi: ProductRequestApi = {
   listTurnChangeSets: (sessionId) =>
     rpc("session.listTurnChangeSets", { sessionId }),
   getTurnChangeDiff: (payload) => rpc("session.getTurnChangeDiff", payload),
-  updateQueuedInput: ({ sessionId, messageId, content }) =>
-    rpc("session.updateQueued", { sessionId, messageId, content }),
+  updateQueuedInput: (payload) => rpc("session.updateQueued", payload),
   deleteQueuedInput: async ({ sessionId, messageId }) => {
     await rpc("session.deleteQueued", { sessionId, messageId });
   },

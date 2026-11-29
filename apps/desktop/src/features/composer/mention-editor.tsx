@@ -273,7 +273,11 @@ export const MentionEditor = forwardRef<
           registryRef.current.set(getMentionRegistryKey(mention), mention);
         }
       }
-      if (node && autoFocus) node.focus();
+      if (node && autoFocus) {
+        node.focus();
+        document.getSelection()?.selectAllChildren(node);
+        document.getSelection()?.collapseToEnd();
+      }
     },
     [autoFocus, removeMentionLabel],
   );

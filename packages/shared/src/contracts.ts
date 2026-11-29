@@ -620,6 +620,8 @@ export interface UpdateQueuedAgentInputPayload {
   sessionId: string;
   messageId: string;
   content: string;
+  /** Replaces the queued message's attachments; omitted keeps them. */
+  attachments?: MessageAttachment[];
 }
 
 export interface QueuedAgentInputActionPayload {

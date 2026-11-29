@@ -35,6 +35,7 @@ import type {
   TurnChangeSet,
   UndoTurnChangesInput,
   UndoTurnChangesResult,
+  UpdateQueuedAgentInputPayload,
   UpdateSessionAttentionPayload,
   UpdateSessionRuntimePayload,
   UpdateSessionTitlePayload,
@@ -79,11 +80,7 @@ export type SessionsRequests = {
   };
   "session.send": SendSessionCommand;
   "session.resumeQueued": { sessionId: string };
-  "session.updateQueued": {
-    sessionId: string;
-    messageId: string;
-    content: string;
-  };
+  "session.updateQueued": UpdateQueuedAgentInputPayload;
   "session.deleteQueued": { sessionId: string; messageId: string };
   "session.steerQueued": { sessionId: string; messageId: string };
   "session.sendQueuedNow": { sessionId: string; messageId: string };

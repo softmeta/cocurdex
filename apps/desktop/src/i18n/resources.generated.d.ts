@@ -202,12 +202,12 @@ export default interface Resources {
       cancel: "Cancel";
       delete: "Remove from queue";
       edit: "Edit message";
-      editLabel: "Edit queued message";
+      editingBanner: "Editing a queued message. Send saves it back to the queue.";
+      editingStatus: "Editing";
       label: "Queued follow-ups";
       moreActions: "More queue actions";
       paused: "Queue paused. Nothing runs until you resume it.";
       resume: "Resume";
-      save: "Save";
       sendNow: "Send now";
       status: "Queued";
       steer: "Steer";

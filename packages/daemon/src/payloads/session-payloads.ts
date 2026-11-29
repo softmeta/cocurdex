@@ -3,6 +3,7 @@ import {
   AGENT_ROLE_AVATAR_FACES,
   AGENT_ROLE_AVATAR_SHAPES,
   type AgentPermissionMode,
+  type MessageAttachment,
   reasoningEfforts,
   SCRIPT_RUN_HARD_MAX_AGENTS,
   SCRIPT_RUN_MAX_SCHEMA_ATTEMPTS,
@@ -183,6 +184,17 @@ export const sessionPayloadSchemas = {
       sessionId: idSchema,
       messageId: idSchema,
       content: z.string().max(200_000),
+      attachments: z
+        .array(
+          z.custom<MessageAttachment>(
+            (value) =>
+              typeof value === "object" &&
+              value !== null &&
+              typeof (value as { kind?: unknown }).kind === "string",
+          ),
+        )
+        .max(100)
+        .optional(),
     }),
   ),
   "session.deleteQueued": exact<Payload<"session.deleteQueued">>()(

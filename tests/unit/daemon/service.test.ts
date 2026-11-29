@@ -6,6 +6,7 @@ import {
 } from "@cocurdex/agent-core";
 import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
 import type {
+  MessageAttachment,
   MessageRecord,
   SendSessionCommand,
   SessionRecord,
@@ -684,13 +685,20 @@ describe("CocurdexDaemonService follow-up queue", () => {
       createPayload("Delete me", "queue-after-run"),
     );
 
+    const editedAttachments: MessageAttachment[] = [
+      { kind: "context-folder", folderPath: "src/cart" },
+    ];
     await expect(
       service.updateQueuedAgentInput(
         "session-1",
         firstQueued.id,
         "Edited follow-up",
+        editedAttachments,
       ),
-    ).resolves.toMatchObject({ content: "Edited follow-up" });
+    ).resolves.toMatchObject({
+      content: "Edited follow-up",
+      attachments: editedAttachments,
+    });
     await service.deleteQueuedAgentInput("session-1", secondQueued.id);
 
     const beforeSteer = await service.bootstrap();
@@ -709,6 +717,7 @@ describe("CocurdexDaemonService follow-up queue", () => {
     ).resolves.toMatchObject({ content: "Edited follow-up" });
     expect(send.mock.calls[1]?.[0]).toMatchObject({
       content: "Edited follow-up",
+      attachments: editedAttachments,
       delivery: "steer-active-run",
     });
     expect(emit).toHaveBeenCalledWith({
