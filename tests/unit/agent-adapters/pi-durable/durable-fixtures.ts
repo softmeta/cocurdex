@@ -1,9 +1,6 @@
 import path from "node:path";
-import {
-  type DurableStoreSource,
-  useDurableStore,
-} from "@cocurdex/agent-adapters";
-import { createCocurdexDatabase, type DurableStore } from "@cocurdex/db";
+import { useDurableStore } from "@cocurdex/agent-adapters";
+import { createCocurdexDatabase } from "@cocurdex/db";
 import {
   CHAT_WORKSPACE_ID,
   createProviderSnapshotForModel,
@@ -42,14 +39,11 @@ export function stubSnapshot(baseUrl: string) {
   });
 }
 
-export function useCocurdexDatabase(
-  userDataPath: string,
-  source: (store: DurableStore) => DurableStoreSource = (store) => store,
-) {
+export function useCocurdexDatabase(userDataPath: string) {
   const databasePath = path.join(userDataPath, "cocurdex.sqlite");
   const database = createCocurdexDatabase(databasePath);
   databases.push(database);
-  useDurableStore(userDataPath, source(database.durableStore));
+  useDurableStore(userDataPath, database.durableDatabasePath);
   return { database, databasePath };
 }
 

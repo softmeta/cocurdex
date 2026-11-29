@@ -98,7 +98,7 @@ export class DaemonState {
 
   constructor(readonly userDataPath: string) {
     this.database = createCocurdexDatabase(getDatabasePath(userDataPath));
-    useDurableStore(userDataPath, this.database.durableStore);
+    useDurableStore(userDataPath, this.database.durableDatabasePath);
     this.toolOutputs = createToolOutputStore(userDataPath);
     this.storageMaintenance = new StorageMaintenance({
       toolCalls: this.database.toolCalls,

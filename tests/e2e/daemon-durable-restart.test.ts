@@ -1,14 +1,13 @@
-import { DatabaseSync } from "node:sqlite";
+import { rmSync } from "node:fs";
 import {
   closeDurableHosts,
-  DURABLE_TABLE_PREFIX,
   killProcessTree,
   listDurableInFlightInputs,
   useDurableStore,
 } from "@cocurdex/agent-adapters";
 import { requestDaemon } from "@cocurdex/daemon/client";
 import { getDatabasePath } from "@cocurdex/daemon/paths";
-import { createCocurdexDatabase } from "@cocurdex/db";
+import { createCocurdexDatabase, durableDatabasePath } from "@cocurdex/db";
 import type { MessageRecord, SessionKind } from "@cocurdex/shared";
 import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import {
@@ -29,18 +28,9 @@ const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 function dropDurableTables(userDataPath: string) {
-  const database = new DatabaseSync(getDatabasePath(userDataPath));
-  try {
-    const tables = database
-      .prepare(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE ?",
-      )
-      .all(`${DURABLE_TABLE_PREFIX}%`)
-      .map((row) => String(row.name));
-    for (const table of tables) database.exec(`DROP TABLE "${table}"`);
-  } finally {
-    database.close();
-  }
+  const file = durableDatabasePath(getDatabasePath(userDataPath));
+  for (const suffix of ["", "-wal", "-shm"])
+    rmSync(`${file}${suffix}`, { force: true });
 }
 
 async function crash(daemon: DaemonProcess) {
@@ -324,7 +314,7 @@ describe("durable work runs across daemon restarts", () => {
       await daemon.stop();
       const database = createCocurdexDatabase(getDatabasePath(userDataPath));
       try {
-        useDurableStore(userDataPath, database.durableStore);
+        useDurableStore(userDataPath, database.durableDatabasePath);
         expect(await listDurableInFlightInputs(userDataPath)).toEqual([]);
       } finally {
         await closeDurableHosts();
