@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageMode } from "@/i18n/language";
 import { localeDescriptors, supportedLocales } from "@/i18n/language";
-import { SettingsSelect } from "./settings-select";
+import { SettingsSelect } from "../settings-select";
 
 interface LanguagePickerProps {
   value: LanguageMode;

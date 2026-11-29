@@ -1663,6 +1663,7 @@ export default interface Resources {
         };
       };
       highlightsTitle: "What you can do";
+      preferencesTitle: "Language and theme";
       start: "Get started";
       title: "Welcome to Cocurdex";
     };

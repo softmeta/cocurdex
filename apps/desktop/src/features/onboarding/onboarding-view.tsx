@@ -5,6 +5,7 @@ import { CocurdexMark } from "@/components/cocurdex-mark";
 import { Button, Text } from "@/components/ui";
 import { cn } from "@/lib";
 import type { OnboardingDestination } from "./onboarding-destinations";
+import type { OnboardingPreferences } from "./onboarding-preferences";
 import { updateOnboarding } from "./onboarding-store";
 import { AssistantStep } from "./steps/assistant-step";
 import { MemoryStep } from "./steps/memory-step";
@@ -17,6 +18,7 @@ export interface OnboardingViewProps {
   titlebarHeight: number;
   initialStep: OnboardingStep;
   memoryChosen: boolean;
+  preferences: OnboardingPreferences;
   onOpenWorkspace(): void;
   onFinish(destination: OnboardingDestination): void;
 }
@@ -70,6 +72,7 @@ export function OnboardingView({
   titlebarHeight,
   initialStep,
   memoryChosen: initialMemoryChosen,
+  preferences,
   onOpenWorkspace,
   onFinish,
 }: OnboardingViewProps) {
@@ -123,7 +126,9 @@ export function OnboardingView({
           </Button>
         </div>
       </header>
-      {step === "welcome" ? <WelcomeStep onNext={next} /> : null}
+      {step === "welcome" ? (
+        <WelcomeStep onNext={next} preferences={preferences} />
+      ) : null}
       {step === "providers" ? (
         <ProvidersStep onBack={back} onNext={next} />
       ) : null}
