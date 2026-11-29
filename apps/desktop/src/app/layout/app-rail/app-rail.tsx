@@ -5,7 +5,6 @@ import {
   Ellipsis,
   type LucideIcon,
   MessageCircle,
-  PanelLeft,
   Pin,
   PinOff,
   Settings,
@@ -64,11 +63,9 @@ const SESSION_ITEMS: readonly {
 
 export function AppRail({
   besideSidebar,
-  sidebarToggle,
   settingsOpen = false,
 }: {
   besideSidebar: boolean;
-  sidebarToggle: { open: boolean; onToggle(): void } | null;
   settingsOpen?: boolean;
 }) {
   const { t } = useTranslation(["sessions", "personal", "chat", "editor"]);
@@ -185,15 +182,6 @@ export function AppRail({
       <MemoryStatusButton />
       {hostHasScope("host.admin") ? <NetworkProxyStatusButton /> : null}
       <AppsEntryButton />
-      {sidebarToggle ? (
-        <AppRailButton
-          active={false}
-          aria-pressed={sidebarToggle.open}
-          icon={PanelLeft}
-          label={t("editor:actions.toggleSidebar")}
-          onClick={sidebarToggle.onToggle}
-        />
-      ) : null}
       <AppRailButton
         active={settingsOpen}
         icon={Settings}

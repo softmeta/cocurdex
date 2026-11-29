@@ -1,16 +1,13 @@
 import type { MessageAttachment } from "@cocurdex/shared";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import type { Ref } from "react";
 import { useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   editorPanelOpenAtom,
   setChatComposerAttachmentAtom,
 } from "@/features/editor";
-import {
-  OnboardingView,
-  onboardingDismissedAtom,
-  onboardingEnteredAtom,
-} from "@/features/onboarding";
+import { OnboardingView, useOnboardingAccess } from "@/features/onboarding";
 import {
   providerConfigsAtom,
   providerModelsLoadedAtom,
@@ -59,6 +56,7 @@ import {
   useOpenEntityBridge,
 } from "../search-palette";
 import { SessionSplitLayout } from "../session-split";
+import { SidebarToggleButton } from "../sidebar";
 import { PersonaEditDialogHost } from "../sidebar/persona-edit-dialog-host";
 import { sidebarTabAtom } from "../sidebar/sidebar-tab-store";
 import { appBootstrappedAtom } from "./app-bootstrap-store";
@@ -77,6 +75,7 @@ import { RightPanelOpenButton } from "./app-shell-titlebar-actions";
 import type { AppScreen, SettingsSectionId } from "./app-shell-types";
 import { BootSplash } from "./boot-splash";
 import { RightPanelWindowActions } from "./right-panel-window-actions";
+import { useShellSidebarToggle } from "./use-shell-sidebar-toggle";
 
 interface AppShellFrameProps {
   activeScreen: AppScreen;
@@ -162,6 +161,7 @@ export function AppShellFrame({
   rightWidth,
   themeMode,
 }: AppShellFrameProps) {
+  const { t } = useTranslation("editor");
   const appBootstrapped = useAtomValue(appBootstrappedAtom);
   const workspaces = useAtomValue(workspacesAtom);
   const providerConfigs = useAtomValue(providerConfigsAtom);
@@ -172,21 +172,29 @@ export function AppShellFrame({
   const isSessionSidebarShown = isLeftSidebarOpen && !isPanelFullWidth;
   const selectRailItem = useSetAtom(selectRailItemAtom);
   const isAssistantSidebar = sidebarTab === "personal";
+  const sidebarToggle = useShellSidebarToggle({
+    isChatDetached,
+    isLeftSidebarOpen,
+    isPanelFullWidth,
+    isRightPanelMaximized,
+    isRightPanelOpen,
+    onToggleLeftSidebar,
+  });
+  const isWindowSidebarShown = isAppMode
+    ? sidebarToggle?.open === true
+    : isSessionSidebarShown;
   const providerModelsLoaded = useAtomValue(providerModelsLoadedAtom);
-  const onboardingDismissed = useAtomValue(onboardingDismissedAtom);
-  const onboardingNeededRef = useRef<boolean | null>(null);
+  const onboarding = useOnboardingAccess();
+  const freshInstallRef = useRef<boolean | null>(null);
   if (
-    onboardingNeededRef.current === null &&
+    freshInstallRef.current === null &&
     appBootstrapped &&
     providerModelsLoaded
   ) {
-    onboardingNeededRef.current =
+    freshInstallRef.current =
       workspaces.length === 0 && providerConfigs.length === 0;
   }
-  const onboardingNeeded = onboardingNeededRef.current;
-  const [onboardingEntered, setOnboardingEntered] = useAtom(
-    onboardingEnteredAtom,
-  );
+  const freshInstall = freshInstallRef.current;
   const composerRef = useChatContext(() => onChatDockVisibilityChange("open"));
   useChatBrowserContext();
   useOpenEntityBridge();
@@ -257,25 +265,21 @@ export function AppShellFrame({
     />
   );
 
-  if (!appBootstrapped || onboardingNeeded === null) {
+  if (!appBootstrapped || freshInstall === null || !onboarding) {
     return <BootSplash />;
   }
 
-  if (
-    activeScreen === "app" &&
-    onboardingNeeded &&
-    !onboardingDismissed &&
-    !onboardingEntered
-  ) {
+  const onboardingStep =
+    onboarding.available && onboarding.state.completedAt === null
+      ? (onboarding.state.step ?? (freshInstall ? "welcome" : null))
+      : null;
+  if (activeScreen === "app" && onboardingStep) {
     return (
       <OnboardingView
-        onEnterApp={() => setOnboardingEntered(true)}
+        initialStep={onboardingStep}
+        memoryChosen={onboarding.state.memoryChosen}
+        onFinish={selectRailItem}
         onOpenWorkspace={() => void handleOpenWorkspaceFromDialog()}
-        onSkip={() => setOnboardingEntered(true)}
-        onStartChat={() => {
-          setOnboardingEntered(true);
-          selectRailItem("chat");
-        }}
         titlebarHeight={TITLEBAR_HEIGHT}
       />
     );
@@ -305,25 +309,35 @@ export function AppShellFrame({
             <div
               className="app-drag flex h-full shrink-0 items-center"
               style={{
-                width: isSessionSidebarShown
+                width: isWindowSidebarShown
                   ? APP_RAIL_WIDTH + leftWidth
                   : undefined,
                 paddingInlineStart: TITLEBAR_LEADING_RESERVE,
-                paddingInlineEnd: isSessionSidebarShown
+                paddingInlineEnd: isWindowSidebarShown
                   ? TITLEBAR_SIDEBAR_END_INSET
                   : undefined,
               }}
             >
               <div
                 className={cn(
-                  "app-no-drag min-w-0 flex-1 items-center gap-1",
+                  "min-w-0 flex-1 items-center gap-1",
                   showsTitlebarLeading ? "flex" : "hidden",
                 )}
               >
-                {isAssistantSidebar && !isAppMode ? null : (
-                  <NavigationButtons />
-                )}
-                <SearchPaletteButton />
+                {sidebarToggle ? (
+                  <SidebarToggleButton
+                    className="app-no-drag"
+                    label={t("actions.toggleSidebar")}
+                    open={sidebarToggle.open}
+                    onToggle={sidebarToggle.onToggle}
+                  />
+                ) : null}
+                <div className="app-no-drag ms-auto flex items-center gap-1">
+                  {isAssistantSidebar && !isAppMode ? null : (
+                    <NavigationButtons />
+                  )}
+                  <SearchPaletteButton />
+                </div>
               </div>
             </div>
 
@@ -372,7 +386,6 @@ export function AppShellFrame({
             isChatDockPinned={isChatDockPinned}
             hideFabWhenClosed={hideFabWhenClosed}
             onResizeHandleMouseDown={onResizeHandleMouseDown}
-            onToggleLeftSidebar={onToggleLeftSidebar}
             onToggleRightPanel={onToggleRightPanel}
             onAddContextToChat={handleAddContextToChat}
             onInsertTextToChat={handleInsertTextToChat}
@@ -402,11 +415,7 @@ export function AppShellFrame({
             sidebarWidth={leftWidth}
             historyControls={<NavigationButtons />}
             rail={(besideSidebar) => (
-              <AppRail
-                besideSidebar={besideSidebar}
-                settingsOpen
-                sidebarToggle={null}
-              />
+              <AppRail besideSidebar={besideSidebar} settingsOpen />
             )}
             languageMode={languageMode}
             notificationSettings={notificationSettings}

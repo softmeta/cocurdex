@@ -120,6 +120,8 @@ interface ChatComposerProps {
   footerLeading?: ReactNode;
   footerTrailing?: ReactNode;
   canSubmit?: boolean;
+  /** Focuses the editor, caret at the end, when it mounts. */
+  autoFocus?: boolean;
   runtimeControls?: boolean;
   canSendWhileRunning?: boolean;
   placeholderOverride?: string;
@@ -161,6 +163,7 @@ const ChatComposerBound = forwardRef<ChatComposerHandle, ChatComposerProps>(
       footerLeading,
       footerTrailing,
       canSubmit,
+      autoFocus,
       runtimeControls = true,
       canSendWhileRunning = false,
       placeholderOverride,
@@ -588,6 +591,7 @@ const ChatComposerBound = forwardRef<ChatComposerHandle, ChatComposerProps>(
           />
           <ComposerCard
             attachMenuContent={attachMenuContent}
+            autoFocus={autoFocus}
             canSend={canSubmitNow}
             composerAttachments={composerAttachments}
             contextAttachments={contextAttachments}

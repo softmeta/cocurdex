@@ -44,10 +44,10 @@ const TAB_SETS: Record<RightPanelMode, RightPanelTabSet> = {
     reorderable: true,
   },
   chat: {
-    primary: ["notes", "memory", "browser"],
-    overflow: ["issues"],
-    revealOnly: ["editor"],
-    fallback: "notes",
+    primary: ["browser"],
+    overflow: [],
+    revealOnly: ["notes", "memory", "issues", "decks", "routines", "editor"],
+    fallback: "browser",
     reorderable: true,
   },
   personal: {

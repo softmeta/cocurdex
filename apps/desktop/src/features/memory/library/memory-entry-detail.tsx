@@ -3,6 +3,7 @@ import type {
   MemoryHistoryEntry,
   MemoryUpdateInput,
 } from "@cocurdex/shared";
+import { RotateCcw } from "lucide-react";
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AppRemoveButton } from "@/components";
@@ -38,6 +39,7 @@ export function MemoryEntryDetail({
   canEdit,
   loaded,
   canForget,
+  deleted,
   onSave,
   onForget,
 }: {
@@ -46,6 +48,8 @@ export function MemoryEntryDetail({
   canEdit: boolean;
   loaded: boolean;
   canForget: boolean;
+  /** Set for a soft-deleted entry: shown read-only with a restore action. */
+  deleted?: { at: string | null; onRestore: () => void };
   onSave: (input: MemoryUpdateInput) => Promise<void>;
   onForget: () => void;
 }) {
@@ -88,6 +92,12 @@ export function MemoryEntryDetail({
 
   const properties = [
     {
+      key: "deleted",
+      label: t("library.deletedAt"),
+      value: deleted ? formatTime(deleted.at) : "",
+      mono: false,
+    },
+    {
       key: "updated",
       label: t("library.updated"),
       value: formatTime(entry.updatedAt),
@@ -114,16 +124,33 @@ export function MemoryEntryDetail({
     >
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-10 pb-8">
         <div className="flex flex-col gap-3">
-          <div className="flex h-8 items-center gap-3">
-            <input
+          <div className="flex min-h-8 items-start gap-3">
+            <textarea
               aria-label={t("library.title")}
-              className="min-w-0 flex-1 bg-transparent font-semibold text-foreground text-title placeholder:text-muted-foreground focus:outline-none"
+              className="field-sizing-content min-w-0 flex-1 resize-none bg-transparent font-semibold text-foreground text-title placeholder:text-muted-foreground focus:outline-none"
               id="memory-entry-title"
               readOnly={!canEdit || !loaded}
-              type="text"
+              rows={1}
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) =>
+                setTitle(event.target.value.replace(/\r?\n/g, " "))
+              }
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.nativeEvent.isComposing) {
+                  return;
+                }
+                event.preventDefault();
+                if (canEdit && loaded && !saving) {
+                  event.currentTarget.form?.requestSubmit();
+                }
+              }}
             />
+            {deleted ? (
+              <Button size="sm" type="button" onClick={deleted.onRestore}>
+                <RotateCcw className="size-3.5" />
+                {t("library.restore")}
+              </Button>
+            ) : null}
             {canEdit ? (
               <Button
                 disabled={!loaded || !changes || invalid || saving}

@@ -1,3 +1,4 @@
+import type { HostAccessScope } from "@cocurdex/shared";
 import type { ParseKeys } from "i18next";
 import type { SettingsSectionId } from "@/app/layout/app-shell/app-shell-types";
 import { shortcutIds } from "@/features/shortcuts";
@@ -10,14 +11,16 @@ export type SettingsSearchTextKey =
   | { ns: "settings"; key: SettingsKey }
   | { ns: "memory"; key: MemoryKey };
 
-export interface SettingsSearchEntry {
-  id: string;
+export interface SettingsSearchEntry<Id extends string = string> {
+  id: Id;
   section: SettingsSectionId;
   title: SettingsSearchTextKey;
   description?: SettingsSearchTextKey;
   group?: SettingsSearchTextKey;
   fallbackId?: string;
   requires?: HostCapabilityFlag;
+  /** A scope a paired device must hold for the row to show. */
+  requiresScope?: HostAccessScope;
 }
 
 type HostCapabilityFlag = {
@@ -34,27 +37,34 @@ function m(key: MemoryKey): SettingsSearchTextKey {
   return { ns: "memory", key };
 }
 
-function row(
-  section: SettingsSectionId,
-  id: string,
+function row<Section extends SettingsSectionId, Id extends string>(
+  section: Section,
+  id: Id,
   title: SettingsSearchTextKey,
   description?: SettingsSearchTextKey,
   group?: SettingsSearchTextKey,
-): SettingsSearchEntry {
+): SettingsSearchEntry<`${Section}.${Id}`> {
   return { id: `${section}.${id}`, section, title, description, group };
 }
 
-function requiring(
-  entry: SettingsSearchEntry,
+function requiring<Entry extends SettingsSearchEntry>(
+  entry: Entry,
   requires: HostCapabilityFlag,
-): SettingsSearchEntry {
+): Entry {
   return { ...entry, requires };
 }
 
-function shownVia(
-  entry: SettingsSearchEntry,
+function requiringScope<Entry extends SettingsSearchEntry>(
+  entry: Entry,
+  requiresScope: HostAccessScope,
+): Entry {
+  return { ...entry, requiresScope };
+}
+
+function shownVia<Entry extends SettingsSearchEntry>(
+  entry: Entry,
   fallbackId: string,
-): SettingsSearchEntry {
+): Entry {
   return { ...entry, fallbackId };
 }
 
@@ -81,7 +91,7 @@ const shortcutEntries = shortcutIds.map((id) =>
   ),
 );
 
-export const settingsSearchEntries: readonly SettingsSearchEntry[] = [
+export const settingsSearchEntries = [
   row(
     "general",
     "chatLayout",
@@ -144,6 +154,16 @@ export const settingsSearchEntries: readonly SettingsSearchEntry[] = [
     s("notifications.completionSound.title"),
     s("notifications.completionSound.description"),
     notifications,
+  ),
+  requiringScope(
+    row(
+      "general",
+      "onboarding",
+      s("onboarding.title"),
+      s("onboarding.description"),
+      s("onboarding.groupTitle"),
+    ),
+    "host.admin",
   ),
   requiring(
     row(
@@ -290,6 +310,16 @@ export const settingsSearchEntries: readonly SettingsSearchEntry[] = [
     m("settings.provider.title"),
     m("settings.provider.description"),
     m("settings.provider.groupTitle"),
+  ),
+  shownVia(
+    row(
+      "memory",
+      "userLibrary",
+      m("settings.userLibrary.title"),
+      m("settings.userLibrary.description"),
+      m("settings.provider.groupTitle"),
+    ),
+    "memory.provider",
   ),
   shownVia(
     row(
@@ -456,6 +486,12 @@ export const settingsSearchEntries: readonly SettingsSearchEntry[] = [
   ),
   row(
     "devices",
+    "remoteHosts",
+    s("devices.remotes.groupTitle"),
+    s("devices.remotes.description"),
+  ),
+  row(
+    "devices",
     "remotePort",
     s("devices.remote.port.title"),
     s("devices.remote.port.description"),
@@ -505,4 +541,11 @@ export const settingsSearchEntries: readonly SettingsSearchEntry[] = [
     s("diagnostics.description"),
     diagnostics,
   ),
-];
+] satisfies readonly SettingsSearchEntry[];
+
+type IndexedSettingsSearchId = (typeof settingsSearchEntries)[number]["id"];
+
+declare module "@/components/app/settings-fields" {
+  interface SettingsSearchIdRegistry
+    extends Record<IndexedSettingsSearchId, true> {}
+}

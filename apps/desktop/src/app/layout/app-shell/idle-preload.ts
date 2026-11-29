@@ -1,11 +1,12 @@
-import { DecksView, preloadDecks } from "@/features/decks";
+import { DecksView } from "@/features/decks";
 import { FileTree, GitChanges } from "@/features/editor";
-import { IssuesView, preloadIssues } from "@/features/issues";
-import { MemoryLibraryView, preloadMemory } from "@/features/memory";
-import { NotesView, preloadNotes } from "@/features/notes";
-import { preloadRoutines, RoutinesView } from "@/features/routines";
+import { IssuesView } from "@/features/issues";
+import { MemoryLibraryView } from "@/features/memory";
+import { NotesView } from "@/features/notes";
+import { RoutinesView } from "@/features/routines";
 import { SettingsScreen } from "@/features/settings";
 import { TerminalPanel } from "@/features/terminal";
+import { appDataPreloads } from "../app-rail/app-view-preload";
 import { RightEditorPanel } from "../right-editor-panel-lazy";
 import { SessionListViewMenuContent } from "../sidebar/session-list-view-menu-content-lazy";
 
@@ -20,11 +21,7 @@ const idleTasks: IdleTask[] = [
   DecksView.preload,
   RoutinesView.preload,
   MemoryLibraryView.preload,
-  preloadIssues,
-  preloadNotes,
-  preloadDecks,
-  preloadRoutines,
-  preloadMemory,
+  ...appDataPreloads,
   FileTree.preload,
   GitChanges.preload,
   TerminalPanel.preload,

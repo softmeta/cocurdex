@@ -3,6 +3,8 @@ import type {
   DiagnosticsExportResult,
   NetworkProxySettings,
   NetworkProxyTestResult,
+  OnboardingState,
+  OnboardingUpdateInput,
   PendingSettingsChangeRecord,
   SyncPullInput,
   SyncPullResult,
@@ -30,6 +32,8 @@ export type DaemonRequests = {
   "settings.pendingChanges.list": undefined;
   "settings.pendingChanges.ack": { id: string };
   "settings.values.report": { values: Record<string, unknown> };
+  "onboarding.get": undefined;
+  "onboarding.update": OnboardingUpdateInput;
   "daemon.subscribe": {
     afterSeq?: number;
     epoch?: string;
@@ -58,6 +62,8 @@ export type DaemonResults = {
   "settings.pendingChanges.list": PendingSettingsChangeRecord[];
   "settings.pendingChanges.ack": null;
   "settings.values.report": null;
+  "onboarding.get": OnboardingState;
+  "onboarding.update": OnboardingState;
   "daemon.subscribe": DaemonSubscribeResult;
   "daemon.watchSessions": null;
   "network.proxy.test": NetworkProxyTestResult;

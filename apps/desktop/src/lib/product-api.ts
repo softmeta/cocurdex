@@ -274,7 +274,8 @@ export const daemonProductApi: ProductRequestApi = {
   getMemorySettings: () => rpc("memory.settings.get"),
   setMemorySettings: (settings) => rpc("memory.settings.set", { settings }),
   recallMemories: (input) => rpc("memory.recall", input),
-  showMemory: (id) => rpc("memory.show", { id }),
+  showMemory: (id, options) =>
+    rpc("memory.show", { id, deleted: options?.deleted }),
   rememberMemory: (input) => rpc("memory.remember", input),
   installMemory: (force) => rpc("memory.install", { force }),
   syncMemory: (dryRun) => rpc("memory.sync", { dryRun }),
@@ -291,6 +292,8 @@ export const daemonProductApi: ProductRequestApi = {
   getMemoryCapabilities: () => rpc("memory.capabilities"),
   runMemoryDoctor: (options) => rpc("memory.doctor", options ?? {}),
   getMemoryPolicy: () => rpc("memory.policy"),
+  getOnboarding: () => rpc("onboarding.get"),
+  updateOnboarding: (input) => rpc("onboarding.update", input),
   getDaemonBackground: () => rpc("daemon.background.get"),
   setDaemonBackground: (enabled) => rpc("daemon.background.set", { enabled }),
   getHostRemoteAccess: () => rpc("host.remoteAccess.get"),
@@ -315,8 +318,7 @@ export const daemonProductApi: ProductRequestApi = {
   listTurnChangeSets: (sessionId) =>
     rpc("session.listTurnChangeSets", { sessionId }),
   getTurnChangeDiff: (payload) => rpc("session.getTurnChangeDiff", payload),
-  updateQueuedInput: ({ sessionId, messageId, content }) =>
-    rpc("session.updateQueued", { sessionId, messageId, content }),
+  updateQueuedInput: (payload) => rpc("session.updateQueued", payload),
   deleteQueuedInput: async ({ sessionId, messageId }) => {
     await rpc("session.deleteQueued", { sessionId, messageId });
   },

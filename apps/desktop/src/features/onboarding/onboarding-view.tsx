@@ -1,203 +1,150 @@
-import { isChatCapableModel, isChatSupportedApi } from "@cocurdex/shared";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { ArrowRight, FolderOpen, MessageSquare, Settings2 } from "lucide-react";
-import { useId, useState } from "react";
+import { ONBOARDING_STEPS, type OnboardingStep } from "@cocurdex/shared";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CocurdexMark } from "@/components/cocurdex-mark";
-import { Button, Checkbox, Text } from "@/components/ui";
-import { providerModelsAtom } from "@/features/sessions";
-import { AdapterSettingsPanel } from "@/features/settings/adapters";
-import { ProviderSettingsPanel } from "@/features/settings/providers";
-import {
-  activeWorkspaceIdAtom,
-  selectWorkspaceAtom,
-  WorkspacePicker,
-  workspacesAtom,
-} from "@/features/workspaces";
+import { Button, Text } from "@/components/ui";
 import { cn } from "@/lib";
-import { onboardingDismissedAtom } from "./onboarding-store";
+import type { OnboardingDestination } from "./onboarding-destinations";
+import { updateOnboarding } from "./onboarding-store";
+import { AssistantStep } from "./steps/assistant-step";
+import { MemoryStep } from "./steps/memory-step";
+import { ProvidersStep } from "./steps/providers-step";
+import { StartStep } from "./steps/start-step";
+import { WelcomeStep } from "./steps/welcome-step";
+import { WorkspaceStep } from "./steps/workspace-step";
 
 export interface OnboardingViewProps {
   titlebarHeight: number;
+  initialStep: OnboardingStep;
+  memoryChosen: boolean;
   onOpenWorkspace(): void;
-  onStartChat(): void;
-  onSkip(): void;
-  onEnterApp(): void;
+  onFinish(destination: OnboardingDestination): void;
 }
 
-function OnboardingProviders() {
-  const { t } = useTranslation("onboarding");
-
-  return (
-    <div className="flex min-w-0 flex-col">
-      <div className="sticky top-0 z-10 flex flex-col gap-1 bg-app pt-6 pb-4">
-        <Text as="h2" size="body" weight="medium">
-          {t("providers.title")}
-        </Text>
-        <Text size="meta" tone="muted">
-          {t("providers.description")}
-        </Text>
-      </div>
-      <ProviderSettingsPanel />
-    </div>
-  );
-}
-
-function OnboardingWelcome({
-  onConfigureProviders,
-  onEnterApp,
-  onOpenWorkspace,
-  onStartChat,
-  onSkip,
-  providersOpen,
-}: Omit<OnboardingViewProps, "titlebarHeight"> & {
-  onConfigureProviders(): void;
-  providersOpen: boolean;
+function OnboardingProgress({
+  step,
+  onSelect,
+}: {
+  step: OnboardingStep;
+  onSelect(step: OnboardingStep): void;
 }) {
   const { t } = useTranslation("onboarding");
-  const [dismissed, setDismissed] = useAtom(onboardingDismissedAtom);
-  const dismissCheckboxId = useId();
-  const workspaces = useAtomValue(workspacesAtom);
-  const activeWorkspaceId = useAtomValue(activeWorkspaceIdAtom);
-  const selectWorkspace = useSetAtom(selectWorkspaceAtom);
-  const activeWorkspace =
-    workspaces.find((workspace) => workspace.id === activeWorkspaceId) ?? null;
-  const hasChatModel = useAtomValue(providerModelsAtom).some(
-    (model) =>
-      model.enabled &&
-      isChatSupportedApi(model.api) &&
-      isChatCapableModel(model.capabilities),
-  );
-
+  const current = ONBOARDING_STEPS.indexOf(step);
   return (
-    <>
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-2.5">
-          <CocurdexMark className="size-7" interactive />
-          <Text as="h1" size="title" weight="medium">
-            {t("title")}
-          </Text>
-        </div>
-        <Text size="body" tone="muted">
-          {t("description")}
-        </Text>
-      </div>
-
-      <AdapterSettingsPanel />
-
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          {activeWorkspace ? (
-            <WorkspacePicker
-              activeWorkspaceId={activeWorkspaceId}
-              appearance="outline"
-              onOpenWorkspace={onOpenWorkspace}
-              onSelectWorkspace={selectWorkspace}
-              workspaceName={activeWorkspace.name}
-              workspaces={workspaces}
-            />
-          ) : (
-            <Button onClick={onOpenWorkspace} type="button">
-              <FolderOpen className="size-4" />
-              {t("action.openFolder")}
-            </Button>
-          )}
-          <Button
-            aria-pressed={providersOpen}
-            onClick={onConfigureProviders}
+    <ol aria-label={t("progress.label")} className="flex items-center gap-1">
+      {ONBOARDING_STEPS.map((item, index) => (
+        <li key={item}>
+          <button
+            aria-current={index === current ? "step" : undefined}
+            className="group flex items-center gap-1.5 rounded-control px-1.5 py-1 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring dark:hover:bg-muted/50"
+            onClick={() => {
+              if (index !== current) onSelect(item);
+            }}
             type="button"
-            variant="outline"
           >
-            <Settings2 className="size-4" />
-            {t("action.configureProviders")}
-          </Button>
-        </div>
-        <Text size="meta" tone="muted">
-          {t("action.openFolderHint")}
-        </Text>
-      </div>
-
-      {activeWorkspace || hasChatModel ? (
-        <div className="flex flex-wrap items-center gap-2">
-          {activeWorkspace ? (
-            <Button onClick={onEnterApp} type="button">
-              {t("action.enterApp")}
-              <ArrowRight className="size-4" />
-            </Button>
-          ) : null}
-          {hasChatModel ? (
-            <Button
-              onClick={onStartChat}
-              type="button"
-              variant={activeWorkspace ? "outline" : "default"}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex size-4 items-center justify-center rounded-full bg-foreground/10 text-2xs leading-none font-medium text-muted-foreground tabular-nums",
+                index <= current && "bg-primary text-primary-foreground",
+              )}
             >
-              <MessageSquare className="size-4" />
-              {t("action.startChat")}
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-
-      <div className="flex items-center gap-3">
-        <label
-          className="flex items-center gap-2 text-meta text-muted-foreground"
-          htmlFor={dismissCheckboxId}
-        >
-          <Checkbox
-            checked={dismissed}
-            id={dismissCheckboxId}
-            onCheckedChange={(checked) => setDismissed(checked === true)}
-          />
-          {t("action.dontShowAgain")}
-        </label>
-        <Button onClick={onSkip} size="xs" type="button" variant="ghost">
-          {t("action.skip")}
-        </Button>
-      </div>
-    </>
+              {index + 1}
+            </span>
+            <Text
+              className={cn(index !== current && "group-hover:text-foreground")}
+              size="meta"
+              tone={index === current ? "default" : "muted"}
+              weight={index === current ? "medium" : "normal"}
+            >
+              {t(`progress.steps.${item}`)}
+            </Text>
+          </button>
+        </li>
+      ))}
+    </ol>
   );
 }
 
 export function OnboardingView({
   titlebarHeight,
-  onEnterApp,
+  initialStep,
+  memoryChosen: initialMemoryChosen,
   onOpenWorkspace,
-  onStartChat,
-  onSkip,
+  onFinish,
 }: OnboardingViewProps) {
-  const [showProviders, setShowProviders] = useState(false);
+  const { t } = useTranslation("onboarding");
+  const [step, setStep] = useState<OnboardingStep>(initialStep);
+  const [memoryChosen, setMemoryChosen] = useState(initialMemoryChosen);
+  const index = ONBOARDING_STEPS.indexOf(step);
+
+  const goTo = (next: OnboardingStep, chosen?: { memory: true }) => {
+    setStep(next);
+    void updateOnboarding({
+      step: next,
+      memoryChosen: chosen?.memory,
+    }).catch(() => undefined);
+  };
+  const next = () => {
+    const following = ONBOARDING_STEPS[index + 1];
+    if (following) goTo(following);
+  };
+  const nextFromMemory = (chose: boolean) => {
+    const following = ONBOARDING_STEPS[index + 1];
+    if (!following) return;
+    if (chose) setMemoryChosen(true);
+    goTo(following, chose ? { memory: true } : undefined);
+  };
+  const back = () => {
+    const previous = ONBOARDING_STEPS[index - 1];
+    if (previous) goTo(previous);
+  };
+  const finish = (destination: OnboardingDestination) => {
+    onFinish(destination);
+    void updateOnboarding({ completed: true }).catch(() => undefined);
+  };
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-app text-app-foreground">
       <div className="app-drag shrink-0" style={{ height: titlebarHeight }} />
-      <div className="min-h-0 flex-1 overflow-hidden">
-        <div
-          className={cn(
-            "mx-auto grid h-full w-full max-w-[78rem] justify-center gap-x-10 px-8 grid-cols-[minmax(0,46rem)_minmax(0,0rem)] transition-[grid-template-columns] duration-300 ease-out",
-            showProviders && "grid-cols-[minmax(0,30rem)_minmax(0,44rem)]",
-          )}
-        >
-          <div className="flex min-h-0 min-w-0 flex-col gap-8 overflow-y-auto pt-6 pb-12">
-            <OnboardingWelcome
-              onConfigureProviders={() => setShowProviders((open) => !open)}
-              onEnterApp={onEnterApp}
-              onOpenWorkspace={onOpenWorkspace}
-              onSkip={onSkip}
-              onStartChat={onStartChat}
-              providersOpen={showProviders}
-            />
+      <header className="shrink-0">
+        <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-8 pb-6">
+          <div className="flex items-center gap-4">
+            <CocurdexMark className="size-6" interactive />
+            <OnboardingProgress onSelect={goTo} step={step} />
           </div>
-          <div
-            aria-hidden={!showProviders}
-            className={cn(
-              "min-h-0 overflow-x-hidden overflow-y-auto pb-12 opacity-0 transition-opacity duration-200 ease-out",
-              showProviders && "opacity-100 delay-150",
-            )}
+          <Button
+            onClick={() => finish("personal")}
+            size="xs"
+            type="button"
+            variant="ghost"
           >
-            <OnboardingProviders />
-          </div>
+            {t("action.skip")}
+          </Button>
         </div>
-      </div>
+      </header>
+      {step === "welcome" ? <WelcomeStep onNext={next} /> : null}
+      {step === "providers" ? (
+        <ProvidersStep onBack={back} onNext={next} />
+      ) : null}
+      {step === "assistant" ? (
+        <AssistantStep onBack={back} onNext={next} />
+      ) : null}
+      {step === "memory" ? (
+        <MemoryStep
+          onBack={back}
+          onNext={nextFromMemory}
+          recommend={!memoryChosen}
+        />
+      ) : null}
+      {step === "workspace" ? (
+        <WorkspaceStep
+          onBack={back}
+          onNext={next}
+          onOpenWorkspace={onOpenWorkspace}
+        />
+      ) : null}
+      {step === "start" ? <StartStep onBack={back} onFinish={finish} /> : null}
     </div>
   );
 }

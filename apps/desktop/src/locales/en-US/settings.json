@@ -957,6 +957,12 @@
       "title": "System notifications"
     }
   },
+  "onboarding": {
+    "description": "Walk through models, assistant, and memory setup again",
+    "groupTitle": "Setup",
+    "reopen": "Reopen",
+    "title": "Setup guide"
+  },
   "placeholder": {
     "description": "This group is reserved as a placeholder. Add concrete fields and interactions after the information architecture is settled.",
     "title": "{{section}} placeholder"

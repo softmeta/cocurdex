@@ -119,10 +119,15 @@ export async function handleSessionRequest(
     case "session.resumeQueued":
       return service.resumeQueuedSession(request.params.sessionId);
     case "session.updateQueued":
+      await service.workspaces.assertClientAttachmentsAccess(
+        context.principal,
+        request.params.attachments,
+      );
       return service.updateQueuedAgentInput(
         request.params.sessionId,
         request.params.messageId,
         request.params.content,
+        request.params.attachments,
       );
     case "session.deleteQueued":
       await service.deleteQueuedAgentInput(

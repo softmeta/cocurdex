@@ -85,6 +85,7 @@ export interface ChatViewProps {
   onUpdateQueuedInput?(
     item: QueuedAgentInputItem,
     content: string,
+    attachments: MessageAttachment[],
   ): Promise<void>;
   onOpenToolLocation?(location: ToolCallPreviewLocation): void;
   onResolvePermission?(

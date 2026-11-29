@@ -1,9 +1,11 @@
 export { ChatComposer, type ChatComposerHandle } from "./chat-composer";
 export { composerFooterControlClassName } from "./chat-composer-layout";
 export {
+  type ComposerDraft,
   composerDraftsAtom,
   newChatComposerDraftKey,
   newSessionComposerDraftKey,
+  queuedEditComposerDraftKey,
   sessionComposerDraftKey,
 } from "./composer-draft-store";
 export { composerPendingOperationsAtom } from "./composer-pending-operations";

@@ -6,6 +6,20 @@ import {
   InputGroupText,
 } from "@/components/ui/input-group";
 
+/**
+ * Settings search ids, filled in by the settings search index through module
+ * augmentation, so a row can only name an id the index registers.
+ */
+// biome-ignore lint/suspicious/noEmptyInterface: augmented by the settings search index
+export interface SettingsSearchIdRegistry {}
+
+export type SettingsSearchId = keyof SettingsSearchIdRegistry;
+
+/** Marks a custom settings element as the target of a search id. */
+export function settingsSearchAnchor(searchId: SettingsSearchId | undefined) {
+  return { "data-settings-search-id": searchId };
+}
+
 export function SettingsGroup({
   action,
   children,
@@ -16,7 +30,7 @@ export function SettingsGroup({
   action?: ReactNode;
   children: ReactNode;
   description?: string;
-  searchId?: string;
+  searchId?: SettingsSearchId;
   title?: string;
 }) {
   const hasHeader = Boolean(title || description || action);
@@ -58,7 +72,7 @@ export function SettingRow({
 }: {
   children?: ReactNode;
   description?: string;
-  searchId?: string;
+  searchId?: SettingsSearchId;
   title: string;
 }) {
   return (

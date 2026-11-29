@@ -6,10 +6,7 @@ import type { AppearanceSettings } from "@/features/settings";
 import { cn } from "@/lib";
 import { AppRail } from "../app-rail";
 import { activeAppAtom } from "../app-rail/app-rail-store";
-import {
-  useAppSidebarCollapsed,
-  useToggleAppSidebar,
-} from "../app-rail/app-sidebar-store";
+import { useAppSidebarCollapsed } from "../app-rail/app-sidebar-store";
 import { ChatDock } from "../chat-dock";
 import { ChatDockActions } from "../chat-dock-actions";
 import {
@@ -49,7 +46,6 @@ interface AppShellContentProps {
   isChatDockPinned: boolean;
   hideFabWhenClosed: boolean;
   onResizeHandleMouseDown(target: "left" | "right", event: MouseEvent): void;
-  onToggleLeftSidebar(): void;
   onToggleRightPanel(): void;
   onAddContextToChat(attachment: MessageAttachment): boolean;
   onInsertTextToChat(text: string): boolean;
@@ -74,7 +70,6 @@ export function AppShellContent({
   isChatDockPinned,
   hideFabWhenClosed,
   onResizeHandleMouseDown,
-  onToggleLeftSidebar,
   onToggleRightPanel,
   onAddContextToChat,
   onInsertTextToChat,
@@ -116,21 +111,9 @@ export function AppShellContent({
     isRightPanelMaximized ||
     (detached && isRightPanelOpen)
   );
-  const activeApp = useAtomValue(activeAppAtom);
-  const isAppSidebarCollapsed = useAppSidebarCollapsed(activeApp);
-  const toggleAppSidebar = useToggleAppSidebar();
-  let railSidebarToggle: { open: boolean; onToggle(): void } | null = null;
-  if (activeApp) {
-    railSidebarToggle = {
-      open: !isAppSidebarCollapsed,
-      onToggle: () => toggleAppSidebar(activeApp),
-    };
-  } else if (isChatSurfaceShown && !isPanelFullWidth) {
-    railSidebarToggle = {
-      open: isLeftSidebarOpen,
-      onToggle: onToggleLeftSidebar,
-    };
-  }
+  const isAppSidebarCollapsed = useAppSidebarCollapsed(
+    useAtomValue(activeAppAtom),
+  );
   const isContentBesideSidebar = isLeftSidebarOpen && !isCompact;
   const isAppWorkbenchShown = useAtomValue(appWorkbenchShownAtom);
   const isSidebarBesideRail = isAppWorkbenchShown
@@ -151,10 +134,7 @@ export function AppShellContent({
       )}
       ref={contentRowRef}
     >
-      <AppRail
-        besideSidebar={isSidebarBesideRail}
-        sidebarToggle={railSidebarToggle}
-      />
+      <AppRail besideSidebar={isSidebarBesideRail} />
       {isRightPanelOpen ? (
         <div
           data-testid="shell-right-panel"

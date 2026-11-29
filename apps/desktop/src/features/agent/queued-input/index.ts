@@ -1,3 +1,8 @@
+export {
+  beginQueuedInputEditAtom,
+  editingQueuedInputBySessionAtom,
+  endQueuedInputEditAtom,
+} from "./queued-input-edit";
 export { QueuedInputShelf } from "./queued-input-shelf";
 export {
   appendQueuedInputAtom,

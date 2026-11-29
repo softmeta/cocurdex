@@ -1,5 +1,6 @@
+export type { OnboardingDestination } from "./onboarding-destinations";
 export {
-  onboardingDismissedAtom,
-  onboardingEnteredAtom,
+  reopenOnboarding,
+  useOnboardingAccess,
 } from "./onboarding-store";
 export { OnboardingView } from "./onboarding-view-lazy";

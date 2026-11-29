@@ -94,6 +94,8 @@ import type {
   MoveIssuePayload,
   NetworkProxySettings,
   NetworkProxyTestResult,
+  OnboardingState,
+  OnboardingUpdateInput,
   PairedDevice,
   PairedDeviceRecord,
   PdfAnnotationsOperation,
@@ -603,7 +605,10 @@ export interface ProductApi {
     limit?: number;
     project?: string | null;
   }): Promise<MemoryRecallResult>;
-  showMemory(id: string): Promise<MemoryEntry | null>;
+  showMemory(
+    id: string,
+    options?: { deleted?: boolean },
+  ): Promise<MemoryEntry | null>;
   rememberMemory(input: MemoryRememberInput): Promise<MemoryRememberResult>;
   installMemory(force?: boolean): Promise<MemoryInstallResult>;
   syncMemory(dryRun?: boolean): Promise<MemoryLibrarySyncSummary>;
@@ -623,6 +628,8 @@ export interface ProductApi {
     checkUpdate?: boolean;
   }): Promise<MemoryDoctorReport>;
   getMemoryPolicy(): Promise<string>;
+  getOnboarding(): Promise<OnboardingState>;
+  updateOnboarding(input: OnboardingUpdateInput): Promise<OnboardingState>;
   getDaemonBackground(): Promise<DaemonBackgroundStatus>;
   setDaemonBackground(enabled: boolean): Promise<DaemonBackgroundStatus>;
   getHostRemoteAccess(): Promise<HostRemoteAccessStatus>;

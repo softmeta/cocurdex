@@ -31,7 +31,7 @@ const BRIEF_COPY: Record<SupportedLocale, BriefCopy> = {
   },
   "zh-CN": {
     needsYou: "需要你处理",
-    results: "例行任务结果",
+    results: "定时任务结果",
     failures: "失败",
     kinds: {
       approval: "等你审批",
@@ -39,7 +39,7 @@ const BRIEF_COPY: Record<SupportedLocale, BriefCopy> = {
       plan: "计划待确认",
       failed: "失败了",
       completed: "已完成",
-      "routine-failed": "例行任务失败",
+      "routine-failed": "定时任务失败",
       "routine-needs-you": "需要你处理",
       "routine-paused": "连续失败已暂停",
       "routine-result": "有新结果",

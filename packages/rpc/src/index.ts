@@ -77,6 +77,7 @@ export const DAEMON_NO_PARAM_METHODS = {
   "memory.settings.get": true,
   "memory.policy": true,
   "memory.revision": true,
+  "onboarding.get": true,
   "memory.capabilities": true,
   "memory.rsrs.preview": true,
   "memory.rsrs.sync": true,

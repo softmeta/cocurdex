@@ -51,6 +51,26 @@ export function useMemoryEntry(id: string | null, revision: string | null) {
   );
 }
 
+export function useDeletedMemoryEntry(
+  id: string | null,
+  revision: string | null,
+) {
+  return useSWR(
+    id ? ["memory.show.deleted", id, revision] : null,
+    () => (id ? desktopApi.showMemory(id, { deleted: true }) : null),
+    SWR_OPTIONS,
+  );
+}
+
+export function prefetchDeletedMemoryEntry(
+  id: string,
+  revision: string | null,
+) {
+  void preload(["memory.show.deleted", id, revision], () =>
+    desktopApi.showMemory(id, { deleted: true }),
+  );
+}
+
 export function prefetchMemoryEntry(
   id: string,
   revision: string | null,

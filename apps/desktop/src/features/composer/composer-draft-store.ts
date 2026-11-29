@@ -22,6 +22,10 @@ export function sessionComposerDraftKey(sessionId: string) {
   return `session:${sessionId}`;
 }
 
+export function queuedEditComposerDraftKey(messageId: string) {
+  return `queued-edit:${messageId}`;
+}
+
 export function newChatComposerDraftKey() {
   return "new-chat";
 }

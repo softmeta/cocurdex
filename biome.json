@@ -140,6 +140,13 @@
     },
     {
       "includes": [
+        "apps/desktop/src/**/*.tsx",
+        "!apps/desktop/src/components/app/settings-fields.tsx"
+      ],
+      "plugins": ["./biome-plugins/no-raw-settings-search-id.grit"]
+    },
+    {
+      "includes": [
         "tests/**",
         "!tests/scenarios/lib/**",
         "!tests/e2e/helpers/**",

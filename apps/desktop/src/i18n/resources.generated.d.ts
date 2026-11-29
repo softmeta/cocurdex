@@ -202,12 +202,12 @@ export default interface Resources {
       cancel: "Cancel";
       delete: "Remove from queue";
       edit: "Edit message";
-      editLabel: "Edit queued message";
+      editingBanner: "Editing a queued message. Send saves it back to the queue.";
+      editingStatus: "Editing";
       label: "Queued follow-ups";
       moreActions: "More queue actions";
       paused: "Queue paused. Nothing runs until you resume it.";
       resume: "Resume";
-      save: "Save";
       sendNow: "Send now";
       status: "Queued";
       steer: "Steer";
@@ -1213,6 +1213,7 @@ export default interface Resources {
       collapse: "Hide memory list";
       content: "Content";
       deleted: "Recently deleted memories";
+      deletedAt: "Deleted";
       deletedEmpty: "Nothing deleted";
       deletedEmptyDescription: "Memories you or an agent delete show up here, ready to restore.";
       detail: "Memory details";
@@ -1238,6 +1239,8 @@ export default interface Resources {
       off: "Memory is off";
       offDescription: "Turn on memory in the Assistants sidebar or in Settings to browse what your assistants remember.";
       pick: "Pick a memory";
+      pickDeleted: "Pick a deleted memory";
+      pickDeletedDescription: "Select one on the left to read it in full and restore it.";
       pickDescription: "Select a memory on the left to read or edit it.";
       resize: "Resize memory list";
       restore: "Restore";
@@ -1542,20 +1545,130 @@ export default interface Resources {
   };
   onboarding: {
     action: {
-      configureProviders: "Configure providers";
-      dontShowAgain: "Don't show this again";
-      enterApp: "Go to cocurdex";
-      openFolder: "Open a folder";
-      openFolderHint: "Agents run inside the folder you pick. This is the main way to use cocurdex.";
-      skip: "Skip";
-      startChat: "Go to chat";
+      back: "Back";
+      later: "Not now";
+      next: "Continue";
+      openFolder: "Open folder";
+      openFolderHint: "Coding agents read and write code and run commands in the folder you choose. You can open more folders at any time.";
+      skip: "Skip setup";
     };
-    description: "cocurdex runs coding agents against a local folder. Here is what is available on this machine.";
+    assistant: {
+      create: "Create assistant";
+      description: "Pick a model and how hard it thinks. Deeper thinking gives more careful answers but is slower and uses more tokens.";
+      model: {
+        description: "Used for chats, briefs, and routines";
+        title: "Model";
+      };
+      name: {
+        description: "What you call it";
+        title: "Name";
+      };
+      noModel: "No model is available yet. Go back to add a provider, or skip and create an assistant later from the assistant sidebar.";
+      noModelHint: "You can continue without a model and create the assistant later.";
+      saveFailed: "Couldn't save the assistant";
+      thinking: {
+        description: "Medium is enough for everyday questions";
+        title: "Thinking";
+      };
+      title: "Set up your assistant";
+    };
+    memory: {
+      description: "The assistant keeps what it learns in Cocurdex's memory store on this device. You can also sync an external memory library; switching never loses memories.";
+      enable: {
+        description: "The assistant and agents remember your preferences and project lessons";
+        title: "Turn on long-term memory";
+      };
+      library: {
+        description: "ai-memory is recommended: small, runs locally, works out of the box";
+      };
+      preparesInBackground: "The library gets ready in the background; no need to wait.";
+      saveFailed: "Couldn't save memory settings";
+      title: "Choose how it remembers";
+    };
+    progress: {
+      label: "Setup progress";
+      steps: {
+        assistant: "Assistant";
+        memory: "Memory";
+        providers: "Models";
+        start: "Start";
+        welcome: "Welcome";
+        workspace: "Project";
+      };
+    };
     providers: {
-      description: "Add a provider and enable the models you want. The built-in pi agent needs one; the other agent CLIs bring their own.";
-      title: "Configure a model provider";
+      agentsDescription: "Cocurdex finds installed agent CLIs; sign in to use them in your projects.";
+      agentsTitle: "Coding agents on this machine";
+      description: "Add a provider and enable the models you need. The assistant and the built-in pi agent use these models; agent CLIs such as Claude Code and Codex bring their own.";
+      noModelHint: "No chat model yet: the assistant needs one; agent CLIs are not affected.";
+      title: "Set up model providers";
     };
-    title: "Welcome to cocurdex";
+    start: {
+      description: "These are the main parts of Cocurdex. Jump into one, or go to your assistant. Each stays one click away in the left rail.";
+      destinations: {
+        chat: {
+          description: "Plain conversations not tied to a project";
+          title: "Chat";
+        };
+        decks: {
+          description: "Have agents build presentations and export them as PPT or PDF";
+          title: "Decks";
+        };
+        issues: {
+          description: "Track todos and bugs, hand them to agents, and follow their progress";
+          title: "Issues";
+        };
+        memory: {
+          description: "Browse, edit, and restore what the assistant remembers";
+          title: "Memory";
+        };
+        notes: {
+          description: "Write docs, PRDs, and plans that agents can read and edit";
+          title: "Notes";
+        };
+        personal: {
+          description: "Chat with your assistant and see briefs, reminders, and the work it delegated";
+          title: "Assistant";
+        };
+        routines: {
+          description: "Have the assistant do things on a schedule, such as a morning brief";
+          title: "Routines";
+        };
+        workspaces: {
+          description: "Start sessions in project folders and let coding agents write code and run tests";
+          title: "Projects";
+        };
+      };
+      enter: "Enter Cocurdex";
+      featuresTitle: "Main features";
+      go: "Go";
+      open: "Go to {{name}}";
+      title: "Where to start?";
+    };
+    welcome: {
+      description: "A few steps set up your models, your assistant, and how it remembers. You can skip any step and change it later in Settings.";
+      highlights: {
+        agents: {
+          description: "Claude Code, Codex, the built-in pi, and other agents change code and run commands in local folders while you review and take over.";
+          title: "Put coding agents to work in your projects";
+        };
+        assistant: {
+          description: "It remembers what you care about, briefs you every day, reminds you on time, and hands project work to coding agents.";
+          title: "An assistant that remembers you";
+        };
+        workspace: {
+          description: "Whatever you can do, agents can do too; what they produce is ordinary notes and issues you edit or undo.";
+          title: "Notes, issues, and decks shared with agents";
+        };
+      };
+      highlightsTitle: "What you can do";
+      start: "Get started";
+      title: "Welcome to Cocurdex";
+    };
+    workspace: {
+      description: "Coding agents work inside a folder; this is the main way to use Cocurdex. Skip it if you have no project at hand.";
+      title: "Open a project folder";
+    };
   };
   personal: {
     apps: {
@@ -3336,6 +3449,12 @@ export default interface Resources {
         description: "Show a system notification when an agent finishes or needs your attention.";
         title: "System notifications";
       };
+    };
+    onboarding: {
+      description: "Walk through models, assistant, and memory setup again";
+      groupTitle: "Setup";
+      reopen: "Reopen";
+      title: "Setup guide";
     };
     placeholder: {
       description: "This group is reserved as a placeholder. Add concrete fields and interactions after the information architecture is settled.";

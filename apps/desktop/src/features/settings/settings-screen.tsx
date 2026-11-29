@@ -5,6 +5,7 @@ import {
   APP_RAIL_WIDTH,
   TITLEBAR_HEIGHT,
   TITLEBAR_LEADING_RESERVE,
+  TITLEBAR_SIDEBAR_END_INSET,
   TITLEBAR_TOOLBAR_MIN_WIDTH,
 } from "@/app/layout/app-shell/app-shell-layout";
 import type { SettingsSectionId } from "@/app/layout/app-shell/app-shell-types";
@@ -332,18 +333,23 @@ export function SettingsScreen({
   };
   const titlebarControls = (
     <div
-      className="absolute top-0 start-0 z-[100] flex items-center"
+      className="absolute top-0 start-0 z-[100] flex items-center gap-1"
       style={{
         height: TITLEBAR_HEIGHT,
+        width: isSidebarShown ? railWidth + resolvedSidebarWidth : undefined,
         paddingInlineStart: TITLEBAR_LEADING_RESERVE,
+        paddingInlineEnd: isSidebarShown
+          ? TITLEBAR_SIDEBAR_END_INSET
+          : undefined,
       }}
     >
-      <div className="app-no-drag flex items-center gap-1">
-        <SidebarToggleButton
-          label={t("editor:actions.toggleSidebar")}
-          open={isSidebarShown}
-          onToggle={toggleSidebar}
-        />
+      <SidebarToggleButton
+        className="app-no-drag"
+        label={t("editor:actions.toggleSidebar")}
+        open={isSidebarShown}
+        onToggle={toggleSidebar}
+      />
+      <div className="app-no-drag ms-auto flex items-center gap-1">
         {historyControls}
       </div>
     </div>

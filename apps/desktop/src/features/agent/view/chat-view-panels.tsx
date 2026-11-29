@@ -13,15 +13,18 @@ import type {
   MessageAttachment,
   ThinkingLevelOption,
 } from "@cocurdex/shared";
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
+import { Pencil } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { JumpControls } from "@/components/chat";
+import { Button, Text } from "@/components/ui";
 import {
   ChatComposer,
   type ChatComposerHandle,
   ComposerDockFrame,
   type ComposerSendOutcome,
+  queuedEditComposerDraftKey,
 } from "@/features/composer";
 import { ScriptRunPanel, TeamPanel } from "@/features/sessions";
 import { useChatPresentation } from "../chat-display";
@@ -29,6 +32,9 @@ import { PermissionCard, permissionsBySessionAtom } from "../permission";
 import { PlanApprovalCard, PlanPanel, type SessionPlan } from "../plan";
 import { QuestionCard, questionsBySessionAtom } from "../question";
 import {
+  beginQueuedInputEditAtom,
+  editingQueuedInputBySessionAtom,
+  endQueuedInputEditAtom,
   pausedQueueSessionIdsAtom,
   type QueuedAgentInputItem,
   QueuedInputShelf,
@@ -86,6 +92,7 @@ interface ChatComposerControls {
   onUpdateQueuedInput?(
     item: QueuedAgentInputItem,
     content: string,
+    attachments: MessageAttachment[],
   ): Promise<void>;
   onResolvePermission?(
     requestId: string,
@@ -164,6 +171,32 @@ export function ComposerDock({
     permissionsBySession,
     questionsBySession,
   );
+  const editingBySession = useAtomValue(editingQueuedInputBySessionAtom);
+  const beginQueuedEdit = useSetAtom(beginQueuedInputEditAtom);
+  const endQueuedEdit = useSetAtom(endQueuedInputEditAtom);
+  const sessionId = composerProps.sessionId;
+  const editingMessageId = sessionId ? editingBySession[sessionId] : undefined;
+  const editingItem = editingMessageId
+    ? queuedInputs.find((item) => item.messageId === editingMessageId)
+    : undefined;
+  const cancelQueuedEdit = () => {
+    if (sessionId) endQueuedEdit({ sessionId });
+  };
+  const queuedEditComposer =
+    editingItem && onUpdateQueuedInput
+      ? {
+          attachment: undefined,
+          autoFocus: true,
+          canSendWhileRunning: true,
+          draftKey: queuedEditComposerDraftKey(editingItem.messageId),
+          onClearAttachment: undefined,
+          onSend: async (message: string, attachments: MessageAttachment[]) => {
+            await onUpdateQueuedInput(editingItem, message, attachments);
+            cancelQueuedEdit();
+            return "sent" as const;
+          },
+        }
+      : null;
 
   return (
     <ComposerDockFrame className="bg-linear-to-t from-chat-fade via-chat-fade to-transparent">
@@ -203,7 +236,8 @@ export function ComposerDock({
             onSendNow={onSendNowQueuedInput}
             onResume={queuePaused ? onResumeQueuedInputs : undefined}
             onSteer={onSteerQueuedInput}
-            onUpdate={onUpdateQueuedInput}
+            editingMessageId={editingItem?.messageId ?? null}
+            onEdit={beginQueuedEdit}
             canSteerQueuedInput={canSteerQueuedInput && isRunning}
           />
         ) : null}
@@ -226,6 +260,23 @@ export function ComposerDock({
             question={pendingQuestion}
             variant="dock"
           />
+        ) : null}
+        {queuedEditComposer && !hideComposer ? (
+          <div
+            className="flex min-w-0 items-center gap-1.5 rounded-control border border-chat-border-soft bg-chat-surface-raised py-1 ps-3 pe-1 shadow-chat-soft"
+            role="status"
+          >
+            <Pencil
+              aria-hidden="true"
+              className="size-3.5 shrink-0 text-chat-fg-subtle"
+            />
+            <Text className="min-w-0 flex-1 text-chat-fg-muted" size="meta">
+              {t("queue.editingBanner")}
+            </Text>
+            <Button onClick={cancelQueuedEdit} size="sm" variant="ghost">
+              {t("queue.cancel")}
+            </Button>
+          </div>
         ) : null}
       </div>
       {hideComposer ? (
@@ -253,7 +304,8 @@ export function ComposerDock({
           isRunning={isRunning}
           ref={composerRef}
           runtimeControls={presentation !== "assistant"}
-          contextChips={composerContextChips}
+          contextChips={queuedEditComposer ? undefined : composerContextChips}
+          {...queuedEditComposer}
           {...(chatComposer
             ? {
                 mode: "chat" as const,

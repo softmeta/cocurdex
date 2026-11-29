@@ -59,10 +59,10 @@ describe("rightPanelResolvedActiveViewAtom reveal", () => {
     const store = createStore();
     store.set(rightPanelResolvedActiveViewAtom, "editor");
     store.set(sidebarTabAtom, "chat");
-    expect(store.get(rightPanelResolvedActiveViewAtom)).toBe("notes");
-    for (const view of ["terminal", "decks", "git"] as const) {
+    expect(store.get(rightPanelResolvedActiveViewAtom)).toBe("browser");
+    for (const view of ["terminal", "git"] as const) {
       store.set(rightPanelActiveViewAtom, view);
-      expect(store.get(rightPanelResolvedActiveViewAtom)).toBe("notes");
+      expect(store.get(rightPanelResolvedActiveViewAtom)).toBe("browser");
     }
     store.set(rightPanelActiveViewAtom, "memory");
     expect(store.get(rightPanelResolvedActiveViewAtom)).toBe("memory");

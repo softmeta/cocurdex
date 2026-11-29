@@ -25,8 +25,10 @@ import {
 } from "./memory-library-list";
 import {
   type MemoryScope,
+  prefetchDeletedMemoryEntry,
   prefetchMemoryEntry,
   useDeletedMemories,
+  useDeletedMemoryEntry,
   useMemoryCapabilities,
   useMemoryEntry,
   useMemoryHistory,
@@ -54,6 +56,9 @@ export function MemoryLibraryView() {
   const [mode, setMode] = useState<MemoryLibraryMode>("diary");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedDeletedId, setSelectedDeletedId] = useState<string | null>(
+    null,
+  );
   const canHistory = capabilities?.history ?? false;
   const canRestore = capabilities?.restore ?? false;
   const canListDeleted = canHistory && canRestore;
@@ -62,7 +67,12 @@ export function MemoryLibraryView() {
     mode === "deleted" && canListDeleted,
     revision,
   );
+  const showingDeleted = mode === "deleted" && canListDeleted;
   const entry = useMemoryEntry(selectedId, revision);
+  const deletedEntry = useDeletedMemoryEntry(
+    showingDeleted ? selectedDeletedId : null,
+    revision,
+  );
   const entryHistory = useMemoryHistory(
     selectedId,
     selectedId !== null && canHistory,
@@ -85,6 +95,8 @@ export function MemoryLibraryView() {
     try {
       await desktopApi.restoreMemory(id);
       setSelectedId(id);
+      setSelectedDeletedId(null);
+      setMode("diary");
       await revalidateMemory();
     } catch (error) {
       toast.error(t("library.restoreFailed"), {
@@ -116,8 +128,40 @@ export function MemoryLibraryView() {
   const listed = library.data?.items.find((item) => item.id === selectedId);
   const selected = entry.data ?? listed ?? null;
   const isFullEntry = Boolean(entry.data);
+  const deletedRow = deleted.data?.find(
+    (row) => row.entryId === selectedDeletedId,
+  );
   let detail: ReactNode = null;
-  if (selected) {
+  const shownDeleted = deletedEntry.data;
+  if (showingDeleted) {
+    detail = shownDeleted ? (
+      <MemoryEntryDetail
+        canEdit={false}
+        canForget={false}
+        deleted={{
+          at: deletedRow?.at ?? null,
+          onRestore: () => void restore(shownDeleted.id),
+        }}
+        entry={shownDeleted}
+        history={null}
+        key={`deleted:${shownDeleted.id}`}
+        loaded
+        onForget={() => {}}
+        onSave={save}
+      />
+    ) : null;
+    if (!selectedDeletedId) {
+      detail = (
+        <div className="flex flex-1 items-center justify-center p-6">
+          <EmptyState
+            icon={<Brain />}
+            title={t("library.pickDeleted")}
+            description={t("library.pickDeletedDescription")}
+          />
+        </div>
+      );
+    }
+  } else if (selected) {
     detail = (
       <MemoryEntryDetail
         canEdit={capabilities?.update ?? false}
@@ -205,14 +249,16 @@ export function MemoryLibraryView() {
           <ScrollArea className="min-h-0 flex-1">
             {library.data ? (
               <MemoryLibraryList
-                canRestore={canRestore}
                 entries={entries}
                 deleted={deleted.data ?? []}
                 mode={mode}
-                selectedId={selectedId}
-                onRestore={(id) => void restore(id)}
-                onIntent={(id) => prefetchMemoryEntry(id, revision, canHistory)}
-                onSelect={setSelectedId}
+                selectedId={showingDeleted ? selectedDeletedId : selectedId}
+                onIntent={(id) =>
+                  showingDeleted
+                    ? prefetchDeletedMemoryEntry(id, revision)
+                    : prefetchMemoryEntry(id, revision, canHistory)
+                }
+                onSelect={showingDeleted ? setSelectedDeletedId : setSelectedId}
               />
             ) : null}
           </ScrollArea>

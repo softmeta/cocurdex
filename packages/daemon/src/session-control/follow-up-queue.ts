@@ -1,3 +1,4 @@
+import type { MessageAttachment } from "@cocurdex/shared";
 import type { DaemonState } from "../state";
 import type { SessionRuntimeMessage } from "./execution-types";
 
@@ -136,7 +137,12 @@ export class SessionFollowUpQueue {
     return queued;
   }
 
-  async update(sessionId: string, messageId: string, content: string) {
+  async update(
+    sessionId: string,
+    messageId: string,
+    content: string,
+    nextAttachments?: MessageAttachment[],
+  ) {
     const trimmedContent = content.trim();
     const queued = await this.loadInputs(sessionId);
     const index = queued?.findIndex(
@@ -155,15 +161,20 @@ export class SessionFollowUpQueue {
       throw new Error(`Queued message ${messageId} was not found`);
     }
 
-    if (!trimmedContent && message.attachments.length === 0) {
+    const attachments = nextAttachments ?? message.attachments;
+    if (!trimmedContent && attachments.length === 0) {
       throw new Error("Queued message cannot be empty");
     }
 
-    const updatedMessage = { ...message, content: trimmedContent };
+    const updatedMessage = { ...message, content: trimmedContent, attachments };
     await this.state.updateQueuedUserMessage(updatedMessage);
     queued[index] = {
       ...queued[index],
-      payload: { ...queued[index].payload, content: trimmedContent },
+      payload: {
+        ...queued[index].payload,
+        content: trimmedContent,
+        attachments,
+      },
     };
     return updatedMessage;
   }

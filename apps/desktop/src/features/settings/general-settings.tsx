@@ -1,11 +1,12 @@
 import { useAtom } from "jotai";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import {
   type ChatLayoutMode,
   chatLayoutModes,
 } from "@/app/layout/chat-layout-preference";
 import { SettingRow, SettingsGroup } from "@/components";
-import { Switch } from "@/components/ui";
+import { Button, Switch } from "@/components/ui";
 import {
   type ActivityDisplayMode,
   activityDisplayModes,
@@ -19,6 +20,7 @@ import {
   sendShortcutAtom,
   sendShortcuts,
 } from "@/features/composer";
+import { reopenOnboarding, useOnboardingAccess } from "@/features/onboarding";
 import { useResolvedShortcutLabel } from "@/features/shortcuts";
 import type { LanguageMode } from "@/i18n/language";
 import {
@@ -30,6 +32,7 @@ import { CliPathSettingsPanel } from "./cli-path-settings";
 import { DaemonSettingsPanel } from "./daemon-settings";
 import { LanguagePicker } from "./language-picker";
 import type { NotificationSettings } from "./notifications";
+import { closeSettings } from "./settings-navigation";
 import { SettingsSelect } from "./settings-select";
 
 export function GeneralPanel({
@@ -56,6 +59,7 @@ export function GeneralPanel({
   const [followUpBehavior, setFollowUpBehavior] = useAtom(followUpBehaviorAtom);
   const [sendShortcut, setSendShortcut] = useAtom(sendShortcutAtom);
   const [htmlLocation, setHtmlLocation] = useAtom(htmlPreviewLocationAtom);
+  const onboardingAvailable = useOnboardingAccess()?.available ?? false;
   const activityOptions = activityDisplayModes.map((value) => ({
     label: t(`chatDisplay.activity.options.${value}`),
     value,
@@ -241,6 +245,31 @@ export function GeneralPanel({
           />
         </SettingRow>
       </SettingsGroup>
+
+      {onboardingAvailable ? (
+        <SettingsGroup title={t("onboarding.groupTitle")}>
+          <SettingRow
+            searchId="general.onboarding"
+            description={t("onboarding.description")}
+            title={t("onboarding.title")}
+          >
+            <Button
+              onClick={() => {
+                reopenOnboarding().then(closeSettings, (error: unknown) => {
+                  toast.error(
+                    error instanceof Error ? error.message : String(error),
+                  );
+                });
+              }}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {t("onboarding.reopen")}
+            </Button>
+          </SettingRow>
+        </SettingsGroup>
+      ) : null}
 
       {desktopApi.capabilities.localDaemonControl ? (
         <>

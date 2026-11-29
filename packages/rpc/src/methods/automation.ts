@@ -94,7 +94,7 @@ export type AutomationRequests = {
     limit?: number;
     project?: string | null;
   };
-  "memory.show": { id: string };
+  "memory.show": { id: string; deleted?: boolean };
   "memory.remember": MemoryRememberInput;
   "memory.session.save": MemorySessionSaveInput;
   "memory.install": { force?: boolean };

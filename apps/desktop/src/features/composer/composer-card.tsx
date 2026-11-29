@@ -47,6 +47,7 @@ interface ComposerCardProps {
   contextChips?: ReactNode;
   attachmentError: string | null;
   isRunning: boolean;
+  autoFocus?: boolean;
   canSend: boolean;
   isAgentMode: boolean;
   runtimeControls: boolean;
@@ -79,6 +80,7 @@ export function ComposerCard({
   contextChips,
   attachmentError,
   isRunning,
+  autoFocus,
   canSend,
   isAgentMode,
   runtimeControls,
@@ -201,6 +203,7 @@ export function ComposerCard({
       />
       <MentionEditor
         ariaLabel={placeholder}
+        autoFocus={autoFocus}
         initialContent={initialEditorContent}
         onChange={onEditorChange}
         onKeyDown={(event) => {

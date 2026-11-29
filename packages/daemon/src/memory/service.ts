@@ -598,6 +598,11 @@ export class MemoryService {
     return result.entry ?? this.showFromExternal(id, timeoutMs);
   }
 
+  async showDeleted(id: string): Promise<MemoryEntry | null> {
+    if (await this.readyProvider()) return null;
+    return (await this.provider.showDeleted?.(id)) ?? null;
+  }
+
   private async showFromExternal(id: string, timeoutMs?: number) {
     const external = this.external;
     if (!external) return null;

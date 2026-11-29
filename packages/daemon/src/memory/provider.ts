@@ -54,6 +54,8 @@ export interface MemoryProvider {
     id: string,
     timeoutMs?: number,
   ): Promise<{ entry: MemoryEntry | null; error: string | null }>;
+  /** A soft-deleted entry, for stores that keep deleted entries restorable. */
+  showDeleted?(id: string): Promise<MemoryEntry | null>;
   list(input: MemoryProviderListInput): Promise<MemoryEntry[]>;
   remember(input: MemoryRememberInput): Promise<MemoryRememberResult>;
   update(input: MemoryUpdateInput): Promise<void>;
