@@ -11,6 +11,10 @@ export {
   personaSystemSections,
   personaWritePartition,
 } from "./persona-context";
+export {
+  PersonaDeliveryBridge,
+  type PersonaDeliveryBridgeDeps,
+} from "./persona-delivery";
 export { personaGreetingPrompt } from "./persona-greeting";
 export { personaRoleFromHomeThread } from "./persona-runtime";
 export {

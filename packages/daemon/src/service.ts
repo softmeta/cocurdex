@@ -1,14 +1,7 @@
 import { EventEmitter } from "node:events";
 import os, { homedir } from "node:os";
-import {
-  abortDurableConversations,
-  closeDurableHosts,
-  type DurableInFlightInput,
-  deleteAgentProviderSession,
-  listDurableInFlightInputs,
-} from "@cocurdex/agent-adapters";
+import { closeDurableHosts } from "@cocurdex/agent-adapters";
 import { loginPiProvider } from "@cocurdex/agent-adapters/provider-auth";
-import { AgentSteeringUnavailableError } from "@cocurdex/agent-core";
 import { DAEMON_PROTOCOL_VERSION } from "@cocurdex/rpc";
 import type {
   AgentEvent,
@@ -43,63 +36,22 @@ import type {
   UpdateSessionTitlePayload,
 } from "@cocurdex/shared";
 import {
-  AGENT_ROLE_NAME_TAKEN,
   type AgentRequestRecord,
-  agentRequestNoticeMessageId,
-  assertPersonalAgentRuntime,
   buildPolicy,
-  CHAT_WORKSPACE_ID,
   type HostPrincipal,
   isAgentEvent,
-  isAgentId,
-  isChatSession,
-  isChatWorkspaceId,
   isFeatureEnabled,
-  isNameTaken,
-  isPersonalSession,
-  isPersonalWorkspaceId,
   isSessionRuntimeEvent,
   isToolCallId,
-  messageAgentLookup,
-  normalizeAgentRoleAvatar,
-  normalizeAgentRoleDescription,
-  normalizeAgentRoleName,
-  normalizeWorkspaceRootPaths,
   PERSONAL_AGENT_RUNTIME_ID,
   PERSONAL_WORKSPACE_ID,
-  primaryWorkspaceRootPath,
-  principalHasScope,
-  ReasonError,
-  resolveSessionWorkingPath,
-  resumesDurablePiTurn,
-  sameName,
   toolMayMutateWorkspace,
-  validateSendSessionCommand,
-  validateSessionConfiguration,
   validateSessionId,
 } from "@cocurdex/shared";
 import { AcpRegistryService, AgentAuthService } from "./acp-registry";
-import {
-  AgentRequestService,
-  renderAgentRequestNotice,
-} from "./agent-requests";
-import {
-  AgentToolBridge,
-  registerAssistantTools,
-  registerFollowUpTools,
-  registerHistoryTools,
-  registerMemoryTools,
-  registerMessagingTools,
-  registerRequestTools,
-  registerRoutineTools,
-  registerScriptRunTools,
-  registerSettingsTools,
-  registerTeamTools,
-  registerWorkTools,
-} from "./agent-tools";
-import { registerApplicationTools } from "./agent-tools/groups/applications";
-import { AgentCatalog } from "./agents";
-import { resolveApplicationPrincipal } from "./application-principal";
+import { AgentRequestService } from "./agent-requests";
+import { AgentToolBridge, registerDaemonAgentTools } from "./agent-tools";
+import { AgentCatalog, AgentRoleService } from "./agents";
 import { ApplicationService } from "./application-service";
 import { AssistantSessions } from "./assistant/assistant-sessions";
 import { DaemonAttachmentStore } from "./attachment-store";
@@ -131,21 +83,17 @@ import {
 import { InboxService } from "./inbox/inbox-service";
 import { DaemonMcpService } from "./mcp-service";
 import { cleanUpToldLedgers, MemoryService } from "./memory";
-import { OutboxService, routineRunAlert } from "./outbox";
+import { OutboxService } from "./outbox";
 import { getDefaultUserDataPath } from "./paths";
 import { DaemonPdfAnnotationsService } from "./pdf-annotations";
 import { PeerMessagingService } from "./peer-messaging";
 import {
   FollowUpService,
-  followUpMessageId,
+  PersonaDeliveryBridge,
   PersonalAgentService,
   personaGreetingPrompt,
-  personaRoleFromHomeThread,
-  personaWritePartition,
-  renderFollowUpMessage,
 } from "./personal";
 import { DaemonProviderService } from "./provider";
-import { withServerProviderConnection } from "./provider/server-connection";
 import { generateSessionText } from "./provider/session-title";
 import {
   createCredentialVault,
@@ -160,40 +108,28 @@ import {
   remoteWorkGateway,
 } from "./remote-hosts";
 import { createRoutineSessions, RoutineService } from "./routines";
-import { SLOW_REQUEST_THRESHOLD_MS } from "./rpc-request-log";
 import { AgentRuntimeManager, type RuntimePersistence } from "./runtime";
 import { ScriptRunModule } from "./script-run";
 import { DaemonSearchService } from "./search-service";
 import {
-  applySessionConfiguration,
-  decideDelivery,
-  dispatchSessionTurn,
-  forkProviderThreads,
-  loadDispatchHistory,
+  DurableTurnRecovery,
   RunCapacity,
-  readSessionActivity,
-  resolveForkPoint,
-  resolveRepeatedSend,
   SessionCommandQueue,
-  type SessionExecutionContext,
+  SessionConfigService,
   SessionFollowUpQueue,
+  SessionLifecycleService,
+  SessionQueueDispatcher,
   SessionRunCoordinator,
   type SessionRuntimeMessage,
   SessionTitles,
   type SessionTurnOutcome,
-  selectArchivableRoots,
+  SessionTurnService,
   TurnStartContext,
 } from "./session-control";
-import {
-  type NewSessionContext,
-  resolveNewSession,
-  resolveNewSessionDefaults,
-} from "./session-control/create-session";
 import { SessionRuntimeStates } from "./session-control/runtime-states";
-import { resolveRuntimeUpdate } from "./session-control/update-runtime";
 import { DaemonSkillLibraryService } from "./skills";
 import { DaemonSkillsService } from "./skills-service";
-import { DaemonState, type InterruptedDurableTurn } from "./state";
+import { DaemonState } from "./state";
 import { pullSync } from "./sync/sync-pull";
 import { createKeepAwake } from "./system";
 import { TeamModule, type TeammateReportCommand } from "./team";
@@ -234,6 +170,7 @@ const CHECKPOINT_RECONCILE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 export class CocurdexDaemonService {
   readonly events = new EventEmitter();
   readonly agents: AgentCatalog;
+  readonly agentRoles: AgentRoleService;
   readonly agentTools: AgentToolBridge;
   readonly peerMessaging: PeerMessagingService;
   readonly team: TeamModule;
@@ -261,6 +198,12 @@ export class CocurdexDaemonService {
   readonly memory: MemoryService;
   private readonly turnStart: TurnStartContext;
   private readonly titles: SessionTitles;
+  private readonly sessionConfig: SessionConfigService;
+  private readonly sessionTurns: SessionTurnService;
+  private readonly sessionLifecycle: SessionLifecycleService;
+  private readonly durableRecovery: DurableTurnRecovery;
+  private readonly queueDispatcher: SessionQueueDispatcher;
+  private readonly personaDelivery: PersonaDeliveryBridge;
   readonly mcp: DaemonMcpService;
   readonly applications: ApplicationService;
   readonly pdfAnnotationsService: DaemonPdfAnnotationsService;
@@ -426,6 +369,10 @@ export class CocurdexDaemonService {
           type: "data.changed",
           areas: ["personal", "agent"],
         }),
+    });
+    this.agentRoles = new AgentRoleService({
+      state: this.state,
+      personalAgents: this.personalAgents,
     });
     const routineSessions = createRoutineSessions({
       getPersona: (id) => this.state.data.personalAgents.getById(id),
@@ -660,11 +607,6 @@ export class CocurdexDaemonService {
         });
       },
     });
-    registerMessagingTools(this.agentTools.registry, {
-      listPeers: (fromSessionId) => this.peerMessaging.listPeers(fromSessionId),
-      sendPeerMessage: (payload) => this.peerMessaging.send(payload),
-    });
-    registerTeamTools(this.agentTools.registry, this.team);
     const workSessions = {
       createSession: (input: CreateSessionPayload) => this.createSession(input),
       saveSession: (session: SessionRecord) => this.state.saveSession(session),
@@ -737,44 +679,6 @@ export class CocurdexDaemonService {
         }),
       announceChanged: () => this.announceSessionsChanged(),
     });
-    registerHistoryTools(this.agentTools.registry, {
-      readSessionActivity: (caller, sessionId) =>
-        readSessionActivity(
-          this.turnStart.activityReader(),
-          caller.sessionId,
-          sessionId,
-          (id) =>
-            this.state.data.delegations.get(id)?.requesterSessionId ?? null,
-        ),
-    });
-    registerMemoryTools(this.agentTools.registry, {
-      isEnabled: () => this.memory.areToolsEnabledSync(),
-      recall: async (input, caller) => {
-        const scope = await this.turnStart.personaMemoryScopeFor(
-          caller.sessionId,
-        );
-        return this.memory.recallIn(input, scope?.read ?? null);
-      },
-      show: async (id, caller) => {
-        const scope = await this.turnStart.personaMemoryScopeFor(
-          caller.sessionId,
-        );
-        return this.memory.showIn(id, scope?.read ?? null);
-      },
-      remember: async (input, caller, target) => {
-        const scope = await this.turnStart.personaMemoryScopeFor(
-          caller.sessionId,
-        );
-        return this.memory.rememberIn(
-          input,
-          scope ? personaWritePartition(scope, target) : null,
-        );
-      },
-      policy: (caller) =>
-        caller.sessionKind === "personal"
-          ? Promise.resolve(this.memory.agentInstructions(true, true))
-          : this.memory.policy(),
-    });
     this.scriptRuns = new ScriptRunModule({
       repository: this.state.scriptRuns,
       getSession: (sessionId) => this.state.getSession(sessionId),
@@ -800,13 +704,6 @@ export class CocurdexDaemonService {
       now: () => new Date().toISOString(),
       createId: () => crypto.randomUUID(),
     });
-    registerScriptRunTools(this.agentTools.registry, this.scriptRuns);
-    const personaOf = async (sessionId: string) => {
-      const session = await this.state.getSession(sessionId);
-      return session
-        ? (this.personalAgents.personaForSession(session)?.id ?? null)
-        : null;
-    };
     this.applications = new ApplicationService(
       this.mcp,
       async (id) => (await this.personalAgents.get(id)) !== null,
@@ -817,74 +714,24 @@ export class CocurdexDaemonService {
           areas: ["applications"],
         }),
     );
-    registerApplicationTools(
-      this.agentTools.registry,
-      this.applications,
-      (sessionId) =>
-        resolveApplicationPrincipal(sessionId, {
-          getSession: (id) => this.state.getSession(id),
-          persona: (session) =>
-            this.personalAgents.personaForSession(session)?.id ?? null,
-          delegation: (id) =>
-            this.state.data.delegations.get(id)?.personaId ?? null,
-          teamLead: async (id) =>
-            (await this.team.findForSession(id))?.team.leadSessionId ?? null,
-        }),
-    );
-    registerWorkTools(this.agentTools.registry, {
-      personaOf,
-      catalog: (query) => this.delegations.catalog(query),
-      start: (payload) => this.delegations.start(payload),
-      list: (personaId) => this.delegations.list(personaId),
-      send: (payload) => this.delegations.send(payload),
-      stop: (target) => this.delegations.stop(target),
-      reporting: (sessionId) =>
-        this.delegations.reporting(sessionId) ||
-        this.remoteWork.reporting(sessionId),
-      report: (sessionId, report) =>
-        this.delegations.reporting(sessionId)
-          ? this.delegations.recordReport(sessionId, report)
-          : this.remoteWork.recordReport(sessionId, report),
-    });
-    registerAssistantTools(this.agentTools.registry, {
-      personaOf,
-      setUserAddress: async (personaId, userAddress) =>
-        (await this.personalAgents.update({ id: personaId, userAddress }))
-          .userAddress,
-    });
-    registerRoutineTools(this.agentTools.registry, {
-      personaOf,
-      list: (agentId) => this.routines.list(agentId),
-      get: (id) => this.routines.get(id),
-      create: (payload) => this.routines.create(payload),
-      update: (payload) => this.routines.update(payload),
-      delete: (id, callerSessionId) => this.deleteRoutine(id, callerSessionId),
-      run: (id) => this.routines.runNow(id).run,
-      runs: (routineId, limit) => this.routines.runs(routineId, limit),
-      reporting: (sessionId) => this.routines.isReporting(sessionId),
-      report: (sessionId, report) => this.routines.report(sessionId, report),
-    });
-    registerFollowUpTools(this.agentTools.registry, {
-      personaOf,
-      list: (agentId) => this.followUps.list(agentId),
-      get: (id) => this.followUps.get(id),
-      create: (payload) => this.followUps.create(payload),
-      cancel: (id) => this.followUps.cancel(id),
-    });
-    registerRequestTools(this.agentTools.registry, {
-      create: (payload) => this.agentRequests.create(payload),
-      withdraw: (id, sessionId) => this.agentRequests.withdraw(id, sessionId),
-      listForSession: (sessionId) =>
-        this.agentRequests.listForSession(sessionId),
-    });
-    registerSettingsTools(this.agentTools.registry, {
-      getWorktreeEnvironment: (workspaceId) =>
-        this.workspaces.getWorktreeEnvironment(workspaceId),
-      proposeWorktreeEnvironment: (input) =>
-        this.workspaces.proposeWorktreeEnvironment(input),
-      getSettingValue: (key, workspaceId) =>
-        this.settings.getValue(key, workspaceId),
-      setSettingValue: (input) => this.settings.setValue(input),
+    registerDaemonAgentTools(this.agentTools.registry, {
+      state: this.state,
+      peerMessaging: this.peerMessaging,
+      team: this.team,
+      turnStart: this.turnStart,
+      memory: this.memory,
+      scriptRuns: this.scriptRuns,
+      applications: this.applications,
+      personalAgents: this.personalAgents,
+      delegations: this.delegations,
+      remoteWork: this.remoteWork,
+      routines: this.routines,
+      followUps: this.followUps,
+      agentRequests: this.agentRequests,
+      workspaces: this.workspaces,
+      settings: this.settings,
+      deleteRoutine: (id, keepSessionId) =>
+        this.deleteRoutine(id, keepSessionId),
     });
     this.runs = new SessionRunCoordinator({
       store: this.state,
@@ -939,6 +786,102 @@ export class CocurdexDaemonService {
           changeSet,
         });
       },
+    });
+    this.sessionConfig = new SessionConfigService({
+      state: this.state,
+      agents: this.agents,
+      providerService: this.providerService,
+      workspaces: this.workspaces,
+      sessionCommands: this.sessionCommands,
+      runs: this.runs,
+      adoptHomeThreadRuntime: (session) => this.adoptHomeThreadRuntime(session),
+      announceSessionsChanged: () => this.announceSessionsChanged(),
+    });
+    this.sessionTurns = new SessionTurnService({
+      state: this.state,
+      agents: this.agents,
+      dataService: this.dataService,
+      peerMessaging: this.peerMessaging,
+      providerCredentials: this.providerCredentials,
+      team: this.team,
+      scriptRuns: this.scriptRuns,
+      runtime: this.runtime,
+      workspaceChanges: this.workspaceChanges,
+      worktrees: this.worktrees,
+      turnStart: this.turnStart,
+      sessionCommands: this.sessionCommands,
+      runs: this.runs,
+      runCapacity: this.runCapacity,
+      queuedFollowUps: this.queuedFollowUps,
+      isStopping: () => this.stopping,
+      dispatchSteeringMessage: (payload, userMessage, providerConfig) =>
+        this.dispatchSteeringMessage(payload, userMessage, providerConfig),
+      announceSessionsChanged: () => this.announceSessionsChanged(),
+    });
+    this.sessionLifecycle = new SessionLifecycleService({
+      state: this.state,
+      agents: this.agents,
+      personalAgents: this.personalAgents,
+      team: this.team,
+      scriptRuns: this.scriptRuns,
+      memory: this.memory,
+      runtime: this.runtime,
+      sessionCommands: this.sessionCommands,
+      sessionRuntimeStates: this.sessionRuntimeStates,
+      runs: this.runs,
+      queuedFollowUps: this.queuedFollowUps,
+      workspaceChanges: this.workspaceChanges,
+      worktrees: this.worktrees,
+      stopSessionTurn: (sessionId) => this.stopSessionTurn(sessionId),
+      disposeSessionRuntime: (sessionId) =>
+        this.disposeSessionRuntime(sessionId),
+      getSessionExecutionContext: (sessionId) =>
+        this.getSessionExecutionContext(sessionId),
+      announceSessionsChanged: () => this.announceSessionsChanged(),
+    });
+    this.durableRecovery = new DurableTurnRecovery({
+      state: this.state,
+      agents: this.agents,
+      providerCredentials: this.providerCredentials,
+      sessionCommands: this.sessionCommands,
+      runs: this.runs,
+      isStopping: () => this.stopping,
+      getSessionExecutionContext: (sessionId) =>
+        this.getSessionExecutionContext(sessionId),
+      refreshSessionWorkingPath: (payload) =>
+        this.refreshSessionWorkingPath(payload),
+      startSessionRun: (payload, userMessage, providerConfig) =>
+        this.startSessionRun(payload, userMessage, providerConfig),
+    });
+    this.queueDispatcher = new SessionQueueDispatcher({
+      state: this.state,
+      agents: this.agents,
+      personalAgents: this.personalAgents,
+      providerCredentials: this.providerCredentials,
+      runtime: this.runtime,
+      sessionCommands: this.sessionCommands,
+      runs: this.runs,
+      queuedFollowUps: this.queuedFollowUps,
+      isStopping: () => this.stopping,
+      getSessionExecutionContext: (sessionId) =>
+        this.getSessionExecutionContext(sessionId),
+      createRuntimePersistence: (session) =>
+        this.createRuntimePersistence(session),
+      acceptSessionMessage: (command, acceptOptions) =>
+        this.acceptSessionMessage(command, acceptOptions),
+      announceSessionsChanged: () => this.announceSessionsChanged(),
+    });
+    this.personaDelivery = new PersonaDeliveryBridge({
+      state: this.state,
+      personalAgents: this.personalAgents,
+      routines: this.routines,
+      outbox: this.outbox,
+      saveAgentRole: (payload) => this.saveAgentRole(payload),
+      updateSessionTitle: (payload) => this.updateSessionTitle(payload),
+      applySessionRuntime: (payload, principal) =>
+        this.applySessionRuntime(payload, principal),
+      removeSession: (sessionId) => this.removeSession(sessionId),
+      submitSessionMessage: (command) => this.submitSessionMessage(command),
     });
     void this.reconcileWorkspaceChanges();
     this.checkpointReconcileTimer = setInterval(
@@ -1048,99 +991,31 @@ export class CocurdexDaemonService {
   }
 
   private alertTarget(session: SessionRecord) {
-    const persona = this.personalAgents.personaForSession(session);
-    const muted = persona
-      ? (this.state.data.personalAgents.getById(persona.id)?.mutedAt ?? null)
-      : null;
-    return {
-      sessionKind: session.sessionKind,
-      personaMuted: muted !== null,
-      routineDeliver: this.routines.findBySession(session.id)?.deliver ?? null,
-    };
+    return this.personaDelivery.alertTarget(session);
   }
 
-  private async alertRoutineRun(run: RoutineRunRecord) {
-    const alert = routineRunAlert(run);
-    if (!alert || !run.sessionId || !run.finishedAt) return;
-    await this.outbox
-      .alert(
-        {
-          sessionId: run.sessionId,
-          kind: alert.kind,
-          detail: alert.detail,
-          requestId: null,
-          at: run.finishedAt,
-        },
-        "routine",
-      )
-      .catch((error: unknown) =>
-        logDaemonDiagnostic("warn", "outbox.alertFailed", { error }),
-      );
+  private alertRoutineRun(run: RoutineRunRecord) {
+    return this.personaDelivery.alertRoutineRun(run);
   }
 
-  async deleteRoutine(id: string, keepSessionId?: string) {
-    const sessionIds = this.routineSessionIds(id);
-    this.routines.delete(id);
-    for (const sessionId of sessionIds) {
-      if (sessionId !== keepSessionId) await this.removeSession(sessionId);
-    }
+  deleteRoutine(id: string, keepSessionId?: string) {
+    return this.personaDelivery.deleteRoutine(id, keepSessionId);
   }
 
-  private routineSessionIds(routineId: string) {
-    const routine = this.routines.get(routineId);
-    const ids = new Set(this.routines.sessionIds(routineId));
-    if (routine?.sessionId) ids.add(routine.sessionId);
-    return [...ids];
+  private deliverFollowUp(followUp: FollowUpRecord) {
+    return this.personaDelivery.deliverFollowUp(followUp);
   }
 
-  private async deliverFollowUp(followUp: FollowUpRecord) {
-    const persona = this.state.data.personalAgents.getById(followUp.agentId);
-    if (!persona)
-      throw new Error(`Assistant ${followUp.agentId} was not found`);
-    await this.submitSessionMessage({
-      sessionId: persona.homeSessionId,
-      messageId: followUpMessageId(followUp.id),
-      content: renderFollowUpMessage(followUp),
-      delivery: "queue-after-run",
-      origin: {
-        kind: "followUp",
-        followUpId: followUp.id,
-        note: followUp.note,
-        dueAt: followUp.dueAt,
-      },
-    });
+  private deliverAgentRequestNotice(request: AgentRequestRecord) {
+    return this.personaDelivery.deliverAgentRequestNotice(request);
   }
 
-  private async deliverAgentRequestNotice(request: AgentRequestRecord) {
-    const session = await this.state.getSession(request.sessionId);
-    if (!session || session.archivedAt) return;
-    const outcome = request.status === "done" ? "done" : "declined";
-    await this.submitSessionMessage({
-      sessionId: request.sessionId,
-      messageId: agentRequestNoticeMessageId(request.id),
-      content: renderAgentRequestNotice(request),
-      delivery: "queue-after-run",
-      origin: {
-        kind: "agentRequest",
-        requestId: request.id,
-        title: request.title,
-        outcome,
-      },
-    });
+  private removeRoutinesOf(agentId: string) {
+    return this.personaDelivery.removeRoutinesOf(agentId);
   }
 
-  private async removeRoutinesOf(agentId: string) {
-    const sessionIds = this.routines
-      .list(agentId)
-      .flatMap((routine) => this.routineSessionIds(routine.id));
-    this.routines.deleteForAgent(agentId);
-    for (const sessionId of sessionIds) await this.removeSession(sessionId);
-  }
-
-  async archiveSession(sessionId: string) {
-    const archived = await this.archiveSessionQuietly(sessionId);
-    if (archived) this.announceSessionsChanged();
-    return archived;
+  archiveSession(sessionId: string) {
+    return this.sessionLifecycle.archiveSession(sessionId);
   }
 
   private announceSessionsChanged() {
@@ -1150,81 +1025,16 @@ export class CocurdexDaemonService {
     });
   }
 
-  private async archiveSessionQuietly(sessionId: string) {
-    validateSessionId(sessionId);
-    this.assertNotPersonalHome(sessionId);
-    await this.team.onLeadStopped(sessionId);
-    await this.scriptRuns.cancelForRequester(sessionId);
-    const session = await this.state.getSession(sessionId);
-    if (session && isChatSession(session)) {
-      void this.memory.saveSession({ sessionId }, "ended");
-    }
-    return this.sessionCommands.run(sessionId, async () => {
-      await this.stopSessionTurn(sessionId);
-      this.queuedFollowUps.forget(sessionId);
-      return this.state.archiveSession(sessionId);
-    });
+  restoreSession(sessionId: string) {
+    return this.sessionLifecycle.restoreSession(sessionId);
   }
 
-  async restoreSession(sessionId: string) {
-    const restored = await this.restoreSessionQuietly(sessionId);
-    if (restored.length > 0) this.announceSessionsChanged();
-    return restored;
+  archiveSessions(sessionIds: string[]): Promise<ArchiveSessionsResult> {
+    return this.sessionLifecycle.archiveSessions(sessionIds);
   }
 
-  private async restoreSessionQuietly(sessionId: string) {
-    validateSessionId(sessionId);
-    return this.sessionCommands.run(sessionId, () =>
-      this.state.restoreSession(sessionId),
-    );
-  }
-
-  async archiveSessions(sessionIds: string[]): Promise<ArchiveSessionsResult> {
-    sessionIds.forEach(validateSessionId);
-    const pending = this.runtime.getPendingInteractions();
-    const waitingIds = new Set(
-      [
-        ...pending.permissions,
-        ...pending.questions,
-        ...pending.planApprovals,
-      ].map((item) => item.sessionId),
-    );
-    const { rootIds, skippedCount } = selectArchivableRoots(
-      await this.state.listSessions(),
-      sessionIds,
-      (sessionId) =>
-        waitingIds.has(sessionId) ||
-        this.runs.hasActiveRun(sessionId) ||
-        this.queuedFollowUps.has(sessionId),
-    );
-    const archivedSessionIds: string[] = [];
-    for (const rootId of rootIds) {
-      if (await this.archiveSessionQuietly(rootId)) {
-        archivedSessionIds.push(rootId);
-      }
-    }
-    if (archivedSessionIds.length > 0) {
-      this.events.emit("daemon.event", {
-        type: "data.changed",
-        areas: ["agent"],
-      });
-    }
-    return { archivedSessionIds, skippedCount };
-  }
-
-  async restoreSessions(sessionIds: string[]) {
-    sessionIds.forEach(validateSessionId);
-    const restored: SessionRecord[] = [];
-    for (const sessionId of new Set(sessionIds)) {
-      restored.push(...(await this.restoreSessionQuietly(sessionId)));
-    }
-    if (restored.length > 0) {
-      this.events.emit("daemon.event", {
-        type: "data.changed",
-        areas: ["agent"],
-      });
-    }
-    return restored;
+  restoreSessions(sessionIds: string[]) {
+    return this.sessionLifecycle.restoreSessions(sessionIds);
   }
 
   status(): CocurdexDaemonStatus {
@@ -1388,9 +1198,8 @@ export class CocurdexDaemonService {
     );
   }
 
-  async listAgentRoles() {
-    const roles = await this.state.listAgentRoles();
-    return roles.filter((role) => !this.personalAgents.ownsRole(role.id));
+  listAgentRoles() {
+    return this.agentRoles.list();
   }
 
   private async agentPermissionModes(agentId: AgentId) {
@@ -1402,294 +1211,56 @@ export class CocurdexDaemonService {
   }
 
   getAgentRole(id: string) {
-    return this.state.getAgentRole(id);
+    return this.agentRoles.get(id);
   }
 
-  private async applyPersonaRole(
+  private applyPersonaRole(
     agentId: string,
     homeSessionId: string,
     role: AgentRoleRecord,
   ) {
-    const home = await this.state.getSession(homeSessionId);
-    if (home && home.title !== role.name) {
-      await this.updateSessionTitle({
-        sessionId: homeSessionId,
-        title: role.name,
-      });
-    }
-    const { providerId, modelId } = role;
-    if (!providerId || !modelId) {
-      const adopted =
-        home?.agentType === role.agentId
-          ? personaRoleFromHomeThread(role, home.providerSnapshot)
-          : null;
-      if (adopted) await this.saveAgentRole(adopted);
-      return;
-    }
-    const routineSessionIds = this.routines
-      .list(agentId)
-      .map((routine) => routine.sessionId);
-    for (const sessionId of [homeSessionId, ...routineSessionIds]) {
-      if (!sessionId) continue;
-      const session = await this.state.getSession(sessionId);
-      if (!session || session.archivedAt) continue;
-      if (session.agentType !== role.agentId) continue;
-      if (
-        session.providerSnapshot &&
-        !personaRoleFromHomeThread(role, session.providerSnapshot)
-      )
-        continue;
-      await this.applySessionRuntime(
-        {
-          sessionId,
-          model: { providerId, modelId },
-          runtime: {
-            reasoningEffort: role.reasoningEffort,
-            thinkingLevel: role.thinkingLevel,
-            serviceTier: role.serviceTier,
-            fastMode: role.fastMode,
-          },
-        },
-        LOCAL_REQUEST_CONTEXT.principal,
-      );
-    }
+    return this.personaDelivery.applyPersonaRole(agentId, homeSessionId, role);
   }
 
-  private async adoptHomeThreadRuntime(session: SessionRecord) {
-    const persona = this.state.data.personalAgents.findByHomeSession(
-      session.id,
-    );
-    if (!persona) return;
-    const role = await this.state.getAgentRole(persona.roleId);
-    if (!role || role.agentId !== session.agentType) return;
-    const adopted = personaRoleFromHomeThread(role, session.providerSnapshot);
-    if (adopted) await this.saveAgentRole(adopted);
+  private adoptHomeThreadRuntime(session: SessionRecord) {
+    return this.personaDelivery.adoptHomeThreadRuntime(session);
   }
 
-  async saveAgentRole(payload: SaveAgentRolePayload): Promise<AgentRoleRecord> {
-    const name = normalizeAgentRoleName(payload.name);
-    if (!name) {
-      throw new Error("Agent role name is required.");
-    }
-    if (!isAgentId(payload.agentId)) {
-      throw new Error("Agent role adapter is invalid.");
-    }
-    if (payload.id && this.personalAgents.ownsRole(payload.id)) {
-      assertPersonalAgentRuntime(payload.agentId);
-    }
-
-    const now = new Date().toISOString();
-    const existing = payload.id
-      ? await this.state.getAgentRole(payload.id)
-      : null;
-    const id = existing?.id ?? payload.id ?? crypto.randomUUID();
-    if (
-      !(existing && sameName(existing.name, name)) &&
-      isNameTaken(name, await this.state.listAgentRoles(), id)
-    ) {
-      throw new ReasonError(
-        AGENT_ROLE_NAME_TAKEN,
-        `An agent role or assistant named "${name}" already exists.`,
-      );
-    }
-    const role: AgentRoleRecord = {
-      id,
-      name,
-      agentId: payload.agentId,
-      providerId: payload.providerId,
-      modelId: payload.modelId,
-      modelName: payload.modelName,
-      permissionMode: payload.permissionMode,
-      sessionModeId: payload.sessionModeId ?? null,
-      reasoningEffort: payload.reasoningEffort,
-      serviceTier: payload.serviceTier,
-      fastMode: payload.fastMode,
-      thinkingLevel: payload.thinkingLevel,
-      openCodeAgent: payload.openCodeAgent,
-      openCodeVariant: payload.openCodeVariant,
-      description:
-        payload.description === undefined
-          ? (existing?.description ?? null)
-          : normalizeAgentRoleDescription(payload.description),
-      instructions:
-        payload.instructions === undefined
-          ? (existing?.instructions ?? null)
-          : payload.instructions,
-      skillIds:
-        payload.skillIds === undefined
-          ? (existing?.skillIds ?? null)
-          : payload.skillIds,
-      avatar:
-        payload.avatar === undefined
-          ? (existing?.avatar ?? null)
-          : normalizeAgentRoleAvatar(payload.avatar),
-      createdAt: existing?.createdAt ?? now,
-      updatedAt: now,
-    };
-    await this.state.saveAgentRole(role);
-    await this.personalAgents.roleSaved(role);
-    return role;
+  saveAgentRole(payload: SaveAgentRolePayload): Promise<AgentRoleRecord> {
+    return this.agentRoles.save(payload);
   }
 
-  async deleteAgentRole(id: string) {
-    if (this.personalAgents.ownsRole(id)) {
-      throw new ReasonError(
-        "personalAgent.roleDelete",
-        "Delete the personal agent instead of its role",
-      );
-    }
-    await this.state.deleteAgentRole(id);
+  deleteAgentRole(id: string) {
+    return this.agentRoles.delete(id);
   }
 
-  async saveSessionConfiguration(
+  saveSessionConfiguration(
     input: SessionConfiguration,
     principal: HostPrincipal = LOCAL_REQUEST_CONTEXT.principal,
   ) {
-    validateSessionConfiguration(input);
-    const session = await this.sessionCommands.run(input.id, async () =>
-      this.configureSession(
-        principalHasScope(principal, "credentials")
-          ? input
-          : await this.withServerProviderConnection(input),
-      ),
-    );
-    this.announceSessionsChanged();
-    return session;
+    return this.sessionConfig.saveSessionConfiguration(input, principal);
   }
 
-  private async newSessionContext(
-    input: CreateSessionPayload,
-  ): Promise<NewSessionContext> {
-    const sessions = await this.state.listSessions();
-    const role = input.agentRoleId
-      ? await this.state.getAgentRole(input.agentRoleId)
-      : null;
-    if (input.agentRoleId && !role) {
-      throw new Error(`Agent role ${input.agentRoleId} was not found.`);
-    }
-    const { workspaceId } = input;
-    return {
-      role,
-      agents: await this.agents.detectAgents(input.agentType ?? role?.agentId),
-      discoverCapabilities: async (agent) => {
-        const [discovered] = await this.agents.discoverAgentCapabilities([
-          agent,
-        ]);
-        return discovered ?? agent;
-      },
-      workspaceSessions: sessions
-        .filter((session) => session.workspaceId === workspaceId)
-        .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt)),
-      compatibleModels: (agentId) =>
-        this.providerService.listCompatibleProviderModels(agentId),
-      defaultModel: (agentId) =>
-        this.providerService.getAgentProviderDefault(agentId),
-    };
-  }
-
-  async updateSessionRuntime(
+  updateSessionRuntime(
     input: UpdateSessionRuntimePayload,
     principal: HostPrincipal,
   ) {
-    const saved = await this.applySessionRuntime(input, principal);
-    await this.adoptHomeThreadRuntime(saved);
-    return saved;
+    return this.sessionConfig.updateSessionRuntime(input, principal);
   }
 
-  private async applySessionRuntime(
+  private applySessionRuntime(
     input: UpdateSessionRuntimePayload,
     principal: HostPrincipal,
   ) {
-    const session = await this.state.getSession(input.sessionId);
-    if (!session)
-      throw new ReasonError(
-        "session.notFound",
-        `Session ${input.sessionId} was not found.`,
-      );
-    const agent = (await this.agents.listAgents(session.agentType)).find(
-      (candidate) => candidate.id === session.agentType,
-    );
-    const configuration = resolveRuntimeUpdate(session, input, {
-      compatibleModels: await this.providerService.listCompatibleProviderModels(
-        session.agentType,
-      ),
-      permissionModes:
-        agent?.capabilities.permissionModes.map((option) => option.id) ?? [],
-    });
-    return this.saveSessionConfiguration(configuration, principal);
+    return this.sessionConfig.applySessionRuntime(input, principal);
   }
 
-  async resolveNewSessionDefaults(input: CreateSessionPayload) {
-    return resolveNewSessionDefaults(
-      input,
-      await this.newSessionContext(input),
-    );
+  resolveNewSessionDefaults(input: CreateSessionPayload) {
+    return this.sessionConfig.resolveNewSessionDefaults(input);
   }
 
-  async createSession(input: CreateSessionPayload) {
-    const configuration = await resolveNewSession(
-      input,
-      crypto.randomUUID(),
-      await this.newSessionContext(input),
-    );
-    return this.saveSessionConfiguration(configuration);
-  }
-
-  private async withServerProviderConnection(
-    input: SessionConfiguration,
-  ): Promise<SessionConfiguration> {
-    const snapshot = input.providerSnapshot;
-    if (!snapshot) return input;
-    const configs = await this.state.listProviderConfigs();
-    const config =
-      configs.find((candidate) => candidate.id === snapshot.providerId) ?? null;
-    const models = config ? await this.state.listProviderModels(config.id) : [];
-    const stored = await this.state.getSession(input.id);
-    return {
-      ...input,
-      providerSnapshot: withServerProviderConnection(snapshot, {
-        config,
-        model:
-          models.find((candidate) => candidate.modelId === snapshot.modelId) ??
-          null,
-        stored: stored?.providerSnapshot ?? null,
-      }),
-    };
-  }
-
-  private async configureSession(input: SessionConfiguration) {
-    await this.agents.ensureAvailable(input.agentType);
-    if (isChatWorkspaceId(input.workspaceId)) {
-      await this.workspaces.ensureFormWorkspace(CHAT_WORKSPACE_ID, "Chat");
-    }
-    if (isPersonalWorkspaceId(input.workspaceId)) {
-      await this.workspaces.ensureFormWorkspace(
-        PERSONAL_WORKSPACE_ID,
-        "Personal",
-      );
-    }
-    const workspace = (await this.state.listWorkspaces()).find(
-      (item) => item.id === input.workspaceId,
-    );
-    if (!workspace) throw new Error(`Workspace ${input.workspaceId} not found`);
-    const existing = await this.state.getSession(input.id);
-    if (
-      existing &&
-      this.runs.hasActiveRun(input.id) &&
-      (existing.agentType !== input.agentType ||
-        existing.worktreePath !== input.worktreePath)
-    ) {
-      throw new Error(
-        "Stop the session before changing its agent or working path",
-      );
-    }
-    const session = applySessionConfiguration(
-      input,
-      existing,
-      new Date().toISOString(),
-    );
-    await this.state.saveSession(session);
-    return session;
+  createSession(input: CreateSessionPayload) {
+    return this.sessionConfig.createSession(input);
   }
 
   async getSession(sessionId: string) {
@@ -1702,45 +1273,12 @@ export class CocurdexDaemonService {
     return this.state.getLatestReply(sessionId);
   }
 
-  async setSessionPeerInbound(sessionId: string, policy: "deliver" | "refuse") {
-    validateSessionId(sessionId);
-    return this.sessionCommands.run(sessionId, async () => {
-      const session = await this.state.getSession(sessionId);
-      if (!session)
-        throw new ReasonError(
-          "session.notFound",
-          `Session ${sessionId} was not found`,
-        );
-      const updated: SessionRecord = {
-        ...session,
-        peerInbound: policy,
-        updatedAt: new Date().toISOString(),
-      };
-      await this.state.saveSession(updated);
-      this.events.emit("daemon.event", {
-        type: "data.changed",
-        areas: ["agent"],
-      });
-      return updated;
-    });
+  setSessionPeerInbound(sessionId: string, policy: "deliver" | "refuse") {
+    return this.sessionLifecycle.setSessionPeerInbound(sessionId, policy);
   }
 
-  private async getSessionExecutionContext(
-    sessionId: string,
-  ): Promise<SessionExecutionContext> {
-    validateSessionId(sessionId);
-    const session = await this.state.getSession(sessionId);
-    if (!session)
-      throw new ReasonError(
-        "session.notFound",
-        `Session ${sessionId} was not found`,
-      );
-    if (session.archivedAt)
-      throw new ReasonError(
-        "session.archived",
-        "Restore the session before sending messages",
-      );
-    return { session, ...(await this.requireWorkspacePaths(sessionId)) };
+  private getSessionExecutionContext(sessionId: string) {
+    return this.sessionTurns.getSessionExecutionContext(sessionId);
   }
 
   getSessionRuntimeState(sessionId: string) {
@@ -1748,221 +1286,20 @@ export class CocurdexDaemonService {
     return this.sessionRuntimeStates.get(sessionId);
   }
 
-  private assertNotPersonalHome(sessionId: string) {
-    if (this.personalAgents.ownsHomeSession(sessionId)) {
-      throw new ReasonError(
-        "personalAgent.homeThread",
-        "A personal agent's home thread cannot be removed",
-      );
-    }
+  deleteSession(sessionId: string) {
+    return this.sessionLifecycle.deleteSession(sessionId);
   }
 
-  async deleteSession(sessionId: string) {
-    this.assertNotPersonalHome(sessionId);
-    await this.removeSession(sessionId);
+  private removeSession(sessionId: string) {
+    return this.sessionLifecycle.removeSession(sessionId);
   }
 
-  private async removeSession(sessionId: string) {
-    const session = await this.state.getSession(sessionId);
-    if (!session) {
-      return;
-    }
-    if (isChatSession(session)) {
-      try {
-        await Promise.race([
-          this.memory.saveSession({ sessionId }, "ended"),
-          new Promise<void>((resolve) => {
-            const timer = setTimeout(resolve, 45_000);
-            timer.unref?.();
-          }),
-        ]);
-      } catch (error) {
-        logDaemonDiagnostic("warn", "memory.deleteCaptureFailed", {
-          error: errorMessage(error, "Unknown error"),
-          sessionId,
-        });
-      }
-    }
-    this.sessionRuntimeStates.forget(sessionId);
-    await this.team.onLeadStopped(sessionId);
-    await this.scriptRuns.cancelForRequester(sessionId);
-
-    const providerSession = await this.state.getProviderSession(
-      sessionId,
-      session.agentType,
-    );
-    const workspace = (await this.state.listWorkspaces()).find(
-      (candidate) => candidate.id === session.workspaceId,
-    );
-    const workspaceRootPath = workspace
-      ? resolveSessionWorkingPath({
-          workspaceRootPath: primaryWorkspaceRootPath(workspace),
-          worktreePath: session.worktreePath,
-        })
-      : undefined;
-    await this.disposeSessionRuntime(sessionId);
-    this.runtime.clearSessionPlan(sessionId);
-
-    if (providerSession?.providerSessionId) {
-      await deleteAgentProviderSession(
-        session.agentType,
-        providerSession.providerSessionId,
-      );
-    }
-
-    await this.state.deleteSession(sessionId);
-    await this.workspaceChanges.deleteSessionCheckpoints(
-      sessionId,
-      workspaceRootPath,
-    );
-    await this.worktrees.releaseSessionWorktree(session, workspace);
-    this.announceSessionsChanged();
+  forkSession(payload: ForkSessionPayload): Promise<SessionRecord> {
+    return this.sessionLifecycle.forkSession(payload);
   }
 
-  async forkSession(payload: ForkSessionPayload): Promise<SessionRecord> {
-    validateSessionId(payload.sessionId);
-    const source = await this.state.getSession(payload.sessionId);
-    if (!source)
-      throw new ReasonError(
-        "session.notFound",
-        `Session ${payload.sessionId} was not found`,
-      );
-    if (isChatSession(source))
-      throw new Error("Chat sessions cannot be forked");
-    const [messages, queuedInputs] = await Promise.all([
-      this.state.listMessagesBySessionId(source.id),
-      this.state.listQueuedAgentInputs(source.id),
-    ]);
-    const queuedIds = new Set(queuedInputs.map((input) => input.messageId));
-    const settled = messages.filter((message) => !queuedIds.has(message.id));
-    const runs = this.state.listRunsBySessionId(source.id);
-    const activeRun = this.runs.hasActiveRun(source.id)
-      ? [...runs].reverse().find((run) => run.status === "running")
-      : undefined;
-    const { included, userTurnCount } = resolveForkPoint({
-      settled,
-      throughMessageId: payload.throughMessageId,
-      activeTriggerMessageId: activeRun?.triggerMessageId ?? null,
-    });
-    const now = new Date().toISOString();
-    const forkId = crypto.randomUUID();
-    const fork: SessionRecord = {
-      ...source,
-      id: forkId,
-      title: payload.title?.trim() || source.title,
-      sessionKind: isPersonalSession(source) ? "personal" : "main",
-      parentSessionId: null,
-      parentToolCallId: null,
-      status: "idle",
-      createdAt: now,
-      updatedAt: now,
-      lastMessageAt: included.at(-1)?.createdAt ?? null,
-      archivedAt: null,
-      importedProviderSessionId: null,
-      importedAt: null,
-    };
-    const copies = included.map(
-      (message): MessageRecord => ({
-        ...message,
-        id: crypto.randomUUID(),
-        sessionId: forkId,
-        runId: null,
-        seq: undefined,
-      }),
-    );
-    const agentOf = messageAgentLookup(runs);
-    const sourceAgentTypes = [
-      ...new Set(
-        included.flatMap((message) => {
-          const agent = agentOf(message);
-          return agent ? [agent] : [];
-        }),
-      ),
-    ];
-    this.state.createForkedSession(fork, copies, {
-      id: crypto.randomUUID(),
-      kind: "fork",
-      sourceSessionId: source.id,
-      targetSessionId: forkId,
-      sourceMessageId: included.at(-1)?.id ?? null,
-      sourceAgentTypes:
-        sourceAgentTypes.length > 0 ? sourceAgentTypes : [source.agentType],
-      targetAgentType: null,
-      status: "pending",
-      strategy: null,
-      coveredMessageCount: 0,
-      handoffText: null,
-      consumedByMessageId: null,
-      createdAt: now,
-      consumedAt: null,
-    });
-    const { workspaceRootPath } = await this.getSessionExecutionContext(
-      source.id,
-    );
-    await forkProviderThreads(
-      {
-        getProviderSession: (sessionId, agentType) =>
-          this.state.getProviderSession(sessionId, agentType),
-        saveProviderSession: (agentType, record) =>
-          this.state.saveProviderSession(agentType, record),
-        forkProviderSession: (agentType, forkPayload) =>
-          this.runtime.forkProviderSession(agentType, forkPayload),
-      },
-      {
-        sourceSessionId: source.id,
-        targetSessionId: forkId,
-        workspaceRootPath,
-        userTurnCount,
-        agentTypes: [source.agentType, ...sourceAgentTypes],
-        messages: included,
-        runs,
-      },
-    );
-    this.events.emit("daemon.event", {
-      type: "data.changed",
-      areas: ["agent"],
-    });
-    return fork;
-  }
-
-  async switchSessionAgent(sessionId: string, agentType: AgentId) {
-    validateSessionId(sessionId);
-    return this.sessionCommands.run(sessionId, async () => {
-      const session = await this.state.getSession(sessionId);
-      if (!session)
-        throw new ReasonError(
-          "session.notFound",
-          `Session ${sessionId} was not found`,
-        );
-      if (session.archivedAt) {
-        throw new ReasonError(
-          "session.archived",
-          "Restore the session before switching its agent",
-        );
-      }
-      if (isChatSession(session)) {
-        throw new Error("Chat sessions cannot switch agents");
-      }
-      if (session.agentType === agentType) return session;
-      if (this.runs.hasActiveRun(sessionId)) {
-        throw new Error("Stop the session before switching its agent");
-      }
-      await this.agents.ensureAvailable(agentType);
-      const updated: SessionRecord = {
-        ...session,
-        agentType,
-        providerSnapshot: null,
-        sessionModeId: null,
-        permissionMode: undefined,
-        updatedAt: new Date().toISOString(),
-      };
-      await this.state.saveSession(updated);
-      this.events.emit("daemon.event", {
-        type: "data.changed",
-        areas: ["agent"],
-      });
-      return updated;
-    });
+  switchSessionAgent(sessionId: string, agentType: AgentId) {
+    return this.sessionLifecycle.switchSessionAgent(sessionId, agentType);
   }
 
   listContextTransfers(sessionId: string) {
@@ -1983,20 +1320,8 @@ export class CocurdexDaemonService {
     );
   }
 
-  async setSessionPinned(payload: SetSessionPinnedPayload) {
-    validateSessionId(payload.sessionId);
-    const pinnedAt = payload.pinned ? new Date().toISOString() : null;
-    const session = await this.state.setSessionPinned(
-      payload.sessionId,
-      pinnedAt,
-    );
-    if (session) {
-      this.events.emit("daemon.event", {
-        type: "data.changed",
-        areas: ["agent"],
-      });
-    }
-    return session;
+  setSessionPinned(payload: SetSessionPinnedPayload) {
+    return this.sessionLifecycle.setSessionPinned(payload);
   }
 
   async listSessionSlashCommands(
@@ -2058,309 +1383,46 @@ export class CocurdexDaemonService {
     });
   }
 
-  async sendSessionMessage(command: SendSessionCommand) {
-    validateSendSessionCommand(command);
-    if (!command.origin) this.peerMessaging.noteHumanInput(command.sessionId);
-    return this.submitSessionMessage(command);
+  sendSessionMessage(command: SendSessionCommand) {
+    return this.sessionTurns.sendSessionMessage(command);
   }
 
-  private async deliverTeammateReport(report: TeammateReportCommand) {
-    const sender = await this.state.getSession(report.fromSessionId);
-    const hold = report.delivery === "hold";
-    return this.submitSessionMessage(
-      {
-        sessionId: report.toSessionId,
-        messageId: report.messageId,
-        content: report.content,
-        delivery:
-          report.delivery === "hold" ? "queue-after-run" : report.delivery,
-        origin: {
-          kind: "peer",
-          sessionId: report.fromSessionId,
-          sessionTitle: sender?.title ?? report.fromSessionId,
-        },
-      },
-      { hold },
-    );
+  private deliverTeammateReport(report: TeammateReportCommand) {
+    return this.sessionTurns.deliverTeammateReport(report);
   }
 
   private submitSessionMessage(
     command: SendSessionCommand,
-    { hold = false } = {},
+    options?: { hold?: boolean },
   ) {
-    const submittedAt = performance.now();
-    return this.sessionCommands.run(command.sessionId, async () => {
-      const startedAt = performance.now();
-      const existing = await this.state.getMessageById(command.messageId);
-      if (existing) return resolveRepeatedSend(existing, command);
-      const accepted = await this.acceptSessionMessage(command, { hold });
-      await this.dataService.linkAttachedIssues(
-        command.sessionId,
-        command.attachments,
-      );
-      const acceptedAt = performance.now();
-      if (acceptedAt - submittedAt >= SLOW_REQUEST_THRESHOLD_MS) {
-        logDaemonDiagnostic("warn", "session.sendSlow", {
-          sessionId: command.sessionId,
-          queuedMs: Math.round(startedAt - submittedAt),
-          acceptMs: Math.round(acceptedAt - startedAt),
-        });
-      }
-      return accepted;
-    });
+    return this.sessionTurns.submitSessionMessage(command, options);
   }
 
-  private async acceptSessionMessage(
+  private acceptSessionMessage(
     command: SendSessionCommand,
-    { dequeued = false, hold = false } = {},
+    options?: { dequeued?: boolean; hold?: boolean },
   ) {
-    let payload: SessionRuntimeMessage = {
-      ...command,
-      ...(await this.getSessionExecutionContext(command.sessionId)),
-    };
-    if (this.stopping) throw new Error("Daemon is shutting down");
-    const providerConfig = await this.providerCredentials.forSession(
-      payload.session,
-    );
-    if (this.stopping) throw new Error("Daemon is shutting down");
-    const sessionId = payload.session.id;
-    const decision = decideDelivery({
-      requested: payload.delivery,
-      hasActiveRun: this.runs.hasActiveRun(sessionId),
-      fromPeer: payload.origin?.kind === "peer",
-      hold,
-    });
-    if (decision.kind === "reject") {
-      throw new ReasonError(
-        decision.reason === "active-run" ? "session.busy" : "session.idle",
-        decision.reason === "active-run"
-          ? `Session ${sessionId} already has an active turn`
-          : `Session ${sessionId} has no active turn`,
-      );
-    }
-    if (decision.kind === "start") {
-      payload = { ...payload, delivery: "start-new-run" };
-    }
-    const heldForCapacity =
-      decision.kind === "start" &&
-      !dequeued &&
-      (await this.runCapacity.mustWait(payload.session));
-
-    if (decision.kind === "steer") {
-      const agent = await this.agents.ensureAvailable(
-        payload.session.agentType,
-      );
-      if (!agent.capabilities.supportsSteering) {
-        throw new Error(
-          `${agent.label} does not support steering active turns.`,
-        );
-      }
-      payload = await this.refreshSessionWorkingPath(payload);
-      const createdMessage: MessageRecord = {
-        ...this.createUserMessage(payload),
-        runId: this.runs.activeRunId(sessionId),
-      };
-      const userMessage = await this.state.saveUserMessage(createdMessage);
-      this.announceSessionsChanged();
-      void this.runs.track(
-        this.dispatchSteeringMessage(payload, userMessage, providerConfig),
-      );
-      return userMessage;
-    }
-
-    if (decision.kind === "queue" || heldForCapacity) {
-      await this.agents.ensureAvailable(payload.session.agentType);
-      if (!hold) await this.queuedFollowUps.load(sessionId);
-      payload = await this.refreshSessionWorkingPath(payload);
-      const createdMessage = this.createUserMessage(payload);
-      const userMessage = await this.state.saveQueuedUserMessage(
-        createdMessage,
-        {
-          messageId: createdMessage.id,
-          sessionId: createdMessage.sessionId,
-          workspaceRootPath: payload.workspaceRootPath,
-          thinkingLevel: payload.thinkingLevel,
-          createdAt: createdMessage.createdAt,
-        },
-      );
-      this.queuedFollowUps.append(
-        {
-          ...payload,
-          messageId: userMessage.id,
-          createdAt: userMessage.createdAt,
-        },
-        { onlyIfLoaded: hold },
-      );
-      if (heldForCapacity) this.runCapacity.hold(sessionId);
-      this.announceSessionsChanged();
-      return userMessage;
-    }
-
-    await this.agents.ensureAvailable(payload.session.agentType);
-    payload = await this.refreshSessionWorkingPath(payload);
-    const createdMessage = this.createUserMessage(payload);
-    if (dequeued) {
-      await this.state.moveMessageToEnd(createdMessage.id, sessionId);
-    }
-    const savedMessage = await this.state.saveUserMessage(createdMessage);
-    this.announceSessionsChanged();
-    return this.startSessionRun(payload, savedMessage, providerConfig);
+    return this.sessionTurns.acceptSessionMessage(command, options);
   }
 
-  private async startSessionRun(
+  private startSessionRun(
     payload: SessionRuntimeMessage,
     savedMessage: MessageRecord,
     providerConfig: RuntimePersistence["providerConfig"],
   ) {
-    const sessionId = payload.session.id;
-    const persistence: RuntimePersistence = {
-      ...(await this.createRuntimePersistence(payload.session)),
+    return this.sessionTurns.startSessionRun(
+      payload,
+      savedMessage,
       providerConfig,
-    };
-    if (this.stopping) throw new Error("Daemon is shutting down");
-    const run = await this.runs.start(
-      sessionId,
-      savedMessage.id,
-      payload.session.agentType,
     );
-    await this.runCapacity.armDeadline(payload.session, run.runId);
-    const userMessage: MessageRecord = { ...savedMessage, runId: run.runId };
-    try {
-      this.runtime.createSessionRuntime(payload, persistence);
-    } catch (error) {
-      await this.runs.settle(run, {
-        kind: "rejected",
-        error: errorMessage(error, "Unknown agent runtime error"),
-      });
-      throw error;
-    }
-
-    void this.runs.track(
-      dispatchSessionTurn({
-        state: this.state,
-        runtime: this.runtime,
-        workspaceChanges: this.workspaceChanges,
-        worktrees: this.worktrees,
-        payload,
-        userMessage,
-        signal: run.signal,
-        persistence,
-        prepareStartContext: (session, message, history, persistence) =>
-          this.turnStart.prepare(session, message, history, persistence),
-      }).then(
-        (message) => this.runs.settle(run, { kind: "resolved", message }),
-        (error: unknown) => {
-          const message = errorMessage(error, "Unknown agent runtime error");
-          logDaemonDiagnostic("error", "session.backgroundSendFailed", {
-            agentType: payload.session.agentType,
-            error: message,
-            sessionId,
-          });
-          this.runtime.emitAgentEvent({ type: "error", sessionId, message });
-          return this.runs.settle(run, { kind: "rejected", error: message });
-        },
-      ),
-    );
-
-    return userMessage;
   }
 
-  /**
-   * Dispatches the turns of durable sessions the last daemon stopped in. The durable harness kept
-   * their runs; dispatching the same user message attaches to the resumed run, so the transcript
-   * and the run record continue where they stopped.
-   */
-  private async resumeDurableTurns() {
-    for (const turn of await this.interruptedDurableTurns()) {
-      if (this.stopping) return;
-      await this.sessionCommands
-        .run(turn.sessionId, () => this.resumeDurableTurn(turn))
-        .catch((error: unknown) =>
-          logDaemonDiagnostic("warn", "session.durableResumeFailed", {
-            sessionId: turn.sessionId,
-            error: errorMessage(error, "Unknown agent runtime error"),
-          }),
-        );
-    }
+  private resumeDurableTurns() {
+    return this.durableRecovery.resumeAll();
   }
 
-  /**
-   * The turns to dispatch again. Work left in the harness for a session that does not resume (a
-   * subagent or teammate, an archived session, a deleted message) is aborted first, since the
-   * harness runs every pending task once anything starts it.
-   */
-  private async interruptedDurableTurns() {
-    const turns = new Map<string, InterruptedDurableTurn>();
-    for (const turn of await this.state.takeInterruptedDurableTurns()) {
-      turns.set(turn.sessionId, turn);
-    }
-    const userDataPath = this.state.userDataPath;
-    if (!userDataPath) return [...turns.values()];
-    try {
-      const abandoned: DurableInFlightInput["conversationId"][] = [];
-      for (const input of await listDurableInFlightInputs(userDataPath)) {
-        const message = await this.state.getMessageById(input.requestId);
-        const session = message
-          ? await this.state.getSession(message.sessionId)
-          : null;
-        if (!message || !session || !this.resumesTurn(session)) {
-          abandoned.push(input.conversationId);
-          if (message) turns.delete(message.sessionId);
-          continue;
-        }
-        turns.set(message.sessionId, {
-          sessionId: message.sessionId,
-          triggerMessageId: message.id,
-        });
-      }
-      await abortDurableConversations(userDataPath, abandoned);
-    } catch (error) {
-      logDaemonDiagnostic("warn", "session.durableInspectFailed", {
-        error: errorMessage(error, "Unknown durable harness error"),
-      });
-    }
-    return [...turns.values()];
-  }
-
-  private resumesTurn(session: SessionRecord) {
-    return !session.archivedAt && resumesDurablePiTurn(session);
-  }
-
-  private async resumeDurableTurn(turn: InterruptedDurableTurn) {
-    if (this.runs.hasActiveRun(turn.sessionId)) return;
-    const message = await this.state.getMessageById(turn.triggerMessageId);
-    if (!message || message.sessionId !== turn.sessionId) return;
-    const session = await this.state.getSession(turn.sessionId);
-    if (!session || !this.resumesTurn(session)) return;
-    const payload: SessionRuntimeMessage = {
-      messageId: message.id,
-      createdAt: message.createdAt,
-      content: message.content,
-      attachments: message.attachments,
-      delivery: "start-new-run",
-      ...(message.origin ? { origin: message.origin } : {}),
-      ...(await this.getSessionExecutionContext(turn.sessionId)),
-    };
-    const providerConfig = await this.providerCredentials.forSession(
-      payload.session,
-    );
-    await this.agents.ensureAvailable(payload.session.agentType);
-    const refreshed = await this.refreshSessionWorkingPath(payload);
-    logDaemonDiagnostic("info", "session.durableResumed", {
-      sessionId: turn.sessionId,
-    });
-    await this.startSessionRun(refreshed, message, providerConfig);
-  }
-
-  async waitForSessionTurn(
-    sessionId: string,
-  ): Promise<SessionTurnOutcome | null> {
-    try {
-      await this.runCapacity.whenAdmitted(sessionId);
-    } catch {
-      return { status: "cancelled" };
-    }
-    return this.runs.outcomeOf(sessionId);
+  waitForSessionTurn(sessionId: string): Promise<SessionTurnOutcome | null> {
+    return this.sessionTurns.waitForSessionTurn(sessionId);
   }
 
   private async activeAgentTypes() {
@@ -2370,25 +1432,12 @@ export class CocurdexDaemonService {
     return sessions.flatMap((session) => (session ? [session.agentType] : []));
   }
 
-  private async expireRun(sessionId: string, runId: string, reason: string) {
-    await this.sessionCommands.run(sessionId, async () => {
-      if (!(await this.runs.expire(sessionId, runId, reason))) return;
-      await this.workspaceChanges.failTurn(sessionId, "interrupted");
-      await this.runtime.cancelSessionTurn(sessionId);
-    });
+  private expireRun(sessionId: string, runId: string, reason: string) {
+    return this.sessionTurns.expireRun(sessionId, runId, reason);
   }
 
-  async resumeQueuedSession(sessionId: string) {
-    validateSessionId(sessionId);
-    return this.sessionCommands.run(sessionId, () =>
-      this.restoreQueuedSession(sessionId),
-    );
-  }
-
-  private async restoreQueuedSession(sessionId: string) {
-    if (this.runs.hasActiveRun(sessionId) || this.stopping) return false;
-    if (!(await this.queuedFollowUps.load(sessionId))) return false;
-    return this.dispatchNextQueuedInput(sessionId);
+  resumeQueuedSession(sessionId: string) {
+    return this.queueDispatcher.resumeQueuedSession(sessionId);
   }
 
   updateQueuedAgentInput(
@@ -2397,7 +1446,7 @@ export class CocurdexDaemonService {
     content: string,
     attachments?: MessageAttachment[],
   ) {
-    return this.queuedFollowUps.update(
+    return this.queueDispatcher.updateQueuedAgentInput(
       sessionId,
       messageId,
       content,
@@ -2406,153 +1455,19 @@ export class CocurdexDaemonService {
   }
 
   deleteQueuedAgentInput(sessionId: string, messageId: string) {
-    return this.queuedFollowUps.delete(sessionId, messageId);
+    return this.queueDispatcher.deleteQueuedAgentInput(sessionId, messageId);
   }
 
-  async steerQueuedAgentInput(sessionId: string, messageId: string) {
-    if (!this.runs.hasActiveRun(sessionId)) {
-      return this.sendQueuedAgentInputNow(sessionId, messageId);
-    }
-
-    const { item, message: queuedMessage } =
-      await this.queuedFollowUps.requireInput(sessionId, messageId);
-
-    const agent = await this.agents.ensureAvailable(
-      item.payload.session.agentType,
-    );
-    if (!agent.capabilities.supportsSteering) {
-      throw new Error(`${agent.label} does not support steering active turns.`);
-    }
-
-    const message = await this.state.moveSteeredMessageToEnd(
-      queuedMessage,
-      this.runs.activeRunId(sessionId),
-    );
-    const history = await loadDispatchHistory(this.state, sessionId, messageId);
-    const persistence = await this.createRuntimePersistence(
-      item.payload.session,
-    );
-    await this.runtime.sendSessionMessage(
-      {
-        ...item.payload,
-        content: message.content,
-        attachments: message.attachments,
-        delivery: "steer-active-run",
-      },
-      {
-        ...persistence,
-        history,
-        providerConfig: await this.providerCredentials.forSession(
-          (await this.getSessionExecutionContext(sessionId)).session,
-        ),
-      },
-    );
-
-    await this.state.deleteQueuedAgentInput(messageId);
-    this.queuedFollowUps.remove(sessionId, messageId);
-    this.runtime.emitAgentEvent({
-      type: "message.completed",
-      sessionId,
-      message,
-    });
-    return message;
+  steerQueuedAgentInput(sessionId: string, messageId: string) {
+    return this.queueDispatcher.steerQueuedAgentInput(sessionId, messageId);
   }
 
-  async sendQueuedAgentInputNow(sessionId: string, messageId: string) {
-    validateSessionId(sessionId);
-    return this.sessionCommands.run(sessionId, async () => {
-      const { message } = await this.queuedFollowUps.requireInput(
-        sessionId,
-        messageId,
-      );
-
-      if (this.runs.hasActiveRun(sessionId)) {
-        throw new ReasonError(
-          "session.busy",
-          "Cannot send a queued message while the current turn is running.",
-        );
-      }
-
-      this.queuedFollowUps.promote(sessionId, messageId);
-
-      const dispatched = await this.dispatchNextQueuedInput(sessionId);
-      if (!dispatched) {
-        throw new Error(`Queued message ${messageId} could not be sent`);
-      }
-      return message;
-    });
+  sendQueuedAgentInputNow(sessionId: string, messageId: string) {
+    return this.queueDispatcher.sendQueuedAgentInputNow(sessionId, messageId);
   }
 
-  private async startNextQueuedFollowUp(sessionId: string) {
-    return this.sessionCommands.run(sessionId, () =>
-      this.dispatchNextQueuedInput(sessionId),
-    );
-  }
-
-  private async dispatchNextQueuedInput(sessionId: string): Promise<boolean> {
-    if (this.stopping) return false;
-    if (this.runs.hasActiveRun(sessionId)) return false;
-
-    const next = await this.takeQueuedTurnInput(sessionId);
-    if (!next) return false;
-
-    try {
-      const userMessage = await this.acceptSessionMessage(
-        {
-          sessionId,
-          messageId: next.payload.messageId,
-          createdAt: next.payload.createdAt,
-          content: next.payload.content,
-          attachments: next.payload.attachments,
-          thinkingLevel: next.payload.thinkingLevel,
-          delivery: next.payload.delivery,
-          origin: next.payload.origin,
-        },
-        { dequeued: true },
-      );
-      await this.state.deleteQueuedAgentInput(next.payload.messageId);
-      this.runtime.emitAgentEvent({
-        type: "message.completed",
-        sessionId,
-        message: userMessage,
-      });
-      return true;
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Unknown queued input error";
-      this.runtime.emitAgentEvent({ type: "error", sessionId, message });
-      return this.dispatchNextQueuedInput(sessionId);
-    }
-  }
-
-  private async takeQueuedTurnInput(sessionId: string) {
-    const next = this.queuedFollowUps.take(sessionId);
-    if (!next) return next;
-    if (!this.personalAgents.personaForSession(next.payload.session)) {
-      return next;
-    }
-    let trigger = next;
-    for (
-      let following = this.queuedFollowUps.peek(sessionId);
-      following && (trigger.payload.attachments?.length ?? 0) === 0;
-      following = this.queuedFollowUps.peek(sessionId)
-    ) {
-      await this.foldQueuedInput(sessionId, trigger.payload.messageId);
-      trigger = this.queuedFollowUps.take(sessionId) ?? trigger;
-    }
-    return trigger;
-  }
-
-  private async foldQueuedInput(sessionId: string, messageId: string) {
-    const message = await this.state.getMessageById(messageId);
-    if (!message) return;
-    const moved = await this.state.moveSteeredMessageToEnd(message, null);
-    await this.state.deleteQueuedAgentInput(messageId);
-    this.runtime.emitAgentEvent({
-      type: "message.completed",
-      sessionId,
-      message: moved,
-    });
+  private startNextQueuedFollowUp(sessionId: string) {
+    return this.queueDispatcher.startNextQueuedFollowUp(sessionId);
   }
 
   setSessionRuntimeMode(sessionId: string, modeId: string) {
@@ -2571,54 +1486,27 @@ export class CocurdexDaemonService {
     );
   }
 
-  async stopSession(sessionId: string) {
-    validateSessionId(sessionId);
-    await this.scriptRuns.cancelForRequester(sessionId);
-    return this.sessionCommands.run(sessionId, () =>
-      this.stopSessionTurn(sessionId),
-    );
+  stopSession(sessionId: string) {
+    return this.sessionTurns.stopSession(sessionId);
   }
 
-  private async stopSessionWork(sessionId: string) {
-    validateSessionId(sessionId);
-    await this.team.onLeadStopped(sessionId);
-    return this.stopSession(sessionId);
+  private stopSessionWork(sessionId: string) {
+    return this.sessionTurns.stopSessionWork(sessionId);
   }
 
-  private async stopTeammateSession(
+  private stopTeammateSession(
     sessionId: string,
-    { discardQueued }: { discardQueued: boolean },
+    options: { discardQueued: boolean },
   ) {
-    await this.stopSession(sessionId);
-    if (!discardQueued) return;
-    await this.sessionCommands.run(sessionId, async () => {
-      const inputs = await this.state.listQueuedAgentInputs(sessionId);
-      for (const input of inputs) {
-        await this.state.deleteQueuedUserMessage(input.messageId);
-      }
-      this.queuedFollowUps.forget(sessionId);
-      if (inputs.length > 0) {
-        this.events.emit("daemon.event", {
-          type: "data.changed",
-          areas: ["agent"],
-        });
-      }
-    });
+    return this.sessionTurns.stopTeammateSession(sessionId, options);
   }
 
-  private async stopSessionTurn(sessionId: string) {
-    this.runCapacity.release(sessionId, new Error("Session was stopped"));
-    const stopped = this.runs.stop(sessionId);
-    await this.workspaceChanges.failTurn(sessionId, "interrupted");
-    await Promise.all([stopped, this.runtime.cancelSessionTurn(sessionId)]);
-    return null;
+  private stopSessionTurn(sessionId: string) {
+    return this.sessionTurns.stopSessionTurn(sessionId);
   }
 
-  private async disposeSessionRuntime(sessionId: string) {
-    this.runCapacity.release(sessionId, new Error("Session was closed"));
-    const stopped = this.runs.stop(sessionId);
-    this.queuedFollowUps.forget(sessionId);
-    await Promise.all([stopped, this.runtime.disposeSessionRuntime(sessionId)]);
+  private disposeSessionRuntime(sessionId: string) {
+    return this.sessionTurns.disposeSessionRuntime(sessionId);
   }
 
   resolvePermission(requestId: string, optionId: string) {
@@ -2633,25 +1521,10 @@ export class CocurdexDaemonService {
     return this.runtime.resolveAgentPlanApproval(approvalId, decision);
   }
 
-  private async createRuntimePersistence(
+  private createRuntimePersistence(
     session: Pick<SessionRecord, "id" | "agentType">,
   ): Promise<RuntimePersistence> {
-    const { agentType, id: sessionId } = session;
-    const providerSession = await this.state.getProviderSession(
-      sessionId,
-      agentType,
-    );
-
-    return {
-      providerSession,
-      onProviderSessionUpdate: (nextProviderSession) => {
-        if (!nextProviderSession) {
-          void this.state.clearProviderSession(sessionId, agentType);
-          return;
-        }
-        void this.state.saveProviderSession(agentType, nextProviderSession);
-      },
-    };
+    return this.sessionTurns.createRuntimePersistence(session);
   }
 
   private async performShutdown() {
@@ -2697,113 +1570,24 @@ export class CocurdexDaemonService {
     }
   }
 
-  private async refreshSessionWorkingPath(
-    payload: SessionRuntimeMessage,
-  ): Promise<SessionRuntimeMessage> {
-    return {
-      ...payload,
-      ...(await this.requireWorkspacePaths(payload.session.id)),
-    };
+  private refreshSessionWorkingPath(payload: SessionRuntimeMessage) {
+    return this.sessionTurns.refreshSessionWorkingPath(payload);
   }
 
-  private async requireWorkspacePaths(sessionId: string) {
-    const session = await this.state.getSession(sessionId);
-    if (!session) {
-      throw new ReasonError(
-        "session.notFound",
-        `Session ${sessionId} was not found`,
-      );
-    }
-    const workspace = (await this.state.listWorkspaces()).find(
-      (candidate) => candidate.id === session.workspaceId,
-    );
-    if (!workspace) {
-      throw new Error(`Workspace ${session.workspaceId} not found`);
-    }
-    const workspaceRootPath = resolveSessionWorkingPath({
-      workspaceRootPath: primaryWorkspaceRootPath(workspace),
-      worktreePath: session.worktreePath,
-    });
-    return {
-      workspaceRootPath,
-      workspaceRootPaths: normalizeWorkspaceRootPaths([
-        ...workspace.rootPaths,
-        workspaceRootPath,
-      ]),
-    };
+  private requireWorkspacePaths(sessionId: string) {
+    return this.sessionTurns.requireWorkspacePaths(sessionId);
   }
 
-  private createUserMessage(payload: SessionRuntimeMessage): MessageRecord {
-    return {
-      id: payload.messageId,
-      sessionId: payload.session.id,
-      role: "user",
-      content: payload.content.trim(),
-      attachments: payload.attachments ?? [],
-      createdAt: payload.createdAt ?? new Date().toISOString(),
-      ...(payload.origin ? { origin: payload.origin } : {}),
-    };
-  }
-
-  private async dispatchSteeringMessage(
+  private dispatchSteeringMessage(
     payload: SessionRuntimeMessage,
     userMessage: MessageRecord,
     providerConfig: AgentRuntimeProviderConfig | null,
   ) {
-    try {
-      const history = await this.state.listMessagesBySessionId(
-        payload.session.id,
-      );
-      const persistence = await this.createRuntimePersistence(payload.session);
-      await this.runtime.sendSessionMessage(
-        {
-          ...payload,
-          content: userMessage.content,
-          attachments: userMessage.attachments,
-        },
-        { ...persistence, history, providerConfig },
-      );
-    } catch (error) {
-      if (error instanceof AgentSteeringUnavailableError) {
-        await this.queueSteeringFallback(payload, userMessage);
-        return;
-      }
-      const message =
-        error instanceof Error ? error.message : "Unknown steering error";
-      this.runtime.emitAgentEvent({
-        type: "error",
-        sessionId: payload.session.id,
-        message,
-      });
-    }
-  }
-
-  private async queueSteeringFallback(
-    payload: SessionRuntimeMessage,
-    userMessage: MessageRecord,
-  ) {
-    await this.state.enqueueQueuedAgentInput({
-      messageId: userMessage.id,
-      sessionId: userMessage.sessionId,
-      workspaceRootPath: payload.workspaceRootPath,
-      thinkingLevel: payload.thinkingLevel,
-      createdAt: userMessage.createdAt,
-    });
-    this.queuedFollowUps.append(
-      {
-        ...payload,
-        messageId: userMessage.id,
-        createdAt: userMessage.createdAt,
-      },
-      { chronological: true },
+    return this.queueDispatcher.dispatchSteeringMessage(
+      payload,
+      userMessage,
+      providerConfig,
     );
-    this.events.emit("daemon.event", {
-      type: "data.changed",
-      areas: ["agent"],
-    });
-    if (!this.runs.hasActiveRun(payload.session.id)) {
-      void this.startNextQueuedFollowUp(payload.session.id);
-    }
   }
 }
 

@@ -22,4 +22,8 @@ export {
   createAgentToolHttpHandler,
   isAgentToolHttpRequest,
 } from "./http-server";
+export {
+  type DaemonAgentToolDeps,
+  registerDaemonAgentTools,
+} from "./register-daemon-tools";
 export { AgentToolError, type AgentToolHandler } from "./tool-registry";

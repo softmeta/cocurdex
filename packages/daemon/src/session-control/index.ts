@@ -5,6 +5,10 @@ export {
   dispatchSessionTurn,
   loadDispatchHistory,
 } from "./dispatch-session-turn";
+export {
+  DurableTurnRecovery,
+  type DurableTurnRecoveryDeps,
+} from "./durable-recovery";
 export type {
   SessionExecutionContext,
   SessionRuntimeMessage,
@@ -17,6 +21,10 @@ export {
   isSessionRequest,
 } from "./handle-session-request";
 export { forkProviderThreads } from "./native-fork";
+export {
+  SessionQueueDispatcher,
+  type SessionQueueDispatcherDeps,
+} from "./queue-dispatcher";
 export { MessageIdConflictError, resolveRepeatedSend } from "./repeated-send";
 export { RunCapacity } from "./run-capacity";
 export {
@@ -30,5 +38,17 @@ export {
   readSessionActivity,
   type SessionActivityReader,
 } from "./session-activity";
+export {
+  SessionConfigService,
+  type SessionConfigServiceDeps,
+} from "./session-config-service";
+export {
+  type SessionLifecycleDeps,
+  SessionLifecycleService,
+} from "./session-lifecycle";
 export { SessionTitles } from "./session-titles";
+export {
+  SessionTurnService,
+  type SessionTurnServiceDeps,
+} from "./session-turn-service";
 export { TurnStartContext } from "./turn-start-context";
