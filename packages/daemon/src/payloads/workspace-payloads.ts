@@ -256,6 +256,7 @@ export const workspacePayloadSchemas = {
     z.object({
       step: z.enum(ONBOARDING_STEPS).nullable().optional(),
       completed: z.boolean().optional(),
+      memoryChosen: z.boolean().optional(),
     }),
   ),
 } satisfies PayloadSchemas;

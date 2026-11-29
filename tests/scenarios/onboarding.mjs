@@ -51,6 +51,33 @@ async function clickNext(session, step) {
   throw new Error(`No continue button on the ${step} step`);
 }
 
+async function providerPicker(session) {
+  return {
+    role: "combobox",
+    name: await translate(session, "memory:settings.provider.title"),
+  };
+}
+
+async function shownProvider(session) {
+  await waitForRole(session, await providerPicker(session), UI_TIMEOUT_MS);
+  return session.run(
+    () =>
+      document.querySelector('[role="combobox"]')?.textContent?.trim() ?? null,
+  );
+}
+
+async function clickBack(session, step) {
+  await clickByRole(
+    session,
+    {
+      role: "button",
+      name: await translate(session, "onboarding:action.back"),
+      within: await stepRegion(session, step),
+    },
+    UI_TIMEOUT_MS,
+  );
+}
+
 async function currentRailLabel(session) {
   return session.run(
     () =>
@@ -79,6 +106,7 @@ runScenario("onboarding", {
     await daemonRequest(session, "onboarding.update", {
       step: "memory",
       completed: false,
+      memoryChosen: false,
     });
     await session.reload();
     return {};
@@ -88,19 +116,7 @@ runScenario("onboarding", {
       "an unfinished guide resumes at its saved step with ai-memory preselected",
       async ({ session }) => {
         await waitForStep(session, "memory");
-        await waitForRole(
-          session,
-          {
-            role: "combobox",
-            name: await translate(session, "memory:settings.provider.title"),
-          },
-          UI_TIMEOUT_MS,
-        );
-        const shown = await session.run(
-          () =>
-            document.querySelector('[role="combobox"]')?.textContent?.trim() ??
-            null,
-        );
+        const shown = await shownProvider(session);
         check(shown === "ai-memory", "ai-memory is the preselected library", {
           shown,
         });
@@ -120,11 +136,43 @@ runScenario("onboarding", {
         );
         const saved = await daemonRequest(session, "onboarding.get");
         check(
-          saved.step === "workspace",
-          "the reached step is persisted",
+          saved.step === "workspace" && saved.memoryChosen,
+          "the reached step and the library choice are persisted",
           saved,
         );
-
+        return {};
+      },
+    ],
+    [
+      "choosing None survives going back and continuing again",
+      async ({ session }) => {
+        const none = await translate(session, "memory:settings.provider.none");
+        await clickBack(session, "workspace");
+        await waitForStep(session, "memory");
+        await clickByRole(session, await providerPicker(session));
+        await clickByRole(
+          session,
+          { role: "option", name: none },
+          UI_TIMEOUT_MS,
+        );
+        await clickNext(session, "memory");
+        await waitForStep(session, "workspace");
+        await clickBack(session, "workspace");
+        await waitForStep(session, "memory");
+        const shown = await shownProvider(session);
+        check(shown === none, "None stays selected after Back", { shown });
+        await clickNext(session, "memory");
+        await waitForStep(session, "workspace");
+        const memory = await daemonRequest(session, "memory.settings.get");
+        check(memory.provider === null, "continuing keeps None", {
+          provider: memory.provider,
+        });
+        return {};
+      },
+    ],
+    [
+      "the last step opens the chosen feature",
+      async ({ session }) => {
         await clickNext(session, "workspace");
         await waitForStep(session, "start");
         const notes = await translate(
@@ -193,9 +241,34 @@ runScenario("onboarding", {
         );
         const done = await daemonRequest(session, "onboarding.get");
         check(
-          typeof done.completedAt === "string",
-          "skipping completes the guide",
+          typeof done.completedAt === "string" && done.memoryChosen,
+          "skipping completes the guide and keeps the library choice",
           done,
+        );
+
+        await daemonRequest(session, "onboarding.update", {
+          step: "memory",
+          completed: false,
+        });
+        await session.reload();
+        await waitForStep(session, "memory");
+        const none = await translate(session, "memory:settings.provider.none");
+        const shown = await shownProvider(session);
+        check(shown === none, "a reopened guide does not re-recommend", {
+          shown,
+        });
+        await clickByRole(
+          session,
+          {
+            role: "button",
+            name: await translate(session, "onboarding:action.skip"),
+          },
+          UI_TIMEOUT_MS,
+        );
+        await waitForNoRole(
+          session,
+          await stepRegion(session, "memory"),
+          UI_TIMEOUT_MS,
         );
         return {};
       },

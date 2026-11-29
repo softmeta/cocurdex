@@ -136,7 +136,13 @@ export function MemoryEntryDetail({
                 setTitle(event.target.value.replace(/\r?\n/g, " "))
               }
               onKeyDown={(event) => {
-                if (event.key === "Enter") event.preventDefault();
+                if (event.key !== "Enter" || event.nativeEvent.isComposing) {
+                  return;
+                }
+                event.preventDefault();
+                if (canEdit && loaded && !saving) {
+                  event.currentTarget.form?.requestSubmit();
+                }
               }}
             />
             {deleted ? (

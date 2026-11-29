@@ -1,5 +1,6 @@
 import { useAtom } from "jotai";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import {
   type ChatLayoutMode,
   chatLayoutModes,
@@ -19,7 +20,7 @@ import {
   sendShortcutAtom,
   sendShortcuts,
 } from "@/features/composer";
-import { reopenOnboarding } from "@/features/onboarding";
+import { reopenOnboarding, useOnboardingAccess } from "@/features/onboarding";
 import { useResolvedShortcutLabel } from "@/features/shortcuts";
 import type { LanguageMode } from "@/i18n/language";
 import {
@@ -58,6 +59,7 @@ export function GeneralPanel({
   const [followUpBehavior, setFollowUpBehavior] = useAtom(followUpBehaviorAtom);
   const [sendShortcut, setSendShortcut] = useAtom(sendShortcutAtom);
   const [htmlLocation, setHtmlLocation] = useAtom(htmlPreviewLocationAtom);
+  const onboardingAvailable = useOnboardingAccess()?.available ?? false;
   const activityOptions = activityDisplayModes.map((value) => ({
     label: t(`chatDisplay.activity.options.${value}`),
     value,
@@ -244,24 +246,30 @@ export function GeneralPanel({
         </SettingRow>
       </SettingsGroup>
 
-      <SettingsGroup title={t("onboarding.groupTitle")}>
-        <SettingRow
-          searchId="general.onboarding"
-          description={t("onboarding.description")}
-          title={t("onboarding.title")}
-        >
-          <Button
-            onClick={() => {
-              void reopenOnboarding().then(closeSettings);
-            }}
-            size="sm"
-            type="button"
-            variant="outline"
+      {onboardingAvailable ? (
+        <SettingsGroup title={t("onboarding.groupTitle")}>
+          <SettingRow
+            searchId="general.onboarding"
+            description={t("onboarding.description")}
+            title={t("onboarding.title")}
           >
-            {t("onboarding.reopen")}
-          </Button>
-        </SettingRow>
-      </SettingsGroup>
+            <Button
+              onClick={() => {
+                reopenOnboarding().then(closeSettings, (error: unknown) => {
+                  toast.error(
+                    error instanceof Error ? error.message : String(error),
+                  );
+                });
+              }}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {t("onboarding.reopen")}
+            </Button>
+          </SettingRow>
+        </SettingsGroup>
+      ) : null}
 
       {desktopApi.capabilities.localDaemonControl ? (
         <>

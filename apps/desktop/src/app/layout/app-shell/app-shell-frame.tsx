@@ -6,7 +6,7 @@ import {
   editorPanelOpenAtom,
   setChatComposerAttachmentAtom,
 } from "@/features/editor";
-import { OnboardingView, useOnboardingState } from "@/features/onboarding";
+import { OnboardingView, useOnboardingAccess } from "@/features/onboarding";
 import {
   providerConfigsAtom,
   providerModelsLoadedAtom,
@@ -169,7 +169,7 @@ export function AppShellFrame({
   const selectRailItem = useSetAtom(selectRailItemAtom);
   const isAssistantSidebar = sidebarTab === "personal";
   const providerModelsLoaded = useAtomValue(providerModelsLoadedAtom);
-  const onboarding = useOnboardingState();
+  const onboarding = useOnboardingAccess();
   const freshInstallRef = useRef<boolean | null>(null);
   if (
     freshInstallRef.current === null &&
@@ -255,13 +255,14 @@ export function AppShellFrame({
   }
 
   const onboardingStep =
-    onboarding.completedAt === null
-      ? (onboarding.step ?? (freshInstall ? "welcome" : null))
+    onboarding.available && onboarding.state.completedAt === null
+      ? (onboarding.state.step ?? (freshInstall ? "welcome" : null))
       : null;
   if (activeScreen === "app" && onboardingStep) {
     return (
       <OnboardingView
         initialStep={onboardingStep}
+        memoryChosen={onboarding.state.memoryChosen}
         onFinish={selectRailItem}
         onOpenWorkspace={() => void handleOpenWorkspaceFromDialog()}
         titlebarHeight={TITLEBAR_HEIGHT}

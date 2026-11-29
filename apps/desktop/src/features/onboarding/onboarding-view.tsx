@@ -16,6 +16,7 @@ import { WorkspaceStep } from "./steps/workspace-step";
 export interface OnboardingViewProps {
   titlebarHeight: number;
   initialStep: OnboardingStep;
+  memoryChosen: boolean;
   onOpenWorkspace(): void;
   onFinish(destination: OnboardingDestination): void;
 }
@@ -53,20 +54,31 @@ function OnboardingProgress({ step }: { step: OnboardingStep }) {
 export function OnboardingView({
   titlebarHeight,
   initialStep,
+  memoryChosen: initialMemoryChosen,
   onOpenWorkspace,
   onFinish,
 }: OnboardingViewProps) {
   const { t } = useTranslation("onboarding");
   const [step, setStep] = useState<OnboardingStep>(initialStep);
+  const [memoryChosen, setMemoryChosen] = useState(initialMemoryChosen);
   const index = ONBOARDING_STEPS.indexOf(step);
 
-  const goTo = (next: OnboardingStep) => {
+  const goTo = (next: OnboardingStep, chosen?: { memory: true }) => {
     setStep(next);
-    void updateOnboarding({ step: next }).catch(() => undefined);
+    void updateOnboarding({
+      step: next,
+      memoryChosen: chosen?.memory,
+    }).catch(() => undefined);
   };
   const next = () => {
     const following = ONBOARDING_STEPS[index + 1];
     if (following) goTo(following);
+  };
+  const nextFromMemory = (chose: boolean) => {
+    const following = ONBOARDING_STEPS[index + 1];
+    if (!following) return;
+    if (chose) setMemoryChosen(true);
+    goTo(following, chose ? { memory: true } : undefined);
   };
   const back = () => {
     const previous = ONBOARDING_STEPS[index - 1];
@@ -103,7 +115,13 @@ export function OnboardingView({
       {step === "assistant" ? (
         <AssistantStep onBack={back} onNext={next} />
       ) : null}
-      {step === "memory" ? <MemoryStep onBack={back} onNext={next} /> : null}
+      {step === "memory" ? (
+        <MemoryStep
+          onBack={back}
+          onNext={nextFromMemory}
+          recommend={!memoryChosen}
+        />
+      ) : null}
       {step === "workspace" ? (
         <WorkspaceStep
           onBack={back}

@@ -16,17 +16,21 @@ export interface OnboardingState {
   /** The step to show, or null when setup is not under way. */
   step: OnboardingStep | null;
   completedAt: string | null;
+  /** The user has picked a memory library in setup, so it is not recommended again. */
+  memoryChosen: boolean;
 }
 
 export interface OnboardingUpdateInput {
   step?: OnboardingStep | null;
   /** True finishes setup; false reopens it. */
   completed?: boolean;
+  memoryChosen?: boolean;
 }
 
 export const DEFAULT_ONBOARDING_STATE: OnboardingState = {
   step: null,
   completedAt: null,
+  memoryChosen: false,
 };
 
 export function isOnboardingStep(value: unknown): value is OnboardingStep {
@@ -45,6 +49,7 @@ export function parseOnboardingState(raw: string | null): OnboardingState {
       step: isOnboardingStep(record.step) ? record.step : null,
       completedAt:
         typeof record.completedAt === "string" ? record.completedAt : null,
+      memoryChosen: record.memoryChosen === true,
     };
   } catch {
     return { ...DEFAULT_ONBOARDING_STATE };
@@ -56,10 +61,17 @@ export function applyOnboardingUpdate(
   input: OnboardingUpdateInput,
   now: string,
 ): OnboardingState {
-  if (input.completed === true) return { step: null, completedAt: now };
+  const memoryChosen = input.memoryChosen ?? state.memoryChosen;
+  if (input.completed === true) {
+    return { step: null, completedAt: now, memoryChosen };
+  }
   const step = input.step === undefined ? state.step : input.step;
   if (input.completed === false) {
-    return { step: step ?? ONBOARDING_STEPS[0], completedAt: null };
+    return {
+      step: step ?? ONBOARDING_STEPS[0],
+      completedAt: null,
+      memoryChosen,
+    };
   }
-  return { ...state, step };
+  return { ...state, step, memoryChosen };
 }

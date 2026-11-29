@@ -24,11 +24,15 @@ import {
 const RECOMMENDED_PROVIDER: MemoryProviderId = "ai-memory";
 
 export function MemoryStep({
+  recommend,
   onBack,
   onNext,
 }: {
+  /** Suggest a library only until the user has picked one in setup. */
+  recommend: boolean;
   onBack(): void;
-  onNext(): void;
+  /** `chose` is true when the library picker was in effect. */
+  onNext(chose: boolean): void;
 }) {
   const { t } = useTranslation(["onboarding", "memory"]);
   const { data: settings } = useMemorySettings();
@@ -38,7 +42,10 @@ export function MemoryStep({
   const [choice, setChoice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const currentEnabled = enabled ?? settings.enabled;
-  const currentChoice = choice ?? settings.provider ?? RECOMMENDED_PROVIDER;
+  const currentChoice =
+    choice ??
+    settings.provider ??
+    (recommend ? RECOMMENDED_PROVIDER : MEMORY_PROVIDER_NONE);
   const selected = options.find((option) => option.value === currentChoice);
 
   const save = async () => {
@@ -51,14 +58,14 @@ export function MemoryStep({
       next.enabled === settings.enabled &&
       next.provider === settings.provider
     ) {
-      onNext();
+      onNext(currentEnabled);
       return;
     }
     setSaving(true);
     try {
       await desktopApi.setMemorySettings(next);
       void revalidateMemory().catch(() => undefined);
-      onNext();
+      onNext(currentEnabled);
     } catch (error) {
       toast.error(t("memory.saveFailed"), {
         description: error instanceof Error ? error.message : String(error),
