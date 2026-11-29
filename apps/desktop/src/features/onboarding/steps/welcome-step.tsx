@@ -5,7 +5,7 @@ import {
   OnboardingStepFrame,
 } from "../onboarding-step-frame";
 
-const HIGHLIGHTS = ["agents", "assistant", "workspace"] as const;
+const HIGHLIGHTS = ["assistant", "agents", "workspace"] as const;
 
 export function WelcomeStep({ onNext }: { onNext(): void }) {
   const { t } = useTranslation("onboarding");
