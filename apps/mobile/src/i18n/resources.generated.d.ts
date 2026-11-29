@@ -851,6 +851,13 @@ export default interface Resources {
       title: "About";
       version: "Version";
     };
+    activityDisplay: {
+      condensed: "Standard";
+      description: "Concise shows only final replies; Standard folds reasoning, tool calls, and interim replies into a summary; Verbose shows every step.";
+      expanded: "Verbose";
+      hidden: "Concise";
+      title: "Transcript view";
+    };
     appearance: {
       dark: "Dark";
       light: "Light";

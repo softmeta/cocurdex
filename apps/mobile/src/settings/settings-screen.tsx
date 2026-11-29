@@ -1,3 +1,7 @@
+import {
+  type ActivityDisplayMode,
+  activityDisplayModes,
+} from "@cocurdex/client-runtime";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -5,6 +9,7 @@ import { useCurrentHost } from "@/hosts";
 import {
   APPEARANCE_PREFERENCES,
   type AppearancePreference,
+  setActivityDisplay,
   setAppearance,
   usePreferences,
 } from "@/preferences";
@@ -44,6 +49,15 @@ function useAppearanceLabels(): Record<AppearancePreference, string> {
   };
 }
 
+function useActivityDisplayLabels(): Record<ActivityDisplayMode, string> {
+  const { t } = useTranslation("settings");
+  return {
+    hidden: t("activityDisplay.hidden"),
+    condensed: t("activityDisplay.condensed"),
+    expanded: t("activityDisplay.expanded"),
+  };
+}
+
 function ArchivedRow({ hostId }: { hostId: string }) {
   const router = useRouter();
   const { t } = useTranslation("settings");
@@ -67,6 +81,7 @@ export function SettingsScreen() {
   const { t } = useTranslation(["settings", "common"]);
   const preferences = usePreferences();
   const appearanceLabels = useAppearanceLabels();
+  const activityLabels = useActivityDisplayLabels();
   const host = useCurrentHost();
   const grouped = useGroupedColors();
   const textLabels = useTextSizeLabels();
@@ -119,6 +134,23 @@ export function SettingsScreen() {
             value={language}
             onPress={() => router.push("/settings/language")}
           />
+        </FormSection>
+        <FormSection
+          title={t("activityDisplay.title")}
+          footer={t("activityDisplay.description")}
+        >
+          {activityDisplayModes.map((mode) => (
+            <FormRow
+              key={mode}
+              testID={`settings-activity-display-${mode}`}
+              onPress={() => setActivityDisplay(mode)}
+              trailing={
+                <SelectedMark selected={preferences.activityDisplay === mode} />
+              }
+            >
+              {activityLabels[mode]}
+            </FormRow>
+          ))}
         </FormSection>
         {host ? (
           <FormSection title={t("sessions.title")}>

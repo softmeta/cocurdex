@@ -1,3 +1,8 @@
+import {
+  type ActivityDisplayMode,
+  DEFAULT_ACTIVITY_DISPLAY,
+  normalizeActivityDisplay,
+} from "@cocurdex/client-runtime";
 import { isSupportedLocale, type SupportedLocale } from "@cocurdex/shared";
 
 export const APPEARANCE_PREFERENCES = ["system", "light", "dark"] as const;
@@ -25,6 +30,7 @@ export interface Preferences {
   language: LanguagePreference;
   textSize: TextSize;
   codeSize: CodeSize;
+  activityDisplay: ActivityDisplayMode;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -32,6 +38,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   language: "system",
   textSize: "default",
   codeSize: "default",
+  activityDisplay: DEFAULT_ACTIVITY_DISPLAY,
 };
 
 function oneOf<T extends string>(
@@ -76,6 +83,7 @@ export function parsePreferences(text: string | null): Preferences {
       : DEFAULT_PREFERENCES.language,
     textSize: oneOf(TEXT_SIZES, record.textSize, DEFAULT_PREFERENCES.textSize),
     codeSize: oneOf(CODE_SIZES, record.codeSize, DEFAULT_PREFERENCES.codeSize),
+    activityDisplay: normalizeActivityDisplay(record.activityDisplay),
   };
 }
 

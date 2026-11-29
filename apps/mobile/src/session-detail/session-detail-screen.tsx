@@ -23,6 +23,7 @@ import {
   usePersonaOfSession,
 } from "@/assistant";
 import { hostConnection } from "@/connection";
+import { usePreferences } from "@/preferences";
 import {
   ChatSessionRuntime,
   SessionConfigChips,
@@ -155,6 +156,7 @@ export function SessionDetailScreen({
   );
   const conversation = persona !== null || chat;
   const presentation = sessionPresentation(persona !== null, chat);
+  const { activityDisplay } = usePreferences();
   const items = useMemo(() => {
     const transcriptItems = [
       ...(observation
@@ -182,6 +184,7 @@ export function SessionDetailScreen({
             transcriptItems,
             observation?.toolCalls ?? [],
             live,
+            activityDisplay,
           );
     return withTurnEnds(
       condensed,
@@ -197,6 +200,7 @@ export function SessionDetailScreen({
     presentation,
     persona,
     responseStalled,
+    activityDisplay,
   ]);
   const pending = observation
     ? pendingInteraction(observation.interactions)
