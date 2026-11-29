@@ -158,6 +158,22 @@ describe("toolCallHandoffItem", () => {
     expect(entry?.text.endsWith("FAIL")).toBe(true);
   });
 
+  it("reads command output from Pi's text content blocks", () => {
+    const entry = toolCallHandoffItem(
+      toolCall({
+        kind: "exec",
+        status: "failed",
+        rawInput: { command: "pnpm test" },
+        rawOutput: {
+          content: [{ type: "text", text: "ConnectionPoolTimeout" }],
+          details: null,
+        },
+      }),
+      "pi",
+    );
+    expect(entry?.text).toContain("ConnectionPoolTimeout");
+  });
+
   it("renders file changes by path", () => {
     const entry = toolCallHandoffItem(
       toolCall({

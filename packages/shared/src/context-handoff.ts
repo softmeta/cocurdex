@@ -126,12 +126,26 @@ function exitCodeOf(record: AgentToolCallRecord) {
   return typeof code === "number" ? code : null;
 }
 
+/** A string, or the text of content blocks (`[{ type: "text", text }]`) as Pi returns tool results. */
+function textOf(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (!Array.isArray(value)) return "";
+  return value
+    .flatMap((block) => {
+      const item = asRecord(block);
+      return item?.type === "text" && typeof item.text === "string"
+        ? [item.text]
+        : [];
+    })
+    .join("\n");
+}
+
 function outputOf(record: AgentToolCallRecord) {
   if (typeof record.rawOutput === "string") return record.rawOutput;
   const output = asRecord(record.rawOutput);
   const parts = OUTPUT_FIELDS.flatMap((field) => {
-    const value = output?.[field];
-    return typeof value === "string" && value.trim() ? [value] : [];
+    const value = textOf(output?.[field]);
+    return value.trim() ? [value] : [];
   });
   if (parts.length > 0) return parts.join("\n");
   return (record.content ?? [])

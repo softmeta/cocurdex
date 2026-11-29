@@ -267,6 +267,14 @@ export function validateSendSessionCommand(
           attachment.role !== "assistant"
         )
           throw new ReasonError("payload.invalid", "Invalid context item role");
+        if (
+          attachment.truncated !== undefined &&
+          typeof attachment.truncated !== "boolean"
+        )
+          throw new ReasonError(
+            "payload.invalid",
+            "Invalid context item truncation",
+          );
         text(attachment.id, "context item ID", 256);
         text(attachment.title, "context item title", 4096, true);
         text(attachment.body, "context item body", 200_000, true);

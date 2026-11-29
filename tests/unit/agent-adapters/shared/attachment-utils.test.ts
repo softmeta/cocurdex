@@ -5,7 +5,12 @@ import {
   formatContextItemAttachments,
   formatImageAttachmentSummary,
 } from "@cocurdex/agent-adapters/internal/shared/attachment-utils";
-import type { ContextFileAttachment, ImageAttachment } from "@cocurdex/shared";
+import {
+  buildMessageContextAttachment,
+  CONTEXT_MESSAGE_LIMITS,
+  type ContextFileAttachment,
+  type ImageAttachment,
+} from "@cocurdex/shared";
 import { describe, expect, it } from "vitest";
 
 function createContextFile(
@@ -135,6 +140,21 @@ describe("formatContextItemAttachments", () => {
     );
     expect(text).toContain("# Goal\nShip ]]]]><![CDATA[> safely");
     expect(text).toContain("</note>");
+  });
+
+  it("marks a message quote cut at the size limit as incomplete", () => {
+    const quote = (length: number) =>
+      formatContextItemAttachments([
+        buildMessageContextAttachment({
+          sessionId: "s1",
+          id: "m1",
+          role: "assistant",
+          text: "x".repeat(length),
+        }),
+      ]);
+    const { bodyChars } = CONTEXT_MESSAGE_LIMITS;
+    expect(quote(bodyChars)).toContain('complete="true"');
+    expect(quote(bodyChars + 1)).toContain('complete="false"');
   });
 });
 

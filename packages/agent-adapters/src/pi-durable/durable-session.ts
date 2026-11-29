@@ -405,6 +405,10 @@ export function createDurablePiSession(
     const steering = messagePayload.delivery === "steer-active-run";
     if (!prior) {
       if (!steering) await compactIfCold(target, turnProjector);
+      if (!steering && stopRequested) {
+        emit({ type: "state.changed", sessionId, status: "idle" });
+        return turnProjector.response() ?? emptyResponse();
+      }
       await writePosted(target, messageId, messagePayload.postedMessages ?? []);
     }
     const content = buildInput(

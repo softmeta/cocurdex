@@ -27,6 +27,8 @@ export interface ContextItemAttachment {
   /** For a message: the session it is in and who wrote it. */
   sessionId?: string;
   role?: "user" | "assistant";
+  /** The body holds only the start of the item, cut at a size limit. */
+  truncated?: boolean;
 }
 
 export const CONTEXT_MESSAGE_LIMITS = {
@@ -55,6 +57,7 @@ export function buildMessageContextAttachment(message: {
     body: message.text.slice(0, bodyChars),
     sessionId: message.sessionId,
     role: message.role,
+    ...(message.text.length > bodyChars ? { truncated: true } : {}),
   };
 }
 
