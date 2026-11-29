@@ -30,8 +30,8 @@ import {
 } from "@/lib";
 import { CliPathSettingsPanel } from "./cli-path-settings";
 import { DaemonSettingsPanel } from "./daemon-settings";
-import { LanguagePicker } from "./language-picker";
 import type { NotificationSettings } from "./notifications";
+import { LanguagePicker } from "./preferences";
 import { closeSettings } from "./settings-navigation";
 import { SettingsSelect } from "./settings-select";
 
