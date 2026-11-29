@@ -227,7 +227,7 @@ describe("routines", () => {
         "--locale",
         "zh-CN",
       ]);
-      expect(posted?.content).toContain("**例行任务结果**");
+      expect(posted?.content).toContain("**定时任务结果**");
       expect(posted?.content).toContain(
         "- **Morning check** · Three meetings today",
       );

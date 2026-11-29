@@ -29,7 +29,7 @@ import { assistantManagedPdfStep } from "./lib/personal-pdf-upload.mjs";
 
 const BRIEF_RESULTS_TITLE = {
   "en-US": "Routine results",
-  "zh-CN": "例行任务结果",
+  "zh-CN": "定时任务结果",
 };
 
 const require = createRequire(

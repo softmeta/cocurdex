@@ -11,7 +11,7 @@
     "create": "创建助理",
     "description": "选一个模型和思考强度。思考越深，回答越周全，但更慢、更费 token。",
     "model": {
-      "description": "助理对话、简报和例行任务都用这个模型",
+      "description": "助理对话、简报和定时任务都用这个模型",
       "title": "模型"
     },
     "name": {
@@ -86,8 +86,8 @@
         "title": "助理"
       },
       "routines": {
-        "description": "定时让助理做事，比如每天早上的简报",
-        "title": "例行任务"
+        "description": "让助理按时做事，比如每天早上的简报",
+        "title": "定时任务"
       },
       "workspaces": {
         "description": "在项目文件夹里开会话，让编码 agent 写代码、跑测试",
