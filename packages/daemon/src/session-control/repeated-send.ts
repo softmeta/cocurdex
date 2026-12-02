@@ -1,4 +1,5 @@
 import {
+  jsonEqual,
   type MessageRecord,
   ReasonError,
   type SendSessionCommand,
@@ -18,7 +19,7 @@ function sameAttachments(
   stored: MessageRecord["attachments"],
   sent: SendSessionCommand["attachments"],
 ) {
-  return JSON.stringify(stored) === JSON.stringify(sent ?? []);
+  return jsonEqual(stored, sent ?? []);
 }
 
 export function resolveRepeatedSend(

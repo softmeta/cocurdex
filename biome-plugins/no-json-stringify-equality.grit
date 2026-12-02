@@ -1,0 +1,10 @@
+language js
+
+or {
+  `JSON.stringify($left) === JSON.stringify($right)`,
+  `JSON.stringify($left) !== JSON.stringify($right)`,
+  `JSON.stringify($left) == JSON.stringify($right)`,
+  `JSON.stringify($left) != JSON.stringify($right)`
+} as $comparison where {
+  register_diagnostic(span=$comparison, message="Compare values with jsonEqual from @cocurdex/shared. JSON.stringify output depends on key order and undefined properties, so equal values can compare unequal.")
+}

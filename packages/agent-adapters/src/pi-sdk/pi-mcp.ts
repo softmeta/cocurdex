@@ -8,7 +8,7 @@ import type {
   McpServerStatus,
   McpStatusReport,
 } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+import { jsonEqual, ReasonError } from "@cocurdex/shared";
 import {
   loadMcpConfig,
   type McpServerEntry,
@@ -276,10 +276,7 @@ export function findEntry(
   if (!entry) {
     throw new Error(`No MCP server named "${name}"`);
   }
-  if (
-    expectedConfig &&
-    JSON.stringify(entry.config) !== JSON.stringify(expectedConfig)
-  )
+  if (expectedConfig && !jsonEqual(entry.config, expectedConfig))
     throw new ReasonError(
       "application.configChanged",
       "Application configuration changed. Try again.",

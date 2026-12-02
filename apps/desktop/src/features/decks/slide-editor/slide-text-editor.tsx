@@ -5,7 +5,7 @@ import {
   type ResolvedText,
   TEXT_INSET,
 } from "@cocurdex/deck";
-import { DECK_COLORS, type TextParagraph } from "@cocurdex/shared";
+import { DECK_COLORS, jsonEqual, type TextParagraph } from "@cocurdex/shared";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { type CSSProperties, useRef } from "react";
 import {
@@ -37,7 +37,7 @@ function themeVariables(theme: DeckTheme): CSSProperties {
 }
 
 function sameParagraphs(a: TextParagraph[], b: TextParagraph[]) {
-  return JSON.stringify(a) === JSON.stringify(b);
+  return jsonEqual(a, b);
 }
 
 export function SlideTextEditor({

@@ -10,6 +10,7 @@ import {
   type ApplicationConnection,
   type ApplicationPrincipal,
   applicationAllows,
+  jsonEqual,
   type McpLoginOutcome,
   type McpLoginStartResult,
   type McpServerConfig,
@@ -334,7 +335,7 @@ export class ApplicationService {
           "This tool is not declared read-only. Describe the action for the user instead.",
         );
       const current = await this.require(id, principal);
-      if (JSON.stringify(current) !== JSON.stringify(config))
+      if (!jsonEqual(current, config))
         throw new ReasonError(
           "application.configChanged",
           "Application configuration changed. Try again.",

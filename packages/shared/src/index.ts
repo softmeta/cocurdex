@@ -44,6 +44,7 @@ export * from "./host-access";
 export * from "./inbox";
 export * from "./issue-agent-activity";
 export * from "./issues";
+export * from "./json-equal";
 export * from "./locales";
 export * from "./logging";
 export * from "./mcp";

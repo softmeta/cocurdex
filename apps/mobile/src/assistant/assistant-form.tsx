@@ -5,6 +5,7 @@ import {
 import {
   AGENT_ROLE_NAME_TAKEN,
   errorReason,
+  jsonEqual,
   PERSONAL_AGENT_RUNTIME_ID,
   PERSONAL_AGENT_SOUL_MAX_LENGTH,
   PERSONAL_AGENT_USER_ADDRESS_MAX_LENGTH,
@@ -181,8 +182,7 @@ function Editor({ host, subject }: { host: SavedHost; subject: Subject }) {
     return resolveAgentRoleAvatar({ id: "", avatar: null });
   });
   const avatarChanged =
-    agent !== null &&
-    JSON.stringify(avatar) !== JSON.stringify(agent.role.avatar ?? null);
+    agent !== null && !jsonEqual(avatar, agent.role.avatar ?? null);
   const models = useCompatibleModels(host.hostId, PERSONAL_AGENT_RUNTIME_ID);
   const open = useOptionSheet();
   const [saving, setSaving] = useState(false);
