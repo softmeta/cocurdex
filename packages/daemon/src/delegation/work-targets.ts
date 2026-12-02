@@ -8,7 +8,11 @@ import type {
   TeamTemplateRecord,
   WorkspaceRecord,
 } from "@cocurdex/shared";
-import { isChatWorkspaceId, isPersonalWorkspaceId } from "@cocurdex/shared";
+import {
+  isChatWorkspaceId,
+  isPersonalWorkspaceId,
+  ReasonError,
+} from "@cocurdex/shared";
 
 export type DelegationErrorCode =
   | "persona_not_found"
@@ -24,16 +28,26 @@ export type DelegationErrorCode =
   | "host_unreachable"
   | "remote_team"
   | "remote_issue"
-  | "issue_not_found";
+  | "issue_not_found"
+  | "work_taken_over"
+  | "work_busy";
 
-export class DelegationError extends Error {
+function delegationReason(code: DelegationErrorCode) {
+  const camel = code.replace(/_([a-z])/g, (_, letter: string) =>
+    letter.toUpperCase(),
+  );
+  return `delegation.${camel}`;
+}
+
+/** Carries its code to RPC callers as the reason, for example `delegation.workTakenOver`. */
+export class DelegationError extends ReasonError {
   override readonly name = "DelegationError";
 
   constructor(
     readonly code: DelegationErrorCode,
     message: string,
   ) {
-    super(message);
+    super(delegationReason(code), message);
   }
 }
 

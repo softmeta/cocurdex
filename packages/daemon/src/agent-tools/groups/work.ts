@@ -20,6 +20,10 @@ export interface WorkToolDependencies {
     personaId: string;
     sessionId: string;
   }): Promise<DelegatedWorkRecord>;
+  archive(target: {
+    personaId: string;
+    sessionId: string;
+  }): Promise<DelegatedWorkRecord>;
   reporting(sessionId: string): boolean;
   report(sessionId: string, report: RoutineReport): void;
 }
@@ -145,7 +149,7 @@ export function registerWorkTools(
       name: "list",
       readOnly: true,
       description:
-        "List the work sessions you delegated, newest first, with their state (running, completed, failed, cancelled, interrupted, idle, archived), what each waits for (permission, question, plan) when the user must answer in it, and the paired computer (host) it runs on, if any.",
+        "List the work sessions you delegated, newest first, with their state (running, completed, failed, cancelled, interrupted, idle, archived), what each waits for (permission, question, plan) when the user must answer in it, whether the user took it over by writing in it themselves (userTookOver: then it is theirs, so do not send to or archive it unless they ask), and the paired computer (host) it runs on, if any.",
       inputSchema: {
         type: "object",
         properties: {},
@@ -199,6 +203,28 @@ export function registerWorkTools(
     isAvailable: isPersonal,
     execute: async (caller, input) =>
       deps.stop({
+        personaId: await persona(caller),
+        sessionId: String(input.sessionId),
+      }),
+  });
+
+  registry.register({
+    descriptor: {
+      group: "work",
+      name: "archive",
+      deferred: true,
+      description:
+        "Archive a finished work session you delegated, once its result is handled, so it leaves the user's work sidebar. Refused while it runs or waits for the user, and when the user took it over. Its worktree and branch stay for the user.",
+      inputSchema: {
+        type: "object",
+        properties: { sessionId: SESSION_ID },
+        required: ["sessionId"],
+        additionalProperties: false,
+      },
+    },
+    isAvailable: isPersonal,
+    execute: async (caller, input) =>
+      deps.archive({
         personaId: await persona(caller),
         sessionId: String(input.sessionId),
       }),

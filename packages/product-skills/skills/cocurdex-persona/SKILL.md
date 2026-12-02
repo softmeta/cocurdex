@@ -107,6 +107,7 @@ cocurdex persona work start <persona> --workspace <id|name> --prompt <text>|--pr
   [--title <title>] [--role <role>|--team <template>] [--worktree] [--issue <COC-12|id>] [--host <computer>] --json
 cocurdex persona work send <persona> <session-id> <message> --json
 cocurdex persona work stop <persona> <session-id> --json
+cocurdex persona work archive <persona> <session-id> --json
 ```
 
 - `catalog` lists the workspaces (never the chat or personal ones), saved agent roles, and team templates that `start` accepts by id or exact name.
@@ -115,8 +116,10 @@ cocurdex persona work stop <persona> <session-id> --json
 - The task arrives in the session marked as coming from the persona. The session can end a turn with `work_report` (`status` `ready`, `dropped`, `needs_you` with a `question`, `blocked`, or `failed`, and a `summary`). When the turn ends, a report with `origin.kind` `delegation` and its `outcome` is posted into the persona's home thread and the persona takes a new turn; a `dropped` turn wakes no one. The report carries the summary and question when the session reported, otherwise its reply, shortened past 6000 characters.
 - The user never reads the report itself: the thread hides each report once the persona answers it and shows the work session as the reply's source. The persona states the result, what the user must decide, and how sure it is in its own words, links the session as `cocurdex://session/<id>`, and reads more of a local session with `history_read`, which may read the sessions it delegated.
 - The session runs with the workspace's usual permission mode; approvals and questions reach the user through the assistant overview and notifications, never the persona. A delegated session's finished or failed turn sends no notification and adds no unread inbox item of its own: the persona's answer does.
-- `send` delivers a follow-up into the session's current turn when its agent supports it, otherwise after it. A persona can only see, message, and stop the sessions it delegated.
-- Inside a persona's thread, the `work` tool group (`work_catalog`, `work_start`, `work_list`, `work_send`, `work_stop`) does the same; `work_report` exists only inside a delegated session. A routine can delegate only with `full` access.
+- `send` delivers a follow-up into the session's current turn when its agent supports it, otherwise after it. A persona can only see, message, stop, and archive the sessions it delegated.
+- `list` returns `userTookOver: true` once the user wrote in a session themselves; from then on it is theirs, so the persona leaves it alone unless the user asks.
+- `archive` takes a finished session out of the work sidebar once its result is handled. It is refused with `work_busy` while the session runs or waits for the user, and with `work_taken_over` once the user took it over. The session's worktree and branch stay; removing them is the user's call.
+- Inside a persona's thread, the `work` tool group (`work_catalog`, `work_start`, `work_list`, `work_send`, `work_stop`, `work_archive`) does the same; `work_report` exists only inside a delegated session. A routine can delegate only with `full` access.
 
 ### Work on another computer
 

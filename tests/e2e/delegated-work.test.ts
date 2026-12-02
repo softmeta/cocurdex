@@ -220,6 +220,127 @@ describe("delegated work", () => {
     }
   });
 
+  it("archives finished work unless the user took it over", async () => {
+    const { stub, daemon, cli, createPersona, dispose } = await setUp();
+    try {
+      const coach = await createPersona("Coach");
+      stub.plan = {
+        kind: "script",
+        turns: Array.from({ length: 10 }, () => ({ text: ["Done"] })),
+      };
+      const delegate = (title: string) =>
+        cli<DelegatedWorkRecord>([
+          "persona",
+          "work",
+          "start",
+          "Coach",
+          "--workspace",
+          "Shop",
+          "--prompt",
+          title,
+          "--title",
+          title,
+          "--role",
+          "Builder",
+        ]);
+      const settled = (sessionId: string) =>
+        eventually(
+          () =>
+            cli<DelegatedWorkRecord[]>(["persona", "work", "list", "Coach"]),
+          (works) =>
+            works.some(
+              (work) =>
+                work.sessionId === sessionId && work.state === "completed",
+            ),
+        );
+
+      const tidy = await delegate("Tidy the README");
+      await settled(tidy.sessionId);
+      const archived = await cli<DelegatedWorkRecord>([
+        "persona",
+        "work",
+        "archive",
+        "Coach",
+        tidy.sessionId,
+      ]);
+      expect(archived).toMatchObject({
+        state: "archived",
+        userTookOver: false,
+      });
+
+      const bump = await delegate("Bump the version");
+      await settled(bump.sessionId);
+      await requestDaemon(
+        "session.send",
+        {
+          sessionId: bump.sessionId,
+          messageId: crypto.randomUUID(),
+          content: "I will take it from here",
+        },
+        daemon.options,
+      );
+      const works = await eventually(
+        () => cli<DelegatedWorkRecord[]>(["persona", "work", "list", "Coach"]),
+        (items) =>
+          items.some(
+            (work) =>
+              work.sessionId === bump.sessionId &&
+              work.userTookOver &&
+              work.state === "completed",
+          ),
+      );
+      expect(
+        works.find((work) => work.sessionId === tidy.sessionId)?.userTookOver,
+      ).toBe(false);
+      await expect(
+        requestDaemon(
+          "personalAgent.work.archive",
+          { personaId: coach.id, sessionId: bump.sessionId },
+          daemon.options,
+        ),
+      ).rejects.toMatchObject({ reason: "delegation.workTakenOver" });
+    } finally {
+      await dispose();
+    }
+  });
+
+  it("stops a deleted assistant's running work and keeps the session", async () => {
+    const { stub, daemon, cli, createPersona, dispose } = await setUp();
+    try {
+      await createPersona("Coach");
+      stub.plan = { kind: "hang" };
+      const work = await cli<DelegatedWorkRecord>([
+        "persona",
+        "work",
+        "start",
+        "Coach",
+        "--workspace",
+        "Shop",
+        "--prompt",
+        "Migrate the database",
+        "--role",
+        "Builder",
+      ]);
+      const snapshot = () =>
+        requestDaemon(
+          "session.snapshot",
+          { sessionId: work.sessionId },
+          daemon.options,
+        );
+      await eventually(snapshot, (value) => value?.activeRun != null);
+
+      await cli(["persona", "delete", "Coach"]);
+
+      const after = await eventually(
+        snapshot,
+        (value) => value?.activeRun == null,
+      );
+      expect(after?.session.archivedAt ?? null).toBeNull();
+    } finally {
+      await dispose();
+    }
+  });
+
   it("wakes the assistant only for reported outcomes and tracks them on the issue", async () => {
     const { stub, cli, createPersona, messages, dispose } = await setUp();
     try {

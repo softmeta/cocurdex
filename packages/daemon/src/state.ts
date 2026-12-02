@@ -296,6 +296,7 @@ export class DaemonState {
       agentRequests: this.database.agentRequests,
       pushOutbox: this.database.pushOutbox,
       delegations: this.database.delegations,
+      workReports: this.database.workReports,
       search: this.database.search,
     };
   }

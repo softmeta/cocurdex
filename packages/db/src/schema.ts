@@ -11,6 +11,7 @@ import { createPersonalAgentsSchemaSql } from "./personal/schema";
 import { createRoutinesSchemaSql } from "./routines/schema";
 import { createScriptRunSchemaSql } from "./script-run/schema";
 import { createTeamSchemaSql } from "./team/schema";
+import { createWorkReportsSchemaSql } from "./work-reports/schema";
 import { createWorkflowSchemaSql } from "./workflow/schema";
 
 export function createCommandReceiptsSql() {
@@ -607,6 +608,7 @@ export function createSchemaSql() {
     ${createAgentRequestsSchemaSql()}
     ${createOutboxSchemaSql()}
     ${createDelegationsSchemaSql()}
+    ${createWorkReportsSchemaSql()}
     ${createMemoryEntriesSchemaSql()}
   `;
 }

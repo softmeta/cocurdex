@@ -117,6 +117,7 @@ export function registerDaemonAgentTools(
     list: (personaId) => deps.delegations.list(personaId),
     send: (payload) => deps.delegations.send(payload),
     stop: (target) => deps.delegations.stop(target),
+    archive: (target) => deps.delegations.archive(target),
     reporting: (sessionId) =>
       deps.delegations.reporting(sessionId) ||
       deps.remoteWork.reporting(sessionId),

@@ -318,6 +318,8 @@ export function remoteWorkGateway(hosts: RemoteHosts) {
     ) => hosts.request(hostId, "delegation.remote.send", payload),
     stop: (hostId: string, target: { sessionId: string }) =>
       hosts.request(hostId, "delegation.remote.stop", target),
+    archive: (hostId: string, target: { sessionId: string }) =>
+      hosts.request(hostId, "delegation.remote.archive", target),
     isUnreachable: isTransportFailure,
   };
 }

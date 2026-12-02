@@ -191,6 +191,8 @@ export async function handleAutomationRequest(
       return service.delegations.send(request.params);
     case "personalAgent.work.stop":
       return service.delegations.stop(request.params);
+    case "personalAgent.work.archive":
+      return service.delegations.archive(request.params);
     case "delegation.remote.catalog":
       return service.remoteWork.catalog();
     case "delegation.remote.start":
@@ -207,6 +209,8 @@ export async function handleAutomationRequest(
       );
     case "delegation.remote.stop":
       return service.remoteWork.stop(request.params);
+    case "delegation.remote.archive":
+      return service.remoteWork.archive(request.params);
     case "inbox.list":
       return service.inbox.list();
     case "inbox.brief":

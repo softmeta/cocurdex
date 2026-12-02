@@ -21,5 +21,6 @@ export interface RemoteWorkGateway {
     payload: RemoteWorkSendPayload,
   ): Promise<RemoteWorkStatus>;
   stop(hostId: string, target: RemoteWorkTarget): Promise<RemoteWorkStatus>;
+  archive(hostId: string, target: RemoteWorkTarget): Promise<RemoteWorkStatus>;
   isUnreachable(error: unknown): boolean;
 }

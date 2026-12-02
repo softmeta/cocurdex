@@ -44,6 +44,18 @@ describe("postedMessagesSinceReply", () => {
     expect(posted[1]).toContain("Today: review PR");
   });
 
+  it("keeps posts that arrived between inputs still waiting for an answer", () => {
+    const posted = postedMessagesSinceReply([
+      message("assistant", "Ten push-ups."),
+      message("assistant", "Today: review PR", brief),
+      message("user", "Also book a table"),
+      message("assistant", "Two meetings today.", routine),
+    ]);
+    expect(posted).toHaveLength(2);
+    expect(posted[0]).toContain("Today: review PR");
+    expect(posted[1]).toContain("Two meetings today.");
+  });
+
   it("is empty when the agent already answered after the posts", () => {
     expect(
       postedMessagesSinceReply([

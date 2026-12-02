@@ -5,7 +5,7 @@ import type {
   SendSessionCommand,
   SessionRecord,
 } from "@cocurdex/shared";
-import { branchSlug } from "./work-targets";
+import { branchSlug, DelegationError } from "./work-targets";
 
 export interface WorkSessionDependencies {
   createSession(input: CreateSessionPayload): Promise<SessionRecord>;
@@ -17,6 +17,40 @@ export interface WorkSessionDependencies {
   sendSessionMessage(command: SendSessionCommand): Promise<MessageRecord>;
   hasActiveRun(sessionId: string): boolean;
   supportsSteering(session: SessionRecord): Promise<boolean>;
+  listMessages(sessionId: string): Promise<MessageRecord[]>;
+  archiveSession(sessionId: string): Promise<unknown>;
+}
+
+/** Briefings, follow-ups, and peers all carry an origin; only what the user typed has none. */
+export function userTookOver(messages: readonly MessageRecord[]) {
+  return messages.some((message) => message.role === "user" && !message.origin);
+}
+
+/**
+ * Archives a delegated session once it is idle and still the assistant's. Its worktree stays:
+ * unmerged work in it is the user's to keep or remove.
+ */
+export async function archiveWorkSession(
+  deps: Pick<
+    WorkSessionDependencies,
+    "hasActiveRun" | "listMessages" | "archiveSession"
+  > & { waitingFor(sessionId: string): unknown },
+  session: SessionRecord,
+) {
+  if (session.archivedAt) return;
+  if (userTookOver(await deps.listMessages(session.id))) {
+    throw new DelegationError(
+      "work_taken_over",
+      "The user took this session over; leave it to them.",
+    );
+  }
+  if (deps.hasActiveRun(session.id) || deps.waitingFor(session.id)) {
+    throw new DelegationError(
+      "work_busy",
+      "The session is still working or waiting for the user; stop it or wait for its report first.",
+    );
+  }
+  await deps.archiveSession(session.id);
 }
 
 export async function createWorkSession(
