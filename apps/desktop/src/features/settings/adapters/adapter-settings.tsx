@@ -7,7 +7,7 @@ import {
 } from "@cocurdex/shared";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { PackageSearch, RotateCw } from "lucide-react";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { SettingsGroup } from "@/components/app";
@@ -136,7 +136,17 @@ function AdapterRow({
   );
 }
 
-export function AdapterSettingsPanel() {
+export interface AdapterSettingsFrameParts {
+  actions: ReactNode;
+  content: ReactNode;
+}
+
+export function AdapterSettingsPanel({
+  frame,
+}: {
+  /** Places the actions and the agent list in a host screen's own layout. */
+  frame?(parts: AdapterSettingsFrameParts): ReactNode;
+}) {
   const { t } = useTranslation("settings");
   const agents = useAtomValue(agentsAtom);
   const bootstrapAgents = useSetAtom(bootstrapAgentsAtom);
@@ -279,42 +289,32 @@ export function AdapterSettingsPanel() {
     />
   );
 
-  return (
-    <div className="settings-panel-enter flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <Text size="meta" tone="muted">
-          {t("adapters.description")}
-        </Text>
-        <div className="flex shrink-0 items-center gap-1">
-          <Button
-            onClick={() => setRegistryOpen(true)}
-            size="xs"
-            type="button"
-            variant="ghost"
-          >
-            <PackageSearch className="size-3.5" />
-            {t("adapters.registry.open")}
-          </Button>
-          <AcpRegistryDialog
-            open={registryOpen}
-            onOpenChange={setRegistryOpen}
-          />
-          <Button
-            disabled={refreshing}
-            onClick={() => void refresh()}
-            size="xs"
-            type="button"
-            variant="ghost"
-          >
-            {refreshing ? (
-              <Spinner size="xs" />
-            ) : (
-              <RotateCw className="size-3.5" />
-            )}
-            {t("adapters.action.refresh")}
-          </Button>
-        </div>
-      </div>
+  const actions = (
+    <div className="flex shrink-0 items-center gap-1">
+      <Button
+        onClick={() => setRegistryOpen(true)}
+        size="xs"
+        type="button"
+        variant="ghost"
+      >
+        <PackageSearch className="size-3.5" />
+        {t("adapters.registry.open")}
+      </Button>
+      <AcpRegistryDialog open={registryOpen} onOpenChange={setRegistryOpen} />
+      <Button
+        disabled={refreshing}
+        onClick={() => void refresh()}
+        size="xs"
+        type="button"
+        variant="ghost"
+      >
+        {refreshing ? <Spinner size="xs" /> : <RotateCw className="size-3.5" />}
+        {t("adapters.action.refresh")}
+      </Button>
+    </div>
+  );
+  const content = (
+    <>
       <SettingsGroup>{installed.map(renderAdapterRow)}</SettingsGroup>
       {disabled.length > 0 ? (
         <DisabledAdaptersGroup count={disabled.length}>
@@ -349,6 +349,19 @@ export function AdapterSettingsPanel() {
         }
         update={updateFor(openAgentId)}
       />
+    </>
+  );
+
+  if (frame) return frame({ actions, content });
+  return (
+    <div className="settings-panel-enter flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-4">
+        <Text size="meta" tone="muted">
+          {t("adapters.description")}
+        </Text>
+        {actions}
+      </div>
+      {content}
     </div>
   );
 }

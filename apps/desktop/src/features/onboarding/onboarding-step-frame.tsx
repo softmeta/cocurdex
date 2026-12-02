@@ -6,11 +6,14 @@ import { Button, Spinner, Text } from "@/components/ui";
 export function OnboardingStepFrame({
   title,
   description,
+  actions,
   children,
   footer,
 }: {
   title: string;
   description: string;
+  /** Section actions, at the trailing end of the title row. */
+  actions?: ReactNode;
   children?: ReactNode;
   footer: ReactNode;
 }) {
@@ -19,9 +22,12 @@ export function OnboardingStepFrame({
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-8 pt-4 pb-10">
           <div className="flex flex-col gap-2">
-            <Text as="h1" size="title" weight="medium">
-              {title}
-            </Text>
+            <div className="flex items-center justify-between gap-4">
+              <Text as="h1" size="title" weight="medium">
+                {title}
+              </Text>
+              {actions}
+            </div>
             <Text size="body" tone="muted">
               {description}
             </Text>
