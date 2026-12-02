@@ -56,7 +56,10 @@ export type AgentPermissionMode =
   | "grok-always-approve"
   | "opencode-ask"
   | "opencode-allow"
-  | "opencode-deny";
+  | "opencode-deny"
+  | "pi-full-access"
+  | "pi-accept-edits"
+  | "pi-ask";
 export type AgentPermissionModeRisk = "normal" | "elevated" | "dangerous";
 
 export interface AgentPermissionModeOption {

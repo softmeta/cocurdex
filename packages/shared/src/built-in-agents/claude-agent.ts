@@ -24,7 +24,6 @@ export const claudeAgentManifest: BuiltInAgentManifest = {
   fastMode: true,
   documentAttachments: true,
   modelCatalog: "agent",
-  toolApprovals: true,
   disableable: true,
   planUsage: true,
   executable: "claude",

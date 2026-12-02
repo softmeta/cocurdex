@@ -25,7 +25,6 @@ export interface AgentTraits {
   fastMode: boolean;
   documentAttachments: boolean;
   modelCatalog: AgentModelCatalog;
-  toolApprovals: boolean;
   disableable: boolean;
   planUsage: boolean;
 }

@@ -1,5 +1,4 @@
 import { getFallbackAgentPermissionModes } from "./agent-permission-modes";
-import { getAgentTraits } from "./agent-traits";
 import type {
   AgentId,
   AgentPermissionMode,
@@ -51,16 +50,13 @@ function rankOf(
 /**
  * The permission mode a child session (a teammate, a script agent) runs with: what its role asks
  * for, lowered to the riskiest mode of the child's agent that does not exceed the parent's risk, so
- * spawning cannot escalate past the session that spawned it. An agent without tool approvals runs
- * every tool unasked, so as a parent it bounds nothing and as a child it cannot be lowered.
+ * spawning cannot escalate past the session that spawned it.
  */
 export function childPermissionMode(
   parent: PermissionModeSide,
   child: PermissionModeSide,
 ): ChildPermissionMode {
   const unchanged = { permissionMode: child.permissionMode, limitedTo: null };
-  if (!getAgentTraits(child.agentId).toolApprovals) return unchanged;
-  if (!getAgentTraits(parent.agentId).toolApprovals) return unchanged;
   const childOptions = optionsOf(child);
   if (childOptions.length === 0) return unchanged;
   const ceiling = rankOf(optionsOf(parent), parent.permissionMode, "normal");

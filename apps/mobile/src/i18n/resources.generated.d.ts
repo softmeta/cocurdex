@@ -738,6 +738,9 @@ export default interface Resources {
         "opencode-allow": "Approves every tool call automatically";
         "opencode-ask": "Asks before every tool call";
         "opencode-deny": "Rejects every tool call that needs permission";
+        "pi-accept-edits": "Applies file edits automatically; still asks for commands";
+        "pi-ask": "Asks before commands and file edits";
+        "pi-full-access": "Runs commands and edits files without asking";
       };
       "grok-always-approve": "Approve all";
       "grok-ask": "Ask each time";
@@ -745,6 +748,9 @@ export default interface Resources {
       "opencode-allow": "Allow";
       "opencode-ask": "Ask";
       "opencode-deny": "Deny";
+      "pi-accept-edits": "Accept edits";
+      "pi-ask": "Ask";
+      "pi-full-access": "Full Access";
     };
     plan: {
       approve: "Approve";

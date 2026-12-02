@@ -20,7 +20,6 @@ export const codexManifest: BuiltInAgentManifest = {
   fastMode: false,
   documentAttachments: false,
   modelCatalog: "agent",
-  toolApprovals: true,
   disableable: true,
   planUsage: true,
   executable: "codex",

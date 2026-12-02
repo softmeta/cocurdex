@@ -15,13 +15,17 @@ export const piManifest: BuiltInAgentManifest = {
   fastMode: false,
   documentAttachments: false,
   modelCatalog: "app-providers",
-  toolApprovals: false,
   disableable: false,
   planUsage: false,
   executable: null,
   minimumVersion: null,
   installHint: null,
-  permissionModes: [],
+  /** The first mode is what a session without one runs with, so existing sessions keep full access. */
+  permissionModes: [
+    { id: "pi-full-access", risk: "dangerous" },
+    { id: "pi-accept-edits", risk: "elevated" },
+    { id: "pi-ask", risk: "normal" },
+  ],
   rsrsHost: "pi",
   acpRegistryEquivalents: ["pi-acp"],
   skills: {

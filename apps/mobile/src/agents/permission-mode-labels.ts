@@ -68,5 +68,17 @@ export function usePermissionModeLabels(): Record<
       label: t("permissionMode.opencode-deny"),
       description: t("permissionMode.descriptions.opencode-deny"),
     },
+    "pi-full-access": {
+      label: t("permissionMode.pi-full-access"),
+      description: t("permissionMode.descriptions.pi-full-access"),
+    },
+    "pi-accept-edits": {
+      label: t("permissionMode.pi-accept-edits"),
+      description: t("permissionMode.descriptions.pi-accept-edits"),
+    },
+    "pi-ask": {
+      label: t("permissionMode.pi-ask"),
+      description: t("permissionMode.descriptions.pi-ask"),
+    },
   };
 }
