@@ -14,12 +14,17 @@ export function AgentsStep({
 }) {
   const { t } = useTranslation("onboarding");
   return (
-    <OnboardingStepFrame
-      description={t("agents.description")}
-      footer={<OnboardingFooter onBack={onBack} onNext={onNext} />}
-      title={t("agents.title")}
-    >
-      <AdapterSettingsPanel showDescription={false} />
-    </OnboardingStepFrame>
+    <AdapterSettingsPanel
+      frame={({ actions, content }) => (
+        <OnboardingStepFrame
+          actions={actions}
+          description={t("agents.description")}
+          footer={<OnboardingFooter onBack={onBack} onNext={onNext} />}
+          title={t("agents.title")}
+        >
+          <div className="flex flex-col gap-4">{content}</div>
+        </OnboardingStepFrame>
+      )}
+    />
   );
 }
