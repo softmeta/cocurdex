@@ -181,6 +181,9 @@ export function createSqliteToolCallRepository(
         .prepare("DELETE FROM tool_calls WHERE session_id = ?")
         .run(sessionId);
     },
+    async deleteById(toolCallId) {
+      database.prepare("DELETE FROM tool_calls WHERE id = ?").run(toolCallId);
+    },
     async failNonTerminal() {
       const now = new Date().toISOString();
       database

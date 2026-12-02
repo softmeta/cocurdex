@@ -17,6 +17,7 @@ export const piManifest: BuiltInAgentManifest = {
   modelCatalog: "app-providers",
   disableable: false,
   planUsage: false,
+  rewind: true,
   executable: null,
   minimumVersion: null,
   installHint: null,

@@ -22,6 +22,7 @@ export const codexManifest: BuiltInAgentManifest = {
   modelCatalog: "agent",
   disableable: true,
   planUsage: true,
+  rewind: false,
   executable: "codex",
   minimumVersion: null,
   installHint: {

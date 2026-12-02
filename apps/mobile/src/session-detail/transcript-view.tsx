@@ -15,11 +15,16 @@ import { type TranscriptHandle, TranscriptList } from "./transcript-list";
 export type { TranscriptHandle } from "./transcript-list";
 
 import { RemoteImage } from "@/connection";
+import { type MenuAnchor, menuAnchor } from "@/ui";
 import { ConversationRow } from "./conversation-rows";
 import { DelegationReportLine } from "./delegation-line";
 import { imageAttachmentRequest } from "./image-attachments";
 import type { SessionPresentation } from "./live-run";
-import { type PointedMessage, useMessageActions } from "./message-actions-menu";
+import {
+  type PointedMessage,
+  type PointedMessageKind,
+  useMessageActions,
+} from "./message-actions-menu";
 import { PostedSourceLine } from "./posted-source-line";
 import { TimeSeparator } from "./time-separator";
 import { TurnActions } from "./turn-actions";
@@ -33,6 +38,11 @@ const BODY_LINE_HEIGHT = 24;
 
 type ToolStatus = Extract<TranscriptItem, { kind: "tool" }>["status"];
 type ActivityItem = Extract<CondensedItem, { kind: "activity" }>;
+type OpenMessageActions = (
+  message: PointedMessage,
+  anchor: MenuAnchor,
+  kind?: PointedMessageKind,
+) => void;
 
 export interface TranscriptActions {
   hostId: string;
@@ -41,6 +51,7 @@ export interface TranscriptActions {
   onOpenTool(toolCallId: string): void;
   onFork: ((messageId: string) => void) | null;
   onAsk: ((message: PointedMessage) => void) | null;
+  onRewind: ((messageId: string) => void) | null;
   assistantRole?: RoleAvatarSource | null;
 }
 
@@ -316,6 +327,7 @@ const TranscriptRow = memo(function TranscriptRow({
   expanded,
   onToggle,
   userBubble,
+  onActions,
 }: {
   item: CondensedItem;
   colors: ThemeColors;
@@ -323,6 +335,7 @@ const TranscriptRow = memo(function TranscriptRow({
   expanded: boolean;
   onToggle(id: string): void;
   userBubble?: BubbleColors;
+  onActions: OpenMessageActions;
 }) {
   if (item.kind === "user" && item.report) {
     return (
@@ -372,9 +385,20 @@ const TranscriptRow = memo(function TranscriptRow({
         ))}
         <UserImages images={item.images} actions={actions} colors={colors} />
         {item.text ? (
-          <View style={[styles.bubble, { backgroundColor: bubble.background }]}>
+          <Pressable
+            accessible={false}
+            onLongPress={(event) =>
+              onActions(
+                { id: item.id, text: item.text },
+                menuAnchor(event),
+                "user",
+              )
+            }
+            style={[styles.bubble, { backgroundColor: bubble.background }]}
+            testID={`transcript-user-bubble-${item.id}`}
+          >
             <UserText text={item.text} color={bubble.foreground} />
-          </View>
+          </Pressable>
         ) : null}
       </View>
     );
@@ -438,6 +462,7 @@ function useStableActions(actions: TranscriptActions): TranscriptActions {
   const { hostId, fileRoot, assistantRole } = actions;
   const canFork = actions.onFork !== null;
   const canAsk = actions.onAsk !== null;
+  const canRewind = actions.onRewind !== null;
   return useMemo(
     () => ({
       hostId,
@@ -451,8 +476,11 @@ function useStableActions(actions: TranscriptActions): TranscriptActions {
       onAsk: canAsk
         ? (message: PointedMessage) => latest.current.onAsk?.(message)
         : null,
+      onRewind: canRewind
+        ? (messageId: string) => latest.current.onRewind?.(messageId)
+        : null,
     }),
-    [hostId, fileRoot, assistantRole, canFork, canAsk],
+    [hostId, fileRoot, assistantRole, canFork, canAsk, canRewind],
   );
 }
 
@@ -481,7 +509,10 @@ export function TranscriptView({
 }) {
   const colors = useThemeColors();
   const rowActions = useStableActions(actions);
-  const messageActions = useMessageActions(rowActions.onAsk);
+  const messageActions = useMessageActions(
+    rowActions.onAsk,
+    rowActions.onRewind,
+  );
   const openMessageActions = messageActions.open;
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const toggle = useCallback((id: string) => {
@@ -514,6 +545,7 @@ export function TranscriptView({
           expanded={expanded.has(item.id)}
           onToggle={toggle}
           userBubble={userBubble}
+          onActions={openMessageActions}
         />
       ),
     [

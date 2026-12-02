@@ -56,6 +56,7 @@ export {
 export {
   applyToolEventAtom,
   loadSessionToolCallsAtom,
+  removeToolCallsAtom,
   shouldRefreshSessionToolCalls,
   toolCallsBySessionAtom,
   toolCallsLoadedBySessionAtom,

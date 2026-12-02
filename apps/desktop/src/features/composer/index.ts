@@ -6,6 +6,7 @@ export {
   newChatComposerDraftKey,
   newSessionComposerDraftKey,
   queuedEditComposerDraftKey,
+  replaceComposerDraftAtom,
   sessionComposerDraftKey,
 } from "./composer-draft-store";
 export { composerPendingOperationsAtom } from "./composer-pending-operations";

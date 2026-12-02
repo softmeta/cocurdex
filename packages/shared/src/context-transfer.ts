@@ -1,4 +1,6 @@
 import type { AgentId, MessageRecord, RunRecord } from "./contracts";
+import type { MessageAttachment } from "./message-attachments";
+import type { UndoFileResult } from "./workspace-changes";
 
 export type ContextTransferKind = "fork" | "agent_switch";
 
@@ -136,3 +138,20 @@ export function resolveStartContext(
     freshProviderThread: false,
   };
 }
+
+export interface RewindSessionPayload {
+  sessionId: string;
+  messageId: string;
+}
+
+export type RewindSessionResult =
+  | {
+      status: "rewound";
+      prompt: string;
+      attachments: MessageAttachment[];
+      removedMessageCount: number;
+    }
+  | {
+      status: "conflict" | "failed";
+      files: UndoFileResult[];
+    };

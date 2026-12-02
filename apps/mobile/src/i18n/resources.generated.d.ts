@@ -668,6 +668,10 @@ export default interface Resources {
       copy: "Copy";
       fork: "Fork From Here";
       forkTitle: "{{title}} (fork)";
+      rewind: "Restart from here";
+      rewindConfirm: "Restart";
+      rewindMessage: "This removes this message and everything after it, and undoes the file changes those turns made. The message goes back into the composer.";
+      rewindTitle: "Restart from this message?";
       stopped: "Stopped";
     };
     newSession: {

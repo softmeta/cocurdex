@@ -220,6 +220,15 @@
     }
   },
   "reasoning": "推理",
+  "rewind": {
+    "action": "从这里重来",
+    "blocked": "这些文件在之后被改过，未执行回退",
+    "cancel": "取消",
+    "confirm": "重来",
+    "description": "将删除这条消息及之后的全部对话，并撤销这些轮次改动的文件。这条消息会放回输入框，可修改后重新发送。",
+    "failed": "无法从这条消息重来",
+    "title": "从这条消息重来？"
+  },
   "scriptRun": {
     "agentCount": "{{started}}/{{max}} 个 agent",
     "agentStatus": {

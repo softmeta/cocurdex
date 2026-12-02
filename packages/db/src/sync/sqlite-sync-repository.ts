@@ -9,6 +9,7 @@ import type {
 const TOMBSTONE_ENTITIES = new Set<string>([
   "session",
   "message",
+  "toolCall",
   "turnChangeSet",
 ]);
 

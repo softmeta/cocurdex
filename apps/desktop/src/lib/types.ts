@@ -125,6 +125,8 @@ import type {
   RemoteHostEndpoint,
   RemoteHostRecord,
   RendererLogPayload,
+  RewindSessionPayload,
+  RewindSessionResult,
   SaveAgentRolePayload,
   SaveTeamTemplatePayload,
   ScriptRunRecord,
@@ -397,6 +399,7 @@ export interface ProductApi {
   listScriptRuns(requesterSessionId: string): Promise<ScriptRunRecord[]>;
   getScriptRun(runId: string): Promise<ScriptRunSnapshot>;
   forkSession(payload: ForkSessionPayload): Promise<SessionRecord>;
+  rewindSession(payload: RewindSessionPayload): Promise<RewindSessionResult>;
   switchSessionAgent(
     sessionId: string,
     agentType: AgentId,

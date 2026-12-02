@@ -8,8 +8,11 @@ export interface PointedMessage {
   text: string;
 }
 
+export type PointedMessageKind = "assistant" | "user";
+
 export function useMessageActions(
   onAsk: ((message: PointedMessage) => void) | null,
+  onRewind: ((messageId: string) => void) | null,
 ) {
   const { t } = useTranslation("sessions");
   const menu = useAnchoredMenu("message-actions");
@@ -17,8 +20,14 @@ export function useMessageActions(
   openMenu.current = menu.open;
   const ask = useRef(onAsk);
   ask.current = onAsk;
+  const rewind = useRef(onRewind);
+  rewind.current = onRewind;
   const open = useCallback(
-    (message: PointedMessage, anchor: MenuAnchor) =>
+    (
+      message: PointedMessage,
+      anchor: MenuAnchor,
+      kind: PointedMessageKind = "assistant",
+    ) =>
       openMenu.current(anchor, {
         items: [
           {
@@ -28,7 +37,22 @@ export function useMessageActions(
             icon: { ios: "doc.on.doc", android: "content_copy" },
             onPress: () => void Clipboard.setStringAsync(message.text),
           },
-          ...(ask.current
+          ...(kind === "user" && rewind.current
+            ? ([
+                {
+                  key: "rewind",
+                  testID: "message-action-rewind",
+                  label: t("message.rewind"),
+                  icon: {
+                    ios: "arrow.uturn.backward",
+                    android: "undo",
+                  },
+                  destructive: true,
+                  onPress: () => rewind.current?.(message.id),
+                },
+              ] satisfies AnchoredMenuItem[])
+            : []),
+          ...(kind === "assistant" && ask.current
             ? ([
                 {
                   key: "ask",

@@ -173,6 +173,10 @@
     "copy": "复制",
     "fork": "从这里分叉",
     "forkTitle": "{{title}}（分叉）",
+    "rewind": "从这里重来",
+    "rewindConfirm": "重来",
+    "rewindMessage": "将删除这条消息及之后的全部对话，并撤销这些轮次改动的文件。这条消息会放回输入框。",
+    "rewindTitle": "从这条消息重来？",
     "stopped": "已停止"
   },
   "newSession": {

@@ -20,6 +20,7 @@ const METHOD_TIMEOUTS: Partial<Record<DaemonMethod, number>> = {
   "git.commit": 2 * 60_000,
   "git.push": 10 * 60_000,
   "session.undoTurnChanges": 5 * 60_000,
+  "session.rewind": 5 * 60_000,
   "session.send": 2 * 60_000,
   "session.resumeQueued": 2 * 60_000,
   "session.sendQueuedNow": 2 * 60_000,

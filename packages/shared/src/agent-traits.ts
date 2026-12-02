@@ -52,6 +52,7 @@ function acpRegistryAgentTraits(agentId: AgentId): AgentTraits {
     modelCatalog: "agent",
     disableable: true,
     planUsage: profile.planUsage === true,
+    rewind: false,
   };
 }
 
@@ -71,6 +72,7 @@ function retiredAgentTraits(agentId: AgentId): AgentTraits {
     modelCatalog: "agent",
     disableable: true,
     planUsage: false,
+    rewind: false,
   };
 }
 
@@ -95,6 +97,10 @@ export function canDisableAgent(agentId: AgentId): boolean {
 
 export function supportsPlanUsage(agentId: AgentId): boolean {
   return getAgentTraits(agentId).planUsage;
+}
+
+export function supportsRewind(agentId: AgentId): boolean {
+  return getAgentTraits(agentId).rewind;
 }
 
 export function findBuiltInAgentByRsrsHost(

@@ -624,6 +624,37 @@ export class DaemonState {
     });
   }
 
+  async removeTranscriptTail(
+    sessionId: string,
+    removed: {
+      messageIds: readonly string[];
+      toolCallIds: readonly string[];
+      turnChangeSetIds: readonly string[];
+    },
+  ) {
+    this.database.transaction(() => {
+      for (const id of removed.toolCallIds) {
+        void this.database.toolCalls.deleteById(id);
+      }
+      for (const id of removed.turnChangeSetIds) {
+        void this.database.turnChangeSets.deleteById(id);
+      }
+      for (const id of removed.messageIds) {
+        void this.database.messages.delete(id);
+      }
+    });
+    const [session, remainingMessages] = await Promise.all([
+      this.database.sessions.getById(sessionId),
+      this.database.messages.listBySessionId(sessionId),
+    ]);
+    if (!session) return;
+    await this.database.sessions.upsert({
+      ...session,
+      updatedAt: new Date().toISOString(),
+      lastMessageAt: remainingMessages.at(-1)?.createdAt ?? null,
+    });
+  }
+
   getProviderSession(sessionId: string, agentType: AgentId) {
     return this.database.providerSessions.get(sessionId, agentType);
   }

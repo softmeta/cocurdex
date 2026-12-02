@@ -85,6 +85,7 @@ import { MessageOriginLine } from "./message-origin-line";
 import { turnStatsByMessageAtom } from "./message-store";
 import { MessageTime } from "./message-time";
 import { PeerPrompt } from "./peer-prompt";
+import { RewindFromMessageButton } from "./rewind-from-message-button";
 import { useLiveActivityText } from "./use-live-activity-text";
 import { useMessageFilePathHandlers } from "./use-message-file-path-handlers";
 
@@ -387,6 +388,9 @@ const UserPrompt = memo(function UserPrompt({
               value={message.createdAt}
             />
             <div className="flex items-center gap-1">
+              {isContextVariant ? null : (
+                <RewindFromMessageButton message={message} />
+              )}
               <Button
                 aria-label={t("previousMessage.copy")}
                 className="size-6 text-chat-fg-muted hover:bg-transparent hover:text-chat-fg"

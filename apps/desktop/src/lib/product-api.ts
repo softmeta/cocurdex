@@ -84,6 +84,7 @@ export const daemonProductApi: ProductRequestApi = {
     rpc("scriptRun.list", { requesterSessionId }),
   getScriptRun: (runId) => rpc("scriptRun.get", { runId }),
   forkSession: (payload) => rpc("session.fork", payload),
+  rewindSession: (payload) => rpc("session.rewind", payload),
   switchSessionAgent: (sessionId, agentType) =>
     rpc("session.switchAgent", { sessionId, agentType }),
   listContextTransfers: (sessionId) =>

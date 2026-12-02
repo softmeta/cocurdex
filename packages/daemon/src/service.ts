@@ -20,6 +20,7 @@ import type {
   MessageRecord,
   QueuedAgentInputRecord,
   RefineSessionTitlePayload,
+  RewindSessionPayload,
   RoutineRunRecord,
   SaveAgentRolePayload,
   SendSessionCommand,
@@ -120,6 +121,7 @@ import {
   SessionFollowUpQueue,
   SessionLifecycleService,
   SessionQueueDispatcher,
+  SessionRewindService,
   SessionRunCoordinator,
   type SessionRuntimeMessage,
   SessionTitles,
@@ -202,6 +204,7 @@ export class CocurdexDaemonService {
   private readonly sessionConfig: SessionConfigService;
   private readonly sessionTurns: SessionTurnService;
   private readonly sessionLifecycle: SessionLifecycleService;
+  private readonly sessionRewind: SessionRewindService;
   private readonly durableRecovery: DurableTurnRecovery;
   private readonly queueDispatcher: SessionQueueDispatcher;
   private readonly personaDelivery: PersonaDeliveryBridge;
@@ -860,6 +863,18 @@ export class CocurdexDaemonService {
         this.getSessionExecutionContext(sessionId),
       announceSessionsChanged: () => this.announceSessionsChanged(),
     });
+    this.sessionRewind = new SessionRewindService({
+      state: this.state,
+      runtime: this.runtime,
+      runs: this.runs,
+      workspaceChanges: this.workspaceChanges,
+      sessionCommands: this.sessionCommands,
+      disposeSessionRuntime: (sessionId) =>
+        this.disposeSessionRuntime(sessionId),
+      getSessionExecutionContext: (sessionId) =>
+        this.getSessionExecutionContext(sessionId),
+      announceSessionsChanged: () => this.announceSessionsChanged(),
+    });
     this.durableRecovery = new DurableTurnRecovery({
       state: this.state,
       agents: this.agents,
@@ -1353,6 +1368,10 @@ export class CocurdexDaemonService {
       return [];
     }
     return this.runtime.listSessionSlashCommands(agentType, workspaceRootPath);
+  }
+
+  rewindSession(payload: RewindSessionPayload) {
+    return this.sessionRewind.rewind(payload);
   }
 
   async undoTurnChanges(input: UndoTurnChangesInput) {

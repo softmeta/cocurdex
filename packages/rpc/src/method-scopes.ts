@@ -260,6 +260,7 @@ export const DAEMON_METHOD_SCOPES: Record<DaemonMethod, HostAccessScope> = {
   "worktree.create": "files.write",
   "worktree.remove": "files.write",
   "session.undoTurnChanges": "files.write",
+  "session.rewind": "files.write",
   "git.stageFiles": "files.write",
   "git.unstageFiles": "files.write",
   "git.commit": "files.write",

@@ -29,6 +29,7 @@ export function PendingTranscript({
         onOpenTool: () => undefined,
         onFork: null,
         onAsk: null,
+        onRewind: null,
       }}
       footer={<StatusLine text={t("detail.sending")} failed={false} />}
     />
