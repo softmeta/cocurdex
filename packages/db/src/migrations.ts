@@ -494,8 +494,18 @@ function createFollowUpsTable(database: DatabaseSync): void {
   database.exec(createFollowUpsSchemaSql());
 }
 
+// Work another computer started before enrollment existed is enrolled from its briefing's origin,
+// so that computer can still archive it.
 function createWorkReportsTable(database: DatabaseSync): void {
   database.exec(createWorkReportsSchemaSql());
+  database
+    .prepare(`
+      INSERT OR IGNORE INTO work_reports (session_id, run_id, report_json, updated_at)
+      SELECT DISTINCT session_id, NULL, NULL, ?
+      FROM messages
+      WHERE json_valid(origin_json) AND json_extract(origin_json, '$.kind') = 'remoteHost'
+    `)
+    .run(new Date().toISOString());
 }
 
 function createAgentRequestsTable(database: DatabaseSync): void {

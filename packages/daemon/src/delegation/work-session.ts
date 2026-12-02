@@ -16,6 +16,8 @@ export interface WorkSessionDependencies {
   }): Promise<{ path: string }>;
   sendSessionMessage(command: SendSessionCommand): Promise<MessageRecord>;
   hasActiveRun(sessionId: string): boolean;
+  /** Whether the session leads a team with a teammate still working. */
+  teamBusy(sessionId: string): Promise<boolean>;
   supportsSteering(session: SessionRecord): Promise<boolean>;
   listMessages(sessionId: string): Promise<MessageRecord[]>;
   archiveSession(sessionId: string): Promise<unknown>;
@@ -33,7 +35,7 @@ export function userTookOver(messages: readonly MessageRecord[]) {
 export async function archiveWorkSession(
   deps: Pick<
     WorkSessionDependencies,
-    "hasActiveRun" | "listMessages" | "archiveSession"
+    "hasActiveRun" | "teamBusy" | "listMessages" | "archiveSession"
   > & { waitingFor(sessionId: string): unknown },
   session: SessionRecord,
 ) {
@@ -44,7 +46,11 @@ export async function archiveWorkSession(
       "The user took this session over; leave it to them.",
     );
   }
-  if (deps.hasActiveRun(session.id) || deps.waitingFor(session.id)) {
+  if (
+    deps.hasActiveRun(session.id) ||
+    deps.waitingFor(session.id) ||
+    (await deps.teamBusy(session.id))
+  ) {
     throw new DelegationError(
       "work_busy",
       "The session is still working or waiting for the user; stop it or wait for its report first.",

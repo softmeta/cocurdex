@@ -304,38 +304,70 @@ describe("delegated work", () => {
     }
   });
 
-  it("stops a deleted assistant's running work and keeps the session", async () => {
+  it("stops a deleted assistant's running work, keeps the session, and leaves the user's own turn running", async () => {
     const { stub, daemon, cli, createPersona, dispose } = await setUp();
     try {
       await createPersona("Coach");
-      stub.plan = { kind: "hang" };
-      const work = await cli<DelegatedWorkRecord>([
-        "persona",
-        "work",
-        "start",
-        "Coach",
-        "--workspace",
-        "Shop",
-        "--prompt",
-        "Migrate the database",
-        "--role",
-        "Builder",
-      ]);
-      const snapshot = () =>
-        requestDaemon(
-          "session.snapshot",
-          { sessionId: work.sessionId },
-          daemon.options,
-        );
-      await eventually(snapshot, (value) => value?.activeRun != null);
+      const never = new Promise<void>(() => {});
+      stub.plan = {
+        kind: "script",
+        turns: [
+          { text: ["Done"] },
+          { text: ["Working", never] },
+          { text: ["Working", never] },
+        ],
+      };
+      const start = (prompt: string) =>
+        cli<DelegatedWorkRecord>([
+          "persona",
+          "work",
+          "start",
+          "Coach",
+          "--workspace",
+          "Shop",
+          "--prompt",
+          prompt,
+          "--role",
+          "Builder",
+        ]);
+      const snapshot = (sessionId: string) => () =>
+        requestDaemon("session.snapshot", { sessionId }, daemon.options);
+
+      const owned = await start("Draft the changelog");
+      await eventually(
+        snapshot(owned.sessionId),
+        (value) =>
+          value?.activeRun == null &&
+          (value?.messages.some((message) => message.role === "assistant") ??
+            false),
+      );
+      await requestDaemon(
+        "session.send",
+        {
+          sessionId: owned.sessionId,
+          messageId: crypto.randomUUID(),
+          content: "I will take it from here",
+        },
+        daemon.options,
+      );
+      await eventually(
+        snapshot(owned.sessionId),
+        (value) => value?.activeRun != null,
+      );
+      const work = await start("Migrate the database");
+      await eventually(
+        snapshot(work.sessionId),
+        (value) => value?.activeRun != null,
+      );
 
       await cli(["persona", "delete", "Coach"]);
 
       const after = await eventually(
-        snapshot,
+        snapshot(work.sessionId),
         (value) => value?.activeRun == null,
       );
       expect(after?.session.archivedAt ?? null).toBeNull();
+      expect((await snapshot(owned.sessionId)())?.activeRun).not.toBeNull();
     } finally {
       await dispose();
     }

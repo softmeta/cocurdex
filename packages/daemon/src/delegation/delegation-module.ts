@@ -342,8 +342,10 @@ export class DelegationModule {
   private async stopForgotten(row: DelegationRow) {
     try {
       if (!row.remote) {
-        if (this.deps.hasActiveRun(row.workSessionId)) {
-          await this.deps.stopSession(row.workSessionId);
+        const id = row.workSessionId;
+        if (userTookOver(await this.deps.listMessages(id))) return;
+        if (this.deps.hasActiveRun(id) || (await this.deps.teamBusy(id))) {
+          await this.deps.stopSession(id);
         }
         return;
       }

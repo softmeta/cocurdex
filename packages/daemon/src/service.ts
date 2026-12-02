@@ -615,6 +615,7 @@ export class CocurdexDaemonService {
       sendSessionMessage: (command: SendSessionCommand) =>
         this.sendSessionMessage(command),
       hasActiveRun: (sessionId: string) => this.runs.hasActiveRun(sessionId),
+      teamBusy: (sessionId: string) => this.team.leadTeamBusy(sessionId),
       supportsSteering: (session: SessionRecord) =>
         this.agents.supportsSteering(session),
       listMessages: (sessionId: string) =>
