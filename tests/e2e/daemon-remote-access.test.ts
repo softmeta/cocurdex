@@ -689,6 +689,46 @@ describe("remote host access", () => {
     expect(await readdir(root)).toContain("setup-marker");
   });
 
+  it("lets only devices that may run agents trust a workspace, and untrusts it when a device adds a folder", async () => {
+    const daemon = await spawnDaemon();
+    daemons.push(daemon);
+    const port = await enableRemoteAccess(daemon);
+    const root = tempDirs.createSync("trust-ws-");
+    const added = tempDirs.createSync("trust-added-");
+    const now = new Date().toISOString();
+    const workspace = {
+      id: "trust-workspace",
+      name: "Trust",
+      rootPaths: [root],
+      createdAt: now,
+      updatedAt: now,
+      lastOpenedAt: now,
+      sortOrder: 0,
+    };
+    await requestDaemon("workspace.save", { workspace }, daemon.options);
+    const editor = remoteClient(
+      await pairDevice(daemon, port, ["read", "files.write"]),
+    );
+    const runner = remoteClient(
+      await pairDevice(daemon, port, ["read", "execute", "files.write"]),
+    );
+    const trust = { workspaceId: workspace.id, trusted: true };
+
+    await expect(
+      editor.request("workspace.setTrust", trust),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(
+      (await runner.request("workspace.setTrust", trust)).trustedAt,
+    ).toEqual(expect.any(String));
+
+    const saved = await editor.request("workspace.save", {
+      workspace: { ...workspace, rootPaths: [root, added] },
+    });
+    expect(saved.trustedAt).toBeNull();
+    const [listed] = await requestDaemon("workspace.list", daemon.options);
+    expect(listed?.trustedAt).toBeNull();
+  });
+
   it("streams files only to devices whose scopes allow them", async () => {
     const daemon = await spawnDaemon();
     daemons.push(daemon);

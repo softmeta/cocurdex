@@ -10,6 +10,7 @@ import {
   requestDaemonShutdown,
   waitFor,
 } from "@cocurdex/test-harness/helpers/daemon-process";
+import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const target = `${process.platform}-${process.arch}`;
@@ -121,6 +122,7 @@ describe("headless archive", () => {
       },
       options,
     );
+    await trustWorkspaces(options);
 
     const files = await requestDaemon(
       "workspace.listFiles",

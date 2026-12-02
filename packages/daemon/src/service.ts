@@ -46,6 +46,7 @@ import {
   PERSONAL_AGENT_RUNTIME_ID,
   PERSONAL_WORKSPACE_ID,
   toolMayMutateWorkspace,
+  untrustedPermissionMode,
   validateSessionId,
 } from "@cocurdex/shared";
 import { AcpRegistryService, AgentAuthService } from "./acp-registry";
@@ -777,6 +778,18 @@ export class CocurdexDaemonService {
           ? []
           : this.mcp.serversForAgent(agentId),
       reclaim: {},
+      effectiveSession: (session) =>
+        this.state.isWorkspaceTrusted(session.workspaceId)
+          ? session
+          : {
+              ...session,
+              permissionMode:
+                untrustedPermissionMode({
+                  agentId: session.agentType,
+                  permissionMode: session.permissionMode ?? null,
+                  options: [],
+                }).permissionMode ?? undefined,
+            },
     });
     this.titles = new SessionTitles({
       state: this.state,

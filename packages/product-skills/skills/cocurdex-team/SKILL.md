@@ -21,7 +21,7 @@ Do not use a team when:
 - The work is small enough to finish in one turn yourself.
 - The same task runs over many items, or a fixed pipeline needs no conversation with its workers: propose a script run instead (`/cocurdex-script-run`).
 
-Teammates cannot spawn their own teammates. A team holds at most 8 members. A teammate never runs with a riskier permission mode than yours: when its role asks for more, it gets the riskiest mode of its agent within your level, and the spawn result names that mode in `permissionLimitedTo` (an agent without tool approvals, such as Pi, is not limited). Tell the user when a teammate was limited.
+Teammates cannot spawn their own teammates. A team holds at most 8 members. A teammate never runs with a riskier permission mode than yours: when its role asks for more, it gets the riskiest mode of its agent within your level, and the spawn result names that mode in `permissionLimitedTo`. In a workspace the user has not trusted, every session runs in its agent's normal-risk mode and asks before commands and edits. Tell the user when a teammate was limited.
 
 ### Assigned team
 

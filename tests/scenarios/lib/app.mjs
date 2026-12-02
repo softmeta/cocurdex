@@ -15,7 +15,7 @@ const FIXTURE_DB_TIMEOUT_MS = 120_000;
 const SCENARIO_WORKSPACE_ID = "scenario-workspace";
 
 async function seedWorkspaces(session, workspaces) {
-  for (const [index, workspace] of workspaces.entries()) {
+  for (const [index, { trusted, ...workspace }] of workspaces.entries()) {
     const now = new Date(Date.now() + index).toISOString();
     await daemonRequest(session, "workspace.save", {
       workspace: {
@@ -26,6 +26,12 @@ async function seedWorkspaces(session, workspaces) {
         sortOrder: (workspaces.length - 1 - index) * 1000,
       },
     });
+    if (trusted !== false) {
+      await daemonRequest(session, "workspace.setTrust", {
+        workspaceId: workspace.id,
+        trusted: true,
+      });
+    }
   }
   await session.reload();
   await openSidebarForm(session, "sessions:sidebar.workspacesGroup");

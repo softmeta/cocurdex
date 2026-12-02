@@ -66,6 +66,7 @@ import { condenseTranscript } from "./transcript-activity";
 import { type TranscriptHandle, TranscriptView } from "./transcript-view";
 import { useResponseStall } from "./use-response-stall";
 import { useTeamStopAction } from "./use-team-stop-action";
+import { WorkspaceTrustStrip } from "./workspace-trust-strip";
 
 function sessionSubtitle(
   observation: SessionObservationSnapshot | null,
@@ -483,6 +484,14 @@ export function SessionDetailScreen({
                   {t("detail.actionFailed")}
                 </Text>
               ) : null}
+              {pending ? null : (
+                <WorkspaceTrustStrip
+                  hostId={host.hostId}
+                  workspace={workspace}
+                  canTrust={canConfigure}
+                  onFailed={() => setActionFailed(true)}
+                />
+              )}
               {pending ? null : (
                 <AgentRequestStrip
                   hostId={host.hostId}

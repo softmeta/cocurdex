@@ -10,6 +10,7 @@ import {
   sleep,
   spawnDaemon,
 } from "@cocurdex/test-harness/helpers/daemon-process";
+import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
 import {
   type ElectronApplication,
   _electron as electron,
@@ -127,6 +128,7 @@ describe("web client through the relay", () => {
       },
       daemon.options,
     );
+    await trustWorkspaces(daemon.options);
     await requestDaemon(
       "host.remoteAccess.set",
       { enabled: true, port: await freePort() },

@@ -2494,6 +2494,11 @@ export default interface Resources {
       startTitleBefore: "What should we do in";
       workspace: "Workspace";
     };
+    workspaceTrust: {
+      description: "Agents in {{name}} ask before running commands or editing files until you trust this folder.";
+      label: "Folder trust";
+      trust: "Trust folder";
+    };
     worktree: {
       createFailed: "Could not create worktree. {{message}}";
       empty: "No matching worktrees.";

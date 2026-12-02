@@ -129,6 +129,9 @@ export const workspacePayloadSchemas = {
   "workspace.delete": exact<Payload<"workspace.delete">>()(
     z.object({ workspaceId: idSchema }),
   ),
+  "workspace.setTrust": exact<Payload<"workspace.setTrust">>()(
+    z.object({ workspaceId: idSchema, trusted: z.boolean() }),
+  ),
   "editorView.save": exact<Payload<"editorView.save">>()(
     z.object({
       view: z.object({

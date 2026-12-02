@@ -246,6 +246,8 @@ export interface WorkspaceRecord {
   lastOpenedAt: string;
   sortOrder: number;
   missingRootPaths?: string[];
+  /** When the user trusted the workspace; until then its sessions run in a normal-risk mode. Set only through `workspace.setTrust`. */
+  trustedAt?: string | null;
 }
 
 export type SessionKind =

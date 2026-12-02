@@ -17,6 +17,7 @@ import {
   type StubLlmServer,
   startStubLlmServer,
 } from "@cocurdex/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -52,7 +53,8 @@ async function startPiSession(
   daemon: DaemonProcess,
   stub: StubLlmServer,
   rootPath: string,
-  permissionMode: AgentPermissionMode,
+  permissionMode: AgentPermissionMode | null,
+  { trusted = true }: { trusted?: boolean } = {},
 ) {
   const providerSnapshot = await saveStubProvider(daemon, stub);
   const now = new Date().toISOString();
@@ -71,6 +73,7 @@ async function startPiSession(
     },
     daemon.options,
   );
+  if (trusted) await trustWorkspaces(daemon.options);
   return requestDaemon(
     "session.configure",
     {
@@ -216,6 +219,65 @@ describe("pi tool approvals", () => {
         (state) => answers(state.messages).length === 1 && !state.activeRun,
       );
       expect(answers(done.messages)[0]?.content).toBe("Saved");
+      expect(readFileSync(path.join(rootPath, "notes.txt"), "utf8")).toBe(
+        "approved",
+      );
+    } finally {
+      await daemon.stop();
+      await stub.close();
+    }
+  });
+
+  it("asks before writing in a workspace the user has not trusted, until they trust it", async () => {
+    const stub = await startStubLlmServer();
+    const rootPath = tempDirs.createSync("cocu-approvals-");
+    const daemon = await spawnDaemon();
+    try {
+      const { id } = await startPiSession(daemon, stub, rootPath, null, {
+        trusted: false,
+      });
+      const read = session(daemon, id);
+      stub.plan = {
+        kind: "script",
+        turns: [
+          writeNotes,
+          { text: ["Skipped"] },
+          writeNotes,
+          { text: ["Saved"] },
+        ],
+      };
+
+      await send(daemon, id, "Save the notes");
+      const asked = await eventually(
+        read,
+        (state) => state.interactions.permissions.length === 1,
+      );
+      await requestDaemon(
+        "permission.resolve",
+        {
+          requestId: asked.interactions.permissions[0].id,
+          optionId: "reject_once",
+        },
+        daemon.options,
+      );
+      await eventually(
+        read,
+        (state) => answers(state.messages).length === 1 && !state.activeRun,
+      );
+      expect(existsSync(path.join(rootPath, "notes.txt"))).toBe(false);
+
+      const trusted = await requestDaemon(
+        "workspace.setTrust",
+        { workspaceId: "approvals-workspace", trusted: true },
+        daemon.options,
+      );
+      expect(trusted.trustedAt).toEqual(expect.any(String));
+      await send(daemon, id, "Save them now");
+      const done = await eventually(
+        read,
+        (state) => answers(state.messages).length === 2 && !state.activeRun,
+      );
+      expect(done.interactions.permissions).toEqual([]);
       expect(readFileSync(path.join(rootPath, "notes.txt"), "utf8")).toBe(
         "approved",
       );

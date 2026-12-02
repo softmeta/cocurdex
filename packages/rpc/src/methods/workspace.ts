@@ -42,6 +42,7 @@ export type WorkspaceRequests = {
   "workspace.listDirectory": { rootPath: string; relativePath: string };
   "workspace.save": { workspace: WorkspaceRecord };
   "workspace.delete": { workspaceId: string };
+  "workspace.setTrust": { workspaceId: string; trusted: boolean };
   "workspace.resolveOpenPath": { path: string; allowFile: boolean };
   "editorView.save": { view: EditorViewRecord };
   "workspace.worktreeEnvironment.get": { workspaceId: string };
@@ -106,6 +107,7 @@ export type WorkspaceResults = {
   "workspace.listDirectory": WorkspaceFileRecord[];
   "workspace.save": WorkspaceRecord;
   "workspace.delete": null;
+  "workspace.setTrust": WorkspaceRecord;
   "workspace.resolveOpenPath": string | null;
   "editorView.save": null;
   "workspace.worktreeEnvironment.get": WorkspaceWorktreeEnvironment;

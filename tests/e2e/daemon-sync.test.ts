@@ -14,6 +14,7 @@ import {
   type StubLlmServer,
   startStubLlmServer,
 } from "@cocurdex/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -36,6 +37,7 @@ async function startWorkSession(daemon: DaemonProcess, stub: StubLlmServer) {
     },
     daemon.options,
   );
+  await trustWorkspaces(daemon.options);
   return requestDaemon(
     "session.configure",
     {

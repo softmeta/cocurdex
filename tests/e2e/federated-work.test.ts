@@ -17,6 +17,7 @@ import {
   spawnDaemon,
 } from "@cocurdex/test-harness/helpers/daemon-process";
 import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
@@ -101,6 +102,7 @@ async function setUpRemote(remote: DaemonProcess) {
     sortOrder: 1000,
   };
   await requestDaemon("workspace.save", { workspace }, remote.options);
+  await trustWorkspaces(remote.options);
   await requestDaemon(
     "agentRole.save",
     {

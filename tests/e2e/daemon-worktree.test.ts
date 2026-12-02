@@ -11,6 +11,7 @@ import {
   spawnDaemon,
   waitFor,
 } from "@cocurdex/test-harness/helpers/daemon-process";
+import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
 import { describe, expect, it } from "vitest";
 import { createGitRepository, runGit } from "./helpers/git-repository";
 
@@ -44,6 +45,7 @@ describe("daemon managed worktree lifecycle", () => {
         { workspace: workspaceRecord(repo.path) },
         daemon.options,
       );
+      await trustWorkspaces(daemon.options);
       await requestDaemon(
         "workspace.worktreeEnvironment.save",
         {

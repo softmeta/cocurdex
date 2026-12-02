@@ -95,6 +95,8 @@ interface AgentRuntimeManagerOptions {
   agentTools?: AgentToolsProvider;
   resolveMcpServers?(agentId: AgentId): Promise<AgentMcpServer[]>;
   reclaim?: Pick<RuntimeReclaimerDependencies, "policy" | "intervalMs" | "now">;
+  /** The session as the agent runs it, such as with its permission mode capped by workspace trust. */
+  effectiveSession?(session: SessionRecord): SessionRecord;
 }
 
 type TurnTracker = {
@@ -123,6 +125,7 @@ export class AgentRuntimeManager {
   private readonly cancelledTurnTrackers = new Map<string, TurnTracker>();
   private readonly broadcastCoalescer;
   private readonly createAdapter;
+  private readonly effectiveSession: (session: SessionRecord) => SessionRecord;
   private readonly interactions = new PendingInteractionManager((event) =>
     this.emitAgentEvent(event),
   );
@@ -153,6 +156,7 @@ export class AgentRuntimeManager {
       options.broadcastAgentEvent,
     );
     this.createAdapter = options.createAdapter ?? createAgentAdapter;
+    this.effectiveSession = options.effectiveSession ?? ((session) => session);
     this.userDataPath = options.userDataPath;
     this.agentTools = options.agentTools ?? null;
     this.resolveMcpServers = options.resolveMcpServers ?? null;
@@ -514,7 +518,7 @@ export class AgentRuntimeManager {
   }
 
   async sendSessionMessage(
-    payload: SessionRuntimeMessage,
+    input: SessionRuntimeMessage,
     options: RuntimePersistence & {
       history: MessageRecord[];
       contextHandoff?: AgentContextHandoff;
@@ -523,6 +527,7 @@ export class AgentRuntimeManager {
       postedMessages?: readonly string[];
     },
   ) {
+    const payload = { ...input, session: this.effectiveSession(input.session) };
     const isSteering = payload.delivery === "steer-active-run";
     if (this.activeTurnTrackers.has(payload.session.id) && !isSteering) {
       throw new ReasonError(

@@ -11,6 +11,7 @@ import {
 } from "@cocurdex/db/internal/migrations";
 import { createSqliteMessageTurnStatsRepository } from "@cocurdex/db/internal/repositories/sqlite-message-turn-stats-repository";
 import { createSqliteWorkReportRepository } from "@cocurdex/db/internal/work-reports/sqlite-work-report-repository";
+import { createSqliteWorkspaceTrustRepository } from "@cocurdex/db/internal/workspace-trust/sqlite-workspace-trust-repository";
 import { noteDocToMarkdown } from "@cocurdex/note-doc";
 import { describe, expect, it } from "vitest";
 
@@ -1290,6 +1291,38 @@ describe("initializeDatabase", () => {
     ]);
     expect(database.prepare("SELECT title FROM issues").all()).toEqual([
       { title: "Decks" },
+    ]);
+  });
+
+  it("adds workspace trust from version 56, trusting existing workspaces, and keeps user data", () => {
+    const database = new DatabaseSync(":memory:");
+    initializeDatabase(database);
+    const now = "2026-12-02T00:00:00.000Z";
+    database.exec(`
+      DROP TABLE workspace_trust;
+      INSERT INTO workspaces (id, name, root_paths, created_at, updated_at, last_opened_at)
+      VALUES ('w1', 'Shop', '[]', '${now}', '${now}', '${now}');
+      INSERT INTO sessions (id, workspace_id, title, agent_type, status, write_mode, created_at, updated_at)
+      VALUES ('s1', 'w1', 'Fix checkout', 'pi', 'idle', 'read-only', '${now}', '${now}');
+      INSERT INTO messages (id, session_id, role, content, attachments_json, created_at)
+      VALUES ('m1', 's1', 'user', 'hello', '[]', '${now}');
+      PRAGMA user_version = 56;
+    `);
+
+    initializeDatabase(database);
+
+    const trust = createSqliteWorkspaceTrustRepository(database);
+    expect(trust.trustedAt("w1")).toBe(now);
+    database.exec(`
+      INSERT INTO workspaces (id, name, root_paths, created_at, updated_at, last_opened_at)
+      VALUES ('w2', 'Cloned', '[]', '${now}', '${now}', '${now}');
+    `);
+    expect(trust.trustedAt("w2")).toBeNull();
+    expect(database.prepare("SELECT title FROM sessions").all()).toEqual([
+      { title: "Fix checkout" },
+    ]);
+    expect(database.prepare("SELECT content FROM messages").all()).toEqual([
+      { content: "hello" },
     ]);
   });
 

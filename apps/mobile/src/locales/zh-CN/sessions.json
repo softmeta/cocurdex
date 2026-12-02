@@ -353,5 +353,10 @@
     "hostOutdated": "电脑上的 Cocurdex 版本过旧，更新后再试。",
     "retry": "重试",
     "title": "连不上 {{host}}"
+  },
+  "workspaceTrust": {
+    "description": "在你信任此文件夹之前，{{name}} 中的 agent 运行命令或修改文件前都会先征求你的同意。",
+    "needsExecute": "{{name}} 中的 agent 运行命令或修改文件前会先征求你的同意。请在电脑上，或用允许运行 agent 的设备信任此文件夹。",
+    "trust": "信任此文件夹"
   }
 }

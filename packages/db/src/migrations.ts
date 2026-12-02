@@ -42,10 +42,11 @@ import { ensureSyncTracking } from "./sync/sync-tracking";
 import { createTeamSchemaSql } from "./team/schema";
 import { ensureTimelineSequence } from "./timeline-sequence";
 import { createWorkReportsSchemaSql } from "./work-reports/schema";
+import { createWorkspaceTrustSchemaSql } from "./workspace-trust/schema";
 
 export const COCURDEX_APPLICATION_ID = 0x434f4355;
 export const FIRST_MIGRATABLE_SCHEMA_VERSION = 5;
-export const CURRENT_SCHEMA_VERSION = 56;
+export const CURRENT_SCHEMA_VERSION = 57;
 
 interface PragmaNumberRow {
   application_id?: number;
@@ -508,6 +509,15 @@ function createWorkReportsTable(database: DatabaseSync): void {
     .run(new Date().toISOString());
 }
 
+// Workspaces that existed before trust was recorded were already in use, so they stay trusted.
+function createWorkspaceTrustTable(database: DatabaseSync): void {
+  database.exec(createWorkspaceTrustSchemaSql());
+  database.exec(`
+    INSERT OR IGNORE INTO workspace_trust (workspace_id, trusted_at)
+    SELECT id, created_at FROM workspaces
+  `);
+}
+
 function createAgentRequestsTable(database: DatabaseSync): void {
   database.exec(createAgentRequestsSchemaSql());
 }
@@ -783,6 +793,7 @@ const MIGRATION_STEPS = new Map<number, MigrationStep>([
   [53, createAgentRequestsTable],
   [54, moveDurableTablesToOwnFile],
   [55, createWorkReportsTable],
+  [56, createWorkspaceTrustTable],
 ]);
 
 function runMigrationStep(database: DatabaseSync, step: MigrationStep): void {

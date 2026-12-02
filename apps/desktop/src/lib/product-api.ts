@@ -34,6 +34,8 @@ export const daemonProductApi: ProductRequestApi = {
     rpc("agent.sessionModes.read", { agentId }),
   listWorkspaces: () => rpc("workspace.list"),
   saveWorkspace: (workspace) => rpc("workspace.save", { workspace }),
+  setWorkspaceTrust: (workspaceId, trusted) =>
+    rpc("workspace.setTrust", { workspaceId, trusted }),
   deleteWorkspace: async (workspaceId) => {
     await rpc("workspace.delete", { workspaceId });
   },

@@ -851,6 +851,11 @@ export default interface Resources {
       retry: "Try Again";
       title: "Can't reach {{host}}";
     };
+    workspaceTrust: {
+      description: "Agents in {{name}} ask before running commands or editing files until you trust this folder.";
+      needsExecute: "Agents in {{name}} ask before running commands or editing files. Trust this folder on the computer, or from a device allowed to run agents.";
+      trust: "Trust folder";
+    };
   };
   settings: {
     about: {

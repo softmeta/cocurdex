@@ -191,12 +191,29 @@ export class DaemonState {
     }
   }
 
-  listWorkspaces() {
-    return this.database.workspaces.list();
+  async listWorkspaces(): Promise<WorkspaceRecord[]> {
+    const workspaces = await this.database.workspaces.list();
+    const trusted = this.database.workspaceTrust.list();
+    return workspaces.map((workspace) => ({
+      ...workspace,
+      trustedAt: trusted.get(workspace.id) ?? null,
+    }));
   }
 
-  async saveWorkspace(workspace: WorkspaceRecord) {
+  async saveWorkspace({ trustedAt: _ignored, ...workspace }: WorkspaceRecord) {
     await this.database.workspaces.upsert(workspace);
+  }
+
+  isWorkspaceTrusted(workspaceId: string) {
+    return this.database.workspaceTrust.trustedAt(workspaceId) !== null;
+  }
+
+  trustWorkspace(workspaceId: string, now: string) {
+    this.database.workspaceTrust.trust(workspaceId, now);
+  }
+
+  revokeWorkspaceTrust(workspaceId: string) {
+    this.database.workspaceTrust.revoke(workspaceId);
   }
 
   getWorktreeEnvironment(workspaceId: string) {

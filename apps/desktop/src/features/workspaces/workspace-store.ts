@@ -261,6 +261,37 @@ export const relocateWorkspaceAtom = atom(
   },
 );
 
+function applyWorkspaceTrust(
+  set: Setter,
+  trustedAtById: ReadonlyMap<string, string | null>,
+) {
+  set(workspacesAtom, (current) =>
+    current.map((workspace) => {
+      const trustedAt = trustedAtById.get(workspace.id);
+      return trustedAt === undefined || trustedAt === workspace.trustedAt
+        ? workspace
+        : { ...workspace, trustedAt };
+    }),
+  );
+}
+
+export const setWorkspaceTrustAtom = atom(
+  null,
+  async (_get, set, workspaceId: string, trusted: boolean) => {
+    const saved = await desktopApi.setWorkspaceTrust(workspaceId, trusted);
+    applyWorkspaceTrust(set, new Map([[saved.id, saved.trustedAt ?? null]]));
+  },
+);
+
+/** Takes the trust another client (the CLI, a phone) gave or revoked. */
+export const refreshWorkspaceTrustAtom = atom(null, async (_get, set) => {
+  const workspaces = await desktopApi.listWorkspaces();
+  applyWorkspaceTrust(
+    set,
+    new Map(workspaces.map((item) => [item.id, item.trustedAt ?? null])),
+  );
+});
+
 export const updateWorkspaceAtom = atom(
   null,
   async (

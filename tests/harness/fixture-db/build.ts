@@ -25,6 +25,7 @@ import {
   waitFor,
 } from "../helpers/daemon-process";
 import { type StubLlmServer, startStubLlmServer } from "../helpers/llm-stub";
+import { trustWorkspaces } from "../helpers/workspace-trust";
 import {
   FIXTURE_DECKS,
   FIXTURE_ISSUES,
@@ -469,6 +470,7 @@ export async function buildFixtureDb(outDir: string): Promise<FixtureManifest> {
         daemon.options,
       );
     }
+    await trustWorkspaces(daemon.options);
     await seedRoles(daemon);
     const teammateIds: string[] = [];
     for (const session of FIXTURE_SESSIONS) {

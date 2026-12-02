@@ -351,6 +351,10 @@ export interface ProductApi {
   readAgentSessionModes(agentId: AgentId): Promise<AgentSessionMode[]>;
   listWorkspaces(): Promise<WorkspaceRecord[]>;
   saveWorkspace(workspace: WorkspaceRecord): Promise<WorkspaceRecord>;
+  setWorkspaceTrust(
+    workspaceId: string,
+    trusted: boolean,
+  ): Promise<WorkspaceRecord>;
   deleteWorkspace(workspaceId: string): Promise<void>;
   listHostDirectories(path?: string): Promise<HostDirectoryListing>;
   getHomeDir(): Promise<string>;

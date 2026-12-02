@@ -56,10 +56,28 @@ export function childPermissionMode(
   parent: PermissionModeSide,
   child: PermissionModeSide,
 ): ChildPermissionMode {
+  const ceiling = rankOf(optionsOf(parent), parent.permissionMode, "normal");
+  return capPermissionMode(child, ceiling);
+}
+
+/**
+ * The permission mode a session of a workspace the user has not trusted runs with: its own mode
+ * when that is normal-risk, otherwise the agent's normal-risk mode, so a folder's instructions
+ * cannot run commands or edit files without the user approving them.
+ */
+export function untrustedPermissionMode(
+  side: PermissionModeSide,
+): ChildPermissionMode {
+  return capPermissionMode(side, RISK_RANK.normal);
+}
+
+function capPermissionMode(
+  child: PermissionModeSide,
+  ceiling: number,
+): ChildPermissionMode {
   const unchanged = { permissionMode: child.permissionMode, limitedTo: null };
   const childOptions = optionsOf(child);
   if (childOptions.length === 0) return unchanged;
-  const ceiling = rankOf(optionsOf(parent), parent.permissionMode, "normal");
   if (rankOf(childOptions, child.permissionMode, "dangerous") <= ceiling) {
     return unchanged;
   }

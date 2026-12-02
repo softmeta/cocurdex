@@ -248,6 +248,7 @@ export const DAEMON_METHOD_SCOPES: Record<DaemonMethod, HostAccessScope> = {
   "scriptRun.create": "execute",
   "scriptRun.start": "execute",
   "workspace.runWorktreeSetup": "execute",
+  "workspace.setTrust": "execute",
   "provider.titleModel.probe": "execute",
   "provider.modelAxes.probe": "execute",
   "provider.fetchModels": "execute",

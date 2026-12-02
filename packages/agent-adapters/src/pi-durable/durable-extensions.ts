@@ -110,13 +110,18 @@ export function createRunPolicy(interactions: DurableInteractions) {
           if (allowed && !allowed.includes(call.name)) {
             return { block: run.policy?.blockedToolReason ?? "Not allowed" };
           }
-          if (run?.policy?.unattended) return undefined;
           const approval = piApprovalKind(
             call.name,
             run?.permissionMode ?? null,
           );
           if (!approval || run?.approvedKinds?.includes(approval)) {
             return undefined;
+          }
+          if (run?.policy?.unattended) {
+            return {
+              block:
+                "This run is unattended, so no one can approve this call. Report what you need instead.",
+            };
           }
           const key = approvalKey(call);
           const state = await api.readSignal(PERMISSION_ANSWER, key, context);

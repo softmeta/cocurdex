@@ -10,6 +10,7 @@ import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
 import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
 import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
@@ -95,6 +96,7 @@ async function setUp() {
     sortOrder: 1000,
   };
   await requestDaemon("workspace.save", { workspace }, daemon.options);
+  await trustWorkspaces(daemon.options);
   const builder: AgentRoleRecord = await saveRole(daemon, "Builder");
   const run = (args: string[]) =>
     runCli([...args, "--json"], { userDataPath: daemon.userDataPath });
