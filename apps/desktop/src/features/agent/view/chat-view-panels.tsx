@@ -26,7 +26,8 @@ import {
   type ComposerSendOutcome,
   queuedEditComposerDraftKey,
 } from "@/features/composer";
-import { ScriptRunPanel, TeamPanel } from "@/features/sessions";
+import { ScriptRunPanel, sessionsAtom, TeamPanel } from "@/features/sessions";
+import { WorkspaceTrustNotice } from "@/features/workspaces";
 import { AgentRequestPanel } from "../agent-requests/agent-request-panel";
 import { useChatPresentation } from "../chat-display";
 import { PermissionCard, permissionsBySessionAtom } from "../permission";
@@ -176,6 +177,9 @@ export function ComposerDock({
   const beginQueuedEdit = useSetAtom(beginQueuedInputEditAtom);
   const endQueuedEdit = useSetAtom(endQueuedInputEditAtom);
   const sessionId = composerProps.sessionId;
+  const workspaceId = useAtomValue(sessionsAtom).find(
+    (session) => session.id === sessionId,
+  )?.workspaceId;
   const editingMessageId = sessionId ? editingBySession[sessionId] : undefined;
   const editingItem = editingMessageId
     ? queuedInputs.find((item) => item.messageId === editingMessageId)
@@ -202,6 +206,9 @@ export function ComposerDock({
   return (
     <ComposerDockFrame className="bg-linear-to-t from-chat-fade via-chat-fade to-transparent">
       <div className="absolute inset-x-0 bottom-full z-10 -mx-1 -mt-1 mb-1 flex max-h-[75dvh] min-w-0 flex-col gap-2 overflow-y-auto overscroll-contain p-1">
+        {!hideComposer ? (
+          <WorkspaceTrustNotice workspaceId={workspaceId} />
+        ) : null}
         {plan && !hideComposer ? (
           <PlanPanel
             collapsed={planCollapsed}

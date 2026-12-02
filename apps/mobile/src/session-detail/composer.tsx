@@ -32,6 +32,7 @@ export interface ComposerProps {
   placeholder?: string;
   inputTestID?: string;
   autoFocus?: boolean;
+  initialText?: string;
   accessory?: ReactNode;
   /** A message the user pointed at; sent with the next message. */
   quote?: { text: string; onClear(): void } | null;
@@ -61,6 +62,7 @@ export function Composer({
   placeholder,
   inputTestID = "composer-input",
   autoFocus = false,
+  initialText = "",
   accessory,
   quote = null,
 }: ComposerProps) {
@@ -68,7 +70,7 @@ export function Composer({
   const colors = useThemeColors();
   const floatingSurface = useFloatingSurface();
   const failureMessages = useUploadFailureMessages();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [failure, setFailure] = useState<ImageUploadFailure | null>(null);
   const [sending, setSending] = useState(false);

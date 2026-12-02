@@ -9,6 +9,7 @@ const READ_AND_DRAFT_TOOLS = [
   "grep",
   "find",
   "ls",
+  "tool_search",
   "history_read",
   "history_search",
   "applications_list",
@@ -18,6 +19,19 @@ const READ_AND_DRAFT_TOOLS = [
   "memory_show",
   "memory_remember",
   "memory_policy",
+  "notes_list",
+  "notes_read",
+  "notes_create",
+  "notes_update",
+  "issues_list",
+  "issues_read",
+  "issues_create",
+  "issues_update",
+  "issues_comment",
+  "decks_list",
+  "decks_read",
+  "decks_create",
+  "decks_update",
   "routine_list",
   "routine_runs",
   "request_file",
@@ -38,7 +52,7 @@ const REPORT_GUIDE = [
 
 const ACCESS_GUIDE: Record<RoutineAccess, string> = {
   "read-and-draft":
-    "You may read files, your memory, and provider-declared read-only tools in allowed applications. You cannot change files, run commands, or use mutating application tools. When the task needs one of those, describe what you would do and report needs_you.",
+    "You may read files, your memory, draft Cocurdex notes, issues, or decks, and call provider-declared read-only tools in allowed applications or MCP servers. You cannot change local files, run commands, or use mutating external tools. When the task needs one of those, describe what you would do and report needs_you.",
   full: "You may use every tool. Act only within what the routine asks for.",
 };
 
@@ -60,5 +74,6 @@ export function routineRunPolicy(access: RoutineAccess): AgentRunPolicy {
       reminder: `You have not called ${ROUTINE_REPORT_TOOL} yet. Call it now to finish this run.`,
     },
     unattended: true,
+    allowReadOnlyMcpTools: access === "read-and-draft",
   };
 }

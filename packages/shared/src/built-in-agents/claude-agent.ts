@@ -26,6 +26,7 @@ export const claudeAgentManifest: BuiltInAgentManifest = {
   modelCatalog: "agent",
   disableable: true,
   planUsage: true,
+  rewind: false,
   executable: "claude",
   minimumVersion: "2.0.0",
   installHint: {

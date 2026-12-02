@@ -16,6 +16,8 @@ import type {
   PeerInboundPolicy,
   PeerSessionSummary,
   RefineSessionTitlePayload,
+  RewindSessionPayload,
+  RewindSessionResult,
   SendPeerMessagePayload,
   SendPeerMessageResult,
   SendSessionCommand,
@@ -52,6 +54,7 @@ export type SessionsRequests = {
   };
   "session.executionTree": { sessionId: string; maxDepth?: number };
   "session.fork": ForkSessionPayload;
+  "session.rewind": RewindSessionPayload;
   "session.switchAgent": { sessionId: string; agentType: AgentId };
   "session.contextTransfers": { sessionId: string };
   "session.configure": SessionConfiguration;
@@ -118,6 +121,7 @@ export type SessionsResults = {
   "session.transcriptPage": SessionTranscriptPage;
   "session.executionTree": SessionExecutionTree | null;
   "session.fork": SessionRecord;
+  "session.rewind": RewindSessionResult;
   "session.switchAgent": SessionRecord;
   "session.contextTransfers": ContextTransferRecord[];
   "session.configure": SessionRecord;

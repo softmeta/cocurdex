@@ -292,4 +292,36 @@ describe("createRelayConnector", () => {
         .filter((s, i, all) => s !== all[i - 1]),
     ).toEqual(["connecting", "online", "off"]);
   });
+
+  it("probes instead of dropping the relay after a local sleep pause", async () => {
+    const relay = await startFakeRelay();
+    relays.push(relay);
+    const keys = loadOrCreateHostKeys(await tempDirs.create("relay-sleep-"));
+    let clock = 1_000;
+    const connector = createRelayConnector({
+      hostKeys: () => keys,
+      onDataSocket: () => undefined,
+      latencyProbeIntervalMs: 30,
+      livenessTimeoutMs: 90,
+      now: () => clock,
+      retryDelayMs: () => 60_000,
+    });
+    connectors.push(connector);
+
+    connector.apply({ url: relay.url, credential: null });
+    await waitFor(() => connector.state().state === "online");
+    await waitFor(() => connector.state().latencyMs !== null);
+
+    let pingsAfterSleep = 0;
+    relay.controls[0]?.on("ping", () => {
+      pingsAfterSleep += 1;
+    });
+
+    clock += 600_000;
+    await waitFor(() => pingsAfterSleep > 0);
+    await new Promise((resolve) => setTimeout(resolve, 40));
+
+    expect(connector.state().state).toBe("online");
+    expect(connector.state().latencyMs).toBeLessThan(1_000);
+  });
 });

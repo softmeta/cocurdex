@@ -51,6 +51,7 @@ export interface SessionTranscriptSync {
   turnChangeSets: Record<string, TurnChangeSet>;
   deletedTurnChangeSetIds: string[];
   toolCalls: AgentToolCallRecord[];
+  deletedToolCallIds?: string[];
   plan: AgentSessionPlan | null;
   olderBeforeSeq: number | null;
 }

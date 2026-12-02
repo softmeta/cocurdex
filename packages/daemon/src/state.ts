@@ -191,12 +191,29 @@ export class DaemonState {
     }
   }
 
-  listWorkspaces() {
-    return this.database.workspaces.list();
+  async listWorkspaces(): Promise<WorkspaceRecord[]> {
+    const workspaces = await this.database.workspaces.list();
+    const trusted = this.database.workspaceTrust.list();
+    return workspaces.map((workspace) => ({
+      ...workspace,
+      trustedAt: trusted.get(workspace.id) ?? null,
+    }));
   }
 
-  async saveWorkspace(workspace: WorkspaceRecord) {
+  async saveWorkspace({ trustedAt: _ignored, ...workspace }: WorkspaceRecord) {
     await this.database.workspaces.upsert(workspace);
+  }
+
+  isWorkspaceTrusted(workspaceId: string) {
+    return this.database.workspaceTrust.trustedAt(workspaceId) !== null;
+  }
+
+  trustWorkspace(workspaceId: string, now: string) {
+    this.database.workspaceTrust.trust(workspaceId, now);
+  }
+
+  revokeWorkspaceTrust(workspaceId: string) {
+    this.database.workspaceTrust.revoke(workspaceId);
   }
 
   getWorktreeEnvironment(workspaceId: string) {
@@ -418,6 +435,10 @@ export class DaemonState {
     return messages.filter((message) => !this.deltaBuffer.has(message.id));
   }
 
+  hasDirectUserMessage(sessionId: string) {
+    return this.database.messages.hasDirectUserMessage(sessionId);
+  }
+
   async getLatestReply(sessionId: string) {
     return this.database.messages.latestReplyBySessionId(sessionId);
   }
@@ -600,6 +621,37 @@ export class DaemonState {
     ]);
     if (!session) return;
 
+    await this.database.sessions.upsert({
+      ...session,
+      updatedAt: new Date().toISOString(),
+      lastMessageAt: remainingMessages.at(-1)?.createdAt ?? null,
+    });
+  }
+
+  async removeTranscriptTail(
+    sessionId: string,
+    removed: {
+      messageIds: readonly string[];
+      toolCallIds: readonly string[];
+      turnChangeSetIds: readonly string[];
+    },
+  ) {
+    this.database.transaction(() => {
+      for (const id of removed.toolCallIds) {
+        void this.database.toolCalls.deleteById(id);
+      }
+      for (const id of removed.turnChangeSetIds) {
+        void this.database.turnChangeSets.deleteById(id);
+      }
+      for (const id of removed.messageIds) {
+        void this.database.messages.delete(id);
+      }
+    });
+    const [session, remainingMessages] = await Promise.all([
+      this.database.sessions.getById(sessionId),
+      this.database.messages.listBySessionId(sessionId),
+    ]);
+    if (!session) return;
     await this.database.sessions.upsert({
       ...session,
       updatedAt: new Date().toISOString(),

@@ -124,7 +124,14 @@ export class WorkspaceHost {
     }
   }
 
-  async saveWorkspace(workspace: WorkspaceRecord) {
+  /**
+   * Saves a workspace. A remote device that adds a folder to a trusted workspace revokes its trust,
+   * so the user approves the new folder before agents run there unattended.
+   */
+  async saveWorkspace(
+    workspace: WorkspaceRecord,
+    options: { local: boolean } = { local: true },
+  ) {
     const rootPaths = normalizeWorkspaceRootPaths(workspace.rootPaths);
     if (rootPaths.length === 0) {
       throw new Error("Workspace requires at least one source folder");
@@ -155,13 +162,40 @@ export class WorkspaceHost {
         `Folder ${primaryRootPath} is already the primary folder of workspace "${conflict.name}"`,
       );
     }
-    const normalized = { ...workspace, rootPaths };
+    const previous = (await this.deps.state.listWorkspaces()).find(
+      (candidate) => candidate.id === workspace.id,
+    );
+    const addsFolder =
+      previous !== undefined &&
+      rootPaths.some(
+        (rootPath) =>
+          !previous.rootPaths.some((known) =>
+            workspacePathsEqual(known, rootPath),
+          ),
+      );
+    const trustedAt =
+      !options.local && addsFolder ? null : (previous?.trustedAt ?? null);
+    const normalized = { ...workspace, rootPaths, trustedAt };
     try {
       await this.deps.state.saveWorkspace(normalized);
+      if (previous?.trustedAt && !trustedAt) {
+        this.deps.state.revokeWorkspaceTrust(workspace.id);
+      }
     } finally {
       this.scanPolicy.invalidate();
     }
     return withMissingRootPaths(normalized);
+  }
+
+  async setWorkspaceTrust(workspaceId: string, trusted: boolean) {
+    await this.requireWorkspace(workspaceId);
+    if (trusted) {
+      this.deps.state.trustWorkspace(workspaceId, new Date().toISOString());
+    } else {
+      this.deps.state.revokeWorkspaceTrust(workspaceId);
+    }
+    this.deps.emit({ type: "data.changed", areas: ["workspace"] });
+    return withMissingRootPaths(await this.requireWorkspace(workspaceId));
   }
 
   async ensureFormWorkspace(id: string, name: string) {
@@ -170,8 +204,15 @@ export class WorkspaceHost {
     const existing = (await this.deps.state.listWorkspaces()).find(
       (workspace) => workspace.id === id,
     );
-    if (existing && workspacePathsEqual(existing.rootPaths[0] ?? "", rootPath))
+    if (
+      existing &&
+      workspacePathsEqual(existing.rootPaths[0] ?? "", rootPath)
+    ) {
+      if (!existing.trustedAt) {
+        this.deps.state.trustWorkspace(id, new Date().toISOString());
+      }
       return;
+    }
     const now = new Date().toISOString();
     await this.deps.state.saveWorkspace({
       id,
@@ -182,6 +223,9 @@ export class WorkspaceHost {
       lastOpenedAt: existing?.lastOpenedAt ?? now,
       sortOrder: existing?.sortOrder ?? 0,
     });
+    if (!existing?.trustedAt) {
+      this.deps.state.trustWorkspace(id, now);
+    }
     this.scanPolicy.invalidate();
   }
 
@@ -354,7 +398,10 @@ export class WorkspaceHost {
       (candidate) => candidate.id === workspaceId,
     );
     if (!workspace) {
-      throw new Error(`Workspace ${workspaceId} not found`);
+      throw new ReasonError(
+        "workspace.notFound",
+        `Workspace ${workspaceId} not found`,
+      );
     }
     return workspace;
   }

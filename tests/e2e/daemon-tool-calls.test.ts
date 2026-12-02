@@ -6,6 +6,7 @@ import {
   waitFor,
 } from "@cocurdex/test-harness/helpers/daemon-process";
 import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
 import { describe, expect, it } from "vitest";
 import { createGitRepository } from "./helpers/git-repository";
 
@@ -45,6 +46,7 @@ describe("scripted tool calls over the real socket", () => {
         },
         daemon.options,
       );
+      await trustWorkspaces(daemon.options);
       const session = await requestDaemon(
         "session.configure",
         {

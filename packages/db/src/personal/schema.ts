@@ -6,6 +6,8 @@ export function createPersonalAgentsSchemaSql(): string {
       home_session_id TEXT NOT NULL UNIQUE,
       soul TEXT,
       user_address TEXT,
+      tool_profile TEXT NOT NULL DEFAULT 'full',
+      allowed_skills_json TEXT,
       is_default INTEGER NOT NULL DEFAULT 0,
       pinned_at TEXT,
       muted_at TEXT,
@@ -22,3 +24,5 @@ export function createPersonalAgentsSchemaSql(): string {
 }
 
 export const PERSONAL_AGENT_USER_ADDRESS_COLUMN = "user_address";
+export const PERSONAL_AGENT_TOOL_PROFILE_COLUMN = "tool_profile";
+export const PERSONAL_AGENT_ALLOWED_SKILLS_COLUMN = "allowed_skills_json";

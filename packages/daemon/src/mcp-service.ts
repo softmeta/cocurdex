@@ -32,6 +32,9 @@ export class DaemonMcpService {
     private readonly userDataPath: string,
     private readonly resolveWorkspaceRoot: WorkspaceRootResolver,
     private readonly env: Record<string, string | undefined> = process.env,
+    private readonly isWorkspaceTrusted: (
+      workspaceId: string,
+    ) => boolean = () => true,
   ) {
     this.config = new DaemonMcpConfigService(userDataPath);
   }
@@ -58,7 +61,7 @@ export class DaemonMcpService {
     return {
       userDataPath: this.userDataPath,
       cwd: await this.workspaceRoot(workspaceId),
-      projectTrusted: true,
+      projectTrusted: this.isWorkspaceTrusted(workspaceId),
     };
   }
 

@@ -132,6 +132,11 @@ export type AgentsRequests = {
   "mcp.server.remove": { name: string };
   "mcp.server.setEnabled": { name: string; enabled: boolean };
   "mcp.server.setAgents": { name: string; agents: AgentId[] };
+  "mcp.server.setPersonas": {
+    name: string;
+    allPersonas: boolean;
+    personaIds: string[];
+  };
   "mcp.injection.check": undefined;
   "mcp.servers.merge": { servers: Record<string, McpServerConfig> };
   "mcp.status": { workspaceId?: string; names?: string[] };
@@ -225,6 +230,7 @@ export type AgentsResults = {
   "mcp.server.remove": McpConfigFile;
   "mcp.server.setEnabled": McpConfigFile;
   "mcp.server.setAgents": McpConfigFile;
+  "mcp.server.setPersonas": McpConfigFile;
   "mcp.injection.check": Record<string, AgentMcpUnsupportedReason | null>;
   "mcp.servers.merge": McpConfigFile;
   "mcp.status": McpStatusReport;

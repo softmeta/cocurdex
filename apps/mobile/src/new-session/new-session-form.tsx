@@ -17,6 +17,7 @@ import {
   SessionDetailScreen,
   SessionTitle,
   uploadImage,
+  WorkspaceTrustStrip,
 } from "@/session-detail";
 import { layout, space, useThemeColors } from "@/theme";
 import { KeyboardDock, keyboardHidden, useKeyboardFollow } from "@/ui";
@@ -131,6 +132,12 @@ function Draft({
                 {t("newSession.failed")}
               </Text>
             ) : null}
+            <WorkspaceTrustStrip
+              hostId={host.hostId}
+              workspace={workspace?.workspace ?? null}
+              canTrust={host.scopes.includes("execute")}
+              onFailed={() => setFailed(true)}
+            />
             <Composer
               running={false}
               canSend={canStart}

@@ -25,7 +25,12 @@ function latestResults(
   for (const run of runsToday) {
     const routine = byId.get(run.routineId);
     if (!routine || routine.deliver === "silent") continue;
-    if (run.status !== "succeeded" || !run.summary || !run.finishedAt) {
+    if (
+      run.status !== "succeeded" ||
+      run.outcome === "dropped" ||
+      !run.summary ||
+      !run.finishedAt
+    ) {
       continue;
     }
     const current = results.get(routine.id);

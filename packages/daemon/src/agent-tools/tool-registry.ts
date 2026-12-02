@@ -53,6 +53,10 @@ export class AgentToolRegistry {
     return { caller, tools };
   }
 
+  allDescriptors(): AgentToolDescriptor[] {
+    return [...this.handlers.values()].map((handler) => handler.descriptor);
+  }
+
   async call(caller: AgentToolCallerContext, name: string, input: unknown) {
     const handler = this.handlers.get(name);
     if (!handler) {

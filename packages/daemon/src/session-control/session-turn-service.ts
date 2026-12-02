@@ -1,3 +1,5 @@
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
 import {
   type AgentRuntimeProviderConfig,
   type MessageRecord,
@@ -56,6 +58,7 @@ export interface SessionTurnServiceDeps {
   runs: SessionRunCoordinator;
   runCapacity: RunCapacity;
   queuedFollowUps: SessionFollowUpQueue;
+  personaIdForSession?(session: SessionRecord): string | null;
   isStopping(): boolean;
   dispatchSteeringMessage(
     payload: SessionRuntimeMessage,
@@ -206,6 +209,9 @@ export class SessionTurnService {
     }
 
     await this.deps.agents.ensureAvailable(payload.session.agentType);
+    if (!dequeued) {
+      await this.deps.queuedFollowUps.load(sessionId);
+    }
     payload = await this.refreshSessionWorkingPath(payload);
     const createdMessage = this.createUserMessage(payload);
     if (dequeued) {
@@ -423,8 +429,21 @@ export class SessionTurnService {
     if (!workspace) {
       throw new Error(`Workspace ${session.workspaceId} not found`);
     }
+    const baseRootPath = primaryWorkspaceRootPath(workspace);
+    const personaId = this.deps.personaIdForSession?.(session) ?? null;
+    if (personaId) {
+      const personaDir = path.join(baseRootPath, personaId);
+      await mkdir(personaDir, { recursive: true });
+      return {
+        workspaceRootPath: personaDir,
+        workspaceRootPaths: normalizeWorkspaceRootPaths([
+          personaDir,
+          ...workspace.rootPaths,
+        ]),
+      };
+    }
     const workspaceRootPath = resolveSessionWorkingPath({
-      workspaceRootPath: primaryWorkspaceRootPath(workspace),
+      workspaceRootPath: baseRootPath,
       worktreePath: session.worktreePath,
     });
     return {

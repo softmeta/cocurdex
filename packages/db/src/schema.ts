@@ -13,6 +13,7 @@ import { createScriptRunSchemaSql } from "./script-run/schema";
 import { createTeamSchemaSql } from "./team/schema";
 import { createWorkReportsSchemaSql } from "./work-reports/schema";
 import { createWorkflowSchemaSql } from "./workflow/schema";
+import { createWorkspaceTrustSchemaSql } from "./workspace-trust/schema";
 
 export function createCommandReceiptsSql() {
   return `
@@ -609,6 +610,7 @@ export function createSchemaSql() {
     ${createOutboxSchemaSql()}
     ${createDelegationsSchemaSql()}
     ${createWorkReportsSchemaSql()}
+    ${createWorkspaceTrustSchemaSql()}
     ${createMemoryEntriesSchemaSql()}
   `;
 }

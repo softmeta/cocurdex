@@ -3,10 +3,13 @@ export {
   type AgentToolSessionBinding,
 } from "./agent-tool-bridge";
 export { registerAssistantTools } from "./groups/assistant";
+export { registerDeckTools } from "./groups/decks";
 export { registerFollowUpTools } from "./groups/follow-ups";
 export { registerHistoryTools } from "./groups/history";
+export { registerIssueTools } from "./groups/issues";
 export { registerMemoryTools } from "./groups/memory";
 export { registerMessagingTools } from "./groups/messaging";
+export { registerNoteTools } from "./groups/notes";
 export { registerRequestTools } from "./groups/requests";
 export { registerRoutineTools } from "./groups/routines";
 export { registerScriptRunTools } from "./groups/script-run";

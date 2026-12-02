@@ -201,4 +201,16 @@ describe("SessionRunCoordinator", () => {
       "interrupted",
     ]);
   });
+
+  it("returns the settled outcome when outcomeOf is read after a turn already finished", async () => {
+    const { coordinator } = setup();
+    const handle = await coordinator.start("s1", "m1", "pi");
+    await coordinator.settle(handle, { kind: "resolved", message: reply });
+
+    expect(coordinator.hasActiveRun("s1")).toBe(false);
+    await expect(coordinator.outcomeOf("s1")).resolves.toEqual({
+      status: "completed",
+      message: reply,
+    });
+  });
 });

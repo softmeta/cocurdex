@@ -1,14 +1,17 @@
 import { randomUUID } from "node:crypto";
-import type {
-  AgentSession,
-  CreateAgentSessionPayload,
-  SendAgentMessagePayload,
+import {
+  type AgentSession,
+  AgentSteeringUnavailableError,
+  type CreateAgentSessionPayload,
+  type SendAgentMessagePayload,
 } from "@cocurdex/agent-core";
 import type { AgentEvent, MessageRecord } from "@cocurdex/shared";
 import {
   errorKindForLog,
   hashLogValue,
   isChatSession,
+  isPersonalSession,
+  PERSONAL_AGENT_DELEGATED_BLOCKED_TOOLS,
   piThinkingLevels,
   resumesDurablePiTurn,
 } from "@cocurdex/shared";
@@ -60,7 +63,14 @@ import type {
   PendingInteraction,
 } from "./durable-interactions";
 import { DurableProjector } from "./durable-projection";
-import { expandSkillCommand } from "./durable-resources";
+import {
+  expandSkillCommand,
+  filterSkillsForSession,
+} from "./durable-resources";
+
+const DELEGATED_BLOCKED_TOOL_SET: ReadonlySet<string> = new Set(
+  PERSONAL_AGENT_DELEGATED_BLOCKED_TOOLS,
+);
 
 const POSTED_ENTRY_KIND = "cocurdex.posted";
 
@@ -169,11 +179,7 @@ export function createDurablePiSession(
       }),
     );
     if (payload.agentToolInvoker && !chat) {
-      const added = await host.agentTools.bind(
-        opened.id,
-        payload.agentToolInvoker,
-      );
-      if (added) host.refreshAgentTools();
+      await host.agentTools.bind(opened.id, payload.agentToolInvoker);
     }
     return opened;
   }
@@ -209,18 +215,31 @@ export function createDurablePiSession(
   /** Reopens the conversation when the Harness it came from failed and a new one replaced it. */
   async function getConversation() {
     const harness = await host.harness();
-    if (conversationHarness !== harness) {
+    if (conversationHarness !== harness || !conversationPromise) {
       conversationHarness = harness;
-      conversationPromise = openConversation(harness);
+      const opening = openConversation(harness).catch((error) => {
+        if (conversationPromise === opening) {
+          conversationPromise = null;
+          conversationHarness = null;
+        }
+        throw error;
+      });
+      conversationPromise = opening;
     }
-    return conversationPromise ?? openConversation(harness);
+    return conversationPromise;
   }
 
-  function extensionsFor(cwd: string): Extension[] {
+  function extensionsFor(
+    target: Conversation,
+    cwd: string,
+    projectTrusted: boolean,
+  ): Extension[] {
     if (chat) return host.extensions.chat;
     const extra = [
-      host.agentToolsExtension(),
-      ...host.mcp.ensure(cwd).map((name) => host.extensionByName(name)),
+      ...host.agentToolExtensionsFor(target.id),
+      ...host.mcp
+        .ensure(cwd, projectTrusted, payload.personaId)
+        .map((name) => host.extensionByName(name)),
     ].filter((extension): extension is Extension => extension !== undefined);
     return [...host.extensions.assistant, ...extra];
   }
@@ -236,7 +255,11 @@ export function createDurablePiSession(
     }
     const model = await host.prepareModel(providerConfig);
     const cwd = payload.workspaceRootPath;
-    if (!chat) await host.resources.refresh(cwd);
+    const projectTrusted =
+      messagePayload.workspaceTrusted ?? payload.workspaceTrusted ?? true;
+    if (!chat && messagePayload.delivery !== "steer-active-run") {
+      await host.resources.refresh(cwd);
+    }
     const thinkingLevel = isThinkingLevel(messagePayload.thinkingLevel)
       ? messagePayload.thinkingLevel
       : undefined;
@@ -244,18 +267,31 @@ export function createDurablePiSession(
       {
         model,
         thinkingLevel,
-        extensions: extensionsFor(cwd),
+        extensions: extensionsFor(target, cwd, projectTrusted),
         cwd,
         modelTools: await modelToolsFor(target, messagePayload),
       },
       BACKGROUND_CONTEXT,
     );
     const allowed = messagePayload.runPolicy?.allowedTools;
-    if (allowed && messagePayload.delivery !== "steer-active-run") {
+    const allowReadOnlyMcp =
+      messagePayload.runPolicy?.allowReadOnlyMcpTools === true;
+    const delegatedOnly = messagePayload.personaToolProfile === "delegated";
+    if (
+      (allowed || delegatedOnly) &&
+      messagePayload.delivery !== "steer-active-run"
+    ) {
       const agent = await target.agent(BACKGROUND_CONTEXT);
-      const offered = agent.callable.filter((tool: ToolRegistration) =>
-        allowed.includes(tool.name),
-      );
+      const offered = agent.callable.filter((tool: ToolRegistration) => {
+        if (delegatedOnly && DELEGATED_BLOCKED_TOOL_SET.has(tool.name)) {
+          return false;
+        }
+        if (!allowed) return true;
+        return (
+          allowed.includes(tool.name) ||
+          (allowReadOnlyMcp && host.mcp.isReadOnlyTool(tool.name))
+        );
+      });
       await target.configure({ modelTools: offered }, BACKGROUND_CONTEXT);
     }
   }
@@ -322,10 +358,18 @@ export function createDurablePiSession(
     return parts;
   }
 
-  async function expandedContent(content: string) {
+  async function expandedContent(
+    content: string,
+    allowedSkills?: readonly string[] | null,
+  ) {
     if (chat || !content.startsWith("/skill:")) return content;
     const { skills } = await host.resources.get(payload.workspaceRootPath);
-    return expandSkillCommand(content, skills);
+    const filtered = filterSkillsForSession(skills, {
+      cwd: payload.workspaceRootPath,
+      isPersonalSession: isPersonalSession(payload.session),
+      allowedSkills,
+    });
+    return expandSkillCommand(content, filtered);
   }
 
   /** Admits the input with its run state in one commit; returns the submission's ID. */
@@ -352,9 +396,14 @@ export function createDurablePiSession(
         run.sections = { ...messagePayload.systemSections };
       }
       run.workspaceRoots = [...(payload.workspaceRootPaths ?? [])];
+      run.isPersonalSession = isPersonalSession(payload.session);
       if (!steering) {
         run.policy = runPolicyState(messagePayload.runPolicy);
         run.permissionMode = messagePayload.permissionMode ?? null;
+        run.personaToolProfile = messagePayload.personaToolProfile ?? "full";
+        run.personaAllowedSkills = messagePayload.personaAllowedSkills
+          ? [...messagePayload.personaAllowedSkills]
+          : null;
       }
       return id;
     }, BACKGROUND_CONTEXT);
@@ -451,7 +500,10 @@ export function createDurablePiSession(
     }
     const content = buildInput(
       messagePayload,
-      await expandedContent(messagePayload.content),
+      await expandedContent(
+        messagePayload.content,
+        messagePayload.personaAllowedSkills,
+      ),
     );
     const baseline = await newestEntryId(target);
     let submissionId: Awaited<ReturnType<typeof admit>>;
@@ -465,16 +517,12 @@ export function createDurablePiSession(
         prior !== undefined,
       );
     } catch (error) {
-      if (!(steering && error instanceof ConversationIdle)) throw error;
-      submissionId = await admit(
-        target,
-        messageId,
-        { ...messagePayload, delivery: undefined },
-        content,
-        undefined,
-        false,
-      );
-      return awaitRun(target, turnProjector, submissionId, baseline, false);
+      if (steering && error instanceof ConversationIdle) {
+        throw new AgentSteeringUnavailableError(
+          "The active Pi run already settled.",
+        );
+      }
+      throw error;
     }
     if (steering) return accepted;
     if (prior?.status === "unanswered" && prior.reason === "no_model") {
@@ -584,6 +632,9 @@ export function createDurablePiSession(
         }
         return await runTurn(messagePayload, accepted);
       } catch (error) {
+        if (error instanceof AgentSteeringUnavailableError) {
+          throw error;
+        }
         const message =
           error instanceof Error ? error.message : "Pi durable turn failed";
         logAdapterDiagnostic("info", "pi-durable: turn threw", {

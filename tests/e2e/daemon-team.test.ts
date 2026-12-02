@@ -2,6 +2,7 @@ import { requestDaemon } from "@cocurdex/daemon/client";
 import type { SessionConfiguration, WorkspaceRecord } from "@cocurdex/shared";
 import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
+import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -54,6 +55,7 @@ describe("daemon team RPC over the real socket", () => {
         { workspace: workspaceRecord(rootPath) },
         daemon.options,
       );
+      await trustWorkspaces(daemon.options);
       const lead: SessionConfiguration = {
         id: "lead",
         workspaceId: "e2e-workspace",

@@ -357,6 +357,7 @@ export class SessionLifecycleService {
       if (isChatSession(session)) {
         throw new Error("Chat sessions cannot switch agents");
       }
+      this.assertNotPersonalHome(sessionId);
       if (session.agentType === agentType) return session;
       if (this.deps.runs.hasActiveRun(sessionId)) {
         throw new Error("Stop the session before switching its agent");

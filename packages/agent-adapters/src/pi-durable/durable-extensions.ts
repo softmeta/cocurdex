@@ -1,3 +1,4 @@
+import { PERSONAL_AGENT_DELEGATED_BLOCKED_TOOLS } from "@cocurdex/shared";
 import type { Context } from "@earendil-works/chord/context";
 import {
   defineExtension,
@@ -21,6 +22,7 @@ import {
   piPermissionRequest,
 } from "./durable-interactions";
 import {
+  filterSkillsForSession,
   renderProjectContextSection,
   renderSkillsSection,
   type WorkspaceResourceCache,
@@ -90,11 +92,18 @@ async function runProgress(
   return { reported, reminded };
 }
 
+const DELEGATED_BLOCKED_TOOL_SET: ReadonlySet<string> = new Set(
+  PERSONAL_AGENT_DELEGATED_BLOCKED_TOOLS,
+);
+
 /**
  * Run policy: blocks tools outside the allowed list, parks calls the permission mode gates until
  * the user answers, offers `ask_user`, and asks once for a required tool.
  */
-export function createRunPolicy(interactions: DurableInteractions) {
+export function createRunPolicy(
+  interactions: DurableInteractions,
+  isReadOnlyMcpTool: (toolName: string) => boolean = () => false,
+) {
   return defineExtension({
     name: "cocurdex-run-policy",
     tools: [createAskUserTool(interactions)],
@@ -106,17 +115,38 @@ export function createRunPolicy(interactions: DurableInteractions) {
             api.conversationId,
             context,
           );
+          if (
+            run?.personaToolProfile === "delegated" &&
+            DELEGATED_BLOCKED_TOOL_SET.has(call.name)
+          ) {
+            return {
+              block:
+                "Local shell and file-editing tools are disabled for this assistant. Use Cocurdex tools, allowed applications, or work_start to delegate coding work.",
+            };
+          }
           const allowed = run?.policy?.allowedTools;
-          if (allowed && !allowed.includes(call.name)) {
+          if (
+            allowed &&
+            !allowed.includes(call.name) &&
+            !(
+              run.policy?.allowReadOnlyMcpTools === true &&
+              isReadOnlyMcpTool(call.name)
+            )
+          ) {
             return { block: run.policy?.blockedToolReason ?? "Not allowed" };
           }
-          if (run?.policy?.unattended) return undefined;
           const approval = piApprovalKind(
             call.name,
             run?.permissionMode ?? null,
           );
           if (!approval || run?.approvedKinds?.includes(approval)) {
             return undefined;
+          }
+          if (run?.policy?.unattended) {
+            return {
+              block:
+                "This run is unattended, so no one can approve this call. Report what you need instead.",
+            };
           }
           const key = approvalKey(call);
           const state = await api.readSignal(PERMISSION_ANSWER, key, context);
@@ -174,10 +204,23 @@ export function createAssistantExtension(resources: WorkspaceResourceCache) {
           (await resources.get(cwd)).contextFiles,
         );
       }),
-      section("skills", async (input) => {
+      section("skills", async (input, context) => {
         const cwd = input.env?.cwd;
         if (!cwd) return undefined;
-        return renderSkillsSection((await resources.get(cwd)).skills);
+        const run = await input.read.snapshot(
+          CocurdexRunDoc,
+          input.conversationId,
+          context,
+        );
+        const skills = filterSkillsForSession(
+          (await resources.get(cwd)).skills,
+          {
+            cwd,
+            isPersonalSession: run?.isPersonalSession === true,
+            allowedSkills: run?.personaAllowedSkills,
+          },
+        );
+        return renderSkillsSection(skills);
       }),
       section("workspace_roots", async (input, context) => {
         const run = await input.read.snapshot(

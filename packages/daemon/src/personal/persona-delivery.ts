@@ -179,7 +179,7 @@ export class PersonaDeliveryBridge {
         !personaRoleFromHomeThread(role, session.providerSnapshot)
       )
         continue;
-      await this.deps.applySessionRuntime(
+      const apply = this.deps.applySessionRuntime(
         {
           sessionId,
           model: { providerId, modelId },
@@ -192,6 +192,17 @@ export class PersonaDeliveryBridge {
         },
         LOCAL_REQUEST_CONTEXT.principal,
       );
+      if (sessionId === homeSessionId) {
+        await apply;
+      } else {
+        await apply.catch((error: unknown) =>
+          logDaemonDiagnostic("warn", "persona.routineRuntimeSyncFailed", {
+            agentId,
+            sessionId,
+            error: error instanceof Error ? error.message : String(error),
+          }),
+        );
+      }
     }
   }
 

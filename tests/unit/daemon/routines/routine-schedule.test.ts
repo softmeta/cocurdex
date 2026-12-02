@@ -59,6 +59,16 @@ describe("routineNextRunAt", () => {
       ).toISOString(),
     ).toBe("2026-11-01T13:00:00.000Z");
   });
+
+  it("does not skip Sunday across a 23-hour spring-forward DST transition", () => {
+    expect(
+      routineNextRunAt(
+        { kind: "daily", time: "08:00", weekdays: null },
+        "America/New_York",
+        new Date("2026-03-08T04:30:00Z"),
+      ).toISOString(),
+    ).toBe("2026-03-08T12:00:00.000Z");
+  });
 });
 
 describe("routineBackoffMs", () => {

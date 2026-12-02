@@ -228,7 +228,7 @@ export function registerRoutineTools(
     },
     isAvailable: isPersonal,
     execute: async (caller, input) => {
-      const routine = await owned(caller, input.id);
+      const routine = await changeable(caller, input.id);
       await deps.delete(routine.id, caller.sessionId);
       return { deleted: routine.id };
     },
@@ -278,7 +278,6 @@ export function registerRoutineTools(
     descriptor: {
       group: "routine",
       name: "report",
-      deferred: true,
       description:
         "Finish the routine run you are in: say whether the user should see the result and write what they read. Call it exactly once, at the end of the run.",
       inputSchema: {

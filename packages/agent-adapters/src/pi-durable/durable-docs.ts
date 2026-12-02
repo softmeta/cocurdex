@@ -1,5 +1,8 @@
 import type { AgentRunPolicy } from "@cocurdex/agent-core";
-import type { AgentPermissionMode } from "@cocurdex/shared";
+import type {
+  AgentPermissionMode,
+  PersonalAgentToolProfile,
+} from "@cocurdex/shared";
 import { defineDoc } from "@earendil-works/pi-durable";
 
 /**
@@ -15,11 +18,19 @@ export type CocurdexRunState = {
     requiredTool: { name: string; reminder: string } | null;
     /** Absent in runs stored before unattended runs were marked. */
     unattended?: boolean;
+    /** Allow custom MCP tools with readOnlyHint: true when allowedTools is restricted. */
+    allowReadOnlyMcpTools?: boolean;
   } | null;
   /** The session's permission mode for this run; absent (full access) in runs stored before it. */
   permissionMode?: AgentPermissionMode | null;
   /** Approval kinds the user allowed for the rest of the session. */
   approvedKinds?: string[];
+  /** Whether this conversation belongs to a personal assistant session. */
+  isPersonalSession?: boolean;
+  /** Tool profile for personal assistants; defaults to "full". */
+  personaToolProfile?: PersonalAgentToolProfile;
+  /** Allowed skill names for personal assistants; null/undefined means all compatible skills. */
+  personaAllowedSkills?: string[] | null;
 };
 
 export const CocurdexRunDoc = defineDoc<CocurdexRunState>({
@@ -56,5 +67,6 @@ export function runPolicyState(
     blockedToolReason: policy.blockedToolReason,
     requiredTool: policy.requiredTool ? { ...policy.requiredTool } : null,
     unattended: policy.unattended === true,
+    allowReadOnlyMcpTools: policy.allowReadOnlyMcpTools === true,
   };
 }

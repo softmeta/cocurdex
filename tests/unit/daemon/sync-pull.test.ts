@@ -86,6 +86,16 @@ describe("sync.pull", () => {
       { inputTokens: 5, outputTokens: 1 },
       now,
     );
+    await database.toolCalls.upsert({
+      id: "t1",
+      sessionId: "session-1",
+      title: "Read cart.ts",
+      status: "completed",
+      content: [],
+      locations: [],
+      startedAt: now,
+      updatedAt: now,
+    });
     const full = await service.pullSync({ sessionIds });
     expect(full.mode).toBe("full");
     expect(Object.keys(full.sessionUsage)).toEqual(["session-2"]);
@@ -96,6 +106,7 @@ describe("sync.pull", () => {
 
     await database.messages.append(message("m1", "session-1", "hello again"));
     await database.messages.delete("m2");
+    await database.toolCalls.deleteById("t1");
     await database.sessions.delete("session-2");
     await database.sessionUsage.add(
       "session-1",
@@ -122,6 +133,7 @@ describe("sync.pull", () => {
       messages: [{ id: "m1", content: "hello again" }],
       deletedMessageIds: ["m2"],
       toolCalls: [],
+      deletedToolCallIds: ["t1"],
       turnChangeSets: {},
       deletedTurnChangeSetIds: [],
     });

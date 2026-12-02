@@ -1,6 +1,7 @@
 import {
   isSupportedLocale,
   type MessageOrigin,
+  type MessageRecord,
   matchSupportedLocale,
   ReasonError,
   type SupportedLocale,
@@ -30,6 +31,8 @@ export interface InboxServiceOptions {
 }
 
 export class InboxService {
+  private postingBrief: Promise<MessageRecord | null> | null = null;
+
   constructor(private readonly options: InboxServiceOptions) {}
 
   async list() {
@@ -93,7 +96,19 @@ export class InboxService {
     });
   }
 
-  async postBrief(payload: {
+  postBrief(payload: {
+    timeZone?: string | null;
+    locale?: SupportedLocale | null;
+  }) {
+    if (this.postingBrief) return this.postingBrief;
+    const posting = this.runPostBrief(payload).finally(() => {
+      if (this.postingBrief === posting) this.postingBrief = null;
+    });
+    this.postingBrief = posting;
+    return posting;
+  }
+
+  private async runPostBrief(payload: {
     timeZone?: string | null;
     locale?: SupportedLocale | null;
   }) {

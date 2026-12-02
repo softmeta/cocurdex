@@ -209,6 +209,9 @@ function createCodexSandboxMode(
   payload: CreateAgentSessionPayload,
   permissionMode = payload.session.permissionMode,
 ) {
+  if (permissionMode === "codex-read-only") {
+    return "read-only";
+  }
   if (codexShellReachesNetwork(permissionMode)) {
     return "danger-full-access";
   }

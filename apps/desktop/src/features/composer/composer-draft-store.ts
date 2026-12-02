@@ -65,3 +65,17 @@ export const clearComposerDraftAtom = atom(null, (get, set, key: string) => {
   const { [key]: _removed, ...rest } = current;
   set(composerDraftsAtom, rest);
 });
+
+export const composerDraftRevisionsAtom = atom<Record<string, number>>({});
+
+export const replaceComposerDraftAtom = atom(
+  null,
+  (get, set, payload: { key: string; draft: ComposerDraft }) => {
+    set(setComposerDraftAtom, payload);
+    const revisions = get(composerDraftRevisionsAtom);
+    set(composerDraftRevisionsAtom, {
+      ...revisions,
+      [payload.key]: (revisions[payload.key] ?? 0) + 1,
+    });
+  },
+);

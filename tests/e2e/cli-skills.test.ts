@@ -7,6 +7,7 @@ import {
   type DaemonProcess,
   spawnDaemon,
 } from "@cocurdex/test-harness/helpers/daemon-process";
+import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
@@ -62,6 +63,7 @@ describe("cocurdex skills against a running daemon", () => {
       },
       daemon.options,
     );
+    await trustWorkspaces(daemon.options);
   });
 
   afterAll(async () => {

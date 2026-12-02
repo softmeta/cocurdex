@@ -65,6 +65,8 @@ export interface RelayConnectorOptions {
   log?: RelayLog;
   retryDelayMs?(attempt: number, refused: boolean): number;
   latencyProbeIntervalMs?: number;
+  livenessTimeoutMs?: number;
+  now?(): number;
 }
 
 type ControlMessage =
@@ -182,6 +184,12 @@ export function createRelayConnector(options: RelayConnectorOptions) {
   const retryDelay = options.retryDelayMs ?? defaultRetryDelay;
   const probeInterval =
     options.latencyProbeIntervalMs ?? LATENCY_PROBE_INTERVAL_MS;
+  const livenessTimeout = options.livenessTimeoutMs ?? LIVENESS_TIMEOUT_MS;
+  const now = options.now ?? (() => performance.now());
+  const heartbeatInterval = Math.max(
+    10,
+    Math.min(probeInterval, Math.floor(livenessTimeout / 3)),
+  );
   const log: RelayLog = options.log ?? (() => undefined);
 
   const setStatus = (next: Pick<RelayConnectorState, "state" | "error">) => {
@@ -228,26 +236,52 @@ export function createRelayConnector(options: RelayConnectorOptions) {
       maxPayload: CONTROL_FRAME_LIMIT,
     });
     let failure: HostRelayError = "unreachable";
-    let liveness: NodeJS.Timeout | null = null;
-    let latencyTimer: NodeJS.Timeout | null = null;
+    let heartbeatTimer: NodeJS.Timeout | null = null;
+    let lastReceivedAt = now();
+    let lastTickAt = lastReceivedAt;
     let pingSentAt: number | null = null;
     let registered = false;
     let relayVersion: string | null = null;
     const clearTimers = () => {
-      if (liveness) clearTimeout(liveness);
-      if (latencyTimer) clearInterval(latencyTimer);
-      liveness = null;
-      latencyTimer = null;
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      heartbeatTimer = null;
     };
     const probeLatency = () => {
       if (pingSentAt !== null || socket.readyState !== WebSocket.OPEN) return;
-      pingSentAt = performance.now();
+      pingSentAt = now();
       socket.ping();
     };
-    const alive = () => {
-      if (liveness) clearTimeout(liveness);
-      liveness = setTimeout(() => socket.terminate(), LIVENESS_TIMEOUT_MS);
-      liveness.unref?.();
+    const markAlive = () => {
+      lastReceivedAt = now();
+    };
+    const tickHeartbeat = () => {
+      const current = now();
+      const elapsed = Math.max(0, current - lastTickAt);
+      lastTickAt = current;
+      // Local sleep or event-loop stall: do not charge the pause against peer liveness or RTT.
+      if (elapsed >= heartbeatInterval * 2) {
+        const paused = elapsed - heartbeatInterval;
+        lastReceivedAt = Math.min(
+          lastReceivedAt + paused,
+          current - probeInterval,
+        );
+        pingSentAt = null;
+      }
+      const silent = current - lastReceivedAt;
+      if (silent >= livenessTimeout) {
+        socket.terminate();
+        return;
+      }
+      if (registered && silent >= probeInterval) {
+        probeLatency();
+      }
+    };
+    const startHeartbeat = () => {
+      markAlive();
+      lastTickAt = lastReceivedAt;
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      heartbeatTimer = setInterval(tickHeartbeat, heartbeatInterval);
+      heartbeatTimer.unref?.();
     };
     const fail = (error: HostRelayError) => {
       failure = error;
@@ -282,24 +316,24 @@ export function createRelayConnector(options: RelayConnectorOptions) {
         setStatus({ state: "online", error: null });
         log("info", "relay.online", { url: active.url, relayVersion });
         probeLatency();
-        latencyTimer = setInterval(probeLatency, probeInterval);
-        latencyTimer.unref?.();
         return;
       }
       if (!TICKET_PATTERN.test(message.ticket)) return fail("protocol");
       acceptSession(active, message.ticket);
     };
-    socket.on("open", alive);
-    socket.on("ping", alive);
+    socket.on("open", startHeartbeat);
+    socket.on("ping", markAlive);
     socket.on("pong", () => {
+      const receivedAt = now();
+      lastReceivedAt = receivedAt;
       if (pingSentAt === null) return;
-      const latencyMs = Math.max(1, Math.round(performance.now() - pingSentAt));
+      const latencyMs = Math.max(1, Math.round(receivedAt - pingSentAt));
       pingSentAt = null;
       setLatency(latencyMs);
     });
     socket.on("error", () => undefined);
     socket.on("message", (data, isBinary) => {
-      alive();
+      markAlive();
       const message = isBinary ? null : parseControlMessage(data);
       if (!message) return fail("protocol");
       handle(message);

@@ -20,7 +20,7 @@ import {
   archiveWorkSession,
   createWorkSession,
   followUpDelivery,
-  userTookOver,
+  sessionTakenOver,
   type WorkSessionDependencies,
 } from "./work-session";
 import {
@@ -100,14 +100,19 @@ export class RemoteWorkHost {
       title,
       isolateWorktree: payload.isolateWorktree === true,
     });
-    this.deps.reports.enroll(session.id);
-    await this.deps.sendSessionMessage({
-      sessionId: session.id,
-      messageId: crypto.randomUUID(),
-      content: renderDelegatedWorkBriefing(sender.senderName, prompt, true),
-      delivery: "start-new-run",
-      origin: senderOrigin(sender),
-    });
+    try {
+      this.deps.reports.enroll(session.id);
+      await this.deps.sendSessionMessage({
+        sessionId: session.id,
+        messageId: crypto.randomUUID(),
+        content: renderDelegatedWorkBriefing(sender.senderName, prompt, true),
+        delivery: "start-new-run",
+        origin: senderOrigin(sender),
+      });
+    } catch (error) {
+      await this.deps.deleteSession?.(session.id).catch(() => undefined);
+      throw error;
+    }
     this.deps.announceChanged();
     return {
       sessionId: session.id,
@@ -190,7 +195,7 @@ export class RemoteWorkHost {
       title: session.title,
       state: workState(session, active, run),
       waitingFor: this.deps.waitingFor(session.id),
-      userTookOver: userTookOver(await this.deps.listMessages(session.id)),
+      userTookOver: await sessionTakenOver(this.deps, session.id),
       updatedAt: session.updatedAt,
       latestRun: run
         ? { id: run.id, status: run.status, error: run.error ?? null }

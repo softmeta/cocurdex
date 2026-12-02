@@ -107,6 +107,27 @@ export const loadSessionToolCallsAtom = atom(
   },
 );
 
+export const removeToolCallsAtom = atom(
+  null,
+  (
+    get,
+    set,
+    payload: { sessionId: string; toolCallIds: readonly string[] },
+  ) => {
+    if (payload.toolCallIds.length === 0) return;
+    const current = get(toolCallsBySessionAtom);
+    const sessionToolCalls = current[payload.sessionId];
+    if (!sessionToolCalls) return;
+    const removed = new Set(payload.toolCallIds);
+    set(toolCallsBySessionAtom, {
+      ...current,
+      [payload.sessionId]: sessionToolCalls.filter(
+        (toolCall) => !removed.has(toolCall.id),
+      ),
+    });
+  },
+);
+
 function upsertToolCall(
   toolCalls: AgentToolCallRecord[],
   nextToolCall: AgentToolCallRecord,

@@ -25,8 +25,8 @@ export function personaUsageLines() {
   return [
     "  cocurdex persona list [--json]",
     "  cocurdex persona show <persona> [--json]",
-    "  cocurdex persona create --name <name> [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--json]",
-    "  cocurdex persona update <persona> [--name <name>] [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--pin|--unpin] [--mute|--unmute] [--json]",
+    "  cocurdex persona create --name <name> [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--json]",
+    "  cocurdex persona update <persona> [--name <name>] [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--pin|--unpin] [--mute|--unmute] [--json]",
     "  cocurdex persona duplicate <persona> --name <name> [--json]",
     "  cocurdex persona delete <persona>",
     "  cocurdex persona send <persona> <message> [--wait] [--timeout <seconds>] [--json]",
@@ -256,16 +256,43 @@ function userAddressFlag(parsed: ParsedArgs) {
   return typeof value === "string" ? value : undefined;
 }
 
+function toolProfileFlag(parsed: ParsedArgs) {
+  const value = parsed.flags.get("tool-profile");
+  if (value === undefined) return undefined;
+  if (value === "full" || value === "delegated") return value;
+  throw new Error("--tool-profile must be 'full' or 'delegated'");
+}
+
+function allowedSkillsFlag(parsed: ParsedArgs): string[] | null | undefined {
+  const value = parsed.flags.get("allowed-skills");
+  if (value === undefined) return undefined;
+  if (typeof value !== "string") {
+    throw new Error(
+      "--allowed-skills expects comma-separated skill names or 'all'",
+    );
+  }
+  const trimmed = value.trim();
+  if (trimmed === "all" || trimmed === "*") return null;
+  return trimmed
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 async function createPersona(parsed: ParsedArgs) {
   const changes = await roleChanges(parsed);
   const name = getRequiredFlag(parsed, "name");
   const soul = await textFlag(parsed, "soul");
   const userAddress = userAddressFlag(parsed);
+  const toolProfile = toolProfileFlag(parsed);
+  const allowedSkills = allowedSkillsFlag(parsed);
   return withDaemon(() =>
     requestDaemon("personalAgent.create", {
       role: { ...personalAgentRoleDraft(name), ...changes },
       soul: soul ?? null,
       ...(userAddress === undefined ? {} : { userAddress }),
+      ...(toolProfile === undefined ? {} : { toolProfile }),
+      ...(allowedSkills === undefined ? {} : { allowedSkills }),
     }),
   );
 }
@@ -274,6 +301,8 @@ async function updatePersona(args: string[], parsed: ParsedArgs) {
   const changes = await roleChanges(parsed);
   const soul = await textFlag(parsed, "soul");
   const userAddress = userAddressFlag(parsed);
+  const toolProfile = toolProfileFlag(parsed);
+  const allowedSkills = allowedSkillsFlag(parsed);
   const pinned = toggleFlag(parsed, "pin", "unpin");
   const muted = toggleFlag(parsed, "mute", "unmute");
   return withDaemon(async () => {
@@ -284,6 +313,8 @@ async function updatePersona(args: string[], parsed: ParsedArgs) {
     }
     if (soul !== undefined) payload.soul = soul;
     if (userAddress !== undefined) payload.userAddress = userAddress;
+    if (toolProfile !== undefined) payload.toolProfile = toolProfile;
+    if (allowedSkills !== undefined) payload.allowedSkills = allowedSkills;
     if (pinned !== undefined) payload.pinned = pinned;
     if (muted !== undefined) payload.muted = muted;
     return requestDaemon("personalAgent.update", payload);

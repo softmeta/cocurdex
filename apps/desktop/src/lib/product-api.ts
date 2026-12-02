@@ -34,6 +34,8 @@ export const daemonProductApi: ProductRequestApi = {
     rpc("agent.sessionModes.read", { agentId }),
   listWorkspaces: () => rpc("workspace.list"),
   saveWorkspace: (workspace) => rpc("workspace.save", { workspace }),
+  setWorkspaceTrust: (workspaceId, trusted) =>
+    rpc("workspace.setTrust", { workspaceId, trusted }),
   deleteWorkspace: async (workspaceId) => {
     await rpc("workspace.delete", { workspaceId });
   },
@@ -82,6 +84,7 @@ export const daemonProductApi: ProductRequestApi = {
     rpc("scriptRun.list", { requesterSessionId }),
   getScriptRun: (runId) => rpc("scriptRun.get", { runId }),
   forkSession: (payload) => rpc("session.fork", payload),
+  rewindSession: (payload) => rpc("session.rewind", payload),
   switchSessionAgent: (sessionId, agentType) =>
     rpc("session.switchAgent", { sessionId, agentType }),
   listContextTransfers: (sessionId) =>

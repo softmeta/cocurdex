@@ -668,6 +668,10 @@ export default interface Resources {
       copy: "Copy";
       fork: "Fork From Here";
       forkTitle: "{{title}} (fork)";
+      rewind: "Restart from here";
+      rewindConfirm: "Restart";
+      rewindMessage: "This removes this message and everything after it, and undoes the file changes those turns made. The message goes back into the composer.";
+      rewindTitle: "Restart from this message?";
       stopped: "Stopped";
     };
     newSession: {
@@ -850,6 +854,11 @@ export default interface Resources {
       hostOutdated: "Cocurdex on the computer is out of date. Update it and try again.";
       retry: "Try Again";
       title: "Can't reach {{host}}";
+    };
+    workspaceTrust: {
+      description: "Agents in {{name}} ask before running commands or editing files until you trust this folder.";
+      needsExecute: "Agents in {{name}} ask before running commands or editing files. Trust this folder on the computer, or from a device allowed to run agents.";
+      trust: "Trust folder";
     };
   };
   settings: {

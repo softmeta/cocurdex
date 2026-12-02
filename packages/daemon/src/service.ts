@@ -20,6 +20,7 @@ import type {
   MessageRecord,
   QueuedAgentInputRecord,
   RefineSessionTitlePayload,
+  RewindSessionPayload,
   RoutineRunRecord,
   SaveAgentRolePayload,
   SendSessionCommand,
@@ -46,6 +47,7 @@ import {
   PERSONAL_AGENT_RUNTIME_ID,
   PERSONAL_WORKSPACE_ID,
   toolMayMutateWorkspace,
+  untrustedPermissionMode,
   validateSessionId,
 } from "@cocurdex/shared";
 import { AcpRegistryService, AgentAuthService } from "./acp-registry";
@@ -119,6 +121,7 @@ import {
   SessionFollowUpQueue,
   SessionLifecycleService,
   SessionQueueDispatcher,
+  SessionRewindService,
   SessionRunCoordinator,
   type SessionRuntimeMessage,
   SessionTitles,
@@ -201,6 +204,7 @@ export class CocurdexDaemonService {
   private readonly sessionConfig: SessionConfigService;
   private readonly sessionTurns: SessionTurnService;
   private readonly sessionLifecycle: SessionLifecycleService;
+  private readonly sessionRewind: SessionRewindService;
   private readonly durableRecovery: DurableTurnRecovery;
   private readonly queueDispatcher: SessionQueueDispatcher;
   private readonly personaDelivery: PersonaDeliveryBridge;
@@ -529,6 +533,8 @@ export class CocurdexDaemonService {
         );
         return workspace?.rootPaths[0] ?? null;
       },
+      process.env,
+      (workspaceId) => this.state.isWorkspaceTrusted(workspaceId),
     );
     this.skillsService = new DaemonSkillsService(undefined, (rootPath) =>
       this.workspaces.scanPolicy.canScan(rootPath),
@@ -620,7 +626,11 @@ export class CocurdexDaemonService {
         this.agents.supportsSteering(session),
       listMessages: (sessionId: string) =>
         this.state.listMessagesBySessionId(sessionId),
+      hasDirectUserMessage: (sessionId: string) =>
+        this.state.hasDirectUserMessage(sessionId),
       archiveSession: (sessionId: string) => this.archiveSession(sessionId),
+      deleteSession: (sessionId: string) =>
+        this.sessionLifecycle.deleteSession(sessionId),
     };
     const waitingFor = (sessionId: string) =>
       pendingInteractionKind(this.runtime.getPendingInteractions(), sessionId);
@@ -738,6 +748,8 @@ export class CocurdexDaemonService {
       agentRequests: this.agentRequests,
       workspaces: this.workspaces,
       settings: this.settings,
+      dataService: this.dataService,
+      decks: this.decks,
       deleteRoutine: (id, keepSessionId) =>
         this.deleteRoutine(id, keepSessionId),
     });
@@ -777,6 +789,23 @@ export class CocurdexDaemonService {
           ? []
           : this.mcp.serversForAgent(agentId),
       reclaim: {},
+      effectiveSession: (session) =>
+        this.state.isWorkspaceTrusted(session.workspaceId)
+          ? session
+          : {
+              ...session,
+              writeMode: "read-only",
+              permissionMode:
+                untrustedPermissionMode({
+                  agentId: session.agentType,
+                  permissionMode: session.permissionMode ?? null,
+                  options: [],
+                }).permissionMode ?? undefined,
+            },
+      isWorkspaceTrusted: (workspaceId) =>
+        this.state.isWorkspaceTrusted(workspaceId),
+      personaIdForSession: (session) =>
+        this.personalAgents.personaForSession(session)?.id ?? null,
     });
     this.titles = new SessionTitles({
       state: this.state,
@@ -821,6 +850,8 @@ export class CocurdexDaemonService {
       runs: this.runs,
       runCapacity: this.runCapacity,
       queuedFollowUps: this.queuedFollowUps,
+      personaIdForSession: (session) =>
+        this.personalAgents.personaForSession(session)?.id ?? null,
       isStopping: () => this.stopping,
       dispatchSteeringMessage: (payload, userMessage, providerConfig) =>
         this.dispatchSteeringMessage(payload, userMessage, providerConfig),
@@ -847,6 +878,18 @@ export class CocurdexDaemonService {
         this.getSessionExecutionContext(sessionId),
       announceSessionsChanged: () => this.announceSessionsChanged(),
     });
+    this.sessionRewind = new SessionRewindService({
+      state: this.state,
+      runtime: this.runtime,
+      runs: this.runs,
+      workspaceChanges: this.workspaceChanges,
+      sessionCommands: this.sessionCommands,
+      disposeSessionRuntime: (sessionId) =>
+        this.disposeSessionRuntime(sessionId),
+      getSessionExecutionContext: (sessionId) =>
+        this.getSessionExecutionContext(sessionId),
+      announceSessionsChanged: () => this.announceSessionsChanged(),
+    });
     this.durableRecovery = new DurableTurnRecovery({
       state: this.state,
       agents: this.agents,
@@ -860,6 +903,7 @@ export class CocurdexDaemonService {
         this.refreshSessionWorkingPath(payload),
       startSessionRun: (payload, userMessage, providerConfig) =>
         this.startSessionRun(payload, userMessage, providerConfig),
+      agentToolDescriptors: () => this.agentTools.registry.allDescriptors(),
     });
     this.queueDispatcher = new SessionQueueDispatcher({
       state: this.state,
@@ -1340,6 +1384,10 @@ export class CocurdexDaemonService {
       return [];
     }
     return this.runtime.listSessionSlashCommands(agentType, workspaceRootPath);
+  }
+
+  rewindSession(payload: RewindSessionPayload) {
+    return this.sessionRewind.rewind(payload);
   }
 
   async undoTurnChanges(input: UndoTurnChangesInput) {

@@ -40,7 +40,7 @@ export function createRoutinesSchemaSql(): string {
     );
 
     CREATE INDEX IF NOT EXISTS idx_routine_runs_routine_started
-      ON routine_runs(routine_id, started_at);
+      ON routine_runs(routine_id, started_at DESC, id DESC);
   `;
 }
 

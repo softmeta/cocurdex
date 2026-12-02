@@ -2,9 +2,11 @@ import {
   abortDurableConversations,
   type DurableInFlightInput,
   listDurableInFlightInputs,
+  prepareDurableHostForRecovery,
 } from "@cocurdex/agent-adapters";
 import {
   type AgentRuntimeProviderConfig,
+  type AgentToolDescriptor,
   type MessageRecord,
   resumesDurablePiTurn,
   type SessionRecord,
@@ -48,6 +50,7 @@ export interface DurableTurnRecoveryDeps {
     userMessage: MessageRecord,
     providerConfig: AgentRuntimeProviderConfig | null,
   ): Promise<unknown>;
+  agentToolDescriptors?(): readonly AgentToolDescriptor[];
 }
 
 export class DurableTurnRecovery {
@@ -75,6 +78,19 @@ export class DurableTurnRecovery {
     const userDataPath = this.deps.state.userDataPath;
     if (!userDataPath) return [...turns.values()];
     try {
+      const providerConfigs: AgentRuntimeProviderConfig[] = [];
+      for (const turn of turns.values()) {
+        const session = await this.deps.state.getSession(turn.sessionId);
+        if (!session || !this.resumesTurn(session)) continue;
+        const config = await this.deps.providerCredentials
+          .forSession(session)
+          .catch(() => null);
+        if (config) providerConfigs.push(config);
+      }
+      await prepareDurableHostForRecovery(userDataPath, {
+        toolDescriptors: this.deps.agentToolDescriptors?.(),
+        providerConfigs,
+      });
       const abandoned: DurableInFlightInput["conversationId"][] = [];
       for (const input of await listDurableInFlightInputs(userDataPath)) {
         const message = await this.deps.state.getMessageById(input.requestId);

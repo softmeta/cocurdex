@@ -94,6 +94,7 @@ import { taskApi } from "./task-client";
 import { handleTeamCommand, teamUsageLines } from "./team-commands";
 import { getCliVersion } from "./version";
 import { handleWebCommand, webUsageLines } from "./web-command";
+import { resolveWorkspaceId } from "./workspace-lookup";
 import { handleWorktreeCommand, worktreeUsageLines } from "./worktree-commands";
 
 const [, , ...argv] = process.argv;
@@ -298,10 +299,27 @@ async function main(rawArgs: string[]) {
         .map((workspace) => ({
           ...workspace,
           rootPaths: workspace.rootPaths.join(", "),
+          trusted: workspace.trustedAt ? "yes" : "no",
         })),
-      ["id", "name", "rootPaths"],
+      ["id", "name", "rootPaths", "trusted"],
       parsed,
     );
+    return;
+  }
+
+  if (resource === "workspace" && action === "trust") {
+    const target = args[0];
+    if (!target) {
+      throw new Error("Usage: cocurdex workspace trust <id|path> [--revoke]");
+    }
+    const workspaceId = await resolveWorkspaceId(target);
+    const workspace = await withDaemon(() =>
+      requestDaemon("workspace.setTrust", {
+        workspaceId,
+        trusted: !parsed.flags.has("revoke"),
+      }),
+    );
+    printResult(workspace, parsed);
     return;
   }
 
@@ -547,6 +565,7 @@ function usageLines(): string[] {
     ...hostUsageLines(),
     ...worktreeUsageLines(),
     "  cocurdex workspace list",
+    "  cocurdex workspace trust <id|path> [--revoke] [--json]",
     "  cocurdex session list",
     "  cocurdex session create --workspace <id|path> [--agent <agent>] [--provider <provider> --model <model>] [--permission <mode>] [--role <role-id>] [--title <title>]",
     "  cocurdex session tui [session-id]",

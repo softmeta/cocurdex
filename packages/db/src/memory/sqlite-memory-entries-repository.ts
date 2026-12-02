@@ -145,7 +145,7 @@ export function createSqliteMemoryEntriesRepository(
           `SELECT * FROM memory_entries
            WHERE ${filters.join(" AND ")}
            ORDER BY updated_at DESC, id ASC
-           LIMIT ?`,
+           LIMIT +?`,
         )
         .all(...parameters, input.limit) as EntryRow[];
       return rows.map(mapEntry);
@@ -170,7 +170,7 @@ export function createSqliteMemoryEntriesRepository(
              WHERE memory_fts MATCH ?
                AND e.deleted_at IS NULL AND e.superseded_by IS NULL${scope}
              ORDER BY bm25(memory_fts, 0.0, 4.0, 1.0, 2.0)
-             LIMIT ?`,
+             LIMIT +?`,
           )
           .all(
             input.indexedTerms.map(quoteFtsPhrase).join(" OR "),
@@ -189,7 +189,7 @@ export function createSqliteMemoryEntriesRepository(
                  OR e.content LIKE ? ESCAPE '\\'
                  OR e.tags_json LIKE ? ESCAPE '\\')
              ORDER BY e.updated_at DESC
-             LIMIT ?`,
+             LIMIT +?`,
           )
           .all(
             ...scopeParameters,
@@ -319,19 +319,19 @@ export function createSqliteMemoryEntriesRepository(
                      SELECT MAX(seq) FROM memory_entry_history
                      WHERE entry_id = h.entry_id AND action = 'delete'
                    )
-                 ORDER BY h.seq DESC LIMIT ?`,
+                 ORDER BY h.seq DESC LIMIT +?`,
               )
               .all(input.limit)
           : input.id === null
             ? database
                 .prepare(
-                  "SELECT * FROM memory_entry_history ORDER BY seq DESC LIMIT ?",
+                  "SELECT * FROM memory_entry_history ORDER BY seq DESC LIMIT +?",
                 )
                 .all(input.limit)
             : database
                 .prepare(
                   `SELECT * FROM memory_entry_history
-                 WHERE entry_id = ? ORDER BY seq DESC LIMIT ?`,
+                 WHERE entry_id = ? ORDER BY seq DESC LIMIT +?`,
                 )
                 .all(input.id, input.limit)
       ) as HistoryRow[];

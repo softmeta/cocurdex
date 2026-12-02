@@ -77,4 +77,31 @@ describe("postedMessagesSinceReply", () => {
       ]),
     ).toEqual([]);
   });
+
+  it("captures a routine or brief posted mid-turn without repeating it on the following turn", () => {
+    const user1 = { ...message("user", "Check status"), runId: "run-1" };
+    const midTurn = message("assistant", "Inbox alert", routine);
+    const reply1 = { ...message("assistant", "All green."), runId: "run-1" };
+    const user2 = {
+      ...message("user", "What was that alert?"),
+      runId: "run-2",
+    };
+    const reply2 = {
+      ...message("assistant", "It was Morning brief."),
+      runId: "run-2",
+    };
+
+    const onTurn2 = postedMessagesSinceReply([user1, midTurn, reply1]);
+    expect(onTurn2).toHaveLength(1);
+    expect(onTurn2[0]).toContain("Inbox alert");
+
+    const onTurn3 = postedMessagesSinceReply([
+      user1,
+      midTurn,
+      reply1,
+      user2,
+      reply2,
+    ]);
+    expect(onTurn3).toEqual([]);
+  });
 });

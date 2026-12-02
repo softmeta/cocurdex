@@ -73,6 +73,7 @@ async function fullTranscript(
     turnChangeSets: page.turnChangeSets,
     deletedTurnChangeSetIds: [],
     toolCalls: page.toolCalls,
+    deletedToolCallIds: [],
     plan: sources.getPlan(sessionId),
     olderBeforeSeq: page.olderBeforeSeq,
   };
@@ -126,6 +127,11 @@ async function transcriptChanges(
       presentChangeSets,
     ),
     toolCalls,
+    deletedToolCallIds: deletedIds(
+      sessionTombstones,
+      "toolCall",
+      new Set(toolCalls.map((toolCall) => toolCall.id)),
+    ),
     plan: sources.getPlan(sessionId),
     olderBeforeSeq: null,
   };

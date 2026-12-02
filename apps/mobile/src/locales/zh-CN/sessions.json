@@ -173,6 +173,10 @@
     "copy": "复制",
     "fork": "从这里分叉",
     "forkTitle": "{{title}}（分叉）",
+    "rewind": "从这里重来",
+    "rewindConfirm": "重来",
+    "rewindMessage": "将删除这条消息及之后的全部对话，并撤销这些轮次改动的文件。这条消息会放回输入框。",
+    "rewindTitle": "从这条消息重来？",
     "stopped": "已停止"
   },
   "newSession": {
@@ -353,5 +357,10 @@
     "hostOutdated": "电脑上的 Cocurdex 版本过旧，更新后再试。",
     "retry": "重试",
     "title": "连不上 {{host}}"
+  },
+  "workspaceTrust": {
+    "description": "在你信任此文件夹之前，{{name}} 中的 agent 运行命令或修改文件前都会先征求你的同意。",
+    "needsExecute": "{{name}} 中的 agent 运行命令或修改文件前会先征求你的同意。请在电脑上，或用允许运行 agent 的设备信任此文件夹。",
+    "trust": "信任此文件夹"
   }
 }

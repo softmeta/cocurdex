@@ -17,6 +17,11 @@ const TOMBSTONED_ENTITIES: Record<
 > = {
   sessions: { entity: "session", idColumn: "id", sessionColumn: "id" },
   messages: { entity: "message", idColumn: "id", sessionColumn: "session_id" },
+  tool_calls: {
+    entity: "toolCall",
+    idColumn: "id",
+    sessionColumn: "session_id",
+  },
   turn_change_sets: {
     entity: "turnChangeSet",
     idColumn: "id",

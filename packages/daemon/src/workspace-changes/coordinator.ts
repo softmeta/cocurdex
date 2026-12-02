@@ -35,6 +35,7 @@ import { createFilesystemCheckpointAdapter } from "./filesystem-checkpoint";
 import { createGitCheckpointAdapter } from "./git-checkpoint";
 import { isGitWorkspace } from "./git-run";
 import { sanitizeTurnFileChanges } from "./path-safety";
+import { preflightTurnUndoSequence } from "./preflight-undo";
 import { undoTurnChanges, withWorkspaceUndoLock } from "./undo-turn";
 
 export interface BeginTurnInput {
@@ -72,6 +73,13 @@ export interface WorkspaceChangeCoordinator {
   undo(
     input: UndoTurnChangesInput & { workspaceRootPath: string },
   ): Promise<UndoTurnChangesResult>;
+  preflightUndoSequence?(input: {
+    changeSets: readonly TurnChangeSet[];
+    workspaceRootPath: string;
+  }): Promise<{
+    status: "ok" | "conflict" | "failed";
+    files: UndoTurnChangesResult["files"];
+  }>;
   listBySession(sessionId: string): Promise<Record<string, TurnChangeSet>>;
   getByMessageId(
     sessionId: string,
@@ -483,6 +491,34 @@ export function createWorkspaceChangeCoordinator(
             now,
             persist,
           });
+        }),
+      );
+    },
+
+    preflightUndoSequence(input) {
+      return withCheckpointOperation(() =>
+        withWorkspaceUndoLock(input.workspaceRootPath, async () => {
+          if (input.changeSets.length === 0) {
+            return { status: "ok" as const, files: [] };
+          }
+          const currentHashes = new Map<string, string | null>();
+          for (const changeSet of input.changeSets) {
+            const adapter = await adapterForChangeSet(
+              changeSet,
+              input.workspaceRootPath,
+            );
+            for (const file of changeSet.files) {
+              if (currentHashes.has(file.path)) continue;
+              currentHashes.set(
+                file.path,
+                await adapter.hashWorkingTreeFile(
+                  input.workspaceRootPath,
+                  file.path,
+                ),
+              );
+            }
+          }
+          return preflightTurnUndoSequence(input.changeSets, currentHashes);
         }),
       );
     },

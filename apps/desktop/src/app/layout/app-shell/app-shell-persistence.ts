@@ -14,6 +14,7 @@ import {
 import {
   bootstrapWorkspacesAtom,
   openWorkspaceByPathAtom,
+  refreshWorkspaceTrustAtom,
 } from "@/features/workspaces";
 import { desktopApi, useMountEffect } from "@/lib";
 import { openEntity } from "@/lib/entity-events";
@@ -31,6 +32,7 @@ export function useAppPersistence() {
   const bootstrapQueuedInputs = useSetAtom(bootstrapQueuedInputsAtom);
   const bootstrapEditorViews = useSetAtom(bootstrapEditorViewsAtom);
   const openWorkspaceByPath = useSetAtom(openWorkspaceByPathAtom);
+  const refreshWorkspaceTrust = useSetAtom(refreshWorkspaceTrustAtom);
   const selectSession = useSetAtom(selectSessionAtom);
   const store = useStore();
 
@@ -120,6 +122,15 @@ export function useAppPersistence() {
   );
 
   useMountEffect(() => desktopApi.onFindRequested(() => requestFind()));
+
+  useMountEffect(() =>
+    desktopApi.onDataChanged((event) => {
+      if (!event.areas.includes("workspace")) return;
+      refreshWorkspaceTrust().catch((error) => {
+        console.error("[AppPersistence] refreshWorkspaceTrust failed", error);
+      });
+    }),
+  );
 
   useMountEffect(() =>
     desktopApi.onRemoteHostSession(() => {

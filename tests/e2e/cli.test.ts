@@ -304,6 +304,36 @@ describe("cocurdex CLI against a running daemon", () => {
     ).toContain(issue.id);
   });
 
+  it("trusts a workspace by path and revokes the trust", async () => {
+    const options = { userDataPath: daemon.userDataPath };
+    const rootPath = tempDirs.createSync("cli-trust-");
+    const now = new Date().toISOString();
+    await requestDaemon(
+      "workspace.save",
+      {
+        workspace: {
+          id: "trust-ws",
+          name: "Trust",
+          rootPaths: [rootPath],
+          createdAt: now,
+          updatedAt: now,
+          lastOpenedAt: now,
+          sortOrder: 0,
+        },
+      },
+      daemon.options,
+    );
+    const trustedAt = async (args: string[]) => {
+      const result = await runCli(["workspace", "trust", ...args], options);
+      expect(result.code).toBe(0);
+      return (JSON.parse(result.stdout) as { trustedAt: string | null })
+        .trustedAt;
+    };
+
+    expect(await trustedAt([rootPath, "--json"])).toEqual(expect.any(String));
+    expect(await trustedAt(["trust-ws", "--revoke", "--json"])).toBeNull();
+  });
+
   it("lists issues by workspace and pins a view as a tab", async () => {
     const options = { userDataPath: daemon.userDataPath };
     const rootPath = tempDirs.createSync("cli-issue-scope-");

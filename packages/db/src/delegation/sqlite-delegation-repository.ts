@@ -49,7 +49,7 @@ export function createSqliteDelegationRepository(
     SELECT * FROM delegations
     WHERE persona_id = ?
     ORDER BY created_at DESC
-    LIMIT ?
+    LIMIT +?
   `);
   const list = database.prepare(
     "SELECT * FROM delegations ORDER BY created_at",

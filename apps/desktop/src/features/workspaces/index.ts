@@ -36,12 +36,15 @@ export {
   lastSelectedWorkspaceIdAtom,
   normalizeCollapsedWorkspaceIds,
   openWorkspaceByPathAtom,
+  refreshWorkspaceTrustAtom,
   relocateWorkspaceAtom,
   removeWorkspaceAtom,
   reorderWorkspacesAtom,
   selectWorkspaceAtom,
+  setWorkspaceTrustAtom,
   updateWorkspaceAtom,
   withoutChatWorkspace,
   workspacesAtom,
 } from "./workspace-store";
+export { WorkspaceTrustNotice } from "./workspace-trust-notice";
 export { WorktreePicker } from "./worktree-picker";

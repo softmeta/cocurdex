@@ -226,6 +226,7 @@ export const sessionPayloadSchemas = {
   "session.undoTurnChanges": exact<Payload<"session.undoTurnChanges">>()(
     sessionMessagePayload,
   ),
+  "session.rewind": exact<Payload<"session.rewind">>()(sessionMessagePayload),
   "session.getTurnChangeFile": exact<Payload<"session.getTurnChangeFile">>()(
     z.object({
       sessionId: idSchema,

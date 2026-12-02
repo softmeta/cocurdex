@@ -22,6 +22,7 @@ export const opencodeManifest: BuiltInAgentManifest = {
   modelCatalog: "agent-providers",
   disableable: true,
   planUsage: false,
+  rewind: false,
   executable: "opencode",
   minimumVersion: "2.0.20",
   installHint: {

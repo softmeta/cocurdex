@@ -46,6 +46,7 @@ export {
   type SessionLifecycleDeps,
   SessionLifecycleService,
 } from "./session-lifecycle";
+export { SessionRewindService } from "./session-rewind";
 export { SessionTitles } from "./session-titles";
 export {
   SessionTurnService,

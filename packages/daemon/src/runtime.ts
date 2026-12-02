@@ -5,6 +5,7 @@ import type {
   AgentRunPolicy,
   AgentSession,
   RuntimeProviderConfig,
+  SendAgentMessagePayload,
 } from "@cocurdex/agent-core";
 import {
   type AgentEvent,
@@ -95,6 +96,10 @@ interface AgentRuntimeManagerOptions {
   agentTools?: AgentToolsProvider;
   resolveMcpServers?(agentId: AgentId): Promise<AgentMcpServer[]>;
   reclaim?: Pick<RuntimeReclaimerDependencies, "policy" | "intervalMs" | "now">;
+  /** The session as the agent runs it, such as with its permission mode capped by workspace trust. */
+  effectiveSession?(session: SessionRecord): SessionRecord;
+  isWorkspaceTrusted?(workspaceId: string): boolean;
+  personaIdForSession?(session: SessionRecord): string | null;
 }
 
 type TurnTracker = {
@@ -123,6 +128,11 @@ export class AgentRuntimeManager {
   private readonly cancelledTurnTrackers = new Map<string, TurnTracker>();
   private readonly broadcastCoalescer;
   private readonly createAdapter;
+  private readonly effectiveSession: (session: SessionRecord) => SessionRecord;
+  private readonly isWorkspaceTrusted: (workspaceId: string) => boolean;
+  private readonly personaIdForSession: (
+    session: SessionRecord,
+  ) => string | null;
   private readonly interactions = new PendingInteractionManager((event) =>
     this.emitAgentEvent(event),
   );
@@ -153,6 +163,9 @@ export class AgentRuntimeManager {
       options.broadcastAgentEvent,
     );
     this.createAdapter = options.createAdapter ?? createAgentAdapter;
+    this.effectiveSession = options.effectiveSession ?? ((session) => session);
+    this.isWorkspaceTrusted = options.isWorkspaceTrusted ?? (() => true);
+    this.personaIdForSession = options.personaIdForSession ?? (() => null);
     this.userDataPath = options.userDataPath;
     this.agentTools = options.agentTools ?? null;
     this.resolveMcpServers = options.resolveMcpServers ?? null;
@@ -467,7 +480,9 @@ export class AgentRuntimeManager {
         session: sessionCopy,
         workspaceRootPath: payload.workspaceRootPath,
         workspaceRootPaths: payload.workspaceRootPaths,
+        workspaceTrusted: this.isWorkspaceTrusted(sessionCopy.workspaceId),
         userDataPath: this.userDataPath,
+        personaId: this.personaIdForSession(sessionCopy),
         providerSession: persistence.providerSession,
         providerConfig: persistence.providerConfig,
         agentTools: agentToolSession?.binding ?? null,
@@ -514,15 +529,18 @@ export class AgentRuntimeManager {
   }
 
   async sendSessionMessage(
-    payload: SessionRuntimeMessage,
+    input: SessionRuntimeMessage,
     options: RuntimePersistence & {
       history: MessageRecord[];
       contextHandoff?: AgentContextHandoff;
       systemSections?: Record<string, string>;
       runPolicy?: AgentRunPolicy | null;
       postedMessages?: readonly string[];
+      personaToolProfile?: SendAgentMessagePayload["personaToolProfile"];
+      personaAllowedSkills?: SendAgentMessagePayload["personaAllowedSkills"];
     },
   ) {
+    const payload = { ...input, session: this.effectiveSession(input.session) };
     const isSteering = payload.delivery === "steer-active-run";
     if (this.activeTurnTrackers.has(payload.session.id) && !isSteering) {
       throw new ReasonError(
@@ -545,6 +563,7 @@ export class AgentRuntimeManager {
         providerConfig: options.providerConfig,
         delivery: payload.delivery,
         systemSections: options.systemSections,
+        workspaceTrusted: this.isWorkspaceTrusted(payload.session.workspaceId),
       });
     }
 
@@ -596,6 +615,9 @@ export class AgentRuntimeManager {
         systemSections: options.systemSections,
         runPolicy: options.runPolicy,
         postedMessages: options.postedMessages,
+        workspaceTrusted: this.isWorkspaceTrusted(payload.session.workspaceId),
+        personaToolProfile: options.personaToolProfile,
+        personaAllowedSkills: options.personaAllowedSkills,
       });
 
       logDaemonDiagnostic("info", "runtime.turnFinished", {

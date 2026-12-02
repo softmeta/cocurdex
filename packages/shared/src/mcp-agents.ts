@@ -56,6 +56,60 @@ export function withMcpServerAgents(
   };
 }
 
+export interface McpServerPersonaAccess {
+  allPersonas: boolean;
+  personaIds: string[];
+}
+
+export function mcpServerPersonas(
+  config: McpServerConfig,
+): McpServerPersonaAccess {
+  const extension = config.cocurdex;
+  if (!isRecord(extension) || !isRecord(extension.personas)) {
+    return { allPersonas: true, personaIds: [] };
+  }
+  const raw = extension.personas;
+  const personaIds = Array.isArray(raw.personaIds)
+    ? [
+        ...new Set(
+          raw.personaIds.filter(
+            (id): id is string => typeof id === "string" && id.length > 0,
+          ),
+        ),
+      ]
+    : [];
+  return {
+    allPersonas: raw.allPersonas === true,
+    personaIds,
+  };
+}
+
+export function withMcpServerPersonas(
+  config: McpServerConfig,
+  access: McpServerPersonaAccess,
+): McpServerConfig {
+  const extension = isRecord(config.cocurdex) ? config.cocurdex : {};
+  return {
+    ...config,
+    cocurdex: {
+      ...extension,
+      personas: {
+        allPersonas: access.allPersonas,
+        personaIds: [...new Set(access.personaIds)],
+      },
+    },
+  };
+}
+
+export function mcpServerAllowsPersona(
+  config: McpServerConfig,
+  personaId: string | null | undefined,
+) {
+  if (!personaId) return true;
+  const access = mcpServerPersonas(config);
+  return access.allPersonas || access.personaIds.includes(personaId);
+}
+
 export function mcpServerTargetsAgent(
   config: McpServerConfig,
   agentId: AgentId,

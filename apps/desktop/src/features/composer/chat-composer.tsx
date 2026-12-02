@@ -52,6 +52,7 @@ import { ComposerCard } from "./composer-card";
 import {
   type ComposerDraft,
   clearComposerDraftAtom,
+  composerDraftRevisionsAtom,
   composerDraftsAtom,
   setComposerDraftAtom,
 } from "./composer-draft-store";
@@ -629,6 +630,14 @@ const ChatComposerBound = forwardRef<ChatComposerHandle, ChatComposerProps>(
 
 export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
   function ChatComposer(props, ref) {
-    return <ChatComposerBound key={props.draftKey} ref={ref} {...props} />;
+    const revisions = useAtomValue(composerDraftRevisionsAtom);
+    const revision = props.draftKey ? (revisions[props.draftKey] ?? 0) : 0;
+    return (
+      <ChatComposerBound
+        key={`${props.draftKey ?? ""}:${revision}`}
+        ref={ref}
+        {...props}
+      />
+    );
   },
 );

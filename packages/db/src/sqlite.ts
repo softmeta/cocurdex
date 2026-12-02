@@ -111,6 +111,10 @@ import {
   createSqliteWorkReportRepository,
   type WorkReportRepository,
 } from "./work-reports";
+import {
+  createSqliteWorkspaceTrustRepository,
+  type WorkspaceTrustRepository,
+} from "./workspace-trust";
 
 export interface CocurdexDatabase {
   /** Where pi-durable keeps its own database for this one. */
@@ -164,6 +168,7 @@ export interface CocurdexDatabase {
   pushOutbox: PushOutboxRepository;
   delegations: DelegationRepository;
   workReports: WorkReportRepository;
+  workspaceTrust: WorkspaceTrustRepository;
   transaction<T>(fn: () => T): T;
   reclaimFreePages(maxPages: number): { reclaimed: number; remaining: number };
   close(): void;
@@ -269,6 +274,7 @@ export function createCocurdexDatabase(databasePath: string): CocurdexDatabase {
     pushOutbox: createSqlitePushOutboxRepository(database),
     delegations: createSqliteDelegationRepository(database),
     workReports: createSqliteWorkReportRepository(database),
+    workspaceTrust: createSqliteWorkspaceTrustRepository(database),
     ...createProviderRepositories(database),
     transaction(fn) {
       database.exec("BEGIN");

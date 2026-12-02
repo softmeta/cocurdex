@@ -43,5 +43,6 @@ export interface ToolCallRepository {
   ): Promise<boolean>;
   upsert(toolCall: AgentToolCallRecord): Promise<number | null>;
   clearBySessionId(sessionId: string): Promise<void>;
+  deleteById(toolCallId: string): Promise<void>;
   failNonTerminal(): Promise<void>;
 }

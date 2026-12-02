@@ -42,7 +42,11 @@ import {
 import { TeamTemplateEditDialog } from "@/features/sessions/team";
 import { AcpRegistryDialog } from "@/features/settings";
 import { openSettings } from "@/features/settings/settings-navigation";
-import { WorkspacePicker, WorktreePicker } from "@/features/workspaces";
+import {
+  WorkspacePicker,
+  WorkspaceTrustNotice,
+  WorktreePicker,
+} from "@/features/workspaces";
 import { cn } from "@/lib";
 import type { NewSessionCardProps } from "./new-session-card.types";
 import { useNewSessionCard } from "./use-new-session-card";
@@ -496,6 +500,7 @@ export function NewSessionCard({
     <EmptyStage identity={<StageIdentity title={t("sessions:stage.title")} />}>
       {sessionTitle ? <div className="sr-only">{sessionTitle}</div> : null}
       <div className="flex min-w-0">{header}</div>
+      <WorkspaceTrustNotice workspaceId={activeWorkspaceId} />
       <ChatComposer
         ref={composerRef}
         mode="agent"

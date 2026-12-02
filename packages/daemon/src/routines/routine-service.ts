@@ -172,10 +172,17 @@ export class RoutineService {
     if (!this.deps.resumedTurn) return;
     for (const run of this.deps.repository.listRunning()) {
       if (!run.sessionId || this.sessionRuns.has(run.sessionId)) continue;
+      const report: RoutineReport | null = run.outcome
+        ? {
+            status: run.outcome,
+            summary: run.summary ?? "",
+            question: run.question,
+          }
+        : null;
       this.sessionRuns.set(run.sessionId, {
         routineId: run.routineId,
         runId: run.id,
-        report: null,
+        report,
       });
     }
   }
@@ -265,6 +272,15 @@ export class RoutineService {
       throw new Error("This run already has a report");
     }
     this.sessionRuns.set(sessionId, { ...active, report });
+    const stored = this.deps.repository.getRun(active.runId);
+    if (stored && this.deps.repository.getById(active.routineId)) {
+      this.deps.repository.saveRun({
+        ...stored,
+        outcome: report.status,
+        summary: report.summary,
+        question: report.question,
+      });
+    }
   }
 
   async create(payload: CreateRoutinePayload) {
@@ -399,7 +415,12 @@ export class RoutineService {
         now,
       );
       if (decision.kind === "run") {
-        void this.execute(routine, decision.trigger);
+        void this.execute(routine, decision.trigger).done.catch((error) =>
+          logDaemonDiagnostic("warn", "routine.runFailed", {
+            routineId: routine.id,
+            error: error instanceof Error ? error.message : String(error),
+          }),
+        );
       } else if (decision.kind === "skip") {
         this.skip(routine, now);
       }
@@ -508,6 +529,9 @@ export class RoutineService {
     try {
       sessionId = await this.deps.ensureSession(routine);
       run = { ...run, sessionId };
+      if (!this.deps.repository.getById(routine.id)) {
+        return run;
+      }
       this.deps.repository.saveRun(run);
       this.sessionRuns.set(sessionId, {
         routineId: routine.id,
@@ -540,9 +564,9 @@ export class RoutineService {
     const result = runResult(outcome, report);
     const succeeded = result.status === "succeeded";
     const run: RoutineRunRecord = { ...started, ...result, finishedAt: at };
-    this.deps.repository.saveRun(run);
     const routine = this.deps.repository.getById(routineId);
     if (!routine) return run;
+    this.deps.repository.saveRun(run);
     const failureCount = succeeded ? 0 : routine.failureCount + 1;
     const nextRunAt = succeeded
       ? routineNextRunAt(routine.schedule, routine.timeZone, now)

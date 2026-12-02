@@ -14,6 +14,7 @@ import {
   type StubLlmServer,
   startStubLlmServer,
 } from "@cocurdex/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -45,6 +46,7 @@ async function configureRequester(daemon: DaemonProcess) {
     { workspace: workspaceRecord(rootPath) },
     daemon.options,
   );
+  await trustWorkspaces(daemon.options);
   const requester: SessionConfiguration = {
     id: "requester",
     workspaceId: "e2e-workspace",
@@ -67,6 +69,7 @@ async function configurePiRequester(
     { workspace: workspaceRecord(rootPath) },
     daemon.options,
   );
+  await trustWorkspaces(daemon.options);
   await requestDaemon(
     "session.configure",
     {

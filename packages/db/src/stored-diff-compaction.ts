@@ -83,7 +83,7 @@ function compactToolCallDiffs(database: DatabaseSync): void {
   const select = database.prepare(
     `SELECT rowid AS row_id, content_json FROM tool_calls
      WHERE rowid > ? AND content_json LIKE '%"type":"diff"%'
-     ORDER BY rowid LIMIT ?`,
+     ORDER BY rowid LIMIT +?`,
   );
   const update = database.prepare(
     "UPDATE tool_calls SET content_json = ? WHERE rowid = ?",

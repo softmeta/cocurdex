@@ -7,6 +7,7 @@ import {
   isChatSession,
   type MessageAttachment,
   type SessionObservationSnapshot,
+  supportsRewind,
   type WorkspaceRecord,
 } from "@cocurdex/shared";
 import { randomUUID } from "expo-crypto";
@@ -33,6 +34,7 @@ import { useViewedSession } from "@/sessions";
 import { layout, space, useThemeColors } from "@/theme";
 import {
   type HeaderButtonItem,
+  useConfirm,
   useHeaderOverlap,
   useTransitionSettled,
 } from "@/ui";
@@ -66,6 +68,7 @@ import { condenseTranscript } from "./transcript-activity";
 import { type TranscriptHandle, TranscriptView } from "./transcript-view";
 import { useResponseStall } from "./use-response-stall";
 import { useTeamStopAction } from "./use-team-stop-action";
+import { WorkspaceTrustStrip } from "./workspace-trust-strip";
 
 function sessionSubtitle(
   observation: SessionObservationSnapshot | null,
@@ -114,6 +117,7 @@ export function SessionDetailScreen({
 }) {
   const router = useRouter();
   const { t } = useTranslation(["sessions", "assistant"]);
+  const { confirm, dialog: confirmDialog } = useConfirm();
   const colors = useThemeColors();
   const frame = useHeaderOverlap();
   const bottomInset = Math.max(useSafeAreaInsets().bottom - space.sm, 0);
@@ -213,6 +217,10 @@ export function SessionDetailScreen({
   const canConfigure = host.scopes.includes("execute");
   const canFork = !chat && canConfigure;
   const canReadFiles = !chat && host.scopes.includes("files.read");
+  const canRewind =
+    session !== undefined &&
+    supportsRewind(session.agentType) &&
+    host.scopes.includes("files.write");
   const failed = observation?.session.status === "error";
 
   const attempt = async (run: () => Promise<unknown>) => {
@@ -289,6 +297,10 @@ export function SessionDetailScreen({
     if (!sent) {
       setSends((current) => current.filter((entry) => entry.id !== messageId));
       setPointed((current) => current ?? quoted);
+    } else {
+      setRewound((current) =>
+        current.text ? { ...current, text: "" } : current,
+      );
     }
     return sent;
   };
@@ -306,6 +318,29 @@ export function SessionDetailScreen({
       });
     });
   };
+
+  const [rewound, setRewound] = useState({ revision: 0, text: "" });
+  const rewind = (messageId: string) =>
+    confirm({
+      title: t("message.rewindTitle"),
+      message: t("message.rewindMessage"),
+      cancelLabel: t("actions.cancel"),
+      confirmLabel: t("message.rewindConfirm"),
+      destructive: true,
+      onConfirm: () =>
+        void attempt(async () => {
+          const result = await connection.request("session.rewind", {
+            sessionId,
+            messageId,
+          });
+          if (result.status !== "rewound") throw new Error(result.status);
+          setSends([]);
+          setRewound((current) => ({
+            revision: current.revision + 1,
+            text: result.prompt,
+          }));
+        }),
+    });
 
   const stop = () => {
     void attempt(() => connection.request("session.stop", { sessionId }));
@@ -414,6 +449,7 @@ export function SessionDetailScreen({
             }),
           onFork: canFork ? fork : null,
           onAsk: canInteract ? ask : null,
+          onRewind: canRewind && !running ? rewind : null,
           assistantRole: persona?.role ?? null,
           onOpenTool: (toolCallId) =>
             router.push({
@@ -484,6 +520,14 @@ export function SessionDetailScreen({
                 </Text>
               ) : null}
               {pending ? null : (
+                <WorkspaceTrustStrip
+                  hostId={host.hostId}
+                  workspace={workspace}
+                  canTrust={canConfigure}
+                  onFailed={() => setActionFailed(true)}
+                />
+              )}
+              {pending ? null : (
                 <AgentRequestStrip
                   hostId={host.hostId}
                   sessionId={sessionId}
@@ -499,6 +543,8 @@ export function SessionDetailScreen({
                 />
               ) : (
                 <Composer
+                  key={rewound.revision}
+                  initialText={rewound.text}
                   running={running}
                   canSend={
                     canInteract &&
@@ -524,6 +570,7 @@ export function SessionDetailScreen({
         </KeyboardAvoidingView>
       </View>
       {teamStop.dialog}
+      {confirmDialog}
     </>
   );
 }

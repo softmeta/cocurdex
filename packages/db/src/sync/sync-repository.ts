@@ -4,7 +4,11 @@ export interface SyncClock {
   tombstoneFloor: number;
 }
 
-export type SyncTombstoneEntity = "session" | "message" | "turnChangeSet";
+export type SyncTombstoneEntity =
+  | "session"
+  | "message"
+  | "toolCall"
+  | "turnChangeSet";
 
 export interface SyncTombstone {
   changeSeq: number;

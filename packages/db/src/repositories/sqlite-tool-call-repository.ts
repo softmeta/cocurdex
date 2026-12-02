@@ -106,7 +106,7 @@ export function createSqliteToolCallRepository(
              AND status IN ('completed', 'failed')
              AND length(content_json) + length(coalesce(raw_output_json, '')) >= ?
            ORDER BY rowid
-           LIMIT ?`,
+           LIMIT +?`,
         )
         .all(afterRowId, minBytes, limit) as SqliteRow[];
       return rows.map((row) => ({
@@ -180,6 +180,9 @@ export function createSqliteToolCallRepository(
       database
         .prepare("DELETE FROM tool_calls WHERE session_id = ?")
         .run(sessionId);
+    },
+    async deleteById(toolCallId) {
+      database.prepare("DELETE FROM tool_calls WHERE id = ?").run(toolCallId);
     },
     async failNonTerminal() {
       const now = new Date().toISOString();

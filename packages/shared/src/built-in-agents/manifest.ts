@@ -27,6 +27,7 @@ export interface AgentTraits {
   modelCatalog: AgentModelCatalog;
   disableable: boolean;
   planUsage: boolean;
+  rewind: boolean;
 }
 
 export interface AgentInstallHint {

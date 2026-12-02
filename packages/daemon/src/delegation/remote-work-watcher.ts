@@ -38,9 +38,13 @@ function sameStatus(
 
 export class RemoteWorkWatcher {
   private readonly statuses = new Map<string, RemoteWorkStatus>();
+  private readonly sessionHost = new Map<string, string>();
   private readonly backoff = new Map<string, HostBackoff>();
+  private readonly pollEpoch = new Map<string, number>();
   private fiber: Fiber.Fiber<unknown, unknown> | null = null;
   private ticking: Promise<void> | null = null;
+  private tickingForce = false;
+  private pendingForce = false;
 
   constructor(private readonly deps: RemoteWorkWatcherDependencies) {}
 
@@ -74,13 +78,39 @@ export class RemoteWorkWatcher {
 
   forgetHost(hostId: string) {
     this.backoff.delete(hostId);
+    this.pollEpoch.set(hostId, (this.pollEpoch.get(hostId) ?? 0) + 1);
+    for (const [sessionId, owner] of this.sessionHost) {
+      if (owner === hostId) {
+        this.sessionHost.delete(sessionId);
+        this.statuses.delete(sessionId);
+      }
+    }
   }
 
-  poll(options: { force?: boolean } = {}) {
-    this.ticking ??= this.tick(options.force === true).finally(() => {
+  async poll(options: { force?: boolean } = {}): Promise<void> {
+    const force = options.force === true;
+    if (this.ticking) {
+      if (force && !this.tickingForce) {
+        this.pendingForce = true;
+      }
+      await this.ticking;
+      if (force && this.pendingForce) {
+        this.pendingForce = false;
+        return this.poll({ force: true });
+      }
+      return;
+    }
+    this.tickingForce = force;
+    const run = this.tick(force).finally(() => {
       this.ticking = null;
+      this.tickingForce = false;
     });
-    return this.ticking;
+    this.ticking = run;
+    await run;
+    if (this.pendingForce) {
+      this.pendingForce = false;
+      return this.poll({ force: true });
+    }
   }
 
   private async tick(force: boolean) {
@@ -111,17 +141,27 @@ export class RemoteWorkWatcher {
     await Effect.runPromise(
       Effect.forEach(
         due,
-        ([hostId, rows]) =>
-          Effect.promise(() => this.pollHost(hostId, rows)).pipe(
+        ([hostId, rows]) => {
+          const epoch = (this.pollEpoch.get(hostId) ?? 0) + 1;
+          this.pollEpoch.set(hostId, epoch);
+          return Effect.promise(() => this.pollHost(hostId, rows, epoch)).pipe(
             Effect.timeout(HOST_TIMEOUT_MS),
-            Effect.catch(() => Effect.sync(() => this.failed(hostId))),
-          ),
+            Effect.catch(() =>
+              Effect.sync(() => {
+                if (this.pollEpoch.get(hostId) === epoch) {
+                  this.pollEpoch.set(hostId, epoch + 1);
+                  this.failed(hostId);
+                }
+              }),
+            ),
+          );
+        },
         { concurrency: "unbounded", discard: true },
       ),
     );
   }
 
-  private async pollHost(hostId: string, rows: DelegationRow[]) {
+  private async pollHost(hostId: string, rows: DelegationRow[], epoch: number) {
     let statuses: RemoteWorkStatus[];
     try {
       statuses = await this.deps.fetch(
@@ -129,9 +169,12 @@ export class RemoteWorkWatcher {
         rows.map((row) => row.workSessionId),
       );
     } catch {
-      this.failed(hostId);
+      if (this.pollEpoch.get(hostId) === epoch) {
+        this.failed(hostId);
+      }
       return;
     }
+    if (this.pollEpoch.get(hostId) !== epoch) return;
     const recovered = this.backoff.delete(hostId);
     let changed = recovered;
     const found = new Map(statuses.map((status) => [status.sessionId, status]));
@@ -140,6 +183,7 @@ export class RemoteWorkWatcher {
       if (!sameStatus(this.statuses.get(row.workSessionId), status)) {
         changed = true;
       }
+      this.sessionHost.set(row.workSessionId, hostId);
       this.statuses.set(row.workSessionId, status);
       if (status.latestRun && status.latestRun.status !== "running") {
         await this.deps

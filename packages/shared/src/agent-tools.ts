@@ -11,6 +11,7 @@ export const agentToolGroupIds = [
   "routine",
   "notes",
   "issues",
+  "decks",
   "settings",
   "history",
   "work",

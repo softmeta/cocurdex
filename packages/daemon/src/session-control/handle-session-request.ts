@@ -163,6 +163,8 @@ export async function handleSessionRequest(
       return service.stopSession(request.params.sessionId);
     case "session.undoTurnChanges":
       return service.undoTurnChanges(request.params);
+    case "session.rewind":
+      return service.rewindSession(request.params);
     case "session.getTurnChangeFile":
       return service.getTurnChangeFile(request.params);
     case "session.listTurnChangeSets":

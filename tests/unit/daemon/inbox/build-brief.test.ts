@@ -73,6 +73,10 @@ describe("buildBrief", () => {
           summary: null,
         }),
         run("brief", "2026-11-05T07:00:00.000Z"),
+        run("brief", "2026-11-05T09:55:00.000Z", {
+          outcome: "dropped",
+          summary: "Nothing new today",
+        }),
         run("deleted", "2026-11-05T09:50:00.000Z"),
       ],
     });

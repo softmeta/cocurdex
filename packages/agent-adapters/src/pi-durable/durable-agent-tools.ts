@@ -16,6 +16,10 @@ export const AGENT_TOOLS_EXTENSION = "cocurdex-agent-tools";
 /** How long a resumed call waits for its session to bind after a daemon restart. */
 const BINDING_TIMEOUT_MS = 60_000;
 
+function toolExtensionName(name: string) {
+  return `cocurdex-tool:${name}`;
+}
+
 /**
  * Names the deferred Cocurdex tools this conversation can call, so instructions that mention one
  * lead the model to load it. Listed whether or not a search loaded it yet, so the prompt stays stable.
@@ -24,7 +28,12 @@ function renderDeferredTools(
   input: PromptInput,
   isAgentTool: (name: string) => boolean,
 ) {
-  const names = [...input.agent.tools, ...input.agent.deferred]
+  const allTools = [...input.agent.tools, ...input.agent.deferred];
+  const hasToolSearch = allTools.some(
+    (tool) => tool.name === TOOL_SEARCH_TOOL_NAME,
+  );
+  if (!hasToolSearch) return undefined;
+  const names = allTools
     .filter((tool) => tool.deferred === true && isAgentTool(tool.name))
     .map((tool) => tool.name)
     .sort();
@@ -49,19 +58,34 @@ function resultValue(result: unknown): JsonValue {
 }
 
 /**
- * Cocurdex agent tools for every durable conversation. Tools are registered once per name; each
- * call reaches the daemon through the invoker its conversation's session bound, which also
- * enforces whether the tool is available to that session.
+ * Cocurdex agent tools for durable conversations. Each tool is installed in its own extension so
+ * every conversation selects only the tools its session catalog grants without leaking tools or
+ * invalidating prompt caches across sessions.
  */
 export class DurableAgentTools {
   private readonly descriptors = new Map<string, AgentToolDescriptor>();
   private readonly invokers = new Map<ConversationId, AgentToolInvoker>();
+  private readonly allowedTools = new Map<ConversationId, Set<string>>();
+  private readonly instructions = new Map<ConversationId, string>();
   private readonly waiters = new Map<
     ConversationId,
     Array<(invoker: AgentToolInvoker) => void>
   >();
 
-  /** Binds a conversation's invoker; returns true when new tool names appeared. */
+  constructor(
+    private readonly install: (extension: Extension) => void = () => undefined,
+  ) {}
+
+  /** Registers descriptors into the host registry without binding a conversation. */
+  registerDescriptors(descriptors: readonly AgentToolDescriptor[]) {
+    for (const descriptor of descriptors) {
+      const name = agentToolFullName(descriptor);
+      this.descriptors.set(name, descriptor);
+      this.install(this.toolExtension(name, descriptor));
+    }
+  }
+
+  /** Binds a conversation's invoker and registers its exact tool catalog and instructions. */
   async bind(conversationId: ConversationId, invoker: AgentToolInvoker) {
     this.invokers.set(conversationId, invoker);
     for (const resolve of this.waiters.get(conversationId) ?? []) {
@@ -69,34 +93,67 @@ export class DurableAgentTools {
     }
     this.waiters.delete(conversationId);
     const catalog = await invoker.catalog();
-    let added = false;
+    const allowed = new Set<string>();
     for (const descriptor of catalog.tools) {
       const name = agentToolFullName(descriptor);
-      if (!this.descriptors.has(name)) added = true;
-      this.descriptors.set(name, descriptor);
+      allowed.add(name);
+      if (!this.descriptors.has(name)) {
+        this.descriptors.set(name, descriptor);
+        this.install(this.toolExtension(name, descriptor));
+      }
     }
-    return added;
+    this.allowedTools.set(conversationId, allowed);
+    if (catalog.instructions) {
+      this.instructions.set(conversationId, catalog.instructions);
+    } else {
+      this.instructions.delete(conversationId);
+    }
   }
 
   unbind(conversationId: ConversationId, invoker: AgentToolInvoker) {
     if (this.invokers.get(conversationId) === invoker) {
       this.invokers.delete(conversationId);
+      this.allowedTools.delete(conversationId);
+      this.instructions.delete(conversationId);
     }
+  }
+
+  /** Extension names this conversation should select (sections + its own bound tools). */
+  extensionNamesFor(conversationId: ConversationId): string[] {
+    const allowed = this.allowedTools.get(conversationId);
+    if (!allowed || allowed.size === 0) return [AGENT_TOOLS_EXTENSION];
+    return [
+      AGENT_TOOLS_EXTENSION,
+      ...[...allowed].sort().map(toolExtensionName),
+    ];
   }
 
   extension(): Extension {
     return defineExtension({
       name: AGENT_TOOLS_EXTENSION,
-      tools: [...this.descriptors.entries()].map(([name, descriptor]) =>
-        this.tool(name, descriptor),
-      ),
+      tools: [],
       sections: [
         {
+          key: "cocurdex_agent_tools_instructions",
+          render: (input) => this.instructions.get(input.conversationId),
+        },
+        {
           key: "cocurdex_deferred_tools",
-          render: (input) =>
-            renderDeferredTools(input, (name) => this.descriptors.has(name)),
+          render: (input) => {
+            const allowed = this.allowedTools.get(input.conversationId);
+            return renderDeferredTools(input, (name) =>
+              allowed ? allowed.has(name) : this.descriptors.has(name),
+            );
+          },
         },
       ],
+    });
+  }
+
+  private toolExtension(name: string, descriptor: AgentToolDescriptor) {
+    return defineExtension({
+      name: toolExtensionName(name),
+      tools: [this.tool(name, descriptor)],
     });
   }
 

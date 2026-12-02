@@ -12,6 +12,7 @@ import {
   loadSessionToolCallsAtom,
   loadTurnStatsAtom,
   recordOlderBoundaryAtom,
+  removeToolCallsAtom,
 } from "@/features/agent";
 import {
   bootstrapSessionUsageAtom,
@@ -42,6 +43,10 @@ function applyTranscript(
     for (const messageId of transcript.deletedMessageIds) {
       store.set(discardQueuedInputAtom, { sessionId, messageId });
     }
+    store.set(removeToolCallsAtom, {
+      sessionId,
+      toolCallIds: transcript.deletedToolCallIds ?? [],
+    });
   }
   for (const message of transcript.activeMessages) {
     store.set(appendMessageAtom, message);

@@ -2,6 +2,7 @@ import { requestDaemon } from "@cocurdex/daemon/client";
 import type { SessionConfiguration, WorkspaceRecord } from "@cocurdex/shared";
 import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
+import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterAll, describe, expect, it } from "vitest";
@@ -52,6 +53,7 @@ describe("daemon peer messaging over the real socket", () => {
         { workspace: workspaceRecord(rootPath) },
         daemon.options,
       );
+      await trustWorkspaces(daemon.options);
       await requestDaemon(
         "session.configure",
         sessionConfiguration("peer-a", agent.id),

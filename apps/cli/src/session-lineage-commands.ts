@@ -11,6 +11,7 @@ import {
 export function sessionLineageUsageLines() {
   return [
     "  cocurdex session fork <session-id> [--through <message-id>] [--title <title>] [--json]",
+    "  cocurdex session rewind <session-id> <message-id> [--json]",
     "  cocurdex session switch-agent <session-id> <agent> [--json]",
     "  cocurdex session handoffs <session-id> [--json]",
   ];
@@ -42,6 +43,34 @@ export async function handleSessionLineageCommand(
       }),
     );
     printResult(fork, parsed);
+    return true;
+  }
+  if (action === "rewind") {
+    const messageId = args[1];
+    if (!sessionId || !messageId) {
+      throw new Error(
+        "Usage: cocurdex session rewind <session-id> <message-id>",
+      );
+    }
+    const result = await withDaemon(() =>
+      requestDaemon("session.rewind", { sessionId, messageId }),
+    );
+    if (parsed.flags.has("json")) {
+      printResult(result, parsed);
+    } else if (result.status === "rewound") {
+      process.stdout.write(`${result.prompt}\n`);
+    } else {
+      printRows(
+        result.files.map((file) => ({
+          path: file.path,
+          status: file.status,
+          reason: file.reason ?? "",
+        })),
+        ["path", "status", "reason"],
+        parsed,
+      );
+    }
+    if (result.status !== "rewound") process.exitCode = 1;
     return true;
   }
   if (action === "switch-agent") {

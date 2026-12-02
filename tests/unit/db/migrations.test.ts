@@ -11,6 +11,7 @@ import {
 } from "@cocurdex/db/internal/migrations";
 import { createSqliteMessageTurnStatsRepository } from "@cocurdex/db/internal/repositories/sqlite-message-turn-stats-repository";
 import { createSqliteWorkReportRepository } from "@cocurdex/db/internal/work-reports/sqlite-work-report-repository";
+import { createSqliteWorkspaceTrustRepository } from "@cocurdex/db/internal/workspace-trust/sqlite-workspace-trust-repository";
 import { noteDocToMarkdown } from "@cocurdex/note-doc";
 import { describe, expect, it } from "vitest";
 
@@ -1293,6 +1294,38 @@ describe("initializeDatabase", () => {
     ]);
   });
 
+  it("adds workspace trust from version 56, trusting existing workspaces, and keeps user data", () => {
+    const database = new DatabaseSync(":memory:");
+    initializeDatabase(database);
+    const now = "2026-12-02T00:00:00.000Z";
+    database.exec(`
+      DROP TABLE workspace_trust;
+      INSERT INTO workspaces (id, name, root_paths, created_at, updated_at, last_opened_at)
+      VALUES ('w1', 'Shop', '[]', '${now}', '${now}', '${now}');
+      INSERT INTO sessions (id, workspace_id, title, agent_type, status, write_mode, created_at, updated_at)
+      VALUES ('s1', 'w1', 'Fix checkout', 'pi', 'idle', 'read-only', '${now}', '${now}');
+      INSERT INTO messages (id, session_id, role, content, attachments_json, created_at)
+      VALUES ('m1', 's1', 'user', 'hello', '[]', '${now}');
+      PRAGMA user_version = 56;
+    `);
+
+    initializeDatabase(database);
+
+    const trust = createSqliteWorkspaceTrustRepository(database);
+    expect(trust.trustedAt("w1")).toBe(now);
+    database.exec(`
+      INSERT INTO workspaces (id, name, root_paths, created_at, updated_at, last_opened_at)
+      VALUES ('w2', 'Cloned', '[]', '${now}', '${now}', '${now}');
+    `);
+    expect(trust.trustedAt("w2")).toBeNull();
+    expect(database.prepare("SELECT title FROM sessions").all()).toEqual([
+      { title: "Fix checkout" },
+    ]);
+    expect(database.prepare("SELECT content FROM messages").all()).toEqual([
+      { content: "hello" },
+    ]);
+  });
+
   it("adds work reports from version 55 and keeps user data", () => {
     const database = new DatabaseSync(":memory:");
     initializeDatabase(database);
@@ -2511,5 +2544,136 @@ describe("initializeDatabase", () => {
         .all()
         .map((row) => row.id),
     ).toEqual(["workspace-1"]);
+  });
+
+  it("rebuilds pagination indexes with tie-breaker columns from version 57 and keeps user data", () => {
+    const database = new DatabaseSync(":memory:");
+    initializeDatabase(database);
+    const now = "2026-12-02T00:00:00.000Z";
+    database.exec(`
+      DROP INDEX idx_push_outbox_next_attempt;
+      CREATE INDEX idx_push_outbox_next_attempt ON push_outbox(next_attempt_at);
+      DROP INDEX idx_routine_runs_routine_started;
+      CREATE INDEX idx_routine_runs_routine_started ON routine_runs(routine_id, started_at);
+      INSERT INTO workspaces (id, name, root_paths, created_at, updated_at, last_opened_at)
+      VALUES ('w1', 'Shop', '[]', '${now}', '${now}', '${now}');
+      INSERT INTO sessions (id, workspace_id, title, agent_type, status, write_mode, created_at, updated_at)
+      VALUES ('s1', 'w1', 'Fix checkout', 'pi', 'idle', 'read-only', '${now}', '${now}');
+      INSERT INTO messages (id, session_id, role, content, attachments_json, created_at)
+      VALUES ('m1', 's1', 'user', 'hello', '[]', '${now}');
+      INSERT INTO notes (id, workspace_id, kind, title, body_markdown, created_at, updated_at)
+      VALUES ('n1', 'w1', 'note', 'Spec', 'body', '${now}', '${now}');
+      INSERT INTO issues (id, title, workspace_id, created_at, updated_at)
+      VALUES ('i1', 'Bug', 'w1', '${now}', '${now}');
+      INSERT INTO push_outbox (id, target_handle, plaintext, collapse_id, expires_at, attempts, next_attempt_at, created_at)
+      VALUES ('o1', 'h1', 'payload', 'c1', 9999999999, 0, '${now}', '${now}');
+      PRAGMA user_version = 57;
+    `);
+
+    initializeDatabase(database);
+
+    const outboxPlan = database
+      .prepare(
+        "EXPLAIN QUERY PLAN SELECT * FROM push_outbox WHERE next_attempt_at <= ? ORDER BY next_attempt_at, created_at LIMIT +?",
+      )
+      .all(now, 10) as Array<{ detail: string }>;
+    expect(outboxPlan.map((row) => row.detail).join("\n")).not.toContain(
+      "USE TEMP B-TREE",
+    );
+    const routinePlan = database
+      .prepare(
+        "EXPLAIN QUERY PLAN SELECT * FROM routine_runs WHERE routine_id = ? ORDER BY started_at DESC, id DESC LIMIT +?",
+      )
+      .all("r1", 10) as Array<{ detail: string }>;
+    expect(routinePlan.map((row) => row.detail).join("\n")).not.toContain(
+      "USE TEMP B-TREE",
+    );
+    expect(database.prepare("SELECT id FROM workspaces").all()).toEqual([
+      { id: "w1" },
+    ]);
+    expect(database.prepare("SELECT id FROM sessions").all()).toEqual([
+      { id: "s1" },
+    ]);
+    expect(database.prepare("SELECT content FROM messages").all()).toEqual([
+      { content: "hello" },
+    ]);
+    expect(database.prepare("SELECT title FROM notes").all()).toEqual([
+      { title: "Spec" },
+    ]);
+    expect(database.prepare("SELECT title FROM issues").all()).toEqual([
+      { title: "Bug" },
+    ]);
+    expect(database.prepare("SELECT id FROM push_outbox").all()).toEqual([
+      { id: "o1" },
+    ]);
+  });
+
+  it("migrates v58 to v59 adding personal_agents tool_profile and allowed_skills_json while preserving existing rows", () => {
+    const database = new DatabaseSync(":memory:");
+
+    initializeDatabase(database);
+    const now = "2026-12-02T00:00:00.000Z";
+    database.exec(`
+      CREATE TABLE personal_agents_v58 (
+        id TEXT PRIMARY KEY,
+        role_id TEXT NOT NULL UNIQUE,
+        home_session_id TEXT NOT NULL UNIQUE,
+        soul TEXT,
+        user_address TEXT,
+        is_default INTEGER NOT NULL DEFAULT 0,
+        pinned_at TEXT,
+        muted_at TEXT,
+        sort_order REAL NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      DROP TABLE personal_agents;
+      ALTER TABLE personal_agents_v58 RENAME TO personal_agents;
+      INSERT INTO workspaces (id, name, root_paths, created_at, updated_at, last_opened_at)
+      VALUES ('personal', 'Personal', '[]', '${now}', '${now}', '${now}');
+      INSERT INTO agent_roles (id, name, agent_id, created_at, updated_at)
+      VALUES ('role-1', 'Nova', 'pi', '${now}', '${now}');
+      INSERT INTO sessions (id, workspace_id, title, agent_type, status, write_mode, session_kind, agent_role_id, created_at, updated_at)
+      VALUES ('s-home', 'personal', 'Nova', 'pi', 'idle', 'read-only', 'personal', 'role-1', '${now}', '${now}');
+      INSERT INTO messages (id, session_id, role, content, attachments_json, created_at)
+      VALUES ('m1', 's-home', 'user', 'hello', '[]', '${now}');
+      INSERT INTO notes (id, workspace_id, kind, title, body_markdown, created_at, updated_at)
+      VALUES ('n1', 'personal', 'note', 'Brief', 'body', '${now}', '${now}');
+      INSERT INTO issues (id, title, workspace_id, created_at, updated_at)
+      VALUES ('i1', 'Follow up', 'personal', '${now}', '${now}');
+      INSERT INTO personal_agents (id, role_id, home_session_id, soul, user_address, is_default, sort_order, created_at, updated_at)
+      VALUES ('p1', 'role-1', 's-home', 'be concise', 'Alex', 1, 0, '${now}', '${now}');
+      PRAGMA user_version = 58;
+    `);
+
+    initializeDatabase(database);
+
+    expect(
+      database
+        .prepare(
+          "SELECT id, tool_profile, allowed_skills_json, user_address FROM personal_agents WHERE id = 'p1'",
+        )
+        .get(),
+    ).toEqual({
+      id: "p1",
+      tool_profile: "full",
+      allowed_skills_json: null,
+      user_address: "Alex",
+    });
+    expect(database.prepare("SELECT id FROM workspaces").all()).toEqual([
+      { id: "personal" },
+    ]);
+    expect(database.prepare("SELECT id FROM sessions").all()).toEqual([
+      { id: "s-home" },
+    ]);
+    expect(database.prepare("SELECT content FROM messages").all()).toEqual([
+      { content: "hello" },
+    ]);
+    expect(database.prepare("SELECT title FROM notes").all()).toEqual([
+      { title: "Brief" },
+    ]);
+    expect(database.prepare("SELECT title FROM issues").all()).toEqual([
+      { title: "Follow up" },
+    ]);
   });
 });

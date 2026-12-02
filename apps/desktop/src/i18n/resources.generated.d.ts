@@ -235,6 +235,15 @@ export default interface Resources {
       };
     };
     reasoning: "Reasoning";
+    rewind: {
+      action: "Restart from here";
+      blocked: "Files changed since this turn, so nothing was rewound";
+      cancel: "Cancel";
+      confirm: "Restart";
+      description: "This removes this message and everything after it, and undoes the file changes those turns made. The message goes back into the composer so you can edit and send it again.";
+      failed: "Could not restart from this message";
+      title: "Restart from this message?";
+    };
     scriptRun: {
       agentCount: "{{started}}/{{max}} agents";
       agentStatus: {
@@ -2493,6 +2502,11 @@ export default interface Resources {
       startTitleAfter: "?";
       startTitleBefore: "What should we do in";
       workspace: "Workspace";
+    };
+    workspaceTrust: {
+      description: "Agents in {{name}} ask before running commands or editing files until you trust this folder.";
+      label: "Folder trust";
+      trust: "Trust folder";
     };
     worktree: {
       createFailed: "Could not create worktree. {{message}}";

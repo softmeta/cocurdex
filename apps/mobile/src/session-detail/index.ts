@@ -6,3 +6,4 @@ export { PendingTranscript } from "./pending-transcript";
 export { SessionDetailScreen } from "./session-detail-screen";
 export { SessionTitle } from "./session-title";
 export { ToolCallScreen } from "./tool-call-screen";
+export { WorkspaceTrustStrip } from "./workspace-trust-strip";

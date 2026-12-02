@@ -15,7 +15,14 @@ export const applicationPayloadSchemas = {
     z.object({
       ...grant,
       allowDelegatedWork: z.boolean().optional(),
-      applicationId: z.enum(["notion", "linear", "github"]),
+      applicationId: z.enum(["notion", "linear", "github", "custom"]),
+      serverConfig: z
+        .record(z.string(), z.unknown())
+        .refine(
+          (value) => JSON.stringify(value).length <= 64_000,
+          "Server configuration is too large",
+        )
+        .optional(),
     }),
   ),
   "application.update": exact<Payload<"application.update">>()(

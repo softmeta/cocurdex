@@ -40,6 +40,24 @@ export function validateScript(script: string) {
 }
 
 const MEGABYTE = 1024 * 1024;
+const DEFAULT_MAX_SCRIPT_WORKERS = 4;
+
+let activeScriptWorkers = 0;
+
+function acquireScriptWorker(maxWorkers = DEFAULT_MAX_SCRIPT_WORKERS) {
+  if (activeScriptWorkers >= maxWorkers) {
+    throw new Error(
+      `All ${maxWorkers} script workers are busy. Retry after a running script finishes.`,
+    );
+  }
+  activeScriptWorkers += 1;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    activeScriptWorkers = Math.max(0, activeScriptWorkers - 1);
+  };
+}
 
 function preludeOf(maxListItems: number) {
   return `
@@ -113,6 +131,7 @@ function openSandbox(host: ScriptHost, options: RunScriptOptions) {
           ],
           timeoutMs: Number.POSITIVE_INFINITY,
           memoryLimitBytes: (options.maxMemoryMb ?? 256) * MEGABYTE,
+          acquireWorker: () => acquireScriptWorker(),
         }),
     ),
     (sandbox) => Effect.promise(() => sandbox.close()),

@@ -701,7 +701,23 @@ export class MemoryService {
   ) {
     if (!partitions?.length) return this.show(id, timeoutMs);
     if (await this.readyProvider()) return null;
-    return readPartitionEntry(this.provider, id, partitions, timeoutMs);
+    const local = await readPartitionEntry(
+      this.provider,
+      id,
+      partitions,
+      timeoutMs,
+    );
+    if (local) return local;
+    const external = await this.showFromExternal(id, timeoutMs);
+    if (!external) return null;
+    const projects = new Set(partitions.map(memoryPartitionProject));
+    if (!external.project || !projects.has(external.project)) {
+      throw new ReasonError(
+        "memory.outsidePartition",
+        "Memory is outside the permitted partition.",
+      );
+    }
+    return external;
   }
 
   private async supportsPartitions() {
@@ -983,7 +999,7 @@ export class MemoryService {
       ? [
           message,
           ...recentMessages
-            .filter((item) => item.role === "user")
+            .filter((item) => item.role === "user" && !item.origin)
             .slice(-2)
             .map((item) => item.content),
         ].join("\n")
@@ -1031,16 +1047,24 @@ export class MemoryService {
     if (!result.error) this.noteRecall(session.id, mode, "recalled", null);
     if (session.sessionKind === "personal") {
       const entries = new Map<string, MemoryEntry>();
-      for (const item of result.items.slice(0, 3)) {
-        const remaining = remainingMs();
-        if (remaining <= 0) break;
-        try {
-          const entry = await this.showIn(item.id, partitions, remaining);
-          if (entry) entries.set(item.id, entry);
-        } catch (error) {
-          logDaemonDiagnostic("info", "memory.personaBodyUnavailable", {
-            error: errorMessage(error),
-          });
+      if (remainingMs() > 0) {
+        const shown = await Promise.all(
+          result.items.slice(0, 3).map(async (item) => {
+            const remaining = remainingMs();
+            if (remaining <= 0) return null;
+            try {
+              const entry = await this.showIn(item.id, partitions, remaining);
+              return entry ? ([item.id, entry] as const) : null;
+            } catch (error) {
+              logDaemonDiagnostic("info", "memory.personaBodyUnavailable", {
+                error: errorMessage(error),
+              });
+              return null;
+            }
+          }),
+        );
+        for (const pair of shown) {
+          if (pair) entries.set(pair[0], pair[1]);
         }
       }
       return {

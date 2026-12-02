@@ -130,6 +130,7 @@ export class SessionFollowUpQueue {
           attachments: message.attachments,
           thinkingLevel,
           delivery: "start-new-run",
+          origin: message.origin ?? undefined,
         },
       }),
     );

@@ -61,7 +61,14 @@ export async function handleWorkspaceRequest(
         request.params.relativePath,
       );
     case "workspace.save":
-      return service.workspaces.saveWorkspace(request.params.workspace);
+      return service.workspaces.saveWorkspace(request.params.workspace, {
+        local: context.principal.kind === "local",
+      });
+    case "workspace.setTrust":
+      return service.workspaces.setWorkspaceTrust(
+        request.params.workspaceId,
+        request.params.trusted,
+      );
     case "workspace.delete":
       await service.workspaces.deleteWorkspace(request.params.workspaceId);
       return null;
