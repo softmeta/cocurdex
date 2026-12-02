@@ -20,7 +20,6 @@ export const opencodeManifest: BuiltInAgentManifest = {
   fastMode: false,
   documentAttachments: true,
   modelCatalog: "agent-providers",
-  toolApprovals: true,
   disableable: true,
   planUsage: false,
   executable: "opencode",

@@ -1,6 +1,7 @@
 import {
   AGENT_RUN_LIMIT_BOUNDS,
   type AgentRunLimits,
+  jsonEqual,
   parseAgentRunLimits,
 } from "@cocurdex/shared";
 import { useState } from "react";
@@ -106,7 +107,7 @@ export function DelegatedRunLimitsGroup() {
       setDrafts(draftsFrom(saved));
       return;
     }
-    if (JSON.stringify(next) === JSON.stringify(saved)) return;
+    if (jsonEqual(next, saved)) return;
     try {
       const stored = await desktopApi.setAgentRunLimits(next);
       setSaved(stored);

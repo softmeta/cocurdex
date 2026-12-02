@@ -146,6 +146,10 @@
       "plugins": ["./biome-plugins/no-raw-settings-search-id.grit"]
     },
     {
+      "includes": ["apps/*/src/**", "packages/*/src/**"],
+      "plugins": ["./biome-plugins/no-json-stringify-equality.grit"]
+    },
+    {
       "includes": [
         "tests/**",
         "!tests/scenarios/lib/**",

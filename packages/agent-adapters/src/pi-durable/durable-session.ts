@@ -55,6 +55,10 @@ import {
 import { CocurdexRunDoc, runPolicyState } from "./durable-docs";
 import { importPiContext, readPiSessionContext } from "./durable-history";
 import { type DurableHost, getDurableHost } from "./durable-host";
+import type {
+  InteractionAnswer,
+  PendingInteraction,
+} from "./durable-interactions";
 import { DurableProjector } from "./durable-projection";
 import { expandSkillCommand } from "./durable-resources";
 
@@ -104,6 +108,7 @@ export function createDurablePiSession(
   let stopRequested = false;
   let lastUserMessageId: string | null = null;
   const watches = new Set<ConversationWatch>();
+  let detachInteractions: (() => void) | null = null;
 
   function emitError(message: string) {
     if (disposed) return;
@@ -154,6 +159,8 @@ export function createDurablePiSession(
         : await createConversation(harness);
     const opened = bound.conversation;
     conversation = opened;
+    detachInteractions?.();
+    detachInteractions = host.interactions.attach(opened.id, showInteraction);
     projector = new DurableProjector(sessionId, bound.key, emit, (files) =>
       emitNativeWorkspaceEvidence(onEvent, sessionId, lastUserMessageId, {
         source: "pi-tool-patch",
@@ -169,6 +176,34 @@ export function createDurablePiSession(
       if (added) host.refreshAgentTools();
     }
     return opened;
+  }
+
+  /** Shows a parked approval or question through the daemon; null leaves the call parked. */
+  async function showInteraction(
+    pending: PendingInteraction,
+  ): Promise<InteractionAnswer> {
+    const owner = { sessionId, providerId: payload.session.agentType };
+    if (pending.kind === "permission") {
+      if (!payload.requestPermission) {
+        return { kind: "permission", allow: false, always: false };
+      }
+      const { decision } = await payload.requestPermission({
+        ...pending.request,
+        ...owner,
+      });
+      if (decision === "cancelled" || disposed) return null;
+      return {
+        kind: "permission",
+        allow: decision === "allow_once" || decision === "allow_always",
+        always: decision === "allow_always",
+      };
+    }
+    if (!payload.requestQuestion) return { kind: "question", answer: null };
+    const answer = await payload.requestQuestion({
+      ...pending.request,
+      ...owner,
+    });
+    return answer === null || disposed ? null : { kind: "question", answer };
   }
 
   /** Reopens the conversation when the Harness it came from failed and a new one replaced it. */
@@ -304,7 +339,7 @@ export function createDurablePiSession(
   ) {
     const steering = messagePayload.delivery === "steer-active-run";
     return target.commit(async (tx) => {
-      const id = await target.submit(tx, {
+      const id = await target.admit(tx, {
         type: "input",
         requestId: messageId,
         content,
@@ -317,7 +352,10 @@ export function createDurablePiSession(
         run.sections = { ...messagePayload.systemSections };
       }
       run.workspaceRoots = [...(payload.workspaceRootPaths ?? [])];
-      if (!steering) run.policy = runPolicyState(messagePayload.runPolicy);
+      if (!steering) {
+        run.policy = runPolicyState(messagePayload.runPolicy);
+        run.permissionMode = messagePayload.permissionMode ?? null;
+      }
       return id;
     }, BACKGROUND_CONTEXT);
   }
@@ -579,17 +617,23 @@ export function createDurablePiSession(
     resumesAfterRestart: resumesDurablePiTurn(payload.session),
     stop() {
       stopRequested = true;
-      void conversation?.abort(BACKGROUND_CONTEXT).catch((error) => {
-        logAdapterDiagnostic("info", "pi-durable: abort failed", {
-          sessionId,
-          errorKind: errorKindForLog(error),
+      const target = conversation;
+      void target
+        ?.abort(BACKGROUND_CONTEXT)
+        .then(() => host.interactions.forget(target.id))
+        .catch((error) => {
+          logAdapterDiagnostic("info", "pi-durable: abort failed", {
+            sessionId,
+            errorKind: errorKindForLog(error),
+          });
         });
-      });
     },
     dispose() {
       disposed = true;
       for (const watch of watches) void watch.stop();
       watches.clear();
+      detachInteractions?.();
+      detachInteractions = null;
       if (conversation && payload.agentToolInvoker) {
         host.agentTools.unbind(conversation.id, payload.agentToolInvoker);
       }

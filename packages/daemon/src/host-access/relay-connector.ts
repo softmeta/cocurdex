@@ -1,6 +1,7 @@
 import nodeCrypto from "node:crypto";
 import { SECURE_CHANNEL_WEBSOCKET_PROTOCOL } from "@cocurdex/secure-channel";
 import type { HostRelayError, HostRelayState } from "@cocurdex/shared";
+import { jsonEqual } from "@cocurdex/shared";
 import { Effect, Fiber } from "effect";
 import WebSocket, { type RawData } from "ws";
 import { daemonNoiseCrypto, type HostKeys } from "./host-key-store";
@@ -159,7 +160,7 @@ function latencyChanged(previous: number | null, next: number) {
 }
 
 function sameTarget(left: RelayTarget | null, right: RelayTarget | null) {
-  return JSON.stringify(left) === JSON.stringify(right);
+  return jsonEqual(left, right);
 }
 
 interface ControlSession {

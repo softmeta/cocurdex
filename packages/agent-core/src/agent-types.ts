@@ -89,6 +89,8 @@ export interface AgentRunPolicy {
   allowedTools: readonly string[] | null;
   blockedToolReason: string;
   requiredTool: { name: string; reminder: string } | null;
+  /** Nobody watches the run, so the agent must not wait for an approval or an answer. */
+  unattended?: boolean;
 }
 
 export interface SendAgentMessagePayload {

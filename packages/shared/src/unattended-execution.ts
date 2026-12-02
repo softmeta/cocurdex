@@ -1,5 +1,4 @@
 import { getFallbackAgentPermissionModes } from "./agent-permission-modes";
-import { getAgentTraits } from "./agent-traits";
 import { isChatSession } from "./chat-session";
 import {
   type AgentPermissionModeOption,
@@ -68,14 +67,12 @@ export function sessionRunsUnattended(
   runtime?: AgentSessionRuntimeState | null,
 ) {
   if (isChatSession(session)) return false;
-  if (!getAgentTraits(session.agentType).toolApprovals) return true;
-  if (
-    session.permissionMode &&
-    !isAttendedPermissionMode(session.permissionMode, [
-      ...getFallbackAgentPermissionModes(session.agentType),
-      ...permissionModes,
-    ])
-  ) {
+  const options = [
+    ...getFallbackAgentPermissionModes(session.agentType),
+    ...permissionModes,
+  ];
+  const mode = session.permissionMode ?? options[0]?.id ?? null;
+  if (mode && !isAttendedPermissionMode(mode, options)) {
     return true;
   }
   if (session.sessionModeId && !isAttendedSessionMode(session.sessionModeId)) {

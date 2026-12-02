@@ -22,12 +22,18 @@ import {
 } from "../pi-sdk/pi-model-runtime";
 import { getPiAgentDir } from "../pi-sdk/pi-paths";
 import { DurableAgentTools } from "./durable-agent-tools";
+import { CocurdexRunDoc } from "./durable-docs";
 import {
   ChatExtension,
   createAssistantExtension,
-  RunPolicy,
+  createRunPolicy,
 } from "./durable-extensions";
 import { HistoryTools } from "./durable-history-tools";
+import {
+  DurableInteractions,
+  type InteractionAnswer,
+  type PendingInteraction,
+} from "./durable-interactions";
 import { DurableMcpServers } from "./durable-mcp";
 import { WorkspaceResourceCache } from "./durable-resources";
 import { SearchTools } from "./durable-search-tools";
@@ -61,6 +67,10 @@ export class DurableHost {
   private runtime: ModelRuntime | null = null;
   private harnessPromise: Promise<Harness> | null = null;
   readonly extensions: DurableExtensions;
+  readonly interactions = new DurableInteractions(
+    () => this.harness(),
+    (pending, answer) => this.rememberApproval(pending, answer),
+  );
 
   constructor(private readonly userDataPath: string | undefined) {
     this.agentDir = getPiAgentDir(userDataPath);
@@ -74,13 +84,14 @@ export class DurableHost {
     });
     const toolSearch = createToolSearchExtension();
     const assistant = createAssistantExtension(this.resources);
+    const runPolicy = createRunPolicy(this.interactions);
     for (const extension of [
       coding,
       SearchTools,
       HistoryTools,
       codemode,
       toolSearch,
-      RunPolicy,
+      runPolicy,
       assistant,
       ChatExtension,
       this.agentTools.extension(),
@@ -95,7 +106,7 @@ export class DurableHost {
         codemode,
         toolSearch,
         assistant,
-        RunPolicy,
+        runPolicy,
       ],
       chat: [ChatExtension],
     };
@@ -113,6 +124,26 @@ export class DurableHost {
 
   extensionByName(name: string) {
     return this.registry.snapshot().extension(name);
+  }
+
+  /** Keeps an "always allow" for the rest of the conversation, before the parked call wakes. */
+  private async rememberApproval(
+    pending: PendingInteraction,
+    answer: NonNullable<InteractionAnswer>,
+  ) {
+    if (pending.kind !== "permission" || answer.kind !== "permission") return;
+    if (!answer.allow || !answer.always) return;
+    const harness = await this.harness();
+    const conversation = await harness.conversation(
+      pending.conversationId,
+      BACKGROUND_CONTEXT,
+    );
+    await conversation?.commit(async (tx) => {
+      const run = await tx.doc(CocurdexRunDoc, pending.conversationId);
+      const kinds = new Set(run.approvedKinds ?? []);
+      kinds.add(pending.approval);
+      run.approvedKinds = [...kinds];
+    }, BACKGROUND_CONTEXT);
   }
 
   /** The open Harness; after a storage error ends it, the next call opens a new one. */

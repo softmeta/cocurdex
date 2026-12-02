@@ -1,0 +1,79 @@
+import type { DatabaseSync } from "node:sqlite";
+import type { RoutineReport, RoutineReportStatus } from "@cocurdex/shared";
+import type { SqliteRow } from "../sqlite-types";
+import type {
+  RecordedWorkReport,
+  WorkReportRepository,
+} from "./work-report-repository";
+
+const REPORT_STATUSES: ReadonlySet<string> = new Set<RoutineReportStatus>([
+  "ready",
+  "dropped",
+  "needs_you",
+  "blocked",
+  "failed",
+]);
+
+function parseReport(json: unknown): RoutineReport | null {
+  if (typeof json !== "string") return null;
+  try {
+    const value = JSON.parse(json) as Record<string, unknown>;
+    if (typeof value.status !== "string") return null;
+    if (!REPORT_STATUSES.has(value.status)) return null;
+    return {
+      status: value.status as RoutineReportStatus,
+      summary: typeof value.summary === "string" ? value.summary : "",
+      question: typeof value.question === "string" ? value.question : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function createSqliteWorkReportRepository(
+  database: DatabaseSync,
+): WorkReportRepository {
+  const enroll = database.prepare(`
+    INSERT INTO work_reports (session_id, run_id, report_json, updated_at)
+    VALUES (?, NULL, NULL, ?)
+    ON CONFLICT(session_id) DO NOTHING
+  `);
+  const record = database.prepare(`
+    INSERT INTO work_reports (session_id, run_id, report_json, updated_at)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(session_id) DO UPDATE SET
+      run_id = excluded.run_id,
+      report_json = excluded.report_json,
+      updated_at = excluded.updated_at
+  `);
+  const get = database.prepare(
+    "SELECT run_id, report_json FROM work_reports WHERE session_id = ?",
+  );
+  const remove = database.prepare(
+    "DELETE FROM work_reports WHERE session_id = ?",
+  );
+
+  return {
+    enroll(sessionId, now) {
+      enroll.run(sessionId, now);
+    },
+    isEnrolled(sessionId) {
+      return get.get(sessionId) !== undefined;
+    },
+    record(sessionId, runId, report, now) {
+      record.run(sessionId, runId, JSON.stringify(report), now);
+    },
+    latest(sessionId): RecordedWorkReport | null {
+      const row = get.get(sessionId) as SqliteRow | undefined;
+      const report = parseReport(row?.report_json);
+      if (!row || !report) return null;
+      return {
+        runId: typeof row.run_id === "string" ? row.run_id : null,
+        report,
+      };
+    },
+    delete(sessionId) {
+      remove.run(sessionId);
+    },
+  };
+}

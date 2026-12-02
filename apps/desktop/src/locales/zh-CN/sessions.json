@@ -204,7 +204,10 @@
       "grok-auto": "由 Grok 判断何时询问",
       "opencode-allow": "自动批准所有工具调用",
       "opencode-ask": "每次工具调用前询问",
-      "opencode-deny": "拒绝所有需要授权的工具调用"
+      "opencode-deny": "拒绝所有需要授权的工具调用",
+      "pi-accept-edits": "自动接受文件编辑，命令仍会询问",
+      "pi-ask": "运行命令和编辑文件前都询问",
+      "pi-full-access": "运行命令和编辑文件都不询问"
     },
     "grok-always-approve": "全部批准",
     "grok-ask": "每次询问",
@@ -213,6 +216,9 @@
     "opencode-allow": "允许",
     "opencode-ask": "询问",
     "opencode-deny": "拒绝",
+    "pi-accept-edits": "自动接受编辑",
+    "pi-ask": "询问",
+    "pi-full-access": "完全访问",
     "unavailableForModel": "{{model}} 不支持此模式。"
   },
   "rail": {

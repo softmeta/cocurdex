@@ -85,9 +85,16 @@ export class RemoteWorkWatcher {
 
   private async tick(force: boolean) {
     const byHost = new Map<string, DelegationRow[]>();
-    for (const row of this.deps.rows()) {
+    // Archived work is still polled, since the paired computer may restore it, but after live
+    // work so the per-host cap drops it first.
+    const isArchived = (row: DelegationRow) =>
+      this.statuses.get(row.workSessionId)?.state === "archived";
+    const rows = this.deps.rows().filter((row) => row.remote);
+    for (const row of [
+      ...rows.filter(isArchived),
+      ...rows.filter((row) => !isArchived(row)),
+    ]) {
       if (!row.remote) continue;
-      if (this.statuses.get(row.workSessionId)?.state === "archived") continue;
       byHost.set(row.remote.hostId, [
         ...(byHost.get(row.remote.hostId) ?? []),
         row,

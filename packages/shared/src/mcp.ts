@@ -1,3 +1,4 @@
+import { jsonEqual } from "./json-equal";
 export type McpServerConfig = Record<string, unknown>;
 
 export type McpServerState = "connected" | "needs-auth" | "failed" | "disabled";
@@ -70,16 +71,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function sortedJson(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sortedJson);
-  if (!isRecord(value)) return value;
-  return Object.fromEntries(
-    Object.keys(value)
-      .sort()
-      .map((key) => [key, sortedJson(value[key])]),
-  );
-}
-
 export function sameMcpServerConfig(
   left: McpServerConfig,
   right: McpServerConfig,
@@ -89,10 +80,7 @@ export function sameMcpServerConfig(
     cocurdex: _cocurdex,
     ...rest
   }: McpServerConfig) => rest;
-  return (
-    JSON.stringify(sortedJson(strip(left))) ===
-    JSON.stringify(sortedJson(strip(right)))
-  );
+  return jsonEqual(strip(left), strip(right));
 }
 
 function parseJsonObject(content: string): unknown {

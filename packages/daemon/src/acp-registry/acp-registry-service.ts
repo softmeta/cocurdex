@@ -12,6 +12,7 @@ import {
   type AcpRegistryInstallPlan,
   compareAgentVersions,
   isAcpRegistryAgentId,
+  jsonEqual,
   ReasonError,
   toAcpRegistryAgentId,
 } from "@cocurdex/shared";
@@ -186,7 +187,7 @@ export class AcpRegistryService {
         next[index] = { ...local, installedAt: installed.installedAt };
       }
     }
-    if (JSON.stringify(next) !== JSON.stringify(this.installed)) {
+    if (!jsonEqual(next, this.installed)) {
       await this.persist(next);
     }
     if (newlyAdopted.length > 0) {

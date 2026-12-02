@@ -30,8 +30,10 @@ import type { RemoteWorkGateway } from "./remote-work-gateway";
 import { RemoteWorkWatcher } from "./remote-work-watcher";
 import type { WorkReports } from "./work-reports";
 import {
+  archiveWorkSession,
   createWorkSession,
   followUpDelivery,
+  userTookOver,
   type WorkSessionDependencies,
 } from "./work-session";
 import {
@@ -91,6 +93,7 @@ export interface DelegationModuleDependencies extends WorkSessionDependencies {
   remotePollIntervalMs?: number;
   track(work: Promise<unknown>): void;
   onReportFailed(error: unknown): void;
+  onStopFailed(error: unknown): void;
   announceChanged(): void;
   now?(): string;
 }
@@ -227,7 +230,7 @@ export class DelegationModule {
       origin: this.personaOrigin(persona),
     });
     this.deps.announceChanged();
-    return this.describe(row, session, [workspace]);
+    return await this.describe(row, session, [workspace]);
   }
 
   async list(personaId: string): Promise<DelegatedWorkRecord[]> {
@@ -248,7 +251,7 @@ export class DelegationModule {
         this.deps.repository.delete(row.workSessionId);
         continue;
       }
-      records.push(this.describe(row, session, workspaces));
+      records.push(await this.describe(row, session, workspaces));
     }
     return records;
   }
@@ -277,7 +280,7 @@ export class DelegationModule {
       delivery: await followUpDelivery(this.deps, session),
       origin: this.personaOrigin(persona),
     });
-    return this.describe(row, session, await this.deps.listWorkspaces());
+    return await this.describe(row, session, await this.deps.listWorkspaces());
   }
 
   async stop(target: {
@@ -295,7 +298,25 @@ export class DelegationModule {
     }
     await this.deps.stopSession(target.sessionId);
     const session = await this.requireSession(row);
-    return this.describe(row, session, await this.deps.listWorkspaces());
+    return await this.describe(row, session, await this.deps.listWorkspaces());
+  }
+
+  async archive(target: {
+    personaId: string;
+    sessionId: string;
+  }): Promise<DelegatedWorkRecord> {
+    const row = this.requireRow(target);
+    if (row.remote) {
+      const host = this.requireHost(row.remote.hostId);
+      const status = await this.remoteCall(host, (remote) =>
+        remote.archive(host.hostId, { sessionId: row.workSessionId }),
+      );
+      this.watcher?.remember(status);
+      return this.describeRemote(row);
+    }
+    await archiveWorkSession(this.deps, await this.requireSession(row));
+    const session = await this.requireSession(row);
+    return await this.describe(row, session, await this.deps.listWorkspaces());
   }
 
   reporting(sessionId: string) {
@@ -308,8 +329,34 @@ export class DelegationModule {
     this.deps.reports.record(sessionId, run?.id ?? null, report);
   }
 
-  forgetPersona(personaId: string) {
+  /** Stops the persona's work still running, here or on a paired computer, and keeps the sessions for the user. */
+  async forgetPersona(personaId: string) {
+    const rows = this.deps.repository.listByPersona(
+      personaId,
+      Number.MAX_SAFE_INTEGER,
+    );
+    await Promise.all(rows.map((row) => this.stopForgotten(row)));
     this.deps.repository.deleteByPersona(personaId);
+  }
+
+  private async stopForgotten(row: DelegationRow) {
+    try {
+      if (!row.remote) {
+        const id = row.workSessionId;
+        if (userTookOver(await this.deps.listMessages(id))) return;
+        if (this.deps.hasActiveRun(id) || (await this.deps.teamBusy(id))) {
+          await this.deps.stopSession(id);
+        }
+        return;
+      }
+      const known = this.watcher?.status(row.workSessionId)?.state;
+      if (known && known !== "running") return;
+      await this.deps.remote?.stop(row.remote.hostId, {
+        sessionId: row.workSessionId,
+      });
+    } catch (error) {
+      this.deps.onStopFailed(error);
+    }
   }
 
   forgetHost(hostId: string) {
@@ -549,11 +596,11 @@ export class DelegationModule {
     };
   }
 
-  private describe(
+  private async describe(
     row: DelegationRow,
     session: SessionRecord,
     workspaces: readonly WorkspaceRecord[],
-  ): DelegatedWorkRecord {
+  ): Promise<DelegatedWorkRecord> {
     const workspace = workspaces.find(
       (item) => item.id === session.workspaceId,
     );
@@ -573,6 +620,7 @@ export class DelegationModule {
         this.deps.latestRun(session.id),
       ),
       waitingFor: this.deps.waitingFor(session.id),
+      userTookOver: userTookOver(await this.deps.listMessages(session.id)),
       host: null,
       createdAt: row.createdAt,
       updatedAt: session.updatedAt,
@@ -598,6 +646,7 @@ export class DelegationModule {
       worktreePath: remote.worktreePath,
       state: status?.state ?? "idle",
       waitingFor: status?.waitingFor ?? null,
+      userTookOver: status?.userTookOver ?? false,
       host: {
         id: remote.hostId,
         name: known?.name ?? remote.hostName,

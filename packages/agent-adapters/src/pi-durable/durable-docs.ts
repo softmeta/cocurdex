@@ -1,4 +1,5 @@
 import type { AgentRunPolicy } from "@cocurdex/agent-core";
+import type { AgentPermissionMode } from "@cocurdex/shared";
 import { defineDoc } from "@earendil-works/pi-durable";
 
 /**
@@ -12,7 +13,13 @@ export type CocurdexRunState = {
     allowedTools: string[] | null;
     blockedToolReason: string;
     requiredTool: { name: string; reminder: string } | null;
+    /** Absent in runs stored before unattended runs were marked. */
+    unattended?: boolean;
   } | null;
+  /** The session's permission mode for this run; absent (full access) in runs stored before it. */
+  permissionMode?: AgentPermissionMode | null;
+  /** Approval kinds the user allowed for the rest of the session. */
+  approvedKinds?: string[];
 };
 
 export const CocurdexRunDoc = defineDoc<CocurdexRunState>({
@@ -48,5 +55,6 @@ export function runPolicyState(
     allowedTools: policy.allowedTools ? [...policy.allowedTools] : null,
     blockedToolReason: policy.blockedToolReason,
     requiredTool: policy.requiredTool ? { ...policy.requiredTool } : null,
+    unattended: policy.unattended === true,
   };
 }

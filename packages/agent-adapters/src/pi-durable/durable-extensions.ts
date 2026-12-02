@@ -13,6 +13,14 @@ import {
 import { renderPiWorkspaceRootsPrompt } from "../pi-sdk/pi-workspace-roots";
 import { CocurdexRunDoc } from "./durable-docs";
 import {
+  approvalKey,
+  createAskUserTool,
+  type DurableInteractions,
+  PERMISSION_ANSWER,
+  piApprovalKind,
+  piPermissionRequest,
+} from "./durable-interactions";
+import {
   renderProjectContextSection,
   renderSkillsSection,
   type WorkspaceResourceCache,
@@ -82,43 +90,77 @@ async function runProgress(
   return { reported, reminded };
 }
 
-/** Run policy: blocks tools outside the allowed list and asks once for a required tool. */
-const RunPolicy = defineExtension({
-  name: "cocurdex-run-policy",
-  hooks: [
-    hook(ToolTask, {
-      async beforeTool(call, api, context) {
-        const run = await api.snapshot(
-          CocurdexRunDoc,
-          api.conversationId,
-          context,
-        );
-        const allowed = run?.policy?.allowedTools;
-        if (!allowed || allowed.includes(call.name)) return undefined;
-        return { block: run.policy?.blockedToolReason ?? "Not allowed" };
-      },
-    }),
-    hook(GenerationTask, {
-      async onYield(_answer, api, context) {
-        const run = await api.snapshot(
-          CocurdexRunDoc,
-          api.conversationId,
-          context,
-        );
-        const required = run?.policy?.requiredTool;
-        if (!required) return undefined;
-        const progress = await runProgress(
-          api,
-          required.name,
-          required.reminder,
-          context,
-        );
-        if (progress.reported || progress.reminded) return undefined;
-        return { continue: required.reminder };
-      },
-    }),
-  ],
-});
+/**
+ * Run policy: blocks tools outside the allowed list, parks calls the permission mode gates until
+ * the user answers, offers `ask_user`, and asks once for a required tool.
+ */
+export function createRunPolicy(interactions: DurableInteractions) {
+  return defineExtension({
+    name: "cocurdex-run-policy",
+    tools: [createAskUserTool(interactions)],
+    hooks: [
+      hook(ToolTask, {
+        async beforeTool(call, api, context) {
+          const run = await api.snapshot(
+            CocurdexRunDoc,
+            api.conversationId,
+            context,
+          );
+          const allowed = run?.policy?.allowedTools;
+          if (allowed && !allowed.includes(call.name)) {
+            return { block: run.policy?.blockedToolReason ?? "Not allowed" };
+          }
+          if (run?.policy?.unattended) return undefined;
+          const approval = piApprovalKind(
+            call.name,
+            run?.permissionMode ?? null,
+          );
+          if (!approval || run?.approvedKinds?.includes(approval)) {
+            return undefined;
+          }
+          const key = approvalKey(call);
+          const state = await api.readSignal(PERMISSION_ANSWER, key, context);
+          if (state?.kind === "value") {
+            return state.value.allow
+              ? undefined
+              : { block: "The user denied this tool call." };
+          }
+          if (state?.kind === "expired") {
+            return { block: "The approval request expired." };
+          }
+          interactions.raise({
+            kind: "permission",
+            conversationId: api.conversationId,
+            taskId: api.taskId,
+            key,
+            approval,
+            request: piPermissionRequest(call, approval),
+          });
+          return { sleep: { signals: [PERMISSION_ANSWER.key(key)] } };
+        },
+      }),
+      hook(GenerationTask, {
+        async onYield(_answer, api, context) {
+          const run = await api.snapshot(
+            CocurdexRunDoc,
+            api.conversationId,
+            context,
+          );
+          const required = run?.policy?.requiredTool;
+          if (!required) return undefined;
+          const progress = await runProgress(
+            api,
+            required.name,
+            required.reminder,
+            context,
+          );
+          if (progress.reported || progress.reminded) return undefined;
+          return { kind: "continue", continue: required.reminder };
+        },
+      }),
+    ],
+  });
+}
 
 export function createAssistantExtension(resources: WorkspaceResourceCache) {
   return defineExtension({
@@ -176,5 +218,3 @@ export const ChatExtension = defineExtension({
   name: "cocurdex-chat",
   sections: [section("preamble", () => PI_CHAT_SYSTEM_PROMPT, { tag: false })],
 });
-
-export { RunPolicy };

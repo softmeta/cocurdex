@@ -59,5 +59,6 @@ export function routineRunPolicy(access: RoutineAccess): AgentRunPolicy {
       name: ROUTINE_REPORT_TOOL,
       reminder: `You have not called ${ROUTINE_REPORT_TOOL} yet. Call it now to finish this run.`,
     },
+    unattended: true,
   };
 }

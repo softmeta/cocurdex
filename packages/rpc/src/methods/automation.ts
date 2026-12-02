@@ -151,11 +151,13 @@ export type AutomationRequests = {
   "personalAgent.work.start": StartDelegatedWorkPayload;
   "personalAgent.work.send": SendDelegatedWorkPayload;
   "personalAgent.work.stop": DelegatedWorkTarget;
+  "personalAgent.work.archive": DelegatedWorkTarget;
   "delegation.remote.catalog": undefined;
   "delegation.remote.start": RemoteWorkStartPayload;
   "delegation.remote.status": { sessionIds: string[] };
   "delegation.remote.send": RemoteWorkSendPayload;
   "delegation.remote.stop": RemoteWorkTarget;
+  "delegation.remote.archive": RemoteWorkTarget;
   "inbox.list": undefined;
   "inbox.read": { id: string };
   "inbox.brief": { timeZone?: string | null };
@@ -245,11 +247,13 @@ export type AutomationResults = {
   "personalAgent.work.start": DelegatedWorkRecord;
   "personalAgent.work.send": DelegatedWorkRecord;
   "personalAgent.work.stop": DelegatedWorkRecord;
+  "personalAgent.work.archive": DelegatedWorkRecord;
   "delegation.remote.catalog": DelegationCatalog;
   "delegation.remote.start": RemoteWorkStarted;
   "delegation.remote.status": RemoteWorkStatus[];
   "delegation.remote.send": RemoteWorkStatus;
   "delegation.remote.stop": RemoteWorkStatus;
+  "delegation.remote.archive": RemoteWorkStatus;
   "inbox.list": InboxItem[];
   "inbox.read": null;
   "inbox.brief": Brief | null;

@@ -74,16 +74,4 @@ describe("childPermissionMode", () => {
       ),
     ).toEqual({ permissionMode: "codex-auto", limitedTo: "codex-auto" });
   });
-
-  it("leaves agents without tool approvals unbounded on either side", () => {
-    const pi = { agentId: "pi" as const, permissionMode: null, options: [] };
-    expect(childPermissionMode(claude("claude-default"), pi)).toEqual({
-      permissionMode: null,
-      limitedTo: null,
-    });
-    expect(childPermissionMode(pi, codex("codex-full-access"))).toEqual({
-      permissionMode: "codex-full-access",
-      limitedTo: null,
-    });
-  });
 });

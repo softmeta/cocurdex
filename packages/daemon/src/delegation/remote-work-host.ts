@@ -17,8 +17,10 @@ import type {
 import { renderDelegatedWorkBriefing } from "@cocurdex/shared";
 import type { WorkReports } from "./work-reports";
 import {
+  archiveWorkSession,
   createWorkSession,
   followUpDelivery,
+  userTookOver,
   type WorkSessionDependencies,
 } from "./work-session";
 import {
@@ -59,12 +61,10 @@ function senderOrigin(sender: RemoteWorkSender): MessageOrigin {
 }
 
 export class RemoteWorkHost {
-  private readonly started = new Set<string>();
-
   constructor(private readonly deps: RemoteWorkHostDependencies) {}
 
   reporting(sessionId: string) {
-    return this.started.has(sessionId);
+    return this.deps.reports.isEnrolled(sessionId);
   }
 
   recordReport(sessionId: string, report: RoutineReport) {
@@ -100,7 +100,7 @@ export class RemoteWorkHost {
       title,
       isolateWorktree: payload.isolateWorktree === true,
     });
-    this.started.add(session.id);
+    this.deps.reports.enroll(session.id);
     await this.deps.sendSessionMessage({
       sessionId: session.id,
       messageId: crypto.randomUUID(),
@@ -141,7 +141,7 @@ export class RemoteWorkHost {
       content: renderDelegatedWorkBriefing(
         sender.senderName,
         message,
-        this.started.has(session.id),
+        this.deps.reports.isEnrolled(session.id),
       ),
       delivery: await followUpDelivery(this.deps, session),
       origin: senderOrigin(sender),
@@ -152,6 +152,18 @@ export class RemoteWorkHost {
   async stop(target: { sessionId: string }): Promise<RemoteWorkStatus> {
     await this.requireSession(target.sessionId);
     await this.deps.stopSession(target.sessionId);
+    return this.describe(await this.requireSession(target.sessionId));
+  }
+
+  async archive(target: { sessionId: string }): Promise<RemoteWorkStatus> {
+    const session = await this.requireSession(target.sessionId);
+    if (!this.deps.reports.isEnrolled(session.id)) {
+      throw new DelegationError(
+        "work_not_found",
+        "Only work started from another computer can be archived from there.",
+      );
+    }
+    await archiveWorkSession(this.deps, session);
     return this.describe(await this.requireSession(target.sessionId));
   }
 
@@ -178,6 +190,7 @@ export class RemoteWorkHost {
       title: session.title,
       state: workState(session, active, run),
       waitingFor: this.deps.waitingFor(session.id),
+      userTookOver: userTookOver(await this.deps.listMessages(session.id)),
       updatedAt: session.updatedAt,
       latestRun: run
         ? { id: run.id, status: run.status, error: run.error ?? null }

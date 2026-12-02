@@ -10,6 +10,7 @@ import {
   UnsupportedDatabaseVersionError,
 } from "@cocurdex/db/internal/migrations";
 import { createSqliteMessageTurnStatsRepository } from "@cocurdex/db/internal/repositories/sqlite-message-turn-stats-repository";
+import { createSqliteWorkReportRepository } from "@cocurdex/db/internal/work-reports/sqlite-work-report-repository";
 import { noteDocToMarkdown } from "@cocurdex/note-doc";
 import { describe, expect, it } from "vitest";
 
@@ -1290,6 +1291,45 @@ describe("initializeDatabase", () => {
     expect(database.prepare("SELECT title FROM issues").all()).toEqual([
       { title: "Decks" },
     ]);
+  });
+
+  it("adds work reports from version 55 and keeps user data", () => {
+    const database = new DatabaseSync(":memory:");
+    initializeDatabase(database);
+    const now = "2026-12-02T00:00:00.000Z";
+    database.exec(`
+      DROP TABLE work_reports;
+      INSERT INTO workspaces (id, name, root_paths, created_at, updated_at, last_opened_at)
+      VALUES ('w1', 'Shop', '[]', '${now}', '${now}', '${now}');
+      INSERT INTO sessions (id, workspace_id, title, agent_type, status, write_mode, created_at, updated_at)
+      VALUES ('s1', 'w1', 'Fix checkout', 'pi', 'idle', 'read-only', '${now}', '${now}');
+      INSERT INTO messages (id, session_id, role, content, attachments_json, created_at)
+      VALUES ('m1', 's1', 'user', 'hello', '[]', '${now}');
+      INSERT INTO sessions (id, workspace_id, title, agent_type, status, write_mode, created_at, updated_at)
+      VALUES ('s2', 'w1', 'Remote task', 'pi', 'idle', 'read-only', '${now}', '${now}');
+      INSERT INTO messages (id, session_id, role, content, attachments_json, origin_json, created_at)
+      VALUES ('m2', 's2', 'user', 'brief', '[]', '{"kind":"remoteHost","hostName":"Studio","senderName":"Ada"}', '${now}');
+      PRAGMA user_version = 55;
+    `);
+
+    initializeDatabase(database);
+
+    const reports = createSqliteWorkReportRepository(database);
+    expect(reports.isEnrolled("s2")).toBe(true);
+    expect(reports.isEnrolled("s1")).toBe(false);
+    const report = {
+      status: "ready" as const,
+      summary: "Done",
+      question: null,
+    };
+    reports.record("s1", "r1", report, now);
+    expect(reports.latest("s1")).toEqual({ runId: "r1", report });
+    expect(
+      database.prepare("SELECT title FROM sessions ORDER BY id").all(),
+    ).toEqual([{ title: "Fix checkout" }, { title: "Remote task" }]);
+    expect(
+      database.prepare("SELECT content FROM messages ORDER BY id").all(),
+    ).toEqual([{ content: "hello" }, { content: "brief" }]);
   });
 
   it("adds agent requests from version 53, one open per session and key, and keeps user data", () => {

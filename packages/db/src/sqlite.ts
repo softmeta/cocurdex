@@ -107,6 +107,10 @@ import {
 import { createSqliteSearchRepository, type SearchRepository } from "./search";
 import { createSqliteSyncRepository, type SyncRepository } from "./sync";
 import { createSqliteTeamRepository, type TeamRepository } from "./team";
+import {
+  createSqliteWorkReportRepository,
+  type WorkReportRepository,
+} from "./work-reports";
 
 export interface CocurdexDatabase {
   /** Where pi-durable keeps its own database for this one. */
@@ -159,6 +163,7 @@ export interface CocurdexDatabase {
   memoryEntries: MemoryEntriesRepository;
   pushOutbox: PushOutboxRepository;
   delegations: DelegationRepository;
+  workReports: WorkReportRepository;
   transaction<T>(fn: () => T): T;
   reclaimFreePages(maxPages: number): { reclaimed: number; remaining: number };
   close(): void;
@@ -263,6 +268,7 @@ export function createCocurdexDatabase(databasePath: string): CocurdexDatabase {
     memoryEntries: createSqliteMemoryEntriesRepository(database),
     pushOutbox: createSqlitePushOutboxRepository(database),
     delegations: createSqliteDelegationRepository(database),
+    workReports: createSqliteWorkReportRepository(database),
     ...createProviderRepositories(database),
     transaction(fn) {
       database.exec("BEGIN");

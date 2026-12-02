@@ -25,7 +25,7 @@
     "@cocurdex/rpc": "workspace:*",
     "@cocurdex/secure-channel": "workspace:*",
     "@cocurdex/shared": "workspace:*",
-    "@earendil-works/pi-codemode": "1.5.2",
+    "@earendil-works/pi-codemode": "1.7.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@napi-rs/keyring": "^2.1.2",
     "@vscode/ripgrep": "^1.18.0",

@@ -50,7 +50,6 @@ function acpRegistryAgentTraits(agentId: AgentId): AgentTraits {
     fastMode: false,
     documentAttachments: profile.documentAttachments === true,
     modelCatalog: "agent",
-    toolApprovals: true,
     disableable: true,
     planUsage: profile.planUsage === true,
   };
@@ -70,7 +69,6 @@ function retiredAgentTraits(agentId: AgentId): AgentTraits {
     fastMode: false,
     documentAttachments: false,
     modelCatalog: "agent",
-    toolApprovals: true,
     disableable: true,
     planUsage: false,
   };

@@ -34,6 +34,8 @@ export interface DelegatedWorkRecord {
   worktreePath: string | null;
   state: DelegatedWorkState;
   waitingFor: DelegatedWorkWaitingFor | null;
+  /** The user wrote in the session themselves, so it is theirs now and the assistant leaves it be. */
+  userTookOver: boolean;
   host: DelegatedWorkHost | null;
   createdAt: string;
   updatedAt: string;
@@ -104,6 +106,8 @@ export interface RemoteWorkStatus {
   latestRun: { id: string; status: RunStatus; error: string | null } | null;
   reply: string | null;
   report?: RoutineReport | null;
+  /** Hosts before this field never report it; treat a missing value as false. */
+  userTookOver?: boolean;
 }
 
 export interface SendDelegatedWorkPayload {

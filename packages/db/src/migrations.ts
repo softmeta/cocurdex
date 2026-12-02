@@ -41,10 +41,11 @@ import { compactStoredDiffs } from "./stored-diff-compaction";
 import { ensureSyncTracking } from "./sync/sync-tracking";
 import { createTeamSchemaSql } from "./team/schema";
 import { ensureTimelineSequence } from "./timeline-sequence";
+import { createWorkReportsSchemaSql } from "./work-reports/schema";
 
 export const COCURDEX_APPLICATION_ID = 0x434f4355;
 export const FIRST_MIGRATABLE_SCHEMA_VERSION = 5;
-export const CURRENT_SCHEMA_VERSION = 55;
+export const CURRENT_SCHEMA_VERSION = 56;
 
 interface PragmaNumberRow {
   application_id?: number;
@@ -493,6 +494,20 @@ function createFollowUpsTable(database: DatabaseSync): void {
   database.exec(createFollowUpsSchemaSql());
 }
 
+// Work another computer started before enrollment existed is enrolled from its briefing's origin,
+// so that computer can still archive it.
+function createWorkReportsTable(database: DatabaseSync): void {
+  database.exec(createWorkReportsSchemaSql());
+  database
+    .prepare(`
+      INSERT OR IGNORE INTO work_reports (session_id, run_id, report_json, updated_at)
+      SELECT DISTINCT session_id, NULL, NULL, ?
+      FROM messages
+      WHERE json_valid(origin_json) AND json_extract(origin_json, '$.kind') = 'remoteHost'
+    `)
+    .run(new Date().toISOString());
+}
+
 function createAgentRequestsTable(database: DatabaseSync): void {
   database.exec(createAgentRequestsSchemaSql());
 }
@@ -767,6 +782,7 @@ const MIGRATION_STEPS = new Map<number, MigrationStep>([
   [52, linkMemoryEntriesPerProvider],
   [53, createAgentRequestsTable],
   [54, moveDurableTablesToOwnFile],
+  [55, createWorkReportsTable],
 ]);
 
 function runMigrationStep(database: DatabaseSync, step: MigrationStep): void {

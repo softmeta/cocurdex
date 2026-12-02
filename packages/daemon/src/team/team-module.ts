@@ -393,6 +393,17 @@ export class TeamModule {
     return this.stopMember(snapshot.team.id, sessionId, { force });
   }
 
+  /** Whether a teammate of the session's active team is still working or holds unread messages. */
+  async leadTeamBusy(leadSessionId: string) {
+    const snapshot = await this.deps.repository.getByLead(leadSessionId);
+    if (!snapshot || snapshot.team.status !== "active") return false;
+    return snapshot.members.some(
+      (member) =>
+        member.status !== "stopped" &&
+        this.deps.isSessionBusy(member.sessionId),
+    );
+  }
+
   async stopLeadTeam(leadSessionId: string, { force = false } = {}) {
     const snapshot = await this.requireLeadTeam(leadSessionId);
     if (!force) this.assertMembersIdle(snapshot.members);

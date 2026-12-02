@@ -358,7 +358,7 @@ export class CocurdexDaemonService {
         });
       },
       removeDependents: async (agentId) => {
-        this.delegations.forgetPersona(agentId);
+        await this.delegations.forgetPersona(agentId);
         await this.removeRoutinesOf(agentId);
         this.followUps.deleteForAgent(agentId);
       },
@@ -615,12 +615,16 @@ export class CocurdexDaemonService {
       sendSessionMessage: (command: SendSessionCommand) =>
         this.sendSessionMessage(command),
       hasActiveRun: (sessionId: string) => this.runs.hasActiveRun(sessionId),
+      teamBusy: (sessionId: string) => this.team.leadTeamBusy(sessionId),
       supportsSteering: (session: SessionRecord) =>
         this.agents.supportsSteering(session),
+      listMessages: (sessionId: string) =>
+        this.state.listMessagesBySessionId(sessionId),
+      archiveSession: (sessionId: string) => this.archiveSession(sessionId),
     };
     const waitingFor = (sessionId: string) =>
       pendingInteractionKind(this.runtime.getPendingInteractions(), sessionId);
-    const workReports = new WorkReports();
+    const workReports = new WorkReports(this.state.data.workReports);
     this.remoteWork = new RemoteWorkHost({
       ...workSessions,
       reports: workReports,
@@ -675,6 +679,10 @@ export class CocurdexDaemonService {
       track: (work) => void this.runs.track(work),
       onReportFailed: (error) =>
         logDaemonDiagnostic("warn", "delegation.reportFailed", {
+          error: errorMessage(error, "Unknown error"),
+        }),
+      onStopFailed: (error) =>
+        logDaemonDiagnostic("warn", "delegation.stopFailed", {
           error: errorMessage(error, "Unknown error"),
         }),
       announceChanged: () => this.announceSessionsChanged(),
