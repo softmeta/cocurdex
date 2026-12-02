@@ -124,7 +124,7 @@ export class TurnStartContext {
       resolution.transferKind === "fork"
         ? (pending?.sourceSessionId ?? null)
         : null;
-    const items = await collectHandoffItems(this.activityReader(), {
+    const { items, files } = await collectHandoffItems(this.activityReader(), {
       targetSessionId: session.id,
       targetAgentType: session.agentType,
       messages: resolution.messages,
@@ -135,6 +135,7 @@ export class TurnStartContext {
       transferKind: resolution.transferKind,
       strategy: resolution.strategy,
       items,
+      files,
       budget: contextHandoffBudget({
         contextWindow: session.providerSnapshot?.modelContextWindow,
         currentText: userMessage.content,

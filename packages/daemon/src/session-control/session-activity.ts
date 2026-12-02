@@ -3,6 +3,7 @@ import {
   type AgentToolCallRecord,
   type ContextTransferRecord,
   type HandoffItem,
+  handoffFiles,
   isHandoffVisibleMessage,
   type MessageRecord,
   messageAgentLookup,
@@ -99,16 +100,20 @@ export async function collectHandoffItems(
       reader.listToolCalls(fork.sourceSessionId),
     ]);
     const bound = forkPositionBound(sourceMessages, fork.sourceMessageId);
-    return mergedActivityItems([
-      { messages: input.messages, toolCalls: [], runs: input.runs },
-      {
-        messages: [],
-        toolCalls: sourceToolCalls.filter(
-          (toolCall) => (toolCall.seq ?? Number.POSITIVE_INFINITY) < bound,
-        ),
-        runs: reader.listRuns(fork.sourceSessionId),
-      },
-    ]);
+    const forkedToolCalls = sourceToolCalls.filter(
+      (toolCall) => (toolCall.seq ?? Number.POSITIVE_INFINITY) < bound,
+    );
+    return {
+      items: mergedActivityItems([
+        { messages: input.messages, toolCalls: [], runs: input.runs },
+        {
+          messages: [],
+          toolCalls: forkedToolCalls,
+          runs: reader.listRuns(fork.sourceSessionId),
+        },
+      ]),
+      files: handoffFiles(forkedToolCalls),
+    };
   }
   const firstSeq = Math.min(
     ...input.messages.map((message) => message.seq ?? Number.POSITIVE_INFINITY),
@@ -119,11 +124,14 @@ export async function collectHandoffItems(
       (toolCall.seq ?? -1) >= firstSeq &&
       agentOf(toolCall) !== input.targetAgentType,
   );
-  return sessionActivityItems({
-    messages: input.messages,
-    toolCalls,
-    runs: input.runs,
-  });
+  return {
+    items: sessionActivityItems({
+      messages: input.messages,
+      toolCalls,
+      runs: input.runs,
+    }),
+    files: handoffFiles(toolCalls),
+  };
 }
 
 export interface SessionActivityReader {

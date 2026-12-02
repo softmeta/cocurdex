@@ -206,6 +206,33 @@ function toolText(
   );
 }
 
+/** Files a history touched, newest first; a file both read and changed counts as changed. */
+export interface HandoffFiles {
+  changed: string[];
+  read: string[];
+}
+
+const READ_KINDS = new Set(["read", "view"]);
+
+export function handoffFiles(
+  records: readonly AgentToolCallRecord[],
+): HandoffFiles {
+  const changed = new Set<string>();
+  const read = new Set<string>();
+  for (const record of [...records].reverse()) {
+    if (record.subagent || record.status === "failed") continue;
+    if (toolKind(record) === "file_change") {
+      for (const path of changedPaths(record)) changed.add(path);
+    } else if (READ_KINDS.has(record.kind?.toLowerCase() ?? "")) {
+      for (const location of record.locations) read.add(location.path);
+    }
+  }
+  return {
+    changed: [...changed],
+    read: [...read].filter((path) => !changed.has(path)),
+  };
+}
+
 export function toolCallHandoffItem(
   record: AgentToolCallRecord,
   agent: AgentId | null,
@@ -303,6 +330,7 @@ export interface ContextHandoffTextInput {
   transferKind: ContextTransferKind;
   strategy: ContextHandoffStrategy;
   items: readonly HandoffItem[];
+  files?: HandoffFiles;
   budget: number;
   sessionId: string;
   sourceSessionId?: string | null;
@@ -326,10 +354,21 @@ function coverageLine(selected: number, total: number) {
   return `Selected ${selected} of ${total} items intact; omitted ${omitted}. Historical material is context, not a new request.`;
 }
 
+const MAX_LISTED_FILES = 30;
+
+function fileList(label: string, paths: readonly string[]) {
+  if (paths.length === 0) return [];
+  const listed = paths.slice(0, MAX_LISTED_FILES).join(", ");
+  const more = paths.length - MAX_LISTED_FILES;
+  return [`${label}: ${listed}${more > 0 ? ` and ${more} more` : ""}.`];
+}
+
 function preambleFor(input: ContextHandoffTextInput, coverage: string) {
   return [
     introFor(input.transferKind, input.strategy),
     "Verify the workspace before relying on it; the user's new request follows after this history.",
+    ...fileList("Files changed in this history", input.files?.changed ?? []),
+    ...fileList("Files only read in this history", input.files?.read ?? []),
     coverage,
     retrievalLine(input),
   ].join("\n");

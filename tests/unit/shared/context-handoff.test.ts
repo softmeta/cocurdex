@@ -2,6 +2,7 @@ import {
   buildContextHandoffText,
   contextHandoffBudget,
   type HandoffItem,
+  handoffFiles,
   selectHandoffItems,
   toolCallHandoffItem,
 } from "@cocurdex/shared/internal/context-handoff";
@@ -68,6 +69,43 @@ describe("selectHandoffItems", () => {
     const { selected } = selectHandoffItems(items, 400);
     expect(ids(selected)).toEqual(["u1", "a1", "u2"]);
     expect(selected.every((entry) => !entry.text.includes("…"))).toBe(true);
+  });
+});
+
+describe("handoffFiles", () => {
+  it("lists changed files newest first and reads that were not changed, keeping files whose items fall out of the budget", () => {
+    const files = handoffFiles([
+      toolCall({ kind: "read", locations: [{ path: "src/a.ts" }] }),
+      toolCall({ kind: "read", locations: [{ path: "src/b.ts" }] }),
+      toolCall({ kind: "edit", locations: [{ path: "src/a.ts" }] }),
+      toolCall({
+        kind: "write",
+        status: "failed",
+        locations: [{ path: "src/failed.ts" }],
+      }),
+      toolCall({
+        kind: "other",
+        content: [
+          { type: "diff", path: "src/c.ts", oldText: "", newText: "x" },
+        ],
+      }),
+    ]);
+    expect(files).toEqual({
+      changed: ["src/c.ts", "src/a.ts"],
+      read: ["src/b.ts"],
+    });
+
+    const { text, selectedCount } = buildContextHandoffText({
+      transferKind: "agent_switch",
+      strategy: "full",
+      items: [item("u1", "user", "x".repeat(5_000))],
+      files,
+      budget: 1_200,
+      sessionId: "s1",
+    });
+    expect(selectedCount).toBe(0);
+    expect(text).toContain("src/c.ts, src/a.ts");
+    expect(text).toContain("src/b.ts");
   });
 });
 
