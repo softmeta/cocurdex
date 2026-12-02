@@ -31,7 +31,10 @@ export interface SessionRewindDeps {
   >;
   runtime: Pick<AgentRuntimeManager, "forkProviderSession">;
   runs: Pick<SessionRunCoordinator, "hasActiveRun">;
-  workspaceChanges: Pick<WorkspaceChangeCoordinator, "listBySession" | "undo">;
+  workspaceChanges: Pick<
+    WorkspaceChangeCoordinator,
+    "listBySession" | "undo" | "preflightUndoSequence"
+  >;
   sessionCommands: SessionCommandQueue;
   disposeSessionRuntime(sessionId: string): Promise<void>;
   getSessionExecutionContext(
@@ -115,6 +118,22 @@ export class SessionRewindService {
         "Rewind starts from a message the user sent",
       );
     }
+    const runs = this.deps.state.listRunsBySessionId(sessionId);
+    const kept = messages.slice(0, index);
+    const keptIds = new Set(kept.map((message) => message.id));
+    if (target.runId) {
+      const targetRun = runs.find((run) => run.id === target.runId);
+      if (
+        targetRun &&
+        targetRun.triggerMessageId !== target.id &&
+        keptIds.has(targetRun.triggerMessageId)
+      ) {
+        throw new ReasonError(
+          "message.rewindSteeringUnsupported",
+          "Rewind from the prompt that started this turn instead of a mid-turn follow-up",
+        );
+      }
+    }
     const removed = messages.slice(index);
     const userMessageOrder = new Map(
       removed
@@ -125,7 +144,20 @@ export class SessionRewindService {
       await this.deps.getSessionExecutionContext(sessionId);
     const changeSets =
       await this.deps.workspaceChanges.listBySession(sessionId);
-    for (const changeSet of changeSetsToUndo(changeSets, userMessageOrder)) {
+    const orderedChangeSets = changeSetsToUndo(changeSets, userMessageOrder);
+    if (
+      orderedChangeSets.length > 1 &&
+      this.deps.workspaceChanges.preflightUndoSequence
+    ) {
+      const preflight = await this.deps.workspaceChanges.preflightUndoSequence({
+        changeSets: orderedChangeSets,
+        workspaceRootPath,
+      });
+      if (preflight.status !== "ok") {
+        return { status: preflight.status, files: preflight.files };
+      }
+    }
+    for (const changeSet of orderedChangeSets) {
       const undone = await this.deps.workspaceChanges.undo({
         sessionId,
         messageId: changeSet.userMessageId,
@@ -137,19 +169,30 @@ export class SessionRewindService {
     }
 
     await this.deps.disposeSessionRuntime(sessionId);
+    const keptUserMessages = kept.filter((message) => message.role === "user");
+    const runsWithAgent = runs.filter((run) => Boolean(run.agentType));
+    const keptAgentTurnCount =
+      runsWithAgent.length > 0
+        ? new Set(
+            runsWithAgent
+              .filter(
+                (run) =>
+                  run.agentType === session.agentType &&
+                  keptIds.has(run.triggerMessageId),
+              )
+              .map((run) => run.triggerMessageId),
+          ).size
+        : keptUserMessages.length;
     await this.truncateProviderThread({
       sessionId,
       agentType: session.agentType,
       workspaceRootPath,
-      userTurnCount: messages
-        .slice(0, index)
-        .filter((message) => message.role === "user").length,
+      userTurnCount: keptAgentTurnCount,
     });
 
     const removedIds = new Set(removed.map((message) => message.id));
     const removedRunIds = new Set(
-      this.deps.state
-        .listRunsBySessionId(sessionId)
+      runs
         .filter((run) => removedIds.has(run.triggerMessageId))
         .map((run) => run.id),
     );

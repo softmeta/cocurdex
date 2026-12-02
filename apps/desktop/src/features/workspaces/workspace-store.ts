@@ -185,6 +185,7 @@ export const openWorkspaceByPathAtom = atom(
         updatedAt: now,
         lastOpenedAt: now,
         sortOrder: nextWorkspaceSortOrder(get(workspacesAtom)),
+        trustedAt: null,
       };
       set(addWorkspaceAtom, workspace);
     }

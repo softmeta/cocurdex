@@ -107,6 +107,30 @@ describe("handoffFiles", () => {
     expect(text).toContain("src/c.ts, src/a.ts");
     expect(text).toContain("src/b.ts");
   });
+
+  it("extracts file paths from Pi rawInput when locations are empty", () => {
+    const files = handoffFiles([
+      toolCall({
+        kind: "read",
+        locations: [],
+        rawInput: { path: "src/pi-read.ts" },
+      }),
+      toolCall({
+        kind: "edit",
+        locations: [],
+        rawInput: { path: "src/pi-edit.ts" },
+      }),
+      toolCall({
+        kind: "write",
+        locations: [],
+        rawInput: { file_path: "src/pi-write.ts" },
+      }),
+    ]);
+    expect(files).toEqual({
+      changed: ["src/pi-write.ts", "src/pi-edit.ts"],
+      read: ["src/pi-read.ts"],
+    });
+  });
 });
 
 describe("buildContextHandoffText", () => {

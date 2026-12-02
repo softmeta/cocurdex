@@ -160,12 +160,24 @@ function tail(text: string, max: number) {
   return `[… ${omitted} earlier characters omitted]\n${trimmed.slice(-max)}`;
 }
 
+function rawInputPath(rawInput: unknown): string | null {
+  const input = asRecord(rawInput);
+  if (!input) return null;
+  for (const key of ["path", "file_path", "filePath"] as const) {
+    const value = input[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return null;
+}
+
 function changedPaths(record: AgentToolCallRecord) {
   const paths = new Set<string>();
   for (const item of record.content ?? []) {
     if (item.type === "diff") paths.add(item.path);
   }
   for (const location of record.locations) paths.add(location.path);
+  const inputPath = rawInputPath(record.rawInput);
+  if (inputPath) paths.add(inputPath);
   return [...paths];
 }
 
@@ -225,6 +237,8 @@ export function handoffFiles(
       for (const path of changedPaths(record)) changed.add(path);
     } else if (READ_KINDS.has(record.kind?.toLowerCase() ?? "")) {
       for (const location of record.locations) read.add(location.path);
+      const inputPath = rawInputPath(record.rawInput);
+      if (inputPath) read.add(inputPath);
     }
   }
   return {

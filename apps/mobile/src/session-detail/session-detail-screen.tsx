@@ -297,6 +297,10 @@ export function SessionDetailScreen({
     if (!sent) {
       setSends((current) => current.filter((entry) => entry.id !== messageId));
       setPointed((current) => current ?? quoted);
+    } else {
+      setRewound((current) =>
+        current.text ? { ...current, text: "" } : current,
+      );
     }
     return sent;
   };
@@ -330,6 +334,7 @@ export function SessionDetailScreen({
             messageId,
           });
           if (result.status !== "rewound") throw new Error(result.status);
+          setSends([]);
           setRewound((current) => ({
             revision: current.revision + 1,
             text: result.prompt,

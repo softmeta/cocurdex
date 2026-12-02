@@ -794,6 +794,7 @@ export class CocurdexDaemonService {
           ? session
           : {
               ...session,
+              writeMode: "read-only",
               permissionMode:
                 untrustedPermissionMode({
                   agentId: session.agentType,

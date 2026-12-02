@@ -1,5 +1,6 @@
 import {
   preflightTurnUndo,
+  preflightTurnUndoSequence,
   undoHasConflicts,
 } from "@cocurdex/daemon/internal/workspace-changes/preflight-undo";
 import type { TurnFileChange } from "@cocurdex/shared";
@@ -72,5 +73,42 @@ describe("preflightTurnUndo", () => {
       new Map([["src/gone.ts", "recreated"]]),
     );
     expect(results[0]?.status).toBe("conflict");
+  });
+
+  it("detects conflicts on an older turn across a multi-turn sequence before any writes", () => {
+    const turn2 = {
+      files: [
+        {
+          ...file("src/b.ts", "add", "b1"),
+          beforeHash: null,
+        },
+      ],
+    };
+    const turn1 = {
+      files: [
+        {
+          ...file("src/a.ts", "modify", "a1"),
+          beforeHash: "a0",
+        },
+      ],
+    };
+    const conflict = preflightTurnUndoSequence(
+      [turn2, turn1],
+      new Map([
+        ["src/b.ts", "b1"],
+        ["src/a.ts", "user-edited"],
+      ]),
+    );
+    expect(conflict.status).toBe("conflict");
+    expect(conflict.files[0]?.path).toBe("src/a.ts");
+
+    const ok = preflightTurnUndoSequence(
+      [turn2, turn1],
+      new Map([
+        ["src/b.ts", "b1"],
+        ["src/a.ts", "a1"],
+      ]),
+    );
+    expect(ok.status).toBe("ok");
   });
 });
