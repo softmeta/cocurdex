@@ -305,7 +305,6 @@ function UserText({ text, color }: { text: string; color: string }) {
   const scale = useTextScale();
   return (
     <Text
-      selectable
       style={[
         styles.body,
         {
