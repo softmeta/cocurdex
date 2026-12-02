@@ -127,7 +127,7 @@ runScenario("onboarding", {
       "continuing saves ai-memory and the last step opens the chosen feature",
       async ({ session }) => {
         await clickNext(session, "memory");
-        await waitForStep(session, "workspace");
+        await waitForStep(session, "agents");
         const memory = await daemonRequest(session, "memory.settings.get");
         check(
           memory.enabled && memory.provider === "ai-memory",
@@ -136,7 +136,7 @@ runScenario("onboarding", {
         );
         const saved = await daemonRequest(session, "onboarding.get");
         check(
-          saved.step === "workspace" && saved.memoryChosen,
+          saved.step === "agents" && saved.memoryChosen,
           "the reached step and the library choice are persisted",
           saved,
         );
@@ -147,7 +147,7 @@ runScenario("onboarding", {
       "choosing None survives going back and continuing again",
       async ({ session }) => {
         const none = await translate(session, "memory:settings.provider.none");
-        await clickBack(session, "workspace");
+        await clickBack(session, "agents");
         await waitForStep(session, "memory");
         await clickByRole(session, await providerPicker(session));
         await clickByRole(
@@ -156,13 +156,13 @@ runScenario("onboarding", {
           UI_TIMEOUT_MS,
         );
         await clickNext(session, "memory");
-        await waitForStep(session, "workspace");
-        await clickBack(session, "workspace");
+        await waitForStep(session, "agents");
+        await clickBack(session, "agents");
         await waitForStep(session, "memory");
         const shown = await shownProvider(session);
         check(shown === none, "None stays selected after Back", { shown });
         await clickNext(session, "memory");
-        await waitForStep(session, "workspace");
+        await waitForStep(session, "agents");
         const memory = await daemonRequest(session, "memory.settings.get");
         check(memory.provider === null, "continuing keeps None", {
           provider: memory.provider,
@@ -199,14 +199,14 @@ runScenario("onboarding", {
           "a jumped-to step is persisted",
           saved,
         );
-        await jump("workspace");
+        await jump("agents");
         return {};
       },
     ],
     [
       "the last step opens the chosen feature",
       async ({ session }) => {
-        await clickNext(session, "workspace");
+        await clickNext(session, "agents");
         await waitForStep(session, "start");
         const notes = await translate(
           session,

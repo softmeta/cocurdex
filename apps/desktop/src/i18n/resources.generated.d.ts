@@ -1556,9 +1556,11 @@ export default interface Resources {
       back: "Back";
       later: "Not now";
       next: "Continue";
-      openFolder: "Open folder";
-      openFolderHint: "Coding agents read and write code and run commands in the folder you choose. You can open more folders at any time.";
       skip: "Skip setup";
+    };
+    agents: {
+      description: "Cocurdex finds installed agent CLIs; sign in to pick them for new sessions in your projects, or add more from the ACP Registry.";
+      title: "Coding agents on this machine";
     };
     assistant: {
       create: "Create assistant";
@@ -1596,17 +1598,15 @@ export default interface Resources {
     progress: {
       label: "Setup progress";
       steps: {
+        agents: "Agents";
         assistant: "Assistant";
         memory: "Memory";
         providers: "Models";
         start: "Start";
         welcome: "Welcome";
-        workspace: "Project";
       };
     };
     providers: {
-      agentsDescription: "Cocurdex finds installed agent CLIs; sign in to use them in your projects.";
-      agentsTitle: "Coding agents on this machine";
       description: "Add a provider and enable the models you need. The assistant and the built-in pi agent use these models; agent CLIs such as Claude Code and Codex bring their own.";
       noModelHint: "No chat model yet: the assistant needs one; agent CLIs are not affected.";
       title: "Set up model providers";
@@ -1673,10 +1673,6 @@ export default interface Resources {
       preferencesTitle: "Language and theme";
       start: "Get started";
       title: "Welcome to Cocurdex";
-    };
-    workspace: {
-      description: "Coding agents work inside a folder; this is the main way to use Cocurdex. Skip it if you have no project at hand.";
-      title: "Open a project folder";
     };
   };
   personal: {

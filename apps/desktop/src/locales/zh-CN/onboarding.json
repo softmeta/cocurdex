@@ -3,9 +3,11 @@
     "back": "上一步",
     "later": "稍后再说",
     "next": "继续",
-    "openFolder": "打开文件夹",
-    "openFolderHint": "编码 agent 会在你选择的文件夹里读写代码、运行命令。随时可以再打开更多文件夹。",
     "skip": "跳过引导"
+  },
+  "agents": {
+    "description": "Cocurdex 会自动发现已安装的 agent CLI，登录后即可在项目里新建会话时选用；也可以从 ACP Registry 添加更多。",
+    "title": "本机的编码 agent"
   },
   "assistant": {
     "create": "创建助理",
@@ -43,17 +45,15 @@
   "progress": {
     "label": "设置进度",
     "steps": {
+      "agents": "编码 agent",
       "assistant": "助理",
       "memory": "记忆",
       "providers": "模型",
       "start": "开始",
-      "welcome": "欢迎",
-      "workspace": "项目"
+      "welcome": "欢迎"
     }
   },
   "providers": {
-    "agentsDescription": "Cocurdex 会自动发现已安装的 agent CLI，登录后即可在项目里使用。",
-    "agentsTitle": "本机的编码 agent",
     "description": "添加服务商并启用需要的模型。助理和内置的 pi agent 用这里的模型；Claude Code、Codex 等 agent CLI 自带模型。",
     "noModelHint": "还没有可用的聊天模型：助理需要它，编码 agent CLI 不受影响。",
     "title": "配置模型服务商"
@@ -120,9 +120,5 @@
     "preferencesTitle": "语言与主题",
     "start": "开始设置",
     "title": "欢迎使用 Cocurdex"
-  },
-  "workspace": {
-    "description": "编码 agent 在文件夹里工作，这是 Cocurdex 的主要用法。没有合适的项目也可以先跳过。",
-    "title": "打开一个项目文件夹"
   }
 }

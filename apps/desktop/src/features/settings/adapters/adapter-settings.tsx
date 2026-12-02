@@ -136,7 +136,12 @@ function AdapterRow({
   );
 }
 
-export function AdapterSettingsPanel() {
+export function AdapterSettingsPanel({
+  showDescription = true,
+}: {
+  /** False when the host screen already explains the list above it. */
+  showDescription?: boolean;
+}) {
   const { t } = useTranslation("settings");
   const agents = useAtomValue(agentsAtom);
   const bootstrapAgents = useSetAtom(bootstrapAgentsAtom);
@@ -282,9 +287,13 @@ export function AdapterSettingsPanel() {
   return (
     <div className="settings-panel-enter flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <Text size="meta" tone="muted">
-          {t("adapters.description")}
-        </Text>
+        {showDescription ? (
+          <Text size="meta" tone="muted">
+            {t("adapters.description")}
+          </Text>
+        ) : (
+          <span />
+        )}
         <div className="flex shrink-0 items-center gap-1">
           <Button
             onClick={() => setRegistryOpen(true)}

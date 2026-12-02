@@ -25,7 +25,6 @@ import {
 } from "@/features/settings";
 import {
   openWorkspaceByPathAtom,
-  pickHostDirectoryAtom,
   useWorkspaceFolderDrop,
   WorkspaceFolderDropOverlay,
   workspacesAtom,
@@ -204,7 +203,6 @@ export function AppShellFrame({
   const requestChatContext = useSetAtom(requestChatContextAtom);
   const setChatComposerAttachment = useSetAtom(setChatComposerAttachmentAtom);
   const openWorkspaceByPath = useSetAtom(openWorkspaceByPathAtom);
-  const pickHostDirectory = useSetAtom(pickHostDirectoryAtom);
   const selectSession = useSetAtom(selectSessionAtom);
   const handleAddContextToChat = useCallback(
     (attachment: MessageAttachment) => {
@@ -231,13 +229,6 @@ export function AppShellFrame({
   const { isDraggingFolder, dropHandlers } = useWorkspaceFolderDrop(
     handleOpenDroppedWorkspace,
   );
-  const handleOpenWorkspaceFromDialog = useCallback(async () => {
-    const rootPath = await pickHostDirectory();
-    if (!rootPath) {
-      return;
-    }
-    handleOpenDroppedWorkspace(rootPath);
-  }, [handleOpenDroppedWorkspace, pickHostDirectory]);
 
   let paneHeaderEndInset: number | string = 0;
   if (isRightPanelCompact && !isRightPanelMaximized) {
@@ -279,7 +270,6 @@ export function AppShellFrame({
         initialStep={onboardingStep}
         memoryChosen={onboarding.state.memoryChosen}
         onFinish={selectRailItem}
-        onOpenWorkspace={() => void handleOpenWorkspaceFromDialog()}
         preferences={{
           languageMode,
           themeMode,

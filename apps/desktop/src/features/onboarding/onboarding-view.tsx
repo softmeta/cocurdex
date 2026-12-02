@@ -7,19 +7,18 @@ import { cn } from "@/lib";
 import type { OnboardingDestination } from "./onboarding-destinations";
 import type { OnboardingPreferences } from "./onboarding-preferences";
 import { updateOnboarding } from "./onboarding-store";
+import { AgentsStep } from "./steps/agents-step";
 import { AssistantStep } from "./steps/assistant-step";
 import { MemoryStep } from "./steps/memory-step";
 import { ProvidersStep } from "./steps/providers-step";
 import { StartStep } from "./steps/start-step";
 import { WelcomeStep } from "./steps/welcome-step";
-import { WorkspaceStep } from "./steps/workspace-step";
 
 export interface OnboardingViewProps {
   titlebarHeight: number;
   initialStep: OnboardingStep;
   memoryChosen: boolean;
   preferences: OnboardingPreferences;
-  onOpenWorkspace(): void;
   onFinish(destination: OnboardingDestination): void;
 }
 
@@ -73,7 +72,6 @@ export function OnboardingView({
   initialStep,
   memoryChosen: initialMemoryChosen,
   preferences,
-  onOpenWorkspace,
   onFinish,
 }: OnboardingViewProps) {
   const { t } = useTranslation("onboarding");
@@ -142,13 +140,7 @@ export function OnboardingView({
           recommend={!memoryChosen}
         />
       ) : null}
-      {step === "workspace" ? (
-        <WorkspaceStep
-          onBack={back}
-          onNext={next}
-          onOpenWorkspace={onOpenWorkspace}
-        />
-      ) : null}
+      {step === "agents" ? <AgentsStep onBack={back} onNext={next} /> : null}
       {step === "start" ? <StartStep onBack={back} onFinish={finish} /> : null}
     </div>
   );

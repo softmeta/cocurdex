@@ -3,7 +3,7 @@ export const ONBOARDING_STEPS = [
   "providers",
   "assistant",
   "memory",
-  "workspace",
+  "agents",
   "start",
 ] as const;
 
@@ -37,6 +37,19 @@ export function isOnboardingStep(value: unknown): value is OnboardingStep {
   return ONBOARDING_STEPS.includes(value as OnboardingStep);
 }
 
+/** Steps that earlier releases saved, mapped to where setup resumes now. */
+const RETIRED_ONBOARDING_STEPS: Readonly<Record<string, OnboardingStep>> = {
+  workspace: "agents",
+};
+
+function parseSavedStep(value: unknown): OnboardingStep | null {
+  if (isOnboardingStep(value)) return value;
+  if (typeof value !== "string") return null;
+  return Object.hasOwn(RETIRED_ONBOARDING_STEPS, value)
+    ? RETIRED_ONBOARDING_STEPS[value]
+    : null;
+}
+
 export function parseOnboardingState(raw: string | null): OnboardingState {
   if (!raw) return { ...DEFAULT_ONBOARDING_STATE };
   try {
@@ -46,7 +59,7 @@ export function parseOnboardingState(raw: string | null): OnboardingState {
     }
     const record = value as Record<string, unknown>;
     return {
-      step: isOnboardingStep(record.step) ? record.step : null,
+      step: parseSavedStep(record.step),
       completedAt:
         typeof record.completedAt === "string" ? record.completedAt : null,
       memoryChosen: record.memoryChosen === true,
