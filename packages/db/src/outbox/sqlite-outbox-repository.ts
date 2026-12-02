@@ -27,7 +27,7 @@ export function createSqlitePushOutboxRepository(
     SELECT * FROM push_outbox
     WHERE next_attempt_at <= ?
     ORDER BY next_attempt_at, created_at
-    LIMIT ?
+    LIMIT +?
   `);
   const reschedule = database.prepare(
     "UPDATE push_outbox SET attempts = ?, next_attempt_at = ? WHERE id = ?",

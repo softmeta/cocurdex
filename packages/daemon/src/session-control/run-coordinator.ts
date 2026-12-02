@@ -54,8 +54,11 @@ const SESSION_STATUS_BY_RUN_STATUS: Record<TerminalRunStatus, SessionStatus> = {
   interrupted: "idle",
 };
 
+const MAX_RECENT_OUTCOMES = 64;
+
 export class SessionRunCoordinator {
   private readonly active = new Map<string, ActiveRun>();
+  private readonly recentOutcomes = new Map<string, SessionTurnOutcome>();
   private readonly background = new Set<Promise<unknown>>();
 
   constructor(private readonly deps: SessionRunCoordinatorDeps) {}
@@ -77,7 +80,9 @@ export class SessionRunCoordinator {
   }
 
   outcomeOf(sessionId: string): Promise<SessionTurnOutcome | null> {
-    return this.active.get(sessionId)?.ended ?? Promise.resolve(null);
+    const active = this.active.get(sessionId);
+    if (active) return active.ended;
+    return Promise.resolve(this.recentOutcomes.get(sessionId) ?? null);
   }
 
   track<T>(work: Promise<T>): Promise<T> {
@@ -100,6 +105,7 @@ export class SessionRunCoordinator {
         `Session ${sessionId} already has an active turn`,
       );
     }
+    this.recentOutcomes.delete(sessionId);
     let resolveEnded!: (outcome: SessionTurnOutcome) => void;
     const ended = new Promise<SessionTurnOutcome>((resolve) => {
       resolveEnded = resolve;
@@ -226,6 +232,12 @@ export class SessionRunCoordinator {
     } finally {
       if (this.active.get(entry.record.sessionId) === entry) {
         this.active.delete(entry.record.sessionId);
+      }
+      this.recentOutcomes.delete(entry.record.sessionId);
+      this.recentOutcomes.set(entry.record.sessionId, outcome);
+      if (this.recentOutcomes.size > MAX_RECENT_OUTCOMES) {
+        const oldest = this.recentOutcomes.keys().next().value;
+        if (oldest !== undefined) this.recentOutcomes.delete(oldest);
       }
       entry.resolveEnded(outcome);
     }

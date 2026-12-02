@@ -111,6 +111,11 @@ export async function handleAgentRequest(
         request.params.name,
         request.params.agents,
       );
+    case "mcp.server.setPersonas":
+      return service.mcp.config.setServerPersonas(request.params.name, {
+        allPersonas: request.params.allPersonas,
+        personaIds: request.params.personaIds,
+      });
     case "mcp.injection.check":
       return service.mcp.injectionSupport();
     case "mcp.servers.merge":

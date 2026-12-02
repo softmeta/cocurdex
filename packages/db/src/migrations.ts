@@ -26,6 +26,8 @@ import { createOutboxSchemaSql } from "./outbox/schema";
 import { migratePersonasToPi } from "./personal/migrate-personas-to-pi";
 import {
   createPersonalAgentsSchemaSql,
+  PERSONAL_AGENT_ALLOWED_SKILLS_COLUMN,
+  PERSONAL_AGENT_TOOL_PROFILE_COLUMN,
   PERSONAL_AGENT_USER_ADDRESS_COLUMN,
 } from "./personal/schema";
 import {
@@ -46,7 +48,7 @@ import { createWorkspaceTrustSchemaSql } from "./workspace-trust/schema";
 
 export const COCURDEX_APPLICATION_ID = 0x434f4355;
 export const FIRST_MIGRATABLE_SCHEMA_VERSION = 5;
-export const CURRENT_SCHEMA_VERSION = 57;
+export const CURRENT_SCHEMA_VERSION = 59;
 
 interface PragmaNumberRow {
   application_id?: number;
@@ -491,6 +493,27 @@ function addPersonalAgentUserAddress(database: DatabaseSync): void {
   }
 }
 
+function addPersonalAgentCapabilities(database: DatabaseSync): void {
+  if (
+    !hasColumn(database, "personal_agents", PERSONAL_AGENT_TOOL_PROFILE_COLUMN)
+  ) {
+    database.exec(
+      `ALTER TABLE personal_agents ADD COLUMN ${PERSONAL_AGENT_TOOL_PROFILE_COLUMN} TEXT NOT NULL DEFAULT 'full'`,
+    );
+  }
+  if (
+    !hasColumn(
+      database,
+      "personal_agents",
+      PERSONAL_AGENT_ALLOWED_SKILLS_COLUMN,
+    )
+  ) {
+    database.exec(
+      `ALTER TABLE personal_agents ADD COLUMN ${PERSONAL_AGENT_ALLOWED_SKILLS_COLUMN} TEXT`,
+    );
+  }
+}
+
 function createFollowUpsTable(database: DatabaseSync): void {
   database.exec(createFollowUpsSchemaSql());
 }
@@ -741,6 +764,17 @@ function orderNoteSiblingsByTitle(database: DatabaseSync) {
   }
 }
 
+function rebuildPaginationIndexes(database: DatabaseSync): void {
+  database.exec(`
+    DROP INDEX IF EXISTS idx_push_outbox_next_attempt;
+    CREATE INDEX IF NOT EXISTS idx_push_outbox_next_attempt
+      ON push_outbox(next_attempt_at, created_at);
+    DROP INDEX IF EXISTS idx_routine_runs_routine_started;
+    CREATE INDEX IF NOT EXISTS idx_routine_runs_routine_started
+      ON routine_runs(routine_id, started_at DESC, id DESC);
+  `);
+}
+
 const MIGRATION_STEPS = new Map<number, MigrationStep>([
   [5, migrateWorkspacesToRootPaths],
   [6, migrateCollaborationModeToSessionModeId],
@@ -794,6 +828,8 @@ const MIGRATION_STEPS = new Map<number, MigrationStep>([
   [54, moveDurableTablesToOwnFile],
   [55, createWorkReportsTable],
   [56, createWorkspaceTrustTable],
+  [57, rebuildPaginationIndexes],
+  [58, addPersonalAgentCapabilities],
 ]);
 
 function runMigrationStep(database: DatabaseSync, step: MigrationStep): void {

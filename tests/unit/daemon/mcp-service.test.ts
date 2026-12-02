@@ -158,6 +158,26 @@ describe("DaemonMcpService", () => {
     });
   });
 
+  it("skips project MCP servers when a workspace is untrusted", async () => {
+    const workspaceRoot = await tempDirs.create("cocurdex-mcp-untrusted-");
+    await mkdir(path.join(workspaceRoot, ".pi"));
+    await writeFile(
+      path.join(workspaceRoot, ".pi", "mcp.json"),
+      JSON.stringify({ mcpServers: { project: fixtureConfig } }),
+    );
+    const userDataPath = await tempDirs.create("cocurdex-mcp-");
+    const service = new DaemonMcpService(
+      userDataPath,
+      async (workspaceId) => (workspaceId === "ws-1" ? workspaceRoot : null),
+      process.env,
+      () => false,
+    );
+    await service.config.saveServer("global-one", fixtureConfig);
+
+    const report = await service.status("ws-1");
+    expect(report.servers.map((server) => server.name)).toEqual(["global-one"]);
+  });
+
   it("merges imported servers into the existing config", async () => {
     const service = await createService();
     await service.config.saveServer("keep", { command: "keep" });

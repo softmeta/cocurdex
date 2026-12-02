@@ -9,12 +9,69 @@ export const PERSONAL_AGENT_SOUL_MAX_LENGTH = 20_000;
 export const PERSONAL_AGENT_USER_ADDRESS_MAX_LENGTH = 40;
 export const PERSONAL_AGENT_RUNTIME_ID: AgentId = "pi";
 
+export const PERSONAL_AGENT_TOOL_PROFILES = ["full", "delegated"] as const;
+export type PersonalAgentToolProfile =
+  (typeof PERSONAL_AGENT_TOOL_PROFILES)[number];
+
+/** Product skills that rely on work-session-only tools (`team_*`, `script_run_*`, `settings_*`). */
+export const WORK_SESSION_ONLY_SKILL_NAMES = [
+  "cocurdex-team",
+  "cocurdex-script-run",
+  "cocurdex-settings",
+] as const;
+
+const WORK_SESSION_ONLY_SKILL_SET: ReadonlySet<string> = new Set(
+  WORK_SESSION_ONLY_SKILL_NAMES,
+);
+
+/** Local mutation/shell tools hidden when a personal assistant uses the "delegated" tool profile. */
+export const PERSONAL_AGENT_DELEGATED_BLOCKED_TOOLS = [
+  "bash",
+  "powershell",
+  "write",
+  "edit",
+] as const;
+
+export function normalizePersonalAgentToolProfile(
+  profile: string | null | undefined,
+): PersonalAgentToolProfile {
+  return profile === "delegated" ? "delegated" : "full";
+}
+
+export function normalizePersonalAgentAllowedSkills(
+  skills: readonly string[] | null | undefined,
+): string[] | null {
+  if (skills === null || skills === undefined) return null;
+  const cleaned = [
+    ...new Set(
+      skills
+        .filter((name): name is string => typeof name === "string")
+        .map((name) => name.trim())
+        .filter((name) => name.length > 0),
+    ),
+  ];
+  return cleaned;
+}
+
+export function isSkillAllowedForPersonalAssistant(
+  skillName: string,
+  allowedSkills: readonly string[] | null | undefined,
+  privateSkillNames?: ReadonlySet<string>,
+) {
+  if (WORK_SESSION_ONLY_SKILL_SET.has(skillName)) return false;
+  if (allowedSkills === null || allowedSkills === undefined) return true;
+  if (privateSkillNames?.has(skillName)) return true;
+  return allowedSkills.includes(skillName);
+}
+
 export interface PersonalAgentRecord {
   id: string;
   role: AgentRoleRecord;
   homeSessionId: string;
   soul: string | null;
   userAddress: string | null;
+  toolProfile: PersonalAgentToolProfile;
+  allowedSkills: string[] | null;
   isDefault: boolean;
   pinnedAt: string | null;
   mutedAt: string | null;
@@ -29,6 +86,8 @@ export interface CreatePersonalAgentPayload {
   role: PersonalAgentRolePayload;
   soul?: string | null;
   userAddress?: string | null;
+  toolProfile?: PersonalAgentToolProfile;
+  allowedSkills?: string[] | null;
 }
 
 export interface GreetPersonalAgentPayload {
@@ -41,6 +100,8 @@ export interface UpdatePersonalAgentPayload {
   role?: PersonalAgentRolePayload;
   soul?: string | null;
   userAddress?: string | null;
+  toolProfile?: PersonalAgentToolProfile;
+  allowedSkills?: string[] | null;
   pinned?: boolean;
   muted?: boolean;
   sortOrder?: number;

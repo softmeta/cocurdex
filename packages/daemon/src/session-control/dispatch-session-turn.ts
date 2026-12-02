@@ -120,6 +120,8 @@ export async function dispatchSessionTurn({
       systemSections: start.systemSections,
       runPolicy: start.runPolicy,
       postedMessages: start.postedMessages,
+      personaToolProfile: start.personaToolProfile,
+      personaAllowedSkills: start.personaAllowedSkills,
     },
   );
 }

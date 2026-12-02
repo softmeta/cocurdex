@@ -79,81 +79,98 @@ export class SessionQueueDispatcher {
   }
 
   async steerQueuedAgentInput(sessionId: string, messageId: string) {
-    if (!this.deps.runs.hasActiveRun(sessionId)) {
-      return this.sendQueuedAgentInputNow(sessionId, messageId);
-    }
+    validateSessionId(sessionId);
+    return this.deps.sessionCommands.run(sessionId, async () => {
+      if (!this.deps.runs.hasActiveRun(sessionId)) {
+        return this.promoteAndDispatchQueued(sessionId, messageId);
+      }
 
-    const { item, message: queuedMessage } =
-      await this.deps.queuedFollowUps.requireInput(sessionId, messageId);
+      const { item, message: queuedMessage } =
+        await this.deps.queuedFollowUps.requireInput(sessionId, messageId);
 
-    const agent = await this.deps.agents.ensureAvailable(
-      item.payload.session.agentType,
-    );
-    if (!agent.capabilities.supportsSteering) {
-      throw new Error(`${agent.label} does not support steering active turns.`);
-    }
+      const agent = await this.deps.agents.ensureAvailable(
+        item.payload.session.agentType,
+      );
+      if (!agent.capabilities.supportsSteering) {
+        throw new Error(
+          `${agent.label} does not support steering active turns.`,
+        );
+      }
 
-    const message = await this.deps.state.moveSteeredMessageToEnd(
-      queuedMessage,
-      this.deps.runs.activeRunId(sessionId),
-    );
-    const history = await loadDispatchHistory(
-      this.deps.state,
-      sessionId,
-      messageId,
-    );
-    const persistence = await this.deps.createRuntimePersistence(
-      item.payload.session,
-    );
-    await this.deps.runtime.sendSessionMessage(
-      {
-        ...item.payload,
-        content: message.content,
-        attachments: message.attachments,
-        delivery: "steer-active-run",
-      },
-      {
-        ...persistence,
-        history,
-        providerConfig: await this.deps.providerCredentials.forSession(
-          (await this.deps.getSessionExecutionContext(sessionId)).session,
-        ),
-      },
-    );
+      const history = await loadDispatchHistory(
+        this.deps.state,
+        sessionId,
+        messageId,
+      );
+      const persistence = await this.deps.createRuntimePersistence(
+        item.payload.session,
+      );
+      const providerConfig = await this.deps.providerCredentials.forSession(
+        (await this.deps.getSessionExecutionContext(sessionId)).session,
+      );
+      try {
+        await this.deps.runtime.sendSessionMessage(
+          {
+            ...item.payload,
+            content: queuedMessage.content,
+            attachments: queuedMessage.attachments,
+            delivery: "steer-active-run",
+          },
+          { ...persistence, history, providerConfig },
+        );
+      } catch (error) {
+        if (error instanceof AgentSteeringUnavailableError) {
+          this.deps.queuedFollowUps.promote(sessionId, messageId);
+          if (!this.deps.runs.hasActiveRun(sessionId)) {
+            await this.dispatchNextQueuedInput(sessionId);
+          }
+          return queuedMessage;
+        }
+        throw error;
+      }
 
-    await this.deps.state.deleteQueuedAgentInput(messageId);
-    this.deps.queuedFollowUps.remove(sessionId, messageId);
-    this.deps.runtime.emitAgentEvent({
-      type: "message.completed",
-      sessionId,
-      message,
+      const message = await this.deps.state.moveSteeredMessageToEnd(
+        queuedMessage,
+        this.deps.runs.activeRunId(sessionId),
+      );
+      await this.deps.state.deleteQueuedAgentInput(messageId);
+      this.deps.queuedFollowUps.remove(sessionId, messageId);
+      this.deps.runtime.emitAgentEvent({
+        type: "message.completed",
+        sessionId,
+        message,
+      });
+      return message;
     });
-    return message;
   }
 
   async sendQueuedAgentInputNow(sessionId: string, messageId: string) {
     validateSessionId(sessionId);
-    return this.deps.sessionCommands.run(sessionId, async () => {
-      const { message } = await this.deps.queuedFollowUps.requireInput(
-        sessionId,
-        messageId,
+    return this.deps.sessionCommands.run(sessionId, () =>
+      this.promoteAndDispatchQueued(sessionId, messageId),
+    );
+  }
+
+  private async promoteAndDispatchQueued(sessionId: string, messageId: string) {
+    const { message } = await this.deps.queuedFollowUps.requireInput(
+      sessionId,
+      messageId,
+    );
+
+    if (this.deps.runs.hasActiveRun(sessionId)) {
+      throw new ReasonError(
+        "session.busy",
+        "Cannot send a queued message while the current turn is running.",
       );
+    }
 
-      if (this.deps.runs.hasActiveRun(sessionId)) {
-        throw new ReasonError(
-          "session.busy",
-          "Cannot send a queued message while the current turn is running.",
-        );
-      }
+    this.deps.queuedFollowUps.promote(sessionId, messageId);
 
-      this.deps.queuedFollowUps.promote(sessionId, messageId);
-
-      const dispatched = await this.dispatchNextQueuedInput(sessionId);
-      if (!dispatched) {
-        throw new Error(`Queued message ${messageId} could not be sent`);
-      }
-      return message;
-    });
+    const dispatched = await this.dispatchNextQueuedInput(sessionId);
+    if (!dispatched) {
+      throw new Error(`Queued message ${messageId} could not be sent`);
+    }
+    return message;
   }
 
   async startNextQueuedFollowUp(sessionId: string) {

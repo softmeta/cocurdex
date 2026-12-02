@@ -9,8 +9,10 @@ import {
   type McpConfigFile,
   type McpProjectConfigFile,
   type McpServerConfig,
+  type McpServerPersonaAccess,
   ReasonError,
   withMcpServerAgents,
+  withMcpServerPersonas,
 } from "@cocurdex/shared";
 
 const DEFAULT_MCP_CONFIG = '{\n  "mcpServers": {}\n}\n';
@@ -217,6 +219,20 @@ export class DaemonMcpConfigService {
           "Manage assistant access in Applications, or use cocurdex apps update.",
         );
       return withMcpServerAgents(server, agents);
+    });
+  }
+
+  setServerPersonas(
+    name: string,
+    access: McpServerPersonaAccess,
+  ): Promise<McpConfigFile> {
+    return this.updateServer(name, (server) => {
+      if (isManagedApplicationServer(server))
+        throw new ReasonError(
+          "application.managed",
+          "Manage assistant access in Applications, or use cocurdex apps update.",
+        );
+      return withMcpServerPersonas(server, access);
     });
   }
 

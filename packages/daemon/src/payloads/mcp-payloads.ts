@@ -54,6 +54,13 @@ export const mcpPayloadSchemas = {
       agents: z.array(agentIdSchema).max(64),
     }),
   ),
+  "mcp.server.setPersonas": exact<Payload<"mcp.server.setPersonas">>()(
+    z.object({
+      name: serverNameSchema,
+      allPersonas: z.boolean(),
+      personaIds: z.array(idSchema).max(256),
+    }),
+  ),
   "mcp.injection.check": exact<Payload<"mcp.injection.check">>()(z.undefined()),
   "mcp.servers.merge": exact<Payload<"mcp.servers.merge">>()(
     z.object({

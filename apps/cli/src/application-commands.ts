@@ -1,5 +1,11 @@
 import { requestDaemon } from "@cocurdex/daemon/client";
-import { APPLICATION_CATALOG } from "@cocurdex/shared";
+import {
+  APPLICATION_CATALOG,
+  type ApplicationId,
+  CUSTOM_APPLICATION_ID,
+  isKnownApplicationId,
+  type McpServerConfig,
+} from "@cocurdex/shared";
 import { withDaemon } from "./daemon-command";
 import { assertKnownFlags, getRequiredFlag, parseArgs } from "./parse-args";
 import { readStdin } from "./read-stdin";
@@ -7,7 +13,7 @@ import { readStdin } from "./read-stdin";
 export function applicationUsageLines() {
   return [
     "  cocurdex apps catalog|list [--json]",
-    "  cocurdex apps add <notion|linear|github> --name <name> [--assistants <id,id>|--all-assistants true|false] [--delegated true|false] [--work-sessions true|false] [--json]",
+    "  cocurdex apps add <notion|linear|github|custom> --name <name> [--stdin] [--assistants <id,id>|--all-assistants true|false] [--delegated true|false] [--work-sessions true|false] [--json]",
     "  cocurdex apps update --stdin [--json]",
     "  cocurdex apps check|tools|logout|remove <connection-id> [--json]",
     "  cocurdex apps login <connection-id> [--json]",
@@ -56,14 +62,25 @@ export async function handleApplicationCommand(raw: string[]) {
       print(await withDaemon(() => requestDaemon("application.list")));
       return true;
     case "add": {
-      const app = APPLICATION_CATALOG.find((item) => item.id === id);
-      if (!app) throw new Error("Choose notion, linear, or github");
+      if (!isKnownApplicationId(id)) {
+        throw new Error("Choose notion, linear, github, or custom");
+      }
+      const applicationId: ApplicationId = id;
+      let serverConfig: McpServerConfig | undefined;
+      if (applicationId === CUSTOM_APPLICATION_ID) {
+        if (!parsed.flags.has("stdin")) {
+          throw new Error(
+            "Pass the custom MCP server config JSON through --stdin",
+          );
+        }
+        serverConfig = JSON.parse(await readStdin()) as McpServerConfig;
+      }
       const name = getRequiredFlag(parsed, "name");
       const ids = parsed.flags.get("assistants");
       print(
         await withDaemon(() =>
           requestDaemon("application.add", {
-            applicationId: app.id,
+            applicationId,
             displayName: name,
             allPersonas:
               readBooleanFlag(
@@ -80,6 +97,7 @@ export async function handleApplicationCommand(raw: string[]) {
               "work-sessions",
               parsed.flags.get("work-sessions"),
             ),
+            ...(serverConfig ? { serverConfig } : {}),
           }),
         ),
       );

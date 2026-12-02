@@ -533,6 +533,8 @@ export class CocurdexDaemonService {
         );
         return workspace?.rootPaths[0] ?? null;
       },
+      process.env,
+      (workspaceId) => this.state.isWorkspaceTrusted(workspaceId),
     );
     this.skillsService = new DaemonSkillsService(undefined, (rootPath) =>
       this.workspaces.scanPolicy.canScan(rootPath),
@@ -624,7 +626,11 @@ export class CocurdexDaemonService {
         this.agents.supportsSteering(session),
       listMessages: (sessionId: string) =>
         this.state.listMessagesBySessionId(sessionId),
+      hasDirectUserMessage: (sessionId: string) =>
+        this.state.hasDirectUserMessage(sessionId),
       archiveSession: (sessionId: string) => this.archiveSession(sessionId),
+      deleteSession: (sessionId: string) =>
+        this.sessionLifecycle.deleteSession(sessionId),
     };
     const waitingFor = (sessionId: string) =>
       pendingInteractionKind(this.runtime.getPendingInteractions(), sessionId);
@@ -742,6 +748,8 @@ export class CocurdexDaemonService {
       agentRequests: this.agentRequests,
       workspaces: this.workspaces,
       settings: this.settings,
+      dataService: this.dataService,
+      decks: this.decks,
       deleteRoutine: (id, keepSessionId) =>
         this.deleteRoutine(id, keepSessionId),
     });
@@ -793,6 +801,10 @@ export class CocurdexDaemonService {
                   options: [],
                 }).permissionMode ?? undefined,
             },
+      isWorkspaceTrusted: (workspaceId) =>
+        this.state.isWorkspaceTrusted(workspaceId),
+      personaIdForSession: (session) =>
+        this.personalAgents.personaForSession(session)?.id ?? null,
     });
     this.titles = new SessionTitles({
       state: this.state,
@@ -837,6 +849,8 @@ export class CocurdexDaemonService {
       runs: this.runs,
       runCapacity: this.runCapacity,
       queuedFollowUps: this.queuedFollowUps,
+      personaIdForSession: (session) =>
+        this.personalAgents.personaForSession(session)?.id ?? null,
       isStopping: () => this.stopping,
       dispatchSteeringMessage: (payload, userMessage, providerConfig) =>
         this.dispatchSteeringMessage(payload, userMessage, providerConfig),
@@ -888,6 +902,7 @@ export class CocurdexDaemonService {
         this.refreshSessionWorkingPath(payload),
       startSessionRun: (payload, userMessage, providerConfig) =>
         this.startSessionRun(payload, userMessage, providerConfig),
+      agentToolDescriptors: () => this.agentTools.registry.allDescriptors(),
     });
     this.queueDispatcher = new SessionQueueDispatcher({
       state: this.state,

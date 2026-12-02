@@ -118,6 +118,8 @@ export class TurnStartContext {
         systemSections,
         runPolicy,
         postedMessages: persona ? postedMessagesSinceReply(priorMessages) : [],
+        personaToolProfile: persona?.toolProfile,
+        personaAllowedSkills: persona?.allowedSkills,
       };
     }
     const sourceSessionId =
@@ -184,6 +186,8 @@ export class TurnStartContext {
       systemSections,
       runPolicy,
       postedMessages: [],
+      personaToolProfile: persona?.toolProfile,
+      personaAllowedSkills: persona?.allowedSkills,
     };
   }
 

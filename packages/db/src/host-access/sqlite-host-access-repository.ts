@@ -293,7 +293,7 @@ export function createSqliteHostAccessRepository(
       return (
         database
           .prepare(
-            "SELECT * FROM host_access_audit ORDER BY at DESC, rowid DESC LIMIT ?",
+            "SELECT * FROM host_access_audit ORDER BY at DESC, rowid DESC LIMIT +?",
           )
           .all(limit) as Row[]
       ).map(toAudit);

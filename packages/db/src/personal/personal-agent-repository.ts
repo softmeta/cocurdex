@@ -1,9 +1,13 @@
+import type { PersonalAgentToolProfile } from "@cocurdex/shared";
+
 export interface PersonalAgentRow {
   id: string;
   roleId: string;
   homeSessionId: string;
   soul: string | null;
   userAddress: string | null;
+  toolProfile: PersonalAgentToolProfile;
+  allowedSkills: string[] | null;
   isDefault: boolean;
   pinnedAt: string | null;
   mutedAt: string | null;

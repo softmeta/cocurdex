@@ -20,12 +20,24 @@ export interface WorkSessionDependencies {
   teamBusy(sessionId: string): Promise<boolean>;
   supportsSteering(session: SessionRecord): Promise<boolean>;
   listMessages(sessionId: string): Promise<MessageRecord[]>;
+  hasDirectUserMessage?(sessionId: string): Promise<boolean>;
   archiveSession(sessionId: string): Promise<unknown>;
+  deleteSession?(sessionId: string): Promise<unknown>;
 }
 
 /** Briefings, follow-ups, and peers all carry an origin; only what the user typed has none. */
 export function userTookOver(messages: readonly MessageRecord[]) {
   return messages.some((message) => message.role === "user" && !message.origin);
+}
+
+export async function sessionTakenOver(
+  deps: Pick<WorkSessionDependencies, "listMessages" | "hasDirectUserMessage">,
+  sessionId: string,
+) {
+  if (deps.hasDirectUserMessage) {
+    return deps.hasDirectUserMessage(sessionId);
+  }
+  return userTookOver(await deps.listMessages(sessionId));
 }
 
 /**
@@ -35,12 +47,16 @@ export function userTookOver(messages: readonly MessageRecord[]) {
 export async function archiveWorkSession(
   deps: Pick<
     WorkSessionDependencies,
-    "hasActiveRun" | "teamBusy" | "listMessages" | "archiveSession"
+    | "hasActiveRun"
+    | "teamBusy"
+    | "listMessages"
+    | "hasDirectUserMessage"
+    | "archiveSession"
   > & { waitingFor(sessionId: string): unknown },
   session: SessionRecord,
 ) {
   if (session.archivedAt) return;
-  if (userTookOver(await deps.listMessages(session.id))) {
+  if (await sessionTakenOver(deps, session.id)) {
     throw new DelegationError(
       "work_taken_over",
       "The user took this session over; leave it to them.",
@@ -74,13 +90,18 @@ export async function createWorkSession(
     title: input.title,
   });
   if (!input.isolateWorktree) return created;
-  const { path } = await deps.createWorktree({
-    workspaceId: created.workspaceId,
-    branch: `assistant/${branchSlug(input.title)}-${created.id.slice(0, 6)}`,
-  });
-  const isolated = { ...created, worktreePath: path };
-  await deps.saveSession(isolated);
-  return isolated;
+  try {
+    const { path } = await deps.createWorktree({
+      workspaceId: created.workspaceId,
+      branch: `assistant/${branchSlug(input.title)}-${created.id.slice(0, 6)}`,
+    });
+    const isolated = { ...created, worktreePath: path };
+    await deps.saveSession(isolated);
+    return isolated;
+  } catch (error) {
+    await deps.deleteSession?.(created.id).catch(() => undefined);
+    throw error;
+  }
 }
 
 export async function followUpDelivery(

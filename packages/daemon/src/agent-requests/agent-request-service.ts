@@ -47,6 +47,8 @@ export function renderAgentRequestNotice(request: AgentRequestRecord) {
 export class AgentRequestService {
   private retry: ReturnType<typeof setTimeout> | null = null;
   private running = false;
+  private notifying: Promise<void> | null = null;
+  private notifyAgain = false;
 
   constructor(private readonly deps: AgentRequestServiceDeps) {}
 
@@ -152,7 +154,25 @@ export class AgentRequestService {
     this.deps.announceChanged();
   }
 
-  private async notifyPending() {
+  private notifyPending(): Promise<void> {
+    if (this.notifying) {
+      this.notifyAgain = true;
+      return this.notifying;
+    }
+    const run = this.drainPending().finally(() => {
+      this.notifying = null;
+      if (this.notifyAgain && this.running) {
+        this.notifyAgain = false;
+        void this.notifyPending();
+      } else {
+        this.notifyAgain = false;
+      }
+    });
+    this.notifying = run;
+    return run;
+  }
+
+  private async drainPending() {
     let failed = false;
     for (const request of this.deps.repository.listUnnotified()) {
       if (!this.running) return;

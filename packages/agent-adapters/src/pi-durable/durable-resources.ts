@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import path from "node:path";
+import { isSkillAllowedForPersonalAssistant } from "@cocurdex/shared";
 import {
   DefaultResourceLoader,
   formatSkillsForPrompt,
@@ -13,25 +15,39 @@ export interface WorkspaceResources {
 }
 
 const EMPTY: WorkspaceResources = { skills: [], contextFiles: [] };
+const REFRESH_TTL_MS = 15_000;
+
+interface CachedResources {
+  loadedAt: number;
+  value: Promise<WorkspaceResources>;
+}
 
 /**
  * Skills and AGENTS.md files of one working directory, loaded the way pi's coding agent loads
  * them so a durable conversation sees the same skills a `/skill:` invocation lists.
  */
 export class WorkspaceResourceCache {
-  private readonly loaded = new Map<string, Promise<WorkspaceResources>>();
+  private readonly loaded = new Map<string, CachedResources>();
 
-  constructor(private readonly agentDir: string) {}
+  constructor(
+    private readonly agentDir: string,
+    private readonly now: () => number = () => Date.now(),
+  ) {}
 
-  /** Reloads `cwd` so a run sees skills and context files edited since the last one. */
+  /** Reloads `cwd` once its cached scan has expired so consecutive turns avoid re-walking disk. */
   refresh(cwd: string) {
-    const next = this.load(cwd);
-    this.loaded.set(cwd, next);
-    return next;
+    const existing = this.loaded.get(cwd);
+    const current = this.now();
+    if (existing && current - existing.loadedAt < REFRESH_TTL_MS) {
+      return existing.value;
+    }
+    const value = this.load(cwd);
+    this.loaded.set(cwd, { loadedAt: current, value });
+    return value;
   }
 
   get(cwd: string) {
-    return this.loaded.get(cwd) ?? this.refresh(cwd);
+    return this.loaded.get(cwd)?.value ?? this.refresh(cwd);
   }
 
   private async load(cwd: string): Promise<WorkspaceResources> {
@@ -56,6 +72,38 @@ export class WorkspaceResourceCache {
       contextFiles: loader.getAgentsFiles().agentsFiles,
     };
   }
+}
+
+function isPathInside(rootDir: string, filePath: string) {
+  const relative = path.relative(path.resolve(rootDir), path.resolve(filePath));
+  return (
+    relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative)
+  );
+}
+
+export interface SessionSkillFilter {
+  cwd: string;
+  isPersonalSession: boolean;
+  allowedSkills?: readonly string[] | null;
+}
+
+export function filterSkillsForSession(
+  skills: readonly Skill[],
+  filter: SessionSkillFilter,
+): Skill[] {
+  if (!filter.isPersonalSession) return [...skills];
+  const privateSkillNames = new Set(
+    skills
+      .filter((skill) => isPathInside(filter.cwd, skill.filePath))
+      .map((skill) => skill.name),
+  );
+  return skills.filter((skill) =>
+    isSkillAllowedForPersonalAssistant(
+      skill.name,
+      filter.allowedSkills,
+      privateSkillNames,
+    ),
+  );
 }
 
 export function renderSkillsSection(skills: Skill[]) {

@@ -33,7 +33,7 @@ import {
   archiveWorkSession,
   createWorkSession,
   followUpDelivery,
-  userTookOver,
+  sessionTakenOver,
   type WorkSessionDependencies,
 } from "./work-session";
 import {
@@ -206,12 +206,6 @@ export class DelegationModule {
       title: workTitle(prompt, payload.title),
       isolateWorktree: payload.isolateWorktree === true,
     });
-    if (template) {
-      await this.deps.createTeam({
-        leadSessionId: session.id,
-        templateId: template.id,
-      });
-    }
     const row: DelegationRow = {
       workSessionId: session.id,
       personaId: persona.id,
@@ -220,15 +214,29 @@ export class DelegationModule {
       createdAt: this.now(),
       remote: null,
     };
-    this.deps.repository.insert(row);
-    if (issue) await this.deps.issues.attach(issue.id, session.id);
-    await this.deps.sendSessionMessage({
-      sessionId: session.id,
-      messageId: crypto.randomUUID(),
-      content: renderDelegatedWorkBriefing(persona.name, prompt, true),
-      delivery: "start-new-run",
-      origin: this.personaOrigin(persona),
-    });
+    let inserted = false;
+    try {
+      if (template) {
+        await this.deps.createTeam({
+          leadSessionId: session.id,
+          templateId: template.id,
+        });
+      }
+      this.deps.repository.insert(row);
+      inserted = true;
+      if (issue) await this.deps.issues.attach(issue.id, session.id);
+      await this.deps.sendSessionMessage({
+        sessionId: session.id,
+        messageId: crypto.randomUUID(),
+        content: renderDelegatedWorkBriefing(persona.name, prompt, true),
+        delivery: "start-new-run",
+        origin: this.personaOrigin(persona),
+      });
+    } catch (error) {
+      if (inserted) this.deps.repository.delete(session.id);
+      await this.deps.deleteSession?.(session.id).catch(() => undefined);
+      throw error;
+    }
     this.deps.announceChanged();
     return await this.describe(row, session, [workspace]);
   }
@@ -343,14 +351,14 @@ export class DelegationModule {
     try {
       if (!row.remote) {
         const id = row.workSessionId;
-        if (userTookOver(await this.deps.listMessages(id))) return;
+        if (await sessionTakenOver(this.deps, id)) return;
         if (this.deps.hasActiveRun(id) || (await this.deps.teamBusy(id))) {
           await this.deps.stopSession(id);
         }
         return;
       }
-      const known = this.watcher?.status(row.workSessionId)?.state;
-      if (known && known !== "running") return;
+      const known = this.watcher?.status(row.workSessionId);
+      if (known?.state !== "running" || known.userTookOver) return;
       await this.deps.remote?.stop(row.remote.hostId, {
         sessionId: row.workSessionId,
       });
@@ -620,7 +628,7 @@ export class DelegationModule {
         this.deps.latestRun(session.id),
       ),
       waitingFor: this.deps.waitingFor(session.id),
-      userTookOver: userTookOver(await this.deps.listMessages(session.id)),
+      userTookOver: await sessionTakenOver(this.deps, session.id),
       host: null,
       createdAt: row.createdAt,
       updatedAt: session.updatedAt,

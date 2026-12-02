@@ -106,7 +106,7 @@ export function createSqliteToolCallRepository(
              AND status IN ('completed', 'failed')
              AND length(content_json) + length(coalesce(raw_output_json, '')) >= ?
            ORDER BY rowid
-           LIMIT ?`,
+           LIMIT +?`,
         )
         .all(afterRowId, minBytes, limit) as SqliteRow[];
       return rows.map((row) => ({

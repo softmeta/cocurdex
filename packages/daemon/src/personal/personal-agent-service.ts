@@ -10,12 +10,15 @@ import {
   type DuplicatePersonalAgentPayload,
   type GreetPersonalAgentPayload,
   matchSupportedLocale,
+  normalizePersonalAgentAllowedSkills,
   normalizePersonalAgentSoul,
+  normalizePersonalAgentToolProfile,
   normalizePersonalAgentUserAddress,
   PERSONA_NAME_POOLS,
   type PersonalAgentDraft,
   type PersonalAgentRecord,
   type PersonalAgentRolePayload,
+  type PersonalAgentToolProfile,
   personalAgentRoleDraft,
   pickPersonaName,
   resolveAgentRoleAvatar,
@@ -123,6 +126,8 @@ export class PersonalAgentService {
     roleId: string;
     soul: string | null;
     userAddress: string | null;
+    toolProfile: PersonalAgentToolProfile;
+    allowedSkills: string[] | null;
   } | null {
     if (session.sessionKind !== "personal") return null;
     const row =
@@ -136,6 +141,8 @@ export class PersonalAgentService {
           roleId: row.roleId,
           soul: row.soul,
           userAddress: row.userAddress,
+          toolProfile: row.toolProfile,
+          allowedSkills: row.allowedSkills,
         }
       : null;
   }
@@ -177,6 +184,8 @@ export class PersonalAgentService {
         payload.userAddress === undefined
           ? this.knownUserAddress()
           : payload.userAddress,
+      toolProfile: normalizePersonalAgentToolProfile(payload.toolProfile),
+      allowedSkills: normalizePersonalAgentAllowedSkills(payload.allowedSkills),
     });
   }
 
@@ -231,6 +240,7 @@ export class PersonalAgentService {
         });
         return null;
       });
+    if (!this.deps.repository.getById(row.id)) return false;
     if (await this.deps.hasMessages(row.homeSessionId)) return false;
     await this.deps.greet(
       row.homeSessionId,
@@ -259,6 +269,14 @@ export class PersonalAgentService {
         payload.userAddress === undefined
           ? row.userAddress
           : normalizePersonalAgentUserAddress(payload.userAddress),
+      toolProfile:
+        payload.toolProfile === undefined
+          ? row.toolProfile
+          : normalizePersonalAgentToolProfile(payload.toolProfile),
+      allowedSkills:
+        payload.allowedSkills === undefined
+          ? row.allowedSkills
+          : normalizePersonalAgentAllowedSkills(payload.allowedSkills),
       pinnedAt,
       mutedAt,
       sortOrder: payload.sortOrder ?? row.sortOrder,
@@ -280,11 +298,14 @@ export class PersonalAgentService {
     return this.insert(roleCopy(role, name), {
       soul: row.soul,
       userAddress: row.userAddress,
+      toolProfile: row.toolProfile,
+      allowedSkills: row.allowedSkills,
     });
   }
 
   async delete(id: string) {
     const row = this.require(id);
+    this.greetings.delete(row.id);
     await this.deps.removeDependents(row.id);
     this.deps.repository.delete(row.id);
     if (row.isDefault) await this.promoteDefault();
@@ -307,7 +328,12 @@ export class PersonalAgentService {
 
   private async insert(
     rolePayload: PersonalAgentRolePayload,
-    persona: { soul: string | null; userAddress: string | null },
+    persona: {
+      soul: string | null;
+      userAddress: string | null;
+      toolProfile: PersonalAgentToolProfile;
+      allowedSkills: string[] | null;
+    },
   ) {
     assertPersonalAgentRuntime(rolePayload.agentId);
     const role = await this.deps.saveRole({ ...rolePayload, id: undefined });
@@ -321,6 +347,10 @@ export class PersonalAgentService {
         homeSessionId: session.id,
         soul: normalizePersonalAgentSoul(persona.soul),
         userAddress: normalizePersonalAgentUserAddress(persona.userAddress),
+        toolProfile: normalizePersonalAgentToolProfile(persona.toolProfile),
+        allowedSkills: normalizePersonalAgentAllowedSkills(
+          persona.allowedSkills,
+        ),
         isDefault: this.deps.repository.getDefault() === null,
         pinnedAt: null,
         mutedAt: null,
@@ -393,6 +423,8 @@ export class PersonalAgentService {
       homeSessionId: row.homeSessionId,
       soul: row.soul,
       userAddress: row.userAddress,
+      toolProfile: row.toolProfile,
+      allowedSkills: row.allowedSkills,
       isDefault: row.isDefault,
       pinnedAt: row.pinnedAt,
       mutedAt: row.mutedAt,

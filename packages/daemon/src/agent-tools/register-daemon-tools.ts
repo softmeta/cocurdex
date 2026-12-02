@@ -2,6 +2,8 @@ import type { AgentRequestService } from "../agent-requests";
 import { resolveApplicationPrincipal } from "../application-principal";
 import type { ApplicationService } from "../application-service";
 import type { DaemonSettingsService } from "../daemon-settings";
+import type { DaemonDataService } from "../data-service";
+import type { DaemonDeckService } from "../decks";
 import type { DelegationModule, RemoteWorkHost } from "../delegation";
 import type { MemoryService } from "../memory";
 import type { PeerMessagingService } from "../peer-messaging";
@@ -15,10 +17,13 @@ import type { TeamModule } from "../team";
 import type { WorkspaceHost } from "../workspace-host";
 import { registerApplicationTools } from "./groups/applications";
 import { registerAssistantTools } from "./groups/assistant";
+import { registerDeckTools } from "./groups/decks";
 import { registerFollowUpTools } from "./groups/follow-ups";
 import { registerHistoryTools } from "./groups/history";
+import { registerIssueTools } from "./groups/issues";
 import { registerMemoryTools } from "./groups/memory";
 import { registerMessagingTools } from "./groups/messaging";
+import { registerNoteTools } from "./groups/notes";
 import { registerRequestTools } from "./groups/requests";
 import { registerRoutineTools } from "./groups/routines";
 import { registerScriptRunTools } from "./groups/script-run";
@@ -43,6 +48,8 @@ export interface DaemonAgentToolDeps {
   agentRequests: AgentRequestService;
   workspaces: WorkspaceHost;
   settings: DaemonSettingsService;
+  dataService: DaemonDataService;
+  decks: DaemonDeckService;
   deleteRoutine(id: string, keepSessionId?: string): Promise<void>;
 }
 
@@ -164,5 +171,29 @@ export function registerDaemonAgentTools(
     getSettingValue: (key, workspaceId) =>
       deps.settings.getValue(key, workspaceId),
     setSettingValue: (input) => deps.settings.setValue(input),
+  });
+  registerNoteTools(registry, {
+    list: () => deps.dataService.listNotes(),
+    get: (id) => deps.dataService.getNote({ id }),
+    create: (payload) => deps.dataService.createNote(payload),
+    update: (payload) => deps.dataService.updateNote(payload),
+  });
+  registerIssueTools(registry, {
+    loadView: (viewId) => deps.dataService.loadIssueView({ viewId }),
+    resolveIssue: async (ref) => {
+      const resolved = await deps.dataService.resolveIssue(ref);
+      return resolved
+        ? deps.dataService.getIssueDetail({ id: resolved.id })
+        : null;
+    },
+    create: (payload) => deps.dataService.createIssue(payload),
+    update: (payload) => deps.dataService.updateIssue(payload),
+    comment: (payload) => deps.dataService.commentIssue(payload),
+  });
+  registerDeckTools(registry, {
+    list: () => deps.decks.list(),
+    get: (id) => deps.decks.get({ id }),
+    create: (payload) => deps.decks.create(payload),
+    update: (payload) => deps.decks.update(payload),
   });
 }

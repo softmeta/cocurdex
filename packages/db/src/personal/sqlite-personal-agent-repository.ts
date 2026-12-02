@@ -1,4 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
+import {
+  normalizePersonalAgentAllowedSkills,
+  normalizePersonalAgentToolProfile,
+} from "@cocurdex/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type {
   PersonalAgentRepository,
@@ -9,6 +13,18 @@ function nullableString(value: unknown) {
   return typeof value === "string" ? value : null;
 }
 
+function parseAllowedSkills(value: unknown): string[] | null {
+  if (typeof value !== "string") return null;
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return Array.isArray(parsed)
+      ? normalizePersonalAgentAllowedSkills(parsed)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function mapPersonalAgent(row: SqliteRow): PersonalAgentRow {
   return {
     id: String(row.id),
@@ -16,6 +32,10 @@ function mapPersonalAgent(row: SqliteRow): PersonalAgentRow {
     homeSessionId: String(row.home_session_id),
     soul: nullableString(row.soul),
     userAddress: nullableString(row.user_address),
+    toolProfile: normalizePersonalAgentToolProfile(
+      nullableString(row.tool_profile),
+    ),
+    allowedSkills: parseAllowedSkills(row.allowed_skills_json),
     isDefault: Number(row.is_default) === 1,
     pinnedAt: nullableString(row.pinned_at),
     mutedAt: nullableString(row.muted_at),
@@ -60,12 +80,15 @@ export function createSqlitePersonalAgentRepository(
       database
         .prepare(
           `INSERT INTO personal_agents (
-             id, role_id, home_session_id, soul, user_address, is_default,
-             pinned_at, muted_at, sort_order, created_at, updated_at
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             id, role_id, home_session_id, soul, user_address, tool_profile,
+             allowed_skills_json, is_default, pinned_at, muted_at, sort_order,
+             created_at, updated_at
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET
              soul = excluded.soul,
              user_address = excluded.user_address,
+             tool_profile = excluded.tool_profile,
+             allowed_skills_json = excluded.allowed_skills_json,
              is_default = excluded.is_default,
              pinned_at = excluded.pinned_at,
              muted_at = excluded.muted_at,
@@ -78,6 +101,10 @@ export function createSqlitePersonalAgentRepository(
           agent.homeSessionId,
           agent.soul,
           agent.userAddress,
+          normalizePersonalAgentToolProfile(agent.toolProfile),
+          agent.allowedSkills === null
+            ? null
+            : JSON.stringify(agent.allowedSkills),
           agent.isDefault ? 1 : 0,
           agent.pinnedAt,
           agent.mutedAt,

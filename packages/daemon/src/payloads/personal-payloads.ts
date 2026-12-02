@@ -1,5 +1,6 @@
 import {
   PERSONAL_AGENT_SOUL_MAX_LENGTH,
+  PERSONAL_AGENT_TOOL_PROFILES,
   PERSONAL_AGENT_USER_ADDRESS_MAX_LENGTH,
   supportedLocales,
 } from "@cocurdex/shared";
@@ -28,6 +29,11 @@ const userAddressSchema = z
   .string()
   .max(PERSONAL_AGENT_USER_ADDRESS_MAX_LENGTH * 4)
   .nullish();
+const toolProfileSchema = z.enum(PERSONAL_AGENT_TOOL_PROFILES).optional();
+const allowedSkillsSchema = z
+  .array(boundedTextSchema(128).min(1))
+  .max(256)
+  .nullish();
 
 export const personalPayloadSchemas: PayloadSchemas = {
   "personalAgent.create": loose<Payload<"personalAgent.create">>()(
@@ -35,6 +41,8 @@ export const personalPayloadSchemas: PayloadSchemas = {
       role: roleSchema,
       soul: soulSchema,
       userAddress: userAddressSchema,
+      toolProfile: toolProfileSchema,
+      allowedSkills: allowedSkillsSchema,
     }),
   ),
   "personalAgent.draft": exact<Payload<"personalAgent.draft">>()(
@@ -52,6 +60,8 @@ export const personalPayloadSchemas: PayloadSchemas = {
       role: roleSchema.optional(),
       soul: soulSchema,
       userAddress: userAddressSchema,
+      toolProfile: toolProfileSchema,
+      allowedSkills: allowedSkillsSchema,
       pinned: z.boolean().optional(),
       muted: z.boolean().optional(),
       sortOrder: z.number().finite().optional(),

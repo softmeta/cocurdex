@@ -25,7 +25,18 @@ export const APPLICATION_CATALOG = [
   },
 ] as const;
 
-export type ApplicationId = (typeof APPLICATION_CATALOG)[number]["id"];
+export const CUSTOM_APPLICATION_ID = "custom" as const;
+
+export type ApplicationId =
+  | (typeof APPLICATION_CATALOG)[number]["id"]
+  | typeof CUSTOM_APPLICATION_ID;
+
+export function isKnownApplicationId(value: unknown): value is ApplicationId {
+  return (
+    value === CUSTOM_APPLICATION_ID ||
+    APPLICATION_CATALOG.some((item) => item.id === value)
+  );
+}
 
 export interface ApplicationMetadata {
   version: 1;
@@ -53,6 +64,8 @@ export interface AddApplicationPayload {
   personaIds: string[];
   allowDelegatedWork?: boolean;
   allowWorkSessions?: boolean;
+  /** Required when applicationId is "custom": MCP server config (url or command). */
+  serverConfig?: McpServerConfig;
 }
 
 export interface UpdateApplicationPayload {
@@ -95,11 +108,8 @@ export function readApplicationMetadata(
   if (!isRecord(config.cocurdex)) return null;
   const value = config.cocurdex.application;
   if (!isRecord(value)) return null;
-  const app = APPLICATION_CATALOG.find(
-    (item) => item.id === value.applicationId,
-  );
   if (
-    !app ||
+    !isKnownApplicationId(value.applicationId) ||
     value.version !== 1 ||
     typeof value.displayName !== "string" ||
     !value.displayName.trim() ||
@@ -116,7 +126,7 @@ export function readApplicationMetadata(
     return null;
   return {
     version: 1,
-    applicationId: app.id,
+    applicationId: value.applicationId,
     displayName: value.displayName,
     allPersonas: value.allPersonas === true,
     personaIds: value.personaIds,

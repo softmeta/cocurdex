@@ -74,6 +74,18 @@ export function createSqliteMessageRepository(
         .get(sessionId) as SqliteRow | undefined;
       return row ? mapMessage(row) : null;
     },
+    async hasDirectUserMessage(sessionId) {
+      const row = database
+        .prepare(
+          `SELECT 1 FROM messages
+           WHERE session_id = ?
+             AND role = 'user'
+             AND origin_json IS NULL
+           LIMIT 1`,
+        )
+        .get(sessionId);
+      return row !== undefined;
+    },
     async append(message) {
       const existing = database
         .prepare("SELECT seq FROM messages WHERE id = ?")

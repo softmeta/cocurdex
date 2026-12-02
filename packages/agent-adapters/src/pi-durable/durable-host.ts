@@ -39,6 +39,34 @@ import { WorkspaceResourceCache } from "./durable-resources";
 import { SearchTools } from "./durable-search-tools";
 import { openDurableStorage } from "./durable-store";
 
+const CODEMODE_MEMORY_LIMIT_BYTES = 256 * 1024 * 1024;
+const DEFAULT_MAX_CODEMODE_WORKERS = 4;
+
+export function createCodemodeWorkerLimiter(
+  maxWorkers = DEFAULT_MAX_CODEMODE_WORKERS,
+) {
+  let active = 0;
+  return {
+    get active() {
+      return active;
+    },
+    acquire(): () => void {
+      if (active >= maxWorkers) {
+        throw new Error(
+          `All ${maxWorkers} codemode workers are busy. Retry after a running script finishes.`,
+        );
+      }
+      active += 1;
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        active = Math.max(0, active - 1);
+      };
+    },
+  };
+}
+
 function modelKey(provider: string, modelId: string) {
   return `${provider}\u0000${modelId}`;
 }
@@ -59,11 +87,12 @@ export interface DurableExtensions {
  */
 export class DurableHost {
   readonly agentDir: string;
-  readonly agentTools = new DurableAgentTools();
+  readonly agentTools: DurableAgentTools;
   readonly resources: WorkspaceResourceCache;
   readonly mcp: DurableMcpServers;
   private readonly registry: Registry = createRegistry();
   private readonly resolvedModels = new Map<string, Model<Api>>();
+  private readonly codemodeSandbox: CodemodeSandbox;
   private runtime: ModelRuntime | null = null;
   private harnessPromise: Promise<Harness> | null = null;
   readonly extensions: DurableExtensions;
@@ -75,16 +104,26 @@ export class DurableHost {
   constructor(private readonly userDataPath: string | undefined) {
     this.agentDir = getPiAgentDir(userDataPath);
     this.resources = new WorkspaceResourceCache(this.agentDir);
+    this.agentTools = new DurableAgentTools((extension) =>
+      this.registry.install(extension),
+    );
     this.mcp = new DurableMcpServers(this.agentDir, (extension) =>
       this.registry.install(extension),
     );
+    const workerLimiter = createCodemodeWorkerLimiter();
+    this.codemodeSandbox = new CodemodeSandbox({
+      memoryLimitBytes: CODEMODE_MEMORY_LIMIT_BYTES,
+      acquireWorker: () => workerLimiter.acquire(),
+    });
     const coding = createCodingTools();
     const codemode = createCodemodeExtension({
-      sandbox: new CodemodeSandbox(),
+      sandbox: this.codemodeSandbox,
     });
     const toolSearch = createToolSearchExtension();
     const assistant = createAssistantExtension(this.resources);
-    const runPolicy = createRunPolicy(this.interactions);
+    const runPolicy = createRunPolicy(this.interactions, (toolName) =>
+      this.mcp.isReadOnlyTool(toolName),
+    );
     for (const extension of [
       coding,
       SearchTools,
@@ -112,14 +151,14 @@ export class DurableHost {
     };
   }
 
-  /** The agent tools extension as currently registered, after `refreshAgentTools()`. */
-  agentToolsExtension() {
-    return this.registry.snapshot().extension(this.agentTools.extension().name);
-  }
-
-  refreshAgentTools() {
-    this.registry.install(this.agentTools.extension());
-    return this.agentToolsExtension();
+  /** The Cocurdex tool extensions bound for `conversationId`. */
+  agentToolExtensionsFor(
+    conversationId: Parameters<DurableAgentTools["extensionNamesFor"]>[0],
+  ) {
+    return this.agentTools
+      .extensionNamesFor(conversationId)
+      .map((name) => this.extensionByName(name))
+      .filter((extension): extension is Extension => extension !== undefined);
   }
 
   extensionByName(name: string) {
@@ -189,7 +228,7 @@ export class DurableHost {
   async close() {
     const opening = this.harnessPromise;
     this.harnessPromise = null;
-    await this.mcp.close();
+    await Promise.allSettled([this.mcp.close(), this.codemodeSandbox.close()]);
     if (!opening) return;
     const harness = await opening.catch(() => null);
     await harness?.close(BACKGROUND_CONTEXT);

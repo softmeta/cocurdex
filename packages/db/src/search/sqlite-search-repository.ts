@@ -45,7 +45,7 @@ function searchNotes(
                ${workspace.sql}
                AND (title LIKE ? OR body_markdown LIKE ?)
              ORDER BY updated_at DESC
-             LIMIT ?`,
+             LIMIT +?`,
           )
           .all(
             ...workspace.parameters,
@@ -63,7 +63,7 @@ function searchNotes(
              WHERE note_fts MATCH ?
                ${workspaceFilter(payload.workspaceId, "notes.workspace_id").sql}
              ORDER BY rank
-             LIMIT ?`,
+             LIMIT +?`,
           )
           .all(
             quoteFtsQuery(query),
@@ -92,7 +92,7 @@ function searchIssues(
                ${workspace.sql}
                AND (title LIKE ? OR description_markdown LIKE ?)
              ORDER BY updated_at DESC
-             LIMIT ?`,
+             LIMIT +?`,
           )
           .all(
             ...workspace.parameters,
@@ -110,7 +110,7 @@ function searchIssues(
              WHERE issue_fts MATCH ?
                ${workspaceFilter(payload.workspaceId, "issues.workspace_id").sql}
              ORDER BY rank
-             LIMIT ?`,
+             LIMIT +?`,
           )
           .all(
             quoteFtsQuery(query),

@@ -77,6 +77,18 @@ function zonedDay(date: Date, timeZone: string): ZonedDate {
   return { year, month, day, weekday };
 }
 
+function addZonedDays(start: ZonedDate, offset: number): ZonedDate {
+  const utc = new Date(
+    Date.UTC(start.year, start.month - 1, start.day + offset),
+  );
+  return {
+    year: utc.getUTCFullYear(),
+    month: utc.getUTCMonth() + 1,
+    day: utc.getUTCDate(),
+    weekday: utc.getUTCDay(),
+  };
+}
+
 function nextDailyRun(
   schedule: Extract<RoutineSchedule, { kind: "daily" }>,
   timeZone: string,
@@ -84,8 +96,9 @@ function nextDailyRun(
 ) {
   const time = parseRoutineTime(schedule.time);
   if (!time) throw new Error(`Invalid routine time ${schedule.time}`);
+  const start = zonedDay(after, timeZone);
   for (let offset = 0; offset <= 8; offset += 1) {
-    const day = zonedDay(new Date(after.getTime() + offset * DAY_MS), timeZone);
+    const day = addZonedDays(start, offset);
     if (schedule.weekdays && !schedule.weekdays.includes(day.weekday)) {
       continue;
     }

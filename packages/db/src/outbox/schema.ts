@@ -12,6 +12,6 @@ export function createOutboxSchemaSql(): string {
     );
 
     CREATE INDEX IF NOT EXISTS idx_push_outbox_next_attempt
-      ON push_outbox(next_attempt_at);
+      ON push_outbox(next_attempt_at, created_at);
   `;
 }

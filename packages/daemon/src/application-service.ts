@@ -10,6 +10,7 @@ import {
   type ApplicationConnection,
   type ApplicationPrincipal,
   applicationAllows,
+  CUSTOM_APPLICATION_ID,
   jsonEqual,
   type McpLoginOutcome,
   type McpLoginStartResult,
@@ -89,34 +90,69 @@ export class ApplicationService {
 
   async add(payload: AddApplicationPayload) {
     await this.validatePersonas(payload.personaIds);
-    const app = APPLICATION_CATALOG.find(
-      (item) => item.id === payload.applicationId,
-    );
-    if (!app)
-      throw new ReasonError("application.unknown", "Unknown application");
     const now = new Date().toISOString();
-    const id = `app-${app.id}-${randomUUID()}`;
+    let id: string;
+    let baseConfig: McpServerConfig;
+    let defaultName: string;
+    if (payload.applicationId === CUSTOM_APPLICATION_ID) {
+      const serverConfig = payload.serverConfig;
+      if (
+        !serverConfig ||
+        typeof serverConfig !== "object" ||
+        Array.isArray(serverConfig)
+      ) {
+        throw new ReasonError(
+          "application.invalidConfig",
+          "Custom application requires a valid MCP server configuration",
+        );
+      }
+      const hasUrl =
+        typeof serverConfig.url === "string" &&
+        serverConfig.url.trim().length > 0;
+      const hasCommand =
+        typeof serverConfig.command === "string" &&
+        serverConfig.command.trim().length > 0;
+      if (!hasUrl && !hasCommand) {
+        throw new ReasonError(
+          "application.invalidConfig",
+          "Custom application requires either a url or a command",
+        );
+      }
+      const { cocurdex: _ignored, ...cleanConfig } = serverConfig;
+      id = `app-${CUSTOM_APPLICATION_ID}-${randomUUID()}`;
+      baseConfig = {
+        ...cleanConfig,
+        cocurdex: { agents: [] },
+      };
+      defaultName = "Custom MCP";
+    } else {
+      const app = APPLICATION_CATALOG.find(
+        (item) => item.id === payload.applicationId,
+      );
+      if (!app)
+        throw new ReasonError("application.unknown", "Unknown application");
+      id = `app-${app.id}-${randomUUID()}`;
+      baseConfig = {
+        url: app.url,
+        oauth: { clientName: "Cocurdex" },
+        cocurdex: { agents: [] },
+      };
+      defaultName = app.name;
+    }
     await this.mcp.config.saveServer(
       id,
-      withApplicationMetadata(
-        {
-          url: app.url,
-          oauth: { clientName: "Cocurdex" },
-          cocurdex: { agents: [] },
-        },
-        {
-          version: 1,
-          applicationId: app.id,
-          displayName: payload.displayName.trim() || app.name,
-          allPersonas: payload.allPersonas ?? true,
-          personaIds: [...new Set(payload.personaIds)],
-          allowDelegatedWork: payload.allowDelegatedWork ?? true,
-          allowWorkSessions: payload.allowWorkSessions ?? true,
-          revision: randomUUID(),
-          createdAt: now,
-          updatedAt: now,
-        },
-      ),
+      withApplicationMetadata(baseConfig, {
+        version: 1,
+        applicationId: payload.applicationId,
+        displayName: payload.displayName.trim() || defaultName,
+        allPersonas: payload.allPersonas ?? true,
+        personaIds: [...new Set(payload.personaIds)],
+        allowDelegatedWork: payload.allowDelegatedWork ?? true,
+        allowWorkSessions: payload.allowWorkSessions ?? true,
+        revision: randomUUID(),
+        createdAt: now,
+        updatedAt: now,
+      }),
     );
     this.announceChanged();
     return this.connection(id);
@@ -407,6 +443,19 @@ export class ApplicationService {
         "application.invalidMetadata",
         "Invalid application metadata. Review the advanced MCP configuration.",
       );
+    if (value.applicationId === CUSTOM_APPLICATION_ID) {
+      const hasUrl =
+        typeof config.url === "string" && config.url.trim().length > 0;
+      const hasCommand =
+        typeof config.command === "string" && config.command.trim().length > 0;
+      if (!hasUrl && !hasCommand) {
+        throw new ReasonError(
+          "application.endpointChanged",
+          "Custom application endpoint is missing. Review the advanced MCP configuration.",
+        );
+      }
+      return value;
+    }
     const app = APPLICATION_CATALOG.find(
       (item) => item.id === value.applicationId,
     );

@@ -435,6 +435,10 @@ export class DaemonState {
     return messages.filter((message) => !this.deltaBuffer.has(message.id));
   }
 
+  hasDirectUserMessage(sessionId: string) {
+    return this.database.messages.hasDirectUserMessage(sessionId);
+  }
+
   async getLatestReply(sessionId: string) {
     return this.database.messages.latestReplyBySessionId(sessionId);
   }

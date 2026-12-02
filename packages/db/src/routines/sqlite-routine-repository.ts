@@ -199,12 +199,12 @@ export function createSqliteRoutineRepository(
     listRuns(routineId, limit) {
       return routineId
         ? runs(
-            "SELECT * FROM routine_runs WHERE routine_id = ? ORDER BY started_at DESC, id DESC LIMIT ?",
+            "SELECT * FROM routine_runs WHERE routine_id = ? ORDER BY started_at DESC, id DESC LIMIT +?",
             routineId,
             limit,
           )
         : runs(
-            "SELECT * FROM routine_runs ORDER BY started_at DESC, id DESC LIMIT ?",
+            "SELECT * FROM routine_runs ORDER BY started_at DESC, id DESC LIMIT +?",
             limit,
           );
     },

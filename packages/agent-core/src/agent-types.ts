@@ -25,6 +25,7 @@ import type {
   NativeWorkspaceChangeEvidence,
   NativeWorkspaceRewindInput,
   NativeWorkspaceRewindResult,
+  PersonalAgentToolProfile,
   SessionRecord,
 } from "@cocurdex/shared";
 
@@ -54,7 +55,9 @@ export interface CreateAgentSessionPayload {
   session: SessionRecord;
   workspaceRootPath: string;
   workspaceRootPaths?: string[];
+  workspaceTrusted?: boolean;
   userDataPath?: string;
+  personaId?: string | null;
   providerConfig?: RuntimeProviderConfig | null;
   providerSession?: AgentProviderSessionRecord | null;
   agentTools?: AgentToolsBinding | null;
@@ -91,6 +94,8 @@ export interface AgentRunPolicy {
   requiredTool: { name: string; reminder: string } | null;
   /** Nobody watches the run, so the agent must not wait for an approval or an answer. */
   unattended?: boolean;
+  /** Allow custom MCP tools that declare readOnlyHint: true even when allowedTools is restricted. */
+  allowReadOnlyMcpTools?: boolean;
 }
 
 export interface SendAgentMessagePayload {
@@ -108,6 +113,9 @@ export interface SendAgentMessagePayload {
   systemSections?: Record<string, string>;
   runPolicy?: AgentRunPolicy | null;
   postedMessages?: readonly string[];
+  workspaceTrusted?: boolean;
+  personaToolProfile?: PersonalAgentToolProfile;
+  personaAllowedSkills?: readonly string[] | null;
 }
 
 export interface AgentSession {
