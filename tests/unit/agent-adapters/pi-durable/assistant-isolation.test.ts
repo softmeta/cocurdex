@@ -11,7 +11,12 @@ function fakeSkill(name: string, filePath: string): Skill {
     description: `Skill ${name}`,
     filePath,
     baseDir: path.dirname(filePath),
-    source: "user",
+    sourceInfo: {
+      path: filePath,
+      source: "user",
+      scope: "user",
+      origin: "top-level",
+    },
     disableModelInvocation: false,
   };
 }
