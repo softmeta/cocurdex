@@ -24,7 +24,7 @@
     "@opencode/client": "2.2.5",
     "@types/cross-spawn": "^6.0.6",
     "@types/node": "^24.19.2",
-    "cross-spawn": "^7.0.6",
+    "cross-spawn": "^7.1.2",
     "vitest": "^5.1.0"
   }
 }
