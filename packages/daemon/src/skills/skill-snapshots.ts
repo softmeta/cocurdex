@@ -11,7 +11,6 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
 import { entries as readTarEntries } from "tar";
 import type { GitTreeFile } from "./skill-files";
@@ -289,10 +288,8 @@ export class GithubSnapshotStore {
     let totalBytes = 0;
     let entryCount = 0;
     const gunzip = createGunzip();
-    const streamFailure = pipeline(archive, gunzip).then(
-      () => null,
-      (error: unknown) => error,
-    );
+    archive.once("error", (error) => gunzip.destroy(error));
+    archive.pipe(gunzip);
     try {
       for await (const entry of readTarEntries(gunzip)) {
         entryCount += 1;
@@ -343,10 +340,6 @@ export class GithubSnapshotStore {
           mode: executable ? 0o755 : 0o644,
         });
       }
-      const failure = await streamFailure;
-      if (failure) {
-        throw failure;
-      }
       if (!commit) {
         throw new Error("Repository archive did not include a commit");
       }
@@ -366,9 +359,11 @@ export class GithubSnapshotStore {
       );
       return { commit, files: sorted };
     } catch (error) {
-      gunzip.destroy();
       await rm(tempDir, { recursive: true, force: true });
       throw error;
+    } finally {
+      archive.destroy();
+      gunzip.destroy();
     }
   }
 
