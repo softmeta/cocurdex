@@ -158,7 +158,10 @@ describe("pi tool approvals", () => {
         },
         daemon.options,
       );
-      await eventually(read, (state) => answers(state.messages).length === 1);
+      await eventually(
+        read,
+        (state) => answers(state.messages).length === 1 && !state.activeRun,
+      );
       expect(existsSync(path.join(rootPath, "notes.txt"))).toBe(false);
 
       await send(daemon, id, "Save them after all");

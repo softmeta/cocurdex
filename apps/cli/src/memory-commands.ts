@@ -147,17 +147,29 @@ async function handleProviderCommand(args: string[], parsed: ParsedArgs) {
     const saved = await withDaemon(() =>
       requestDaemon("memory.settings.set", { settings }),
     );
-    if (provider && parsed.flags.has("install")) {
-      await withDaemon(() => requestDaemon("memory.provider.install"));
-    }
-    const install = provider
+    const pending = provider
       ? ((await settledProviderStatus()).provider?.install ?? null)
       : null;
+    const installed =
+      pending && parsed.flags.has("install")
+        ? await withDaemon(() => requestDaemon("memory.provider.install"))
+        : null;
+    const install = installed
+      ? (installed.status.provider?.install ?? null)
+      : pending;
     printResult(
-      { provider: saved.provider, providers: saved.providers, install },
+      {
+        provider: saved.provider,
+        providers: saved.providers,
+        install,
+        ...(installed
+          ? { installed: installed.installed, message: installed.message }
+          : {}),
+      },
       parsed,
     );
-    if (install && !parsed.flags.has("json")) {
+    if (installed && !installed.installed) process.exitCode = 1;
+    if (install && !installed && !parsed.flags.has("json")) {
       console.error(
         `${provider} ${install.version} is not installed. Nothing is downloaded until you run: cocurdex memory provider install`,
       );

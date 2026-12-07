@@ -351,8 +351,11 @@ export class MemoryService {
     if (before !== after) {
       this.stopSync();
       if (before) void before.stop();
-      // Choosing a library again asks about its install again.
-      if (after) await this.setInstallDeferral(after.id, null);
+    }
+    // Choosing a library again asks about its install again; turning memory
+    // off and on does not.
+    if (next.provider && next.provider !== previous.provider) {
+      await this.setInstallDeferral(next.provider, null);
     }
     if (after && (before !== after || rsrsMoved)) {
       this.syncedRevisions = null;

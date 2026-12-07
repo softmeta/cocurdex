@@ -256,6 +256,13 @@ describe("MemoryService library install consent", () => {
       deferred: true,
     });
 
+    const settings = await service.getSettings();
+    await service.setSettings({ ...settings, enabled: false });
+    await service.setSettings({ ...settings, enabled: true });
+    await expect
+      .poll(async () => (await service.getStatus(true)).provider?.install)
+      .toMatchObject({ deferred: true });
+
     await choose(null);
     await expect(choose("ai-memory")).resolves.toMatchObject({
       install: { deferred: false },
