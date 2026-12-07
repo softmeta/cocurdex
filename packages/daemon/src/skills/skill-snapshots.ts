@@ -11,9 +11,8 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
-import { Parser, type ReadEntry } from "tar";
+import { entries as readTarEntries } from "tar";
 import type { GitTreeFile } from "./skill-files";
 
 export interface SnapshotFile {
@@ -288,23 +287,22 @@ export class GithubSnapshotStore {
     let commit: string | null = null;
     let totalBytes = 0;
     let entryCount = 0;
-    let failure: Error | null = null;
-    let writes: Promise<void> = Promise.resolve();
-    const parser = new Parser({
-      strict: false,
-      onReadEntry: (entry: ReadEntry) => {
+    const gunzip = createGunzip();
+    archive.once("error", (error) => gunzip.destroy(error));
+    archive.pipe(gunzip);
+    try {
+      for await (const entry of readTarEntries(gunzip)) {
         entryCount += 1;
-        const comment = (entry as ReadEntry & { comment?: string }).comment;
+        if (entryCount > MAX_ARCHIVE_ENTRIES) {
+          throw new Error("Repository archive has too many files");
+        }
+        const comment = entry.globalExtended?.comment;
         if (!commit && comment && COMMIT_PATTERN.test(comment)) {
           commit = comment;
         }
         const relativePath = safeArchivePath(entry.path);
-        if (entryCount > MAX_ARCHIVE_ENTRIES) {
-          failure ??= new Error("Repository archive has too many files");
-        }
-        if (failure || !relativePath) {
-          entry.resume();
-          return;
+        if (!relativePath) {
+          continue;
         }
         if (entry.type === "SymbolicLink") {
           const target = Buffer.from(entry.linkpath ?? "");
@@ -314,49 +312,33 @@ export class GithubSnapshotStore {
             sha: blobSha(target.length, [target]),
             size: target.length,
           });
-          entry.resume();
-          return;
+          continue;
         }
         if (entry.type !== "File" && entry.type !== "OldFile") {
-          entry.resume();
-          return;
+          continue;
         }
-        const chunks: Buffer[] = [];
-        entry.on("data", (chunk: Buffer) => {
-          totalBytes += chunk.length;
-          if (totalBytes > MAX_ARCHIVE_BYTES) {
-            failure ??= new Error("Repository archive is too large");
-            return;
-          }
-          chunks.push(chunk);
+        totalBytes += entry.size;
+        if (totalBytes > MAX_ARCHIVE_BYTES) {
+          throw new Error("Repository archive is too large");
+        }
+        const bytes = await entry.bytes();
+        const content = Buffer.from(
+          bytes.buffer,
+          bytes.byteOffset,
+          bytes.byteLength,
+        );
+        const executable = ((entry.mode ?? 0) & 0o111) !== 0;
+        files.push({
+          path: relativePath,
+          mode: executable ? "100755" : "100644",
+          sha: blobSha(content.length, [content]),
+          size: content.length,
         });
-        entry.on("end", () => {
-          if (failure) {
-            return;
-          }
-          const executable = ((entry.mode ?? 0) & 0o111) !== 0;
-          const size = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
-          files.push({
-            path: relativePath,
-            mode: executable ? "100755" : "100644",
-            sha: blobSha(size, chunks),
-            size,
-          });
-          const target = path.join(tempDir, ...relativePath.split("/"));
-          writes = writes.then(async () => {
-            await mkdir(path.dirname(target), { recursive: true });
-            await writeFile(target, Buffer.concat(chunks), {
-              mode: executable ? 0o755 : 0o644,
-            });
-          });
+        const target = path.join(tempDir, ...relativePath.split("/"));
+        await mkdir(path.dirname(target), { recursive: true });
+        await writeFile(target, content, {
+          mode: executable ? 0o755 : 0o644,
         });
-      },
-    });
-    try {
-      await pipeline(archive, createGunzip(), parser);
-      await writes;
-      if (failure) {
-        throw failure;
       }
       if (!commit) {
         throw new Error("Repository archive did not include a commit");
@@ -379,6 +361,9 @@ export class GithubSnapshotStore {
     } catch (error) {
       await rm(tempDir, { recursive: true, force: true });
       throw error;
+    } finally {
+      archive.destroy();
+      gunzip.destroy();
     }
   }
 

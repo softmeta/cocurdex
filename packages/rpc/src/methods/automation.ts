@@ -100,6 +100,8 @@ export type AutomationRequests = {
   "memory.remember": MemoryRememberInput;
   "memory.session.save": MemorySessionSaveInput;
   "memory.install": { force?: boolean };
+  "memory.provider.install": undefined;
+  "memory.provider.deferInstall": undefined;
   "memory.doctor": { remote?: boolean; checkUpdate?: boolean };
   "memory.policy": undefined;
   "memory.list": MemoryListInput;
@@ -204,6 +206,8 @@ export type AutomationResults = {
   "memory.remember": MemoryRememberResult;
   "memory.session.save": MemorySessionSaveResult;
   "memory.install": MemoryInstallResult;
+  "memory.provider.install": MemoryInstallResult;
+  "memory.provider.deferInstall": MemoryStatus;
   "memory.doctor": MemoryDoctorReport;
   "memory.policy": string;
   "memory.list": MemoryListResult;

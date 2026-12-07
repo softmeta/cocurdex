@@ -1,6 +1,14 @@
 import type { ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { access, chmod, mkdir, rename, rm, stat } from "node:fs/promises";
+import {
+  access,
+  chmod,
+  mkdir,
+  readdir,
+  rename,
+  rm,
+  stat,
+} from "node:fs/promises";
 import path from "node:path";
 import { killProcessTree, spawnCommand } from "@cocurdex/agent-adapters";
 import {
@@ -28,6 +36,37 @@ async function isFile(file: string) {
     (info) => info.isFile(),
     () => false,
   );
+}
+
+function compareVersions(left: string, right: string) {
+  return left.localeCompare(right, undefined, { numeric: true });
+}
+
+/**
+ * The managed binary already on disk: the pinned release, or else the newest
+ * one an earlier Cocurdex installed.
+ */
+export async function findManagedAiMemory(input: {
+  userDataPath: string;
+  asset: AiMemoryAsset;
+}): Promise<{ executable: string; version: string } | null> {
+  const bin = path.join(managedAiMemoryDir(input.userDataPath), "bin");
+  const installed = await readdir(bin).catch((): string[] => []);
+  const versions = [
+    AI_MEMORY_VERSION,
+    ...installed
+      .filter(
+        (version) =>
+          version !== AI_MEMORY_VERSION && !version.includes(".staging-"),
+      )
+      .sort(compareVersions)
+      .reverse(),
+  ];
+  for (const version of versions) {
+    const executable = path.join(bin, version, input.asset.executable);
+    if (await isFile(executable)) return { executable, version };
+  }
+  return null;
 }
 
 export async function installManagedAiMemory(input: {

@@ -838,6 +838,41 @@ describe("MemoryService with a fake rsrs CLI", () => {
   });
 
   it.skipIf(process.platform === "win32")(
+    "waits for the user before downloading rsrs into its private store",
+    async () => {
+      const directory = await temp.create("cocurdex-memory-");
+      const service = new MemoryService({
+        userDataPath: directory,
+        state: createState(
+          normalizeMemorySettings({ enabled: true, rsrs: true, cliPath: "" }),
+        ) as never,
+        broadcast: () => {},
+        resolveSessionProvider: async () => null,
+        device: "test-host",
+        platform: { os: process.platform, arch: "arm64" },
+        rsrsDataDir: directory,
+        startRuntime: false,
+        installRetryDelaysMs: [0],
+        now: () => new Date("2026-10-28T10:00:02.000Z"),
+      });
+      await service.initializeOnStartup();
+      const status = await service.getStatus(true);
+      expect(status.installation).not.toBe("installing");
+      expect(status.provider?.install).toMatchObject({
+        kind: "install",
+        version: RSRS_CLI_VERSION,
+        deferred: false,
+      });
+      await expect(stat(path.join(directory, "bin"))).rejects.toThrow();
+
+      await service.deferProviderInstall();
+      expect((await service.getStatus(true)).provider?.install).toMatchObject({
+        deferred: true,
+      });
+    },
+  );
+
+  it.skipIf(process.platform === "win32")(
     "leaves an rsrs home it did not install to the user",
     async () => {
       const { service, dataDir } = await createGlobalService({ cli: false });

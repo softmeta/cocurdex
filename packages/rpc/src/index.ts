@@ -76,6 +76,8 @@ export const DAEMON_NO_PARAM_METHODS = {
   "teamTemplate.list": true,
   "memory.settings.get": true,
   "memory.policy": true,
+  "memory.provider.deferInstall": true,
+  "memory.provider.install": true,
   "memory.revision": true,
   "onboarding.get": true,
   "memory.capabilities": true,

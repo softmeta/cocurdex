@@ -96,7 +96,22 @@ async function handleRsrsCommand(args: string[], parsed: ParsedArgs) {
 }
 
 const PROVIDER_USAGE =
-  "Usage: cocurdex memory provider [status] | use <none|rsrs|ai-memory> [--server-url <url>] | sync [--dry-run]";
+  "Usage: cocurdex memory provider [status] | use <none|rsrs|ai-memory> [--server-url <url>] [--install] | install | defer-install | sync [--dry-run]";
+
+const PROVIDER_SETTLE_ATTEMPTS = 20;
+const PROVIDER_SETTLE_MS = 500;
+
+// Choosing a library answers at once while the daemon looks for it in the
+// background, so the download it may need shows up a moment later.
+async function settledProviderStatus() {
+  for (let attempt = 0; ; attempt += 1) {
+    const status = await withDaemon(() => requestDaemon("memory.status", {}));
+    if (!status.provider?.preparing || attempt >= PROVIDER_SETTLE_ATTEMPTS) {
+      return status;
+    }
+    await new Promise((resolve) => setTimeout(resolve, PROVIDER_SETTLE_MS));
+  }
+}
 
 async function handleProviderCommand(args: string[], parsed: ParsedArgs) {
   const [sub = "status", choice] = args;
@@ -132,10 +147,55 @@ async function handleProviderCommand(args: string[], parsed: ParsedArgs) {
     const saved = await withDaemon(() =>
       requestDaemon("memory.settings.set", { settings }),
     );
+    const pending = provider
+      ? ((await settledProviderStatus()).provider?.install ?? null)
+      : null;
+    const installed =
+      pending && parsed.flags.has("install")
+        ? await withDaemon(() => requestDaemon("memory.provider.install"))
+        : null;
+    const install = installed
+      ? (installed.status.provider?.install ?? null)
+      : pending;
     printResult(
-      { provider: saved.provider, providers: saved.providers },
+      {
+        provider: saved.provider,
+        providers: saved.providers,
+        install,
+        ...(installed
+          ? { installed: installed.installed, message: installed.message }
+          : {}),
+      },
       parsed,
     );
+    if (installed && !installed.installed) process.exitCode = 1;
+    if (install && !installed && !parsed.flags.has("json")) {
+      console.error(
+        `${provider} ${install.version} is not installed. Nothing is downloaded until you run: cocurdex memory provider install`,
+      );
+    }
+    return;
+  }
+  if (sub === "install") {
+    const result = await withDaemon(() =>
+      requestDaemon("memory.provider.install"),
+    );
+    printResult(
+      {
+        installed: result.installed,
+        message: result.message,
+        status: result.status.provider,
+      },
+      parsed,
+    );
+    if (!result.installed) process.exitCode = 1;
+    return;
+  }
+  if (sub === "defer-install") {
+    const status = await withDaemon(() =>
+      requestDaemon("memory.provider.deferInstall"),
+    );
+    printResult({ status: status.provider }, parsed);
     return;
   }
   if (sub === "sync") {
@@ -160,7 +220,9 @@ export function memoryUsageLines() {
     ...memoryLibraryUsageLines(),
     "  cocurdex memory save-session <session-id> [--force] [--importance important|trivial] [--json]",
     "  cocurdex memory provider [status] [--refresh] [--json]",
-    "  cocurdex memory provider use <none|rsrs|ai-memory> [--server-url <url>] [--json]",
+    "  cocurdex memory provider use <none|rsrs|ai-memory> [--server-url <url>] [--install] [--json]",
+    "  cocurdex memory provider install [--json]",
+    "  cocurdex memory provider defer-install [--json]",
     "  cocurdex memory provider sync [--dry-run] [--json]",
     "  cocurdex memory rsrs [status] | on | off [--json]",
     "  cocurdex memory rsrs sync [--dry-run] [--json]",

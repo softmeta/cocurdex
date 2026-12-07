@@ -38,7 +38,7 @@
     "library": {
       "description": "推荐 ai-memory：体积小，本地运行，开箱即用"
     },
-    "preparesInBackground": "记忆库会在后台准备，不用等待。",
+    "preparesInBackground": "如果记忆库需要下载，Cocurdex 会先询问。",
     "saveFailed": "无法保存记忆设置",
     "title": "选择记忆方式"
   },

@@ -21,6 +21,7 @@ import {
 } from "@/components/app";
 import { Button, Input, Spinner, Switch, Text } from "@/components/ui";
 import { desktopApi } from "@/lib";
+import { useMemoryProviderInstall } from "./memory-install-prompt";
 import {
   MEMORY_PROVIDER_NONE,
   useMemoryProviderOptions,
@@ -127,6 +128,37 @@ function AiMemoryStatusLine({
   provider: MemoryProviderStatus | null;
 }) {
   const { t } = useTranslation("memory");
+  const install = useMemoryProviderInstall();
+  const [installing, setInstalling] = useState(false);
+  if (provider?.install && !provider.preparing) {
+    const update = provider.install.kind === "update";
+    return (
+      <div className="mt-0.5 flex items-center justify-between gap-6">
+        <Text className="block" size="meta" tone="muted">
+          {t(
+            update
+              ? "settings.aiMemory.updateAvailable"
+              : "settings.aiMemory.notInstalled",
+            { version: provider.install.version },
+          )}
+        </Text>
+        <div className="flex shrink-0 items-center gap-2">
+          {installing ? <Spinner size="md" /> : null}
+          <Button
+            disabled={installing}
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setInstalling(true);
+              void install().finally(() => setInstalling(false));
+            }}
+          >
+            {t(update ? "installPrompt.update" : "settings.actions.install")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
   if (provider?.preparing) {
     return (
       <Text className="mt-0.5 block" size="meta" tone="muted">

@@ -22,6 +22,7 @@ import {
   type MemoryPlatform,
   type MemoryProviderCapabilities,
   type MemoryProviderId,
+  type MemoryProviderInstall,
   type MemoryRecallItem,
   type MemoryRecallOutcome,
   type MemoryRecallResult,
@@ -55,7 +56,10 @@ import {
   compactText as compactDigestText,
   conversationTurns,
 } from "./digest";
-import { AiMemoryExternal } from "./external/ai-memory-external";
+import {
+  AiMemoryExternal,
+  type AiMemoryHostDeps,
+} from "./external/ai-memory-external";
 import { aiMemoryDataDir } from "./external/ai-memory-library";
 import {
   idleRsrsStatusFields,
@@ -81,9 +85,11 @@ import type { MemoryProvider, MemoryTransferEntry } from "./provider";
 import {
   type MemoryCaptureMap,
   readMemoryCaptures,
+  readMemoryInstallDeferrals,
   readMemoryInstallState,
   readMemorySettings,
   writeMemoryCapture,
+  writeMemoryInstallDeferrals,
   writeMemorySettings,
 } from "./settings";
 
@@ -124,6 +130,7 @@ export interface MemoryServiceOptions {
   installRetryDelaysMs?: readonly number[];
   turnRecallBudgetMs?: number;
   provider?: MemoryProvider;
+  aiMemoryHost?: Partial<AiMemoryHostDeps>;
   homeDir?: string;
   defaultUserDataPath?: string;
   now?: () => Date;
@@ -249,6 +256,7 @@ export class MemoryService {
       startRuntime: this.options.startRuntime,
       now: () => this.now(),
       changed: () => this.broadcast(),
+      host: this.options.aiMemoryHost,
     });
   }
 
@@ -344,6 +352,11 @@ export class MemoryService {
       this.stopSync();
       if (before) void before.stop();
     }
+    // Choosing a library again asks about its install again; turning memory
+    // off and on does not.
+    if (next.provider && next.provider !== previous.provider) {
+      await this.setInstallDeferral(next.provider, null);
+    }
     if (after && (before !== after || rsrsMoved)) {
       this.syncedRevisions = null;
       void this.startExternal(after, "chosen");
@@ -397,9 +410,13 @@ export class MemoryService {
         : idleRsrsStatusFields(settings, supported, checkedAt),
       external?.id === "rsrs" ? this.rsrs.userLibraryStatus() : NO_USER_LIBRARY,
       external
-        ? external.status(refresh).then((status) => ({
+        ? Promise.all([
+            external.status(refresh),
+            this.pendingInstallOf(external),
+          ]).then(([status, install]) => ({
             ...status,
             lastSyncAt: this.lastSyncAt.get(external.id) ?? null,
+            install,
           }))
         : null,
     ]);
@@ -432,8 +449,59 @@ export class MemoryService {
       };
     }
     this.assertUsesRsrs();
+    await this.setInstallDeferral("rsrs", null);
     const result = await this.rsrs.install(force);
     return { ...result, status: await this.getStatus(true) };
+  }
+
+  private async pendingInstallOf(
+    external: ExternalMemory,
+  ): Promise<MemoryProviderInstall | null> {
+    const pending = await external.pendingInstall();
+    if (!pending) return null;
+    const deferrals = await readMemoryInstallDeferrals(this.options.state);
+    return { ...pending, deferred: deferrals[external.id] === pending.version };
+  }
+
+  private async setInstallDeferral(
+    id: MemoryProviderId,
+    version: string | null,
+  ) {
+    const deferrals = await readMemoryInstallDeferrals(this.options.state);
+    if ((deferrals[id] ?? null) === version) return;
+    const next = { ...deferrals };
+    if (version) next[id] = version;
+    else delete next[id];
+    await writeMemoryInstallDeferrals(this.options.state, next);
+  }
+
+  /** Downloads and sets up the chosen library: the user agreed to it. */
+  async installProvider(): Promise<MemoryInstallResult> {
+    await this.ensureInitialized();
+    const external = this.external;
+    if (!external) {
+      throw new ReasonError(
+        "memory.providerOff",
+        "No memory library is chosen. Choose one in Settings > Memory, or run: cocurdex memory provider use <rsrs|ai-memory>.",
+      );
+    }
+    await this.setInstallDeferral(external.id, null);
+    const result = await external.installPending();
+    if (result.installed && this.external === external) this.startSync();
+    this.broadcast();
+    return { ...result, status: await this.getStatus(true) };
+  }
+
+  /** The user put the pending install off: stop asking about this release. */
+  async deferProviderInstall(): Promise<MemoryStatus> {
+    await this.ensureInitialized();
+    const external = this.external;
+    const pending = external ? await external.pendingInstall() : null;
+    if (external && pending) {
+      await this.setInstallDeferral(external.id, pending.version);
+      this.broadcast();
+    }
+    return this.getStatus();
   }
 
   // Stops background sync and the libraries Cocurdex runs, so no process

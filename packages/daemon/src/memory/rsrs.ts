@@ -517,7 +517,10 @@ export async function recallMemories(
   if (input.project) {
     args.push("--project", input.project);
   }
-  args.push(input.query);
+  // A query is search text, and a turn's query joins lines of context. Windows
+  // cannot pass a line break to a .cmd wrapper through cmd.exe: cross-spawn
+  // rejects it (https://github.com/moxystudio/node-cross-spawn/releases).
+  args.push(input.query.replace(/\s*[\r\n]+\s*/g, " "));
   const { payload } = await invoke(args, input.timeoutMs ?? RECALL_TIMEOUT_MS);
   return {
     items: parseRecallPayload(payload),

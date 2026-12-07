@@ -618,6 +618,8 @@ export interface ProductApi {
   ): Promise<MemoryEntry | null>;
   rememberMemory(input: MemoryRememberInput): Promise<MemoryRememberResult>;
   installMemory(force?: boolean): Promise<MemoryInstallResult>;
+  installMemoryProvider(): Promise<MemoryInstallResult>;
+  deferMemoryProviderInstall(): Promise<MemoryStatus>;
   syncMemory(dryRun?: boolean): Promise<MemoryLibrarySyncSummary>;
   listMemories(input: MemoryListInput): Promise<MemoryListResult>;
   updateMemory(input: MemoryUpdateInput): Promise<MemoryEntry | null>;

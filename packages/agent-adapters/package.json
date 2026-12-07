@@ -26,7 +26,7 @@
     "@earendil-works/pi-mcp": "1.7.0",
     "@earendil-works/pi-schema": "1.7.0",
     "@opencode/client": "2.2.5",
-    "cross-spawn": "^7.0.6",
+    "cross-spawn": "^7.1.2",
     "yaml": "^2.9.0"
   },
   "devDependencies": {
