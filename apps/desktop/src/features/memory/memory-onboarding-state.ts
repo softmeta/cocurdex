@@ -19,6 +19,8 @@ function onboardingStage(
 ): MemoryOnboardingStage {
   if (!status) return "hidden";
   if (!status.settings.enabled) return working ? "installing" : "off";
+  // A library that waits for the user's go-ahead is asked about in a dialog.
+  if (status.provider?.install?.kind === "install" && !working) return "hidden";
   if (status.settings.provider === "ai-memory") {
     if (status.provider?.preparing) return "installing";
     return status.provider?.available === false ? "failed" : "ready";
@@ -26,8 +28,7 @@ function onboardingStage(
   if (status.settings.provider !== "rsrs") return "ready";
   if (working || status.installation === "installing") return "installing";
   if (status.rsrsAvailable) return status.error ? "failed" : "ready";
-  // The daemon installs rsrs on its own once it is turned on.
-  return status.installation === "failed" ? "failed" : "installing";
+  return status.installation === "failed" ? "failed" : "hidden";
 }
 
 function errorMessage(error: unknown) {

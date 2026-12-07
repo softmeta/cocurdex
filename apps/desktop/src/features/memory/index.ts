@@ -1,4 +1,5 @@
 export { MemoryLibraryView } from "./library/memory-library-view-lazy";
+export { MemoryInstallPrompt } from "./memory-install-prompt";
 export { preloadMemory } from "./memory-preload";
 export {
   MEMORY_PROVIDER_NONE,

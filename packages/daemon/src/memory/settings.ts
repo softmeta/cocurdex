@@ -1,6 +1,8 @@
 import {
+  isMemoryProviderId,
   MEMORY_SETTINGS_KEY,
   type MemoryDoctorReport,
+  type MemoryProviderId,
   type MemorySettings,
   normalizeMemorySettings,
   parseMemorySettings,
@@ -204,4 +206,41 @@ export async function writeRsrsRpcPort(
   port: number,
 ) {
   await store.setAppSetting(MEMORY_RSRS_RPC_PORT_KEY, JSON.stringify(port));
+}
+
+export const MEMORY_INSTALL_DEFERRALS_KEY = "memory.installDeferrals";
+
+/** The release of each library whose install the user put off. */
+export type MemoryInstallDeferrals = Partial<Record<MemoryProviderId, string>>;
+
+export async function readMemoryInstallDeferrals(
+  store: MemorySettingsStore,
+): Promise<MemoryInstallDeferrals> {
+  const raw = await store.getAppSetting(MEMORY_INSTALL_DEFERRALS_KEY);
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+    const deferrals: MemoryInstallDeferrals = {};
+    for (const [id, version] of Object.entries(parsed)) {
+      if (isMemoryProviderId(id) && typeof version === "string") {
+        deferrals[id] = version;
+      }
+    }
+    return deferrals;
+  } catch {
+    return {};
+  }
+}
+
+export async function writeMemoryInstallDeferrals(
+  store: MemorySettingsStore,
+  deferrals: MemoryInstallDeferrals,
+) {
+  await store.setAppSetting(
+    MEMORY_INSTALL_DEFERRALS_KEY,
+    JSON.stringify(deferrals),
+  );
 }

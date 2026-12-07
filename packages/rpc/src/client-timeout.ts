@@ -41,6 +41,7 @@ const METHOD_TIMEOUTS: Partial<Record<DaemonMethod, number>> = {
   "memory.remember": 4 * 60_000,
   "memory.session.save": 5 * 60_000,
   "memory.install": 90 * 60_000,
+  "memory.provider.install": 90 * 60_000,
   "memory.doctor": 4 * 60_000,
   "memory.update": 3 * 60_000,
   "memory.rsrs.preview": 10 * 60_000,

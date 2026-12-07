@@ -1218,6 +1218,19 @@ export default interface Resources {
     };
   };
   memory: {
+    installPrompt: {
+      builtInOnly: "Use built-in memory only";
+      description: "You chose {{name}} as your memory library, and it is not on this device yet. Cocurdex downloads it only if you agree. Until then memory keeps working with the built-in store.";
+      install: "Install";
+      location: "Installs to";
+      notNow: "Not now";
+      rsrsDescription: "You chose {{name}} as your memory library, and it is not on this device yet. Installing downloads the rsrs CLI and a local model of about 1.3 GB. Until then memory keeps working with the built-in store.";
+      source: "Downloads from";
+      title: "Install {{name}} {{version}}?";
+      update: "Update";
+      updateDescription: "This version of Cocurdex works with a newer {{name}}. The one already installed keeps running until you update.";
+      updateTitle: "Update {{name}} to {{version}}?";
+    };
     library: {
       action: {
         create: "Created";
@@ -1310,16 +1323,18 @@ export default interface Resources {
       aiMemory: {
         aboutTitle: "About ai-memory";
         available: "ai-memory {{version}} at {{location}}";
+        notInstalled: "Not installed. Cocurdex can download ai-memory {{version}} and run it on this device.";
         preparing: "Setting up ai-memory…";
         repo: {
           action: "Open the ai-memory repository";
           description: "ai-memory is open source: github.com/akitaonrails/ai-memory";
         };
         server: {
-          description: "Leave empty to use the ai-memory you already run or have installed; without one, Cocurdex installs ai-memory and runs it on this device. Set an address to use another server.";
+          description: "Leave empty to use the ai-memory you already run or have installed; without one, Cocurdex asks before installing ai-memory and running it on this device. Set an address to use another server.";
           title: "Server address";
         };
         unreachable: "ai-memory is not answering";
+        updateAvailable: "ai-memory {{version}} is available.";
       };
       chatRecall: {
         description: "Recall relevant memories before each chat answer.";
@@ -1377,7 +1392,7 @@ export default interface Resources {
       };
       linksTitle: "About Respire";
       provider: {
-        aiMemory: "A Markdown wiki with full-text recall; uses your ai-memory, or installs it";
+        aiMemory: "A Markdown wiki with full-text recall; uses your ai-memory, or asks to install it";
         description: "Every memory stays in Cocurdex on this device. A library adds its own recall and sync and is kept in step with it; switch at any time without losing memories.";
         groupTitle: "Memory library";
         none: "None";
@@ -1600,7 +1615,7 @@ export default interface Resources {
       library: {
         description: "ai-memory is recommended: small, runs locally, works out of the box";
       };
-      preparesInBackground: "The library gets ready in the background; no need to wait.";
+      preparesInBackground: "If the library needs a download, Cocurdex asks first.";
       saveFailed: "Couldn't save memory settings";
       title: "Choose how it remembers";
     };

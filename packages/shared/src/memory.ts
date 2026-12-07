@@ -339,6 +339,19 @@ export interface MemoryLibrarySyncSummary {
   failed: number;
 }
 
+/** A download the chosen library needs, which only the user may start. */
+export interface MemoryProviderInstall {
+  /** A first install, or a newer release replacing the one that runs now. */
+  kind: "install" | "update";
+  version: string;
+  /** The address the release is downloaded from. */
+  source: string;
+  /** The folder it is installed into. */
+  location: string;
+  /** The user put this version off, so clients stop asking about it. */
+  deferred: boolean;
+}
+
 export interface MemoryProviderStatus {
   id: MemoryProviderId;
   /** The library answers and can be synced with. */
@@ -350,6 +363,8 @@ export interface MemoryProviderStatus {
   location: string | null;
   error: string | null;
   lastSyncAt: string | null;
+  /** Absent from daemons that install the library without asking. */
+  install?: MemoryProviderInstall | null;
 }
 
 export interface MemoryStatus {

@@ -69,9 +69,6 @@ export function MemoryMenuItem() {
       ]);
       const saved = await desktopApi.setMemorySettings(optimistic);
       await mutate(MEMORY_SETTINGS_KEY, saved, { revalidate: false });
-      if (next && usesRsrs && !available) {
-        void desktopApi.installMemory();
-      }
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : t("switch.toggleFailed"),

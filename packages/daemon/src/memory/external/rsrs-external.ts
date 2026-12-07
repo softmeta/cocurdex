@@ -11,6 +11,7 @@ import {
   type MemoryStatus,
   type MemoryUserLibraryStatus,
   memoryPlatformSupportsRsrs,
+  RSRS_CLI_RELEASE_BASE_URL,
   RSRS_CLI_VERSION,
   RSRS_MIN_CLI_VERSION,
   type RsrsCliAsset,
@@ -58,7 +59,7 @@ import {
 } from "../settings";
 import { memoryStatusError } from "../status-health";
 import { UserRsrsLibrary } from "../user-library";
-import type { ExternalMemory } from "./types";
+import type { ExternalMemory, PendingMemoryInstall } from "./types";
 
 const STATUS_CACHE_MS = 30_000;
 // A fresh store's first runtime start and model download fail transiently
@@ -311,11 +312,31 @@ export class RsrsExternal implements ExternalMemory {
       });
     }
     if (await this.needsInstall()) {
-      if (reason === "startup") void this.install(true);
-      else await this.install(true);
+      // Setup downloads the CLI and its model, so it waits for the user to
+      // agree. A release that is already installed keeps serving until then.
+      if (await this.resolveExecutable()) {
+        await this.library.warmup(reason === "chosen");
+      }
+      this.changed();
       return;
     }
     await this.library.warmup(reason === "chosen");
+  }
+
+  async pendingInstall(): Promise<PendingMemoryInstall | null> {
+    await this.ensureInitialized();
+    if (this.installPromise || !(await this.needsInstall())) return null;
+    const home = await this.home();
+    return {
+      kind: (await this.resolveExecutable()) ? "update" : "install",
+      version: RSRS_CLI_VERSION,
+      source: RSRS_CLI_RELEASE_BASE_URL,
+      location: home.dataDir,
+    };
+  }
+
+  installPending() {
+    return this.install(true);
   }
 
   async stop() {

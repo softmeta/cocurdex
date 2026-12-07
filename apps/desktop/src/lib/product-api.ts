@@ -281,6 +281,8 @@ export const daemonProductApi: ProductRequestApi = {
     rpc("memory.show", { id, deleted: options?.deleted }),
   rememberMemory: (input) => rpc("memory.remember", input),
   installMemory: (force) => rpc("memory.install", { force }),
+  installMemoryProvider: () => rpc("memory.provider.install"),
+  deferMemoryProviderInstall: () => rpc("memory.provider.deferInstall"),
   syncMemory: (dryRun) => rpc("memory.sync", { dryRun }),
   listMemories: (input) => rpc("memory.list", input),
   updateMemory: (input) => rpc("memory.update", input),

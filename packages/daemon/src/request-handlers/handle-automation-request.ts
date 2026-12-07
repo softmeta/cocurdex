@@ -281,6 +281,10 @@ async function handleMemoryRequest(
       return memory.saveSession(request.params);
     case "memory.install":
       return memory.install(request.params.force);
+    case "memory.provider.install":
+      return memory.installProvider();
+    case "memory.provider.deferInstall":
+      return memory.deferProviderInstall();
     case "memory.doctor":
       return memory.doctor(request.params);
     case "memory.policy":

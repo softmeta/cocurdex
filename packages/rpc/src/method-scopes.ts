@@ -54,6 +54,8 @@ export const DAEMON_METHOD_SCOPES: Record<DaemonMethod, HostAccessScope> = {
   "memory.remember": "host.admin",
   "memory.session.save": "host.admin",
   "memory.install": "host.admin",
+  "memory.provider.install": "host.admin",
+  "memory.provider.deferInstall": "host.admin",
   "memory.doctor": "host.admin",
   "memory.policy": "host.admin",
   "memory.list": "host.admin",

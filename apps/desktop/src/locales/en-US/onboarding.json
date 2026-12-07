@@ -38,7 +38,7 @@
     "library": {
       "description": "ai-memory is recommended: small, runs locally, works out of the box"
     },
-    "preparesInBackground": "The library gets ready in the background; no need to wait.",
+    "preparesInBackground": "If the library needs a download, Cocurdex asks first.",
     "saveFailed": "Couldn't save memory settings",
     "title": "Choose how it remembers"
   },
