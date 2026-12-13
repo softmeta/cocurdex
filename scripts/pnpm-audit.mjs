@@ -6,28 +6,7 @@ const DEFAULT_AUDIT_LEVEL = "moderate";
 const SEVERITIES = ["info", "low", "moderate", "high", "critical"];
 
 /** @type {Record<string, { package: string; reason: string }>} */
-export const ACCEPTED_ADVISORIES = {
-  "GHSA-qxr8-q827-836c": {
-    package: "glob",
-    reason:
-      "Pulled in only by build-time Expo CLI tools (@expo/cli, @expo/fingerprint) that are not bundled into the React Native mobile runtime; glob 13 has no patched release.",
-  },
-  "GHSA-c6wh-w8c3-cv3g": {
-    package: "glob",
-    reason:
-      "Pulled in only by build-time Expo CLI tools (@expo/cli, @expo/fingerprint) that are not bundled into the React Native mobile runtime; glob 13 has no patched release.",
-  },
-  "GHSA-c859-jr93-m5j4": {
-    package: "minimatch",
-    reason:
-      "Remaining minimatch 10 copies are pulled in only by build-time Expo CLI tools (@expo/cli, @expo/fingerprint); minimatch 10 has no patched release and glob 13 depends on APIs removed in 11.",
-  },
-  "GHSA-g3hv-75wg-m249": {
-    package: "minimatch",
-    reason:
-      "Pulled in only by build-time Expo CLI tools (@expo/cli, @expo/fingerprint) that are not bundled into the React Native mobile runtime.",
-  },
-};
+export const ACCEPTED_ADVISORIES = {};
 
 export function evaluateAuditReport(
   report,
