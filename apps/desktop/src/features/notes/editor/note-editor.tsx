@@ -5,7 +5,7 @@ import Collaboration from "@tiptap/extension-collaboration";
 import DragHandle from "@tiptap/extension-drag-handle-react";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
-import { GripVertical, Lock } from "lucide-react";
+import { Copy, GripVertical, Lock, MessageSquarePlus } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -48,9 +48,15 @@ import {
   noteTitleEpochAtom,
   openNoteAtom,
 } from "../notes-store";
+import { useNoteAgentActions } from "../use-note-agent-actions";
 import { FolderPlaceholder } from "./folder-placeholder";
+import {
+  noteContentDraftWidthAtom,
+  noteContentWidthAtom,
+} from "./note-content-width";
 import { useDebouncedNoteRename } from "./note-editor-sync";
 import { NoteTimestamps } from "./note-timestamps";
+import { NoteWidthHandle } from "./note-width-handle";
 import { useHideDragHandleOnLayoutShift } from "./use-hide-drag-handle-on-layout-shift";
 
 const NOTE_LINK_PREFIX = "note://";
@@ -135,6 +141,10 @@ function NoteEditorBody({
   const store = useStore();
   const doc = useNoteDocSession(note.id, initialDoc);
   const [readOnly, setReadOnly] = useAtom(noteReadOnlyAtom);
+  const contentWidth = useAtomValue(noteContentWidthAtom);
+  const draftWidth = useAtomValue(noteContentDraftWidthAtom);
+  const agentActions = useNoteAgentActions();
+  const columnRef = useRef<HTMLDivElement>(null);
 
   const editor = useEditor({
     editable: !store.get(noteReadOnlyAtom),
@@ -231,11 +241,15 @@ function NoteEditorBody({
       >
         <div className="flex min-w-0 flex-1 flex-col">
           <div
+            ref={columnRef}
+            style={{ maxWidth: draftWidth ?? contentWidth }}
             className={cn(
-              "mx-auto flex w-full max-w-3xl flex-1 flex-col px-10 pb-8",
+              "relative mx-auto flex w-full flex-1 flex-col px-10 pb-8",
               hasOutline && DOCUMENT_OUTLINE_MENU_PADDING_CLASS,
             )}
           >
+            <NoteWidthHandle edge="start" columnRef={columnRef} />
+            <NoteWidthHandle edge="end" columnRef={columnRef} />
             <div className="mb-4 flex flex-col">
               <div className="flex h-8 items-center gap-3">
                 <NoteTitleInput
@@ -247,6 +261,23 @@ function NoteEditorBody({
                 />
                 <SaveIndicator status={saveStatus} />
                 <div className="ms-auto flex items-center gap-1">
+                  <TitlebarIconButton
+                    aria-label={t("agent.addToChat")}
+                    onClick={() => agentActions.addToChat(note.id)}
+                  >
+                    <MessageSquarePlus className="size-3.5" />
+                  </TitlebarIconButton>
+                  <TitlebarIconButton
+                    aria-label={t("agent.copyReference")}
+                    onClick={() =>
+                      agentActions.copyReference({
+                        id: note.id,
+                        title: note.title,
+                      })
+                    }
+                  >
+                    <Copy className="size-3.5" />
+                  </TitlebarIconButton>
                   <TitlebarIconButton
                     aria-label={t("editor.readOnly")}
                     active={readOnly}

@@ -5,6 +5,7 @@ export interface MermaidThemeVariables {
   clusterBkg: string;
   clusterBorder: string;
   darkMode: boolean;
+  dropShadow: string;
   edgeLabelBackground: string;
   lineColor: string;
   primaryBorderColor: string;
@@ -24,6 +25,7 @@ export const MERMAID_THEME_VARIABLES: Record<
     clusterBkg: "#11161d",
     clusterBorder: "#2a323d",
     darkMode: true,
+    dropShadow: "none",
     edgeLabelBackground: "#151a21",
     lineColor: "#6e7681",
     primaryBorderColor: "#2c4a72",
@@ -38,6 +40,7 @@ export const MERMAID_THEME_VARIABLES: Record<
     clusterBkg: "#f6f8fa",
     clusterBorder: "#d8dee4",
     darkMode: false,
+    dropShadow: "none",
     edgeLabelBackground: "#ffffff",
     lineColor: "#8c959f",
     primaryBorderColor: "#b6d4fb",

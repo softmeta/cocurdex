@@ -2,7 +2,7 @@ import type {
   AgentSlashCommand,
   ContextItemAttachment,
 } from "@cocurdex/shared";
-import { DEFAULT_VIEW_ID } from "@cocurdex/shared";
+import { buildNoteContextAttachment, DEFAULT_VIEW_ID } from "@cocurdex/shared";
 import { FileText, ListTodo, type LucideIcon, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -132,13 +132,7 @@ export function AttachContextSubmenus({
   const attachNote = async (id: string) => {
     const note = await requestDaemon("note.get", { id });
     if (!note) return;
-    onInsertContext({
-      kind: "context-item",
-      itemKind: "note",
-      id: note.id,
-      title: note.title,
-      body: note.bodyMarkdown,
-    });
+    onInsertContext(buildNoteContextAttachment(note));
   };
 
   return (

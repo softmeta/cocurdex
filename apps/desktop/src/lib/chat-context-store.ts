@@ -1,13 +1,17 @@
 import type {
   ContextFileAttachment,
   ContextFolderAttachment,
+  ContextItemAttachment,
 } from "@cocurdex/shared";
 import { atom } from "jotai";
 
 export type ChatContextInput =
   | {
       kind: "attachment";
-      attachment: ContextFileAttachment | ContextFolderAttachment;
+      attachment:
+        | ContextFileAttachment
+        | ContextFolderAttachment
+        | ContextItemAttachment;
     }
   | { kind: "text"; text: string };
 

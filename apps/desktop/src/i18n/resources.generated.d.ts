@@ -1449,6 +1449,14 @@ export default interface Resources {
     };
   };
   notes: {
+    agent: {
+      addToChat: "Add to chat";
+      copyMarkdown: "Copy as Markdown";
+      copyReference: "Copy for agent";
+      failed: "Couldn't hand this note to the agent";
+      markdownCopied: "Markdown copied";
+      referenceCopied: "Copied — paste it into any agent";
+    };
     codeBlock: {
       copied: "Copied";
       copy: "Copy code";
@@ -1474,6 +1482,7 @@ export default interface Resources {
       };
       placeholder: 'Start writing, or press "/" for commands…';
       readOnly: "Read-only";
+      resizeWidth: "Resize content width";
       save: {
         error: "Save failed";
         saved: "Saved";
