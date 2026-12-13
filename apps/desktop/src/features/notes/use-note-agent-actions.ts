@@ -26,6 +26,12 @@ export function useNoteAgentActions() {
         .then(() => toast.success(t("agent.referenceCopied")))
         .catch(fail);
     },
+    copyId: (id: string) => {
+      void navigator.clipboard
+        .writeText(id)
+        .then(() => toast.success(t("agent.idCopied")))
+        .catch(fail);
+    },
     copyMarkdown: (id: string) => {
       void copyNoteMarkdown(id)
         .then((copied) =>

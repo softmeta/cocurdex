@@ -1451,9 +1451,11 @@ export default interface Resources {
   notes: {
     agent: {
       addToChat: "Add to chat";
+      copyId: "Copy ID";
       copyMarkdown: "Copy as Markdown";
       copyReference: "Copy for agent";
       failed: "Couldn't hand this note to the agent";
+      idCopied: "Note ID copied";
       markdownCopied: "Markdown copied";
       referenceCopied: "Copied — paste it into any agent";
     };

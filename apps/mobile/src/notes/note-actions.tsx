@@ -15,13 +15,14 @@ import {
 import { createBlankNote } from "./create-note";
 import { useNotes } from "./note-queries";
 
-type NoteAction = "copyForAgent" | "rename" | "subpage" | "delete";
+type NoteAction = "copyForAgent" | "copyId" | "rename" | "subpage" | "delete";
 
 const ACTION_ICONS: Record<
   NoteAction,
   NonNullable<AnchoredMenuItem["icon"]>
 > = {
   copyForAgent: { ios: "doc.on.doc", android: "content_copy" },
+  copyId: { ios: "number", android: "tag" },
   rename: { ios: "pencil", android: "edit" },
   subpage: { ios: "doc.badge.plus", android: "note_add" },
   delete: { ios: "trash", android: "delete" },
@@ -29,13 +30,20 @@ const ACTION_ICONS: Record<
 
 const ACTIONS: readonly NoteAction[] = [
   "copyForAgent",
+  "copyId",
   "rename",
   "subpage",
   "delete",
 ];
 
+const COPY_ACTIONS: ReadonlySet<NoteAction> = new Set([
+  "copyForAgent",
+  "copyId",
+]);
+
 const ACTION_GROUPS: Record<NoteAction, string> = {
   copyForAgent: "share",
+  copyId: "share",
   rename: "change",
   subpage: "change",
   delete: "remove",
@@ -81,6 +89,7 @@ export function useNoteActions(host: SavedHost) {
 
   const labels: Record<NoteAction, string> = {
     copyForAgent: t("actions.copyForAgent"),
+    copyId: t("actions.copyId"),
     rename: t("actions.rename"),
     subpage: t("actions.subpage"),
     delete: t("actions.delete"),
@@ -89,6 +98,7 @@ export function useNoteActions(host: SavedHost) {
   const handlers = (note: NoteSummary): Record<NoteAction, () => void> => ({
     copyForAgent: () =>
       void Clipboard.setStringAsync(buildNoteAgentReference(note)),
+    copyId: () => void Clipboard.setStringAsync(note.id),
     rename: () =>
       router.push({
         pathname: "/rename-note/[hostId]/[noteId]",
@@ -118,11 +128,10 @@ export function useNoteActions(host: SavedHost) {
         icon: ACTION_ICONS[action],
         group: ACTION_GROUPS[action],
         destructive: action === "delete",
-        presents: action !== "copyForAgent",
-        onPress:
-          action === "copyForAgent"
-            ? noteHandlers[action]
-            : gate("interact", noteHandlers[action]),
+        presents: !COPY_ACTIONS.has(action),
+        onPress: COPY_ACTIONS.has(action)
+          ? noteHandlers[action]
+          : gate("interact", noteHandlers[action]),
       })),
     });
   };

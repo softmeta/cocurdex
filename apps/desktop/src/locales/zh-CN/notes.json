@@ -1,9 +1,11 @@
 {
   "agent": {
     "addToChat": "添加到对话",
+    "copyId": "复制 ID",
     "copyMarkdown": "复制为 Markdown",
     "copyReference": "复制给 Agent",
     "failed": "无法把这篇笔记交给 Agent",
+    "idCopied": "已复制笔记 ID",
     "markdownCopied": "已复制 Markdown",
     "referenceCopied": "已复制，可粘贴给任意 Agent"
   },

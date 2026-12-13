@@ -2,6 +2,7 @@
   "actions": {
     "cancel": "取消",
     "copyForAgent": "复制给 Agent",
+    "copyId": "复制 ID",
     "delete": "删除",
     "deleteMessage": "笔记及其子页面会从电脑上删除，无法恢复。",
     "deleteTitle": "删除「{{title}}」？",

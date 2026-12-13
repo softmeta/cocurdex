@@ -401,6 +401,7 @@ export default interface Resources {
     actions: {
       cancel: "Cancel";
       copyForAgent: "Copy for agent";
+      copyId: "Copy ID";
       delete: "Delete";
       deleteMessage: "The note and its subpages are removed from the computer. This can't be undone.";
       deleteTitle: "Delete “{{title}}”?";

@@ -8,6 +8,7 @@ import {
   Folder,
   FolderInput,
   FolderOpen,
+  Hash,
   MessageSquarePlus,
   Pencil,
   Plus,
@@ -269,6 +270,10 @@ export function NoteTreeItem({
             <ContextMenuItem onClick={() => agentActions.copyMarkdown(note.id)}>
               <FileText className="size-3.5" />
               {t("agent.copyMarkdown")}
+            </ContextMenuItem>
+            <ContextMenuItem onClick={() => agentActions.copyId(note.id)}>
+              <Hash className="size-3.5" />
+              {t("agent.copyId")}
             </ContextMenuItem>
             <ContextMenuSeparator />
           </>
