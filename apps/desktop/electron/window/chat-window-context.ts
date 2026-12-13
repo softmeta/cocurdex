@@ -26,6 +26,16 @@ const attachment = z.union([
     surroundingContext: text,
     contentOmitted: z.boolean().optional(),
   }),
+  z.object({
+    kind: z.literal("context-item"),
+    itemKind: z.enum(["note", "issue", "message"]),
+    id: text,
+    title: text,
+    body: text,
+    sessionId: text.optional(),
+    role: z.enum(["user", "assistant"]).optional(),
+    truncated: z.boolean().optional(),
+  }),
 ]);
 const annotationsSchema = z.array(
   z.object({

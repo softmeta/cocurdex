@@ -1,9 +1,11 @@
 import type { NoteRecord } from "@cocurdex/shared";
+import { useAtomValue } from "jotai";
 import { Folder } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { EmptyState, ScrollArea } from "@/components/ui";
 import { cn } from "@/lib";
+import { noteContentWidthAtom } from "./note-content-width";
 import { useCommitFolderRename } from "./note-editor-sync";
 
 export function FolderPlaceholder({ note }: { note: NoteRecord }) {
@@ -11,6 +13,7 @@ export function FolderPlaceholder({ note }: { note: NoteRecord }) {
   const [value, setValue] = useState(note.title);
   const commitRename = useCommitFolderRename(note.id);
   const skipCommitRef = useRef(false);
+  const contentWidth = useAtomValue(noteContentWidthAtom);
 
   const commit = async () => {
     if (skipCommitRef.current) {
@@ -26,7 +29,10 @@ export function FolderPlaceholder({ note }: { note: NoteRecord }) {
       className="min-h-0 flex-1"
       viewportProps={{ className: "flex flex-col" }}
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-10 pb-8">
+      <div
+        style={{ maxWidth: contentWidth }}
+        className="mx-auto flex w-full flex-1 flex-col px-10 pb-8"
+      >
         <input
           type="text"
           value={value}

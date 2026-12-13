@@ -2,10 +2,14 @@ import type { NoteSummary } from "@cocurdex/shared";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import {
   ChevronRight,
+  Copy,
   FilePlus,
+  FileText,
   Folder,
   FolderInput,
   FolderOpen,
+  Hash,
+  MessageSquarePlus,
   Pencil,
   Plus,
   Trash2,
@@ -30,6 +34,7 @@ import {
 } from "@/components/ui";
 import { cn } from "@/lib";
 import { useScrollIntoViewWhenActive } from "@/lib/react-hooks";
+import { useNoteAgentActions } from "../use-note-agent-actions";
 import type { MoveDestination, NoteMoveTarget } from "./note-moves";
 
 type DropLine = { edge: "top" | "bottom"; depth: number };
@@ -98,6 +103,7 @@ export function NoteTreeItem({
   const hasLeadingIcon = note.kind === "folder" || Boolean(note.icon);
   const dropLine = drop ? dropLineFor(drop, note, depth) : null;
   const isDropTarget = drop !== undefined && dropLine === null;
+  const agentActions = useNoteAgentActions();
 
   const {
     attributes,
@@ -247,6 +253,31 @@ export function NoteTreeItem({
           {t("sidebar.newSubpage")}
         </ContextMenuItem>
         <ContextMenuSeparator />
+        {note.kind === "note" ? (
+          <>
+            <ContextMenuItem onClick={() => agentActions.addToChat(note.id)}>
+              <MessageSquarePlus className="size-3.5" />
+              {t("agent.addToChat")}
+            </ContextMenuItem>
+            <ContextMenuItem
+              onClick={() =>
+                agentActions.copyReference({ id: note.id, title: note.title })
+              }
+            >
+              <Copy className="size-3.5" />
+              {t("agent.copyReference")}
+            </ContextMenuItem>
+            <ContextMenuItem onClick={() => agentActions.copyMarkdown(note.id)}>
+              <FileText className="size-3.5" />
+              {t("agent.copyMarkdown")}
+            </ContextMenuItem>
+            <ContextMenuItem onClick={() => agentActions.copyId(note.id)}>
+              <Hash className="size-3.5" />
+              {t("agent.copyId")}
+            </ContextMenuItem>
+            <ContextMenuSeparator />
+          </>
+        ) : null}
         <ContextMenuItem onClick={() => onStartRename(note.id)}>
           <Pencil className="size-3.5" />
           {t("sidebar.rename")}

@@ -37,6 +37,18 @@ export interface NoteRecord extends NoteSummary {
   bodyMarkdown: string;
 }
 
+/**
+ * Text that points any agent with the `cocurdex` CLI at a note, for pasting
+ * into a chat or terminal outside the app.
+ */
+export function buildNoteAgentReference(note: {
+  id: string;
+  title: string;
+}): string {
+  const title = note.title.trim() || "Untitled";
+  return `Cocurdex note "${title}" (id: ${note.id}). Read it with: cocurdex note show ${note.id} --json`;
+}
+
 export interface CreateNotePayload {
   parentId?: string | null;
   workspaceId?: string | null;

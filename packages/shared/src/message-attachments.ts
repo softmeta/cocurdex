@@ -61,6 +61,21 @@ export function buildMessageContextAttachment(message: {
   };
 }
 
+/** A note the user hands to the agent as context for the next message. */
+export function buildNoteContextAttachment(note: {
+  id: string;
+  title: string;
+  bodyMarkdown: string;
+}): ContextItemAttachment {
+  return {
+    kind: "context-item",
+    itemKind: "note",
+    id: note.id,
+    title: note.title,
+    body: note.bodyMarkdown,
+  };
+}
+
 export interface ImageAttachment {
   kind: "image";
   id: string;
