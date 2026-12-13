@@ -21,7 +21,7 @@ interface DragState {
   width: number;
 }
 
-const LINE_HEIGHT = 128;
+const LINE_HEIGHT = 96;
 
 function lineOffset(handle: HTMLElement, clientY: number): number {
   const rect = handle.getBoundingClientRect();
@@ -40,7 +40,9 @@ export function NoteWidthHandle({
   const [width, setWidth] = useAtom(noteContentWidthAtom);
   const [draftWidth, setDraftWidth] = useAtom(noteContentDraftWidthAtom);
   const drag = useRef<DragState | null>(null);
-  const [lineTop, setLineTop] = useState<number | null>(null);
+  const [lineTop, setLineTop] = useState(0);
+  const [lineShown, setLineShown] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
   const measure = () => {
     const column = columnRef.current;
@@ -57,11 +59,14 @@ export function NoteWidthHandle({
     if (!state) return;
     if (commit) setWidth(state.width);
     setDraftWidth(null);
+    setDragging(false);
   };
 
   const followPointer = (handle: HTMLElement, clientY: number) => {
     setLineTop(lineOffset(handle, clientY));
+    setLineShown(true);
   };
+  const hideLine = () => setLineShown(false);
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: a splitter wraps its hover line, which an <hr> cannot contain.
@@ -91,12 +96,13 @@ export function NoteWidthHandle({
           width: Math.round(measured.current),
         };
         setDraftWidth(drag.current.width);
+        setDragging(true);
       }}
       onPointerEnter={(event) =>
         followPointer(event.currentTarget, event.clientY)
       }
       onPointerLeave={() => {
-        if (!drag.current) setLineTop(null);
+        if (!drag.current) hideLine();
       }}
       onFocus={(event) => {
         if (event.currentTarget.matches(":focus-visible")) {
@@ -104,7 +110,7 @@ export function NoteWidthHandle({
         }
       }}
       onBlur={() => {
-        if (!drag.current) setLineTop(null);
+        if (!drag.current) hideLine();
       }}
       onPointerMove={(event) => {
         followPointer(event.currentTarget, event.clientY);
@@ -121,11 +127,11 @@ export function NoteWidthHandle({
       }}
       onPointerUp={(event) => {
         finish(true);
-        if (!event.currentTarget.matches(":hover")) setLineTop(null);
+        if (!event.currentTarget.matches(":hover")) hideLine();
       }}
       onPointerCancel={() => {
         finish(false);
-        setLineTop(null);
+        hideLine();
       }}
       onLostPointerCapture={() => finish(true)}
       onDoubleClick={() => setWidth(NOTE_CONTENT_DEFAULT_WIDTH)}
@@ -139,12 +145,14 @@ export function NoteWidthHandle({
         );
       }}
     >
-      {lineTop === null ? null : (
-        <span
-          className="pointer-events-none absolute start-1/2 w-px -translate-x-1/2 rounded-full bg-chrome-separator-hover rtl:translate-x-1/2"
-          style={{ top: lineTop, height: LINE_HEIGHT }}
-        />
-      )}
+      <span
+        className={cn(
+          "pointer-events-none absolute start-1/2 w-px -translate-x-1/2 rounded-full bg-linear-to-b from-transparent to-transparent transition-[opacity,--tw-gradient-via] duration-200 rtl:translate-x-1/2",
+          dragging ? "via-muted-foreground/60" : "via-muted-foreground/30",
+          lineShown ? "opacity-100" : "opacity-0",
+        )}
+        style={{ top: lineTop, height: LINE_HEIGHT }}
+      />
     </div>
   );
 }
