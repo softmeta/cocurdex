@@ -35,11 +35,7 @@ export function AppWorkbench({
   const [sharedWidth, setSharedWidth] = useAtom(windowSidebarWidthAtom);
   const sidebarWidth = isWindowApp ? sharedWidth : WORKBENCH_SIDEBAR_WIDTH_PX;
   const titlebarSpacer = isWindowApp ? (
-    <div
-      aria-hidden
-      className="app-drag shrink-0"
-      style={{ height: TITLEBAR_HEIGHT }}
-    />
+    <div aria-hidden className="shrink-0" style={{ height: TITLEBAR_HEIGHT }} />
   ) : null;
   return (
     <section
