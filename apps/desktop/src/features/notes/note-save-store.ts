@@ -18,6 +18,23 @@ interface TitleSaveState {
 
 const SAVE_RETRY_DELAY_MS = 3000;
 const titleStates = new Map<string, TitleSaveState>();
+const pendingTitleFlushes = new Map<string, () => Promise<void>>();
+
+/**
+ * Lets a title input that debounces edits hand its pending title to
+ * `waitForNoteSaves`, so readers never see the title from before the edit.
+ */
+export function registerPendingTitleFlush(
+  noteId: string,
+  flush: () => Promise<void>,
+): () => void {
+  pendingTitleFlushes.set(noteId, flush);
+  return () => {
+    if (pendingTitleFlushes.get(noteId) === flush) {
+      pendingTitleFlushes.delete(noteId);
+    }
+  };
+}
 
 function titleStateFor(noteId: string): TitleSaveState {
   let state = titleStates.get(noteId);
@@ -63,6 +80,7 @@ export function forgetNote(noteId: string): void {
 }
 
 export async function waitForNoteSaves(noteId: string): Promise<void> {
+  await pendingTitleFlushes.get(noteId)?.();
   const state = titleStates.get(noteId);
   while (state?.running) {
     await state.running;
@@ -74,6 +92,7 @@ export function resetNoteSaveStateForTests(): void {
   for (const noteId of [...titleStates.keys()]) {
     forgetNote(noteId);
   }
+  pendingTitleFlushes.clear();
 }
 
 function setActiveStatus(

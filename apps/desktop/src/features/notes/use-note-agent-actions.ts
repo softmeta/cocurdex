@@ -34,9 +34,7 @@ export function useNoteAgentActions() {
     },
     copyMarkdown: (id: string) => {
       void copyNoteMarkdown(id)
-        .then((copied) =>
-          copied ? toast.success(t("agent.markdownCopied")) : fail(),
-        )
+        .then(() => toast.success(t("agent.markdownCopied")))
         .catch(fail);
     },
   };

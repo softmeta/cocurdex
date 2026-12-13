@@ -10,7 +10,9 @@ vi.mock("@/features/notes/notes-api", () => ({
   },
 }));
 
+import { addNoteToChatAtom } from "@/features/notes/note-agent-handoff";
 import {
+  registerPendingTitleFlush,
   resetNoteSaveStateForTests,
   saveNoteTitleAtom,
 } from "@/features/notes/note-save-store";
@@ -20,6 +22,7 @@ import {
   openNoteAtom,
   renameNoteAtom,
 } from "@/features/notes/notes-store";
+import { outgoingChatContextAtom } from "@/lib/chat-context-store";
 
 let notes: ReturnType<typeof createNoteServer>;
 
@@ -85,5 +88,23 @@ describe("note title queue", () => {
     await vi.advanceTimersByTimeAsync(3000);
     expect(notes.notes.get("a")?.title).toBe("Kept");
     expect(store.get(noteSaveStatusAtom)).toBe("saved");
+  });
+});
+
+describe("note handoff", () => {
+  it("hands over a title still waiting in the input's debounce", async () => {
+    const store = createStore();
+    await openSeeded(store, "a");
+    registerPendingTitleFlush("a", async () => {
+      await store.set(renameNoteAtom, { id: "a", title: "Launch plan" });
+    });
+
+    await expect(store.set(addNoteToChatAtom, "a")).resolves.toBe(true);
+
+    const [request] = store.get(outgoingChatContextAtom);
+    expect(request?.input).toMatchObject({
+      kind: "attachment",
+      attachment: { kind: "context-item", id: "a", title: "Launch plan" },
+    });
   });
 });

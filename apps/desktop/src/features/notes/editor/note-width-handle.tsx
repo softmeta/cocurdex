@@ -57,7 +57,8 @@ export function NoteWidthHandle({
     const state = drag.current;
     drag.current = null;
     if (!state) return;
-    if (commit) setWidth(state.width);
+    const changed = state.width !== Math.round(state.startWidth);
+    if (commit && changed) setWidth(state.width);
     setDraftWidth(null);
     setDragging(false);
   };

@@ -33,12 +33,29 @@ export async function copyNoteAgentReference(note: {
   await navigator.clipboard.writeText(buildNoteAgentReference(note));
 }
 
-export async function copyNoteMarkdown(id: string): Promise<boolean> {
-  const note = await readSavedNote(id);
-  if (!note) return false;
-  const markdown = note.title.trim()
-    ? `# ${note.title.trim()}\n\n${note.bodyMarkdown}`
-    : note.bodyMarkdown;
-  await navigator.clipboard.writeText(markdown);
-  return true;
+function noteMarkdown(note: NoteRecord): string {
+  const title = note.title.trim();
+  return title ? `# ${title}\n\n${note.bodyMarkdown}` : note.bodyMarkdown;
+}
+
+/**
+ * Starts the clipboard write inside the click: WebKit drops writes that begin
+ * after an await, so the note is read through a promised `ClipboardItem`.
+ */
+export async function copyNoteMarkdown(id: string): Promise<void> {
+  const markdown = readSavedNote(id).then((note) => {
+    if (!note) throw new Error(`Note not found: ${id}`);
+    return noteMarkdown(note);
+  });
+  if (typeof ClipboardItem === "undefined") {
+    await navigator.clipboard.writeText(await markdown);
+    return;
+  }
+  await navigator.clipboard.write([
+    new ClipboardItem({
+      "text/plain": markdown.then(
+        (text) => new Blob([text], { type: "text/plain" }),
+      ),
+    }),
+  ]);
 }

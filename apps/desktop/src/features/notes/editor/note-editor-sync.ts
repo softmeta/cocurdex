@@ -1,6 +1,7 @@
 import { useSetAtom, useStore } from "jotai";
 import { useCallback, useRef } from "react";
 import { useMountEffect } from "@/lib";
+import { registerPendingTitleFlush } from "../note-save-store";
 import { renameNoteAtom } from "../notes-store";
 
 const TITLE_DEBOUNCE_MS = 500;
@@ -20,7 +21,7 @@ export function useDebouncedNoteRename({
   const onRenamedRef = useRef(onRenamed);
   onRenamedRef.current = onRenamed;
 
-  const flush = useRef(() => {
+  const flush = useRef(async (): Promise<void> => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -30,20 +31,30 @@ export function useDebouncedNoteRename({
       return;
     }
     pendingRef.current = null;
-    void store
+    await store
       .set(renameNoteAtom, { id: noteIdRef.current, title })
       .then((record) => onRenamedRef.current?.(record.title))
       .catch(() => undefined);
   });
 
-  useMountEffect(() => () => flush.current());
+  useMountEffect(() => {
+    const unregister = registerPendingTitleFlush(noteIdRef.current, () =>
+      flush.current(),
+    );
+    return () => {
+      unregister();
+      void flush.current();
+    };
+  });
 
   return useCallback((title: string) => {
     pendingRef.current = title;
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
-    timerRef.current = setTimeout(() => flush.current(), TITLE_DEBOUNCE_MS);
+    timerRef.current = setTimeout(() => {
+      void flush.current();
+    }, TITLE_DEBOUNCE_MS);
   }, []);
 }
 
