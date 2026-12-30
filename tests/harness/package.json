@@ -14,11 +14,11 @@
     "@cocurdex/secure-channel": "workspace:*",
     "@cocurdex/shared": "workspace:*",
     "@cocurdex/test-fixtures": "workspace:*",
-    "@modelcontextprotocol/sdk": "1.32.2"
+    "@modelcontextprotocol/sdk": "1.32.3"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   },
   "exports": {
     "./fixture-db/*": "./fixture-db/*.ts",
