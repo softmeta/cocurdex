@@ -68,6 +68,7 @@ export type {
   PairedHostEndpoint,
   PlatformSignals,
 } from "./platform";
+export * from "./preview-line";
 export {
   type ConnectedOrigin,
   type ConnectReachableOriginOptions,

@@ -33,7 +33,7 @@ function message(
 }
 
 describe("latestReplyBySessionId", () => {
-  it("skips work reports the user never sees", async () => {
+  it("skips what Cocurdex posts for the agent, not what the user sends from a phone", async () => {
     const database = createDatabase();
     const now = new Date().toISOString();
     await database.workspaces.upsert({
@@ -71,8 +71,30 @@ describe("latestReplyBySessionId", () => {
         },
       }),
     );
+    await database.messages.append(
+      message("decided", "user", {
+        origin: {
+          kind: "agentRequest",
+          requestId: "request",
+          title: "Show prices with tax?",
+          outcome: "done",
+        },
+      }),
+    );
     expect((await database.messages.latestReplyBySessionId("home"))?.id).toBe(
       "answer",
+    );
+    await database.messages.append(
+      message("from-phone", "user", {
+        origin: {
+          kind: "remoteHost",
+          hostName: "Studio",
+          senderName: "Phone",
+        },
+      }),
+    );
+    expect((await database.messages.latestReplyBySessionId("home"))?.id).toBe(
+      "from-phone",
     );
   });
 });

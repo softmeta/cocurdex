@@ -124,7 +124,7 @@ export function InteractionBody({
           {[...record.options].sort(byOptionOrder).map((option) => (
             <ActionButton
               key={option.id}
-              grow
+              grow="content"
               label={option.label}
               variant={OPTION_VARIANT[option.kind]}
               onPress={() =>
@@ -150,7 +150,7 @@ export function InteractionBody({
             {record.options.map((option) => (
               <ActionButton
                 key={option.label}
-                grow
+                grow="content"
                 label={option.label}
                 onPress={() => void answer(option.label)}
               />

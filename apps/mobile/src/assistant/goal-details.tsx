@@ -45,7 +45,7 @@ function CheckRow({ check }: { check: GoalCheck }) {
   const tint = {
     todo: colors.mutedForeground,
     done: colors.statusSuccess,
-    blocked: colors.chatStatusPendingText,
+    blocked: colors.foreground,
   }[check.state];
   return (
     <View style={styles.check}>

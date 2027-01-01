@@ -1,9 +1,11 @@
+import { previewLine } from "@cocurdex/client-runtime";
 import { type AssistantGoalRecord, isOpenGoalPhase } from "@cocurdex/shared";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, View } from "react-native";
+import { MarkdownText } from "@/markdown";
 import { space, useThemeColors } from "@/theme";
 import {
   ActionButton,
@@ -50,9 +52,9 @@ export function GoalRow({
         supporting={
           <>
             <FormSupportingText>{status}</FormSupportingText>
-            {goal.conclusion && !expanded ? (
+            {goal.conclusion && !open && !expanded ? (
               <FormSupportingText numberOfLines={2}>
-                {goal.conclusion}
+                {previewLine(goal.conclusion)}
               </FormSupportingText>
             ) : null}
             {open && goal.nextAction ? (
@@ -79,7 +81,7 @@ export function GoalRow({
             <View style={styles.details}>
               {goal.conclusion ? (
                 <GoalFact label={t("goal.conclusion")}>
-                  {goal.conclusion}
+                  <MarkdownText hostId={hostId} markdown={goal.conclusion} />
                 </GoalFact>
               ) : null}
               {goal.doneWhen ? (

@@ -35,9 +35,9 @@ export default interface Resources {
       noticeText: "This assistant calls connected applications without asking you. Turn on approval to be asked before it deletes, publishes, or does something you did not request.";
       noticeTitle: "Approval is available for application calls";
       noticeTurnOn: "Turn on approval";
-      profile: "Tools on this computer";
-      profileDelegated: "Hand file and shell work to work sessions";
-      profileFull: "May run commands and edit files itself";
+      profile: "Local tools";
+      profileDelegated: "Through work sessions";
+      profileFull: "Used directly";
       queueLimit: "Queued goals worked on at once";
       relay: "Agents to fall back on";
       relayDescription: "When a work session's agent runs out of quota, its work may move to one of these.";

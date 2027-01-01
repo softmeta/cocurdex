@@ -1,6 +1,8 @@
+import { previewLine } from "@cocurdex/client-runtime";
 import { type AssistantGoalRecord, isOpenGoalPhase } from "@cocurdex/shared";
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { MarkdownRenderer } from "@/components";
 import {
   Button,
   Collapsible,
@@ -44,9 +46,9 @@ export function GoalRow({
           <Text className="line-clamp-2 break-words" size="meta" tone="muted">
             {status}
           </Text>
-          {goal.conclusion ? (
+          {goal.conclusion && !open ? (
             <Text className="line-clamp-2 break-words" size="meta" tone="muted">
-              {goal.conclusion}
+              {previewLine(goal.conclusion)}
             </Text>
           ) : null}
           {open && goal.nextAction ? (
@@ -59,7 +61,9 @@ export function GoalRow({
       <CollapsibleContent>
         <div className="flex flex-col gap-3 ps-8 pe-2.5 pt-1 pb-3">
           {goal.conclusion ? (
-            <GoalFact label={t("goal.conclusion")}>{goal.conclusion}</GoalFact>
+            <GoalFact label={t("goal.conclusion")}>
+              <MarkdownRenderer content={goal.conclusion} />
+            </GoalFact>
           ) : null}
           {goal.doneWhen ? (
             <GoalFact label={t("goal.doneWhen")}>{goal.doneWhen}</GoalFact>
