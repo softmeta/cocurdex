@@ -1,8 +1,32 @@
 import type { AgentId, DelegationReportOutcome, RunStatus } from "./contracts";
+import type { MessageAttachment } from "./message-attachments";
 import type { RoutineReport } from "./routine";
 import type { RunLimit } from "./run-limits";
 
 export type DelegatedWorkState = RunStatus | "idle" | "archived";
+
+/** inspect: the agent cannot change anything. plan: it proposes a plan the user approves first. */
+export const DELEGATED_WORK_MODES = ["inspect", "plan", "edit"] as const;
+
+export type DelegatedWorkMode = (typeof DELEGATED_WORK_MODES)[number];
+
+export const DELEGATED_WORK_DELIVERIES = ["auto", "steer", "queue"] as const;
+
+/** When a follow-up reaches running work: in its current turn, after it, or whichever the agent allows. */
+export type DelegatedWorkDelivery = (typeof DELEGATED_WORK_DELIVERIES)[number];
+
+/** What actually happened to a follow-up. */
+export type DelegatedWorkDelivered = "started" | "steered" | "queued";
+
+/** What a paired computer understands beyond the first version of remote work. */
+export const REMOTE_WORK_FEATURES = [
+  "mode",
+  "baseRef",
+  "attachments",
+  "delivery",
+] as const;
+
+export type RemoteWorkFeature = (typeof REMOTE_WORK_FEATURES)[number];
 
 export type DelegatedWorkWaitingFor = "permission" | "question" | "plan";
 
@@ -41,12 +65,15 @@ export interface DelegatedWorkRecord {
   queuedBy?: RunLimit | null;
   /** When a running turn last showed any output or tool activity, once it has been quiet for long. */
   stalledSince?: string | null;
+  /** Only in the answer to a follow-up, and absent when a paired computer does not say. */
+  delivered?: DelegatedWorkDelivered;
   host: DelegatedWorkHost | null;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface DelegationCatalog {
+  features?: readonly RemoteWorkFeature[];
   hosts?: { id: string; name: string; status: string }[];
   workspaces: { id: string; name: string; rootPaths: string[] }[];
   agentRoles: {
@@ -77,6 +104,17 @@ export interface StartDelegatedWorkPayload {
   isolateWorktree?: boolean;
   host?: string | null;
   issue?: string | null;
+  /** The request exactly as the user wrote it, shown to the agent apart from the prompt. */
+  userWords?: string | null;
+  /** Ids of files already attached in the assistant's conversation. */
+  attachments?: string[] | null;
+  /** Branch, tag, or commit a new worktree starts from; implies isolateWorktree. */
+  baseRef?: string | null;
+  /** Earlier work of the same assistant that this one continues. */
+  fromSessionId?: string | null;
+  mode?: DelegatedWorkMode | null;
+  /** What the assistant still has to do once the result is back. */
+  nextStep?: string | null;
 }
 
 export interface RemoteWorkStartPayload {
@@ -86,6 +124,9 @@ export interface RemoteWorkStartPayload {
   title?: string | null;
   agentRole?: string | null;
   isolateWorktree?: boolean;
+  attachments?: MessageAttachment[];
+  baseRef?: string | null;
+  mode?: DelegatedWorkMode | null;
 }
 
 export type RemoteWorkStarted = Omit<
@@ -101,6 +142,7 @@ export interface RemoteWorkSendPayload extends RemoteWorkTarget {
   message: string;
   /** The user asked the assistant to continue a session they had taken over. */
   reclaim?: boolean;
+  delivery?: DelegatedWorkDelivery;
   requesterName: string;
 }
 
@@ -118,12 +160,14 @@ export interface RemoteWorkStatus {
   unsummarized?: boolean;
   queuedBy?: RunLimit | null;
   stalledSince?: string | null;
+  delivered?: DelegatedWorkDelivered;
 }
 
 export interface SendDelegatedWorkPayload {
   personaId: string;
   sessionId: string;
   message: string;
+  delivery?: DelegatedWorkDelivery | null;
 }
 
 export interface DelegatedWorkTarget {
@@ -182,6 +226,55 @@ export function renderDelegatedWorkBriefing(
   return `[Task from the personal assistant "${personaName}". Your final reply is reported back to it.${reporting}]\n${prompt}`;
 }
 
+const USER_WORDS_MAX_LENGTH = 8_000;
+
+export interface ContinuedWork {
+  sessionId: string;
+  title: string;
+  worktreePath: string | null;
+  result: string | null;
+  changedFiles: readonly string[];
+}
+
+const CHANGED_FILES_SHOWN = 40;
+
+function renderContinuedWork(work: ContinuedWork) {
+  const shown = work.changedFiles.slice(0, CHANGED_FILES_SHOWN);
+  const hidden = work.changedFiles.length - shown.length;
+  return [
+    `This continues the earlier work session "${work.title}" (cocurdex://session/${work.sessionId}).`,
+    work.worktreePath ? `It worked in ${work.worktreePath}.` : "",
+    shown.length > 0
+      ? `Files it changed:\n${shown.map((file) => `- ${file}`).join("\n")}${hidden > 0 ? `\n- and ${hidden} more` : ""}`
+      : "",
+    work.result ? `Its last result:\n${shortenedReply(work.result, null)}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** The task as the agent reads it, with what the user wrote kept apart from what the assistant adds. */
+export function renderWorkPrompt(input: {
+  prompt: string;
+  userWords: string | null;
+  continues: ContinuedWork | null;
+}) {
+  const words = input.userWords?.trim();
+  return [
+    input.prompt,
+    words && words !== input.prompt
+      ? `The user's own words:\n${words
+          .slice(0, USER_WORDS_MAX_LENGTH)
+          .split("\n")
+          .map((line) => `> ${line}`)
+          .join("\n")}`
+      : "",
+    input.continues ? renderContinuedWork(input.continues) : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 function shortenedReply(reply: string, readMore: string | null) {
   if (reply.length <= DELEGATED_REPLY_MAX_LENGTH) return reply;
   const note = readMore
@@ -199,6 +292,7 @@ export function renderDelegatedWorkReport(input: {
   reply: string | null;
   readMore: string | null;
   unsummarized?: boolean;
+  nextStep?: string | null;
 }) {
   const header = `[Work session "${input.title}" you delegated ${OUTCOME_HEADERS[input.outcome]}. The user does not see this message. Tell them in your own words what came out of it, what they must review or decide, and how sure the result is; do not retell how the work was done or repeat an outcome you already told them. Link the session as cocurdex://session/${input.sessionId}.]`;
   const report = input.report;
@@ -210,6 +304,9 @@ export function renderDelegatedWorkReport(input: {
     report ? `Summary: ${report.summary}` : "",
     report?.question ? `Question for the user: ${report.question}` : "",
     !report && input.reply ? shortenedReply(input.reply, input.readMore) : "",
+    input.nextStep
+      ? `Next step you planned for this result: ${input.nextStep}`
+      : "",
   ]
     .filter(Boolean)
     .join("\n\n");

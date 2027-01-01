@@ -1,6 +1,8 @@
+import { createReadStream } from "node:fs";
 import {
   type ConnectedOrigin,
   connectReachableOrigin,
+  createRemoteFileClient,
   createSecureTransport,
   HostAccessError,
   type PairHostOptions,
@@ -23,7 +25,9 @@ import {
 } from "@cocurdex/rpc/client";
 import type { NoiseCrypto } from "@cocurdex/secure-channel";
 import {
+  type DocumentAttachment,
   type HostAccessScope,
+  type ImageAttachment,
   parseHostPairingLink,
   type RemoteHostEndpoint,
   type RemoteHostPairing,
@@ -40,6 +44,9 @@ export const REMOTE_WORK_SCOPES: readonly HostAccessScope[] = [
 
 export interface RemoteHostClient {
   rpc: DaemonRpcClient;
+  upload(
+    attachment: ImageAttachment | DocumentAttachment,
+  ): Promise<ImageAttachment | DocumentAttachment>;
   close(): void;
 }
 
@@ -116,9 +123,23 @@ function openSecureClient(
       return connected.opened;
     }),
   );
+  const files = createRemoteFileClient({
+    endpoint: async () => savedHostEndpoint(host),
+    crypto,
+  });
   return {
     rpc: createDaemonRpcClient(transport, ""),
+    upload: (attachment) =>
+      files.upload(
+        {
+          kind: "attachmentUpload",
+          upload: attachment.kind,
+          name: attachment.name,
+        },
+        createReadStream(attachment.filePath),
+      ),
     close() {
+      files.close();
       for (const close of sockets) close();
       sockets.clear();
     },
@@ -233,6 +254,10 @@ export class RemoteHosts {
     }
   }
 
+  upload(hostId: string, attachment: ImageAttachment | DocumentAttachment) {
+    return this.client(this.require(hostId)).upload(attachment);
+  }
+
   onChanged(listener: () => void) {
     this.listeners.add(listener);
     return () => {
@@ -310,6 +335,10 @@ export function remoteWorkGateway(hosts: RemoteHosts) {
       hostId: string,
       payload: DaemonRequestPayloadByMethod["delegation.remote.start"],
     ) => hosts.request(hostId, "delegation.remote.start", payload),
+    upload: (
+      hostId: string,
+      attachment: ImageAttachment | DocumentAttachment,
+    ) => hosts.upload(hostId, attachment),
     status: (hostId: string, sessionIds: string[]) =>
       hosts.request(hostId, "delegation.remote.status", { sessionIds }),
     send: (

@@ -10,6 +10,7 @@ import {
   isHandoffVisibleMessage,
   resolveStartContext,
 } from "@cocurdex/shared";
+import { inspectRunPolicy } from "../delegation";
 import type { MemoryService } from "../memory";
 import {
   inboxTurnContent,
@@ -99,7 +100,12 @@ export class TurnStartContext {
             : {}),
         }
       : undefined;
-    const runPolicy = routine ? routineRunPolicy(routine.access) : null;
+    const runPolicy = routine
+      ? routineRunPolicy(routine.access)
+      : userMessage.origin &&
+          this.deps.state.data.workReports.mode(session.id) === "inspect"
+        ? inspectRunPolicy(session.agentType)
+        : null;
     const assistantState = persona
       ? await this.deps.assistantState(persona.id, session.id)
       : null;

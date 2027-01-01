@@ -7,6 +7,7 @@ export interface DelegationRow {
   teamTemplateId: string | null;
   createdAt: string;
   remote: RemoteWorkSnapshot | null;
+  nextStep?: string | null;
 }
 
 export interface DelegationRepository {

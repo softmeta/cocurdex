@@ -1,5 +1,9 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { RoutineReport, RoutineReportStatus } from "@cocurdex/shared";
+import {
+  DELEGATED_WORK_MODES,
+  type RoutineReport,
+  type RoutineReportStatus,
+} from "@cocurdex/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type {
   RecordedWorkReport,
@@ -61,6 +65,14 @@ export function createSqliteWorkReportRepository(
   const endHandBack = database.prepare(
     "UPDATE work_reports SET handed_back_at = NULL WHERE session_id = ?",
   );
+  const getMode = database.prepare(
+    "SELECT mode FROM work_reports WHERE session_id = ?",
+  );
+  const setMode = database.prepare(`
+    INSERT INTO work_reports (session_id, updated_at, mode)
+    VALUES (?, ?, ?)
+    ON CONFLICT(session_id) DO UPDATE SET mode = excluded.mode
+  `);
   const remove = database.prepare(
     "DELETE FROM work_reports WHERE session_id = ?",
   );
@@ -95,6 +107,13 @@ export function createSqliteWorkReportRepository(
     },
     endHandBack(sessionId) {
       endHandBack.run(sessionId);
+    },
+    mode(sessionId) {
+      const row = getMode.get(sessionId) as SqliteRow | undefined;
+      return DELEGATED_WORK_MODES.find((mode) => mode === row?.mode) ?? null;
+    },
+    setMode(sessionId, mode, now) {
+      setMode.run(sessionId, now, mode);
     },
     delete(sessionId) {
       remove.run(sessionId);

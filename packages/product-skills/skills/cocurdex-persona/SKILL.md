@@ -104,8 +104,10 @@ A persona does not write code itself. It hands repository work to an ordinary wo
 cocurdex persona work catalog [--host <computer>] --json
 cocurdex persona work list <persona> --json
 cocurdex persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> \
-  [--title <title>] [--role <role>|--team <template>] [--worktree] [--issue <COC-12|id>] [--host <computer>] --json
-cocurdex persona work send <persona> <session-id> <message> --json
+  [--title <title>] [--role <role>|--team <template>] [--worktree] [--issue <COC-12|id>] [--host <computer>] \
+  [--mode inspect|plan|edit] [--base <ref>] [--from <session-id>] \
+  [--user-words <text>] [--attachments <id,id>] [--next-step <text>] --json
+cocurdex persona work send <persona> <session-id> <message> [--delivery auto|steer|queue] --json
 cocurdex persona work stop <persona> <session-id> --json
 cocurdex persona work hand-back <persona> <session-id> --json
 cocurdex persona work archive <persona> <session-id> --json
@@ -113,6 +115,10 @@ cocurdex persona work archive <persona> <session-id> --json
 
 - `catalog` lists the workspaces (never the chat or personal ones), saved agent roles, and team templates that `start` accepts by id or exact name.
 - Without `--role` or `--team`, the session uses the workspace's most recent agent and model. `--role` runs it as that agent role; `--team` makes it lead that team template, with the template's first member as its role. Pass one or the other, not both. `--worktree` works in a new git worktree.
+- `--mode inspect` holds the session to reading: it runs on Codex (read-only sandbox) or Pi (read tools only) and is refused with `mode_unsupported` for other agents. `--mode plan` makes the agent propose a plan the user approves in the session first; Pi has none. `edit` is the default, and the only mode for a team.
+- `--base <ref>` starts a new worktree from that branch, tag, or commit; a ref that does not exist is refused with `base_ref_unusable` and leaves no session behind.
+- `--from <session-id>` passes on the result and changed files of earlier work of the same persona. `--user-words` quotes the user apart from the prompt. `--attachments` names attachments from the persona's home thread by id, never file paths. Inside a thread, `work_start` passes the user's current message and its attachments along by itself. `--next-step` comes back with each report.
+- `send` answers with `delivered`: `started`, `steered` (into the running turn), or `queued`. `--delivery queue` always waits for the turn to end; `steer` queues when the agent cannot be steered.
 - `--issue` ties the session to an issue: it is linked as working on the issue, an issue that has not started moves to the first started status, and each report is added to the issue as a comment from the session. It is refused with `--host`.
 - The task arrives in the session marked as coming from the persona. The session can end a turn with `work_report` (`status` `ready`, `dropped`, `needs_you` with a `question`, `blocked`, or `failed`, and a `summary`). When the turn ends, a report with `origin.kind` `delegation` and its `outcome` is posted into the persona's home thread and the persona takes a new turn; a `dropped` turn wakes no one. The report carries the summary and question when the session reported, otherwise its reply, shortened past 6000 characters.
 - The user never reads the report itself: the thread hides each report once the persona answers it and shows the work session as the reply's source. The persona states the result, what the user must decide, and how sure it is in its own words, links the session as `cocurdex://session/<id>`, and reads more of a local session with `history_read`, which may read the sessions it delegated.
@@ -134,6 +140,7 @@ A persona can also hand work to another computer the user paired with this one (
 - `start --host` runs the session on that computer, with its agents, files, and permission mode. `--team` is refused there. The task arrives marked as coming from this computer and the persona.
 - `list` shows remote work with `host` (`id`, `name`, `reachable`) and `waitingFor` (`permission`, `question`, `plan`, or `null`). Approvals and questions are answered on that computer, never here: tell the user "it is waiting for you on <computer>". This computer checks remote sessions about every 15 seconds; when one finishes a turn, its report is posted into the persona's home thread with that computer's `hostName`. A `work_report` reaches here only while that computer has not restarted since the start; otherwise the reply is used.
 - `send` and `stop` reach the remote session the same way. When the computer is offline, `start`, `send`, and `stop` fail with `host_unreachable`; `list` keeps the last known state with `reachable: false`.
+- `--mode`, `--base`, `--delivery`, and attachments need a recent Cocurdex on the other computer; an older one is refused with `remote_unsupported`, never ignored. Only uploaded images and documents can go there, not workspace files.
 - The other computer must grant this one `read`, `interact`, and `execute`. Removing the computer (`cocurdex host remotes remove`) stops tracking its work here.
 
 ## Inbox and brief

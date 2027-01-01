@@ -1,4 +1,6 @@
+import { readFile, writeFile } from "node:fs/promises";
 import net from "node:net";
+import path from "node:path";
 import { requestDaemon } from "@cocurdex/daemon/client";
 import {
   buildHostPairingLink,
@@ -22,6 +24,11 @@ import { afterAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
 const tempDirs = createTempDirs();
+
+const RECEIPT = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
 
 afterAll(() => tempDirs.cleanup());
 
@@ -231,7 +238,32 @@ describe("federated work", () => {
           { text: ["Checkout fixed"] },
         ],
       };
-      await cli(["persona", "send", "Coach", "Fix checkout on Shop", "--wait"]);
+      const receipt = path.join(
+        tempDirs.createSync("cocurdex-e2e-receipt-"),
+        "receipt.png",
+      );
+      await writeFile(receipt, RECEIPT);
+      await requestDaemon(
+        "session.send",
+        {
+          sessionId: coach.homeSessionId,
+          messageId: crypto.randomUUID(),
+          content: "Fix checkout on Shop",
+          attachments: [
+            {
+              kind: "image",
+              id: "receipt",
+              filePath: receipt,
+              mimeType: "image/png",
+              name: "receipt.png",
+              sizeBytes: RECEIPT.length,
+              width: 1,
+              height: 1,
+            },
+          ],
+        },
+        local.options,
+      );
 
       const [work] = await eventually(
         () => cli<DelegatedWorkRecord[]>(["persona", "work", "list", "Coach"]),
@@ -252,6 +284,10 @@ describe("federated work", () => {
         role: "user",
         origin: { kind: "remoteHost", hostName: "Laptop", senderName: "Coach" },
       });
+      const [sent] = remoteSnapshot?.messages[0]?.attachments ?? [];
+      if (sent?.kind !== "image") throw new Error("No image arrived");
+      expect(sent.filePath).not.toBe(receipt);
+      expect(await readFile(sent.filePath)).toEqual(RECEIPT);
 
       const localThread = async (): Promise<MessageRecord[]> =>
         (

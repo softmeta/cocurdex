@@ -6,6 +6,7 @@ export function createWorkReportsSchemaSql(): string {
       report_json TEXT,
       updated_at TEXT NOT NULL,
       handed_back_at TEXT,
+      mode TEXT,
       FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
     );
   `;

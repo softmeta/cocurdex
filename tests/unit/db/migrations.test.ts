@@ -2714,6 +2714,7 @@ describe("initializeDatabase", () => {
         report_json: '{"status":"ready","summary":"Fixed"}',
         updated_at: now,
         handed_back_at: null,
+        mode: null,
       },
     ]);
     for (const [table, id] of [

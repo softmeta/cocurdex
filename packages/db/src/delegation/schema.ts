@@ -7,7 +7,8 @@ export function createDelegationsSchemaSql(): string {
       team_template_id TEXT,
       created_at TEXT NOT NULL,
       remote_host_id TEXT,
-      remote_json TEXT
+      remote_json TEXT,
+      next_step TEXT
     );
 
     CREATE INDEX IF NOT EXISTS idx_delegations_persona

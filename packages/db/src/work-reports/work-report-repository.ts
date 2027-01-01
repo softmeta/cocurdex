@@ -1,4 +1,4 @@
-import type { RoutineReport } from "@cocurdex/shared";
+import type { DelegatedWorkMode, RoutineReport } from "@cocurdex/shared";
 
 export interface RecordedWorkReport {
   runId: string | null;
@@ -21,5 +21,7 @@ export interface WorkReportRepository {
   handedBackAt(sessionId: string): string | null;
   handBack(sessionId: string, now: string): void;
   endHandBack(sessionId: string): void;
+  mode(sessionId: string): DelegatedWorkMode | null;
+  setMode(sessionId: string, mode: DelegatedWorkMode, now: string): void;
   delete(sessionId: string): void;
 }

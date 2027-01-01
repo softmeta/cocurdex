@@ -120,7 +120,7 @@ export function registerDaemonAgentTools(
   registerWorkTools(registry, {
     personaOf,
     catalog: (query) => deps.delegations.catalog(query),
-    start: (payload) => deps.delegations.start(payload),
+    start: (payload, options) => deps.delegations.start(payload, options),
     list: (personaId) => deps.delegations.list(personaId),
     send: (payload, options) => deps.delegations.send(payload, options),
     stop: (target) => deps.delegations.stop(target),

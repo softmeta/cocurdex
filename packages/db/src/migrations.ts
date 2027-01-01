@@ -514,10 +514,15 @@ function addPersonalAgentCapabilities(database: DatabaseSync): void {
   }
 }
 
-function addWorkHandBack(database: DatabaseSync): void {
+function addAssistantWork(database: DatabaseSync): void {
   database.exec(createWorkReportsSchemaSql());
-  if (!hasColumn(database, "work_reports", "handed_back_at")) {
-    database.exec("ALTER TABLE work_reports ADD COLUMN handed_back_at TEXT");
+  for (const column of ["handed_back_at", "mode"]) {
+    if (!hasColumn(database, "work_reports", column)) {
+      database.exec(`ALTER TABLE work_reports ADD COLUMN ${column} TEXT`);
+    }
+  }
+  if (!hasColumn(database, "delegations", "next_step")) {
+    database.exec("ALTER TABLE delegations ADD COLUMN next_step TEXT");
   }
 }
 
@@ -837,7 +842,7 @@ const MIGRATION_STEPS = new Map<number, MigrationStep>([
   [56, createWorkspaceTrustTable],
   [57, rebuildPaginationIndexes],
   [58, addPersonalAgentCapabilities],
-  [59, addWorkHandBack],
+  [59, addAssistantWork],
 ]);
 
 function runMigrationStep(database: DatabaseSync, step: MigrationStep): void {

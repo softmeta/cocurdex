@@ -40,6 +40,7 @@ import {
   type AgentRequestRecord,
   buildPolicy,
   type HostPrincipal,
+  handoffFiles,
   isAgentEvent,
   isFeatureEnabled,
   isSessionRuntimeEvent,
@@ -656,8 +657,11 @@ export class CocurdexDaemonService {
     const workSessions = {
       createSession: (input: CreateSessionPayload) => this.createSession(input),
       saveSession: (session: SessionRecord) => this.state.saveSession(session),
-      createWorktree: (input: { workspaceId: string; branch: string }) =>
-        this.worktrees.createWorktree(input),
+      createWorktree: (input: {
+        workspaceId: string;
+        branch: string;
+        startPoint?: string;
+      }) => this.worktrees.createWorktree(input),
       sendSessionMessage: (command: SendSessionCommand) =>
         this.sendSessionMessage(command),
       hasActiveRun: (sessionId: string) => this.runs.hasActiveRun(sessionId),
@@ -685,6 +689,8 @@ export class CocurdexDaemonService {
       listRoles: () => this.listAgentRoles(),
       getSession: (sessionId) => this.state.getSession(sessionId),
       stopSession: (sessionId) => this.stopSessionWork(sessionId),
+      assertUploaded: (attachments) =>
+        this.workspaces.assertUploadedAttachments(attachments),
       latestRun: (sessionId) => this.state.getLatestRun(sessionId),
       getRunReply: (sessionId, runId) =>
         this.state.getRunReply(sessionId, runId),
@@ -694,7 +700,12 @@ export class CocurdexDaemonService {
       ...workSessions,
       leadOf: async (sessionId) =>
         (await this.team.findForSession(sessionId))?.team.leadSessionId ?? null,
-      userStartedTurn: (sessionId) => this.userStartedTurn(sessionId),
+      userTurnMessage: (sessionId) => this.userTurnMessage(sessionId),
+      listMessages: (sessionId) =>
+        this.state.listMessagesBySessionId(sessionId),
+      changedFiles: async (sessionId) =>
+        handoffFiles(await this.state.listToolCallsBySessionId(sessionId))
+          .changed,
       issues: {
         resolve: async (ref) => {
           const issue = await this.dataService.resolveIssue(ref);
@@ -1590,13 +1601,13 @@ export class CocurdexDaemonService {
     }
   }
 
-  private async userStartedTurn(sessionId: string) {
+  private async userTurnMessage(sessionId: string) {
     const run = this.runs
       .activeRuns()
       .find((active) => active.sessionId === sessionId);
-    if (!run || this.routines.runningRoutine(sessionId)) return false;
+    if (!run || this.routines.runningRoutine(sessionId)) return null;
     const trigger = await this.state.getMessageById(run.triggerMessageId);
-    return trigger?.role === "user" && !trigger.origin;
+    return trigger?.role === "user" && !trigger.origin ? trigger : null;
   }
 
   resumeQueuedSession(sessionId: string) {

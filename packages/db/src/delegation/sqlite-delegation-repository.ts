@@ -15,6 +15,7 @@ function toRow(row: SqliteRow): DelegationRow {
       typeof row.team_template_id === "string" ? row.team_template_id : null,
     createdAt: String(row.created_at),
     remote: parseRemote(row),
+    nextStep: typeof row.next_step === "string" ? row.next_step : null,
   };
 }
 
@@ -39,8 +40,8 @@ export function createSqliteDelegationRepository(
 ): DelegationRepository {
   const insert = database.prepare(`
     INSERT INTO delegations
-      (work_session_id, persona_id, requester_session_id, team_template_id, created_at, remote_host_id, remote_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+      (work_session_id, persona_id, requester_session_id, team_template_id, created_at, remote_host_id, remote_json, next_step)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const get = database.prepare(
     "SELECT * FROM delegations WHERE work_session_id = ?",
@@ -77,6 +78,7 @@ export function createSqliteDelegationRepository(
         row.createdAt,
         row.remote?.hostId ?? null,
         remoteJson(row.remote),
+        row.nextStep ?? null,
       );
     },
     get(workSessionId) {

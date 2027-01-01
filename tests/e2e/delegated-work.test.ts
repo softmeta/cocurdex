@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { requestDaemon } from "@cocurdex/daemon/client";
 import type {
   AgentRoleRecord,
@@ -124,6 +126,7 @@ async function setUp() {
     stub,
     daemon,
     builder,
+    workspace,
     run,
     cli,
     createPersona,
@@ -189,6 +192,7 @@ describe("delegated work", () => {
         origin: { kind: "peer", sessionId: coach.homeSessionId },
       });
       expect(briefing.content).toContain("Fix the checkout bug");
+      expect(briefing.content).toContain("> Fix the checkout bug in Shop");
 
       const thread = await eventually(
         () => messages(coach.homeSessionId),
@@ -232,6 +236,92 @@ describe("delegated work", () => {
         item.content.includes("How is checkout?"),
       );
       expect(stored.map((item) => item.content)).toEqual(["How is checkout?"]);
+    } finally {
+      await dispose();
+    }
+  });
+
+  it("keeps inspect work from changing files and refuses a base that does not exist", async () => {
+    const {
+      stub,
+      daemon,
+      workspace,
+      run,
+      cli,
+      createPersona,
+      messages,
+      dispose,
+    } = await setUp();
+    try {
+      const coach = await createPersona("Coach");
+      const target = path.join(workspace.rootPaths[0] ?? "", "changed.txt");
+      const write = {
+        name: "write",
+        arguments: { path: target, content: "changed" },
+      };
+      stub.plan = {
+        kind: "script",
+        turns: [
+          { toolCalls: [write] },
+          { text: ["Rounded per line"] },
+          { text: ["Rounded per line"] },
+        ],
+      };
+      await cli([
+        "persona",
+        "work",
+        "start",
+        "Coach",
+        "--workspace",
+        "Shop",
+        "--prompt",
+        "Explain how totals are rounded",
+        "--role",
+        "Builder",
+        "--mode",
+        "inspect",
+        "--user-words",
+        "Why are totals one cent off?",
+        "--next-step",
+        "Tell the user which file decides it",
+      ]);
+      const [work] = await eventually(
+        () => cli<DelegatedWorkRecord[]>(["persona", "work", "list", "Coach"]),
+        (works) => works[0]?.state === "completed",
+      );
+      expect(existsSync(target)).toBe(false);
+      const [briefing] = await messages(work.sessionId);
+      expect(briefing.content).toContain("> Why are totals one cent off?");
+      const thread = await eventually(
+        () => messages(coach.homeSessionId),
+        (items) => items.some((item) => item.origin?.kind === "delegation"),
+      );
+      expect(
+        thread.find((item) => item.origin?.kind === "delegation")?.content,
+      ).toContain("Tell the user which file decides it");
+
+      const sessionsBefore = await requestDaemon(
+        "session.list",
+        daemon.options,
+      );
+      const missingBase = await run([
+        "persona",
+        "work",
+        "start",
+        "Coach",
+        "--workspace",
+        "Shop",
+        "--prompt",
+        "x",
+        "--role",
+        "Builder",
+        "--base",
+        "no-such-branch",
+      ]);
+      expect(missingBase.code).not.toBe(0);
+      expect(await requestDaemon("session.list", daemon.options)).toHaveLength(
+        sessionsBefore.length,
+      );
     } finally {
       await dispose();
     }

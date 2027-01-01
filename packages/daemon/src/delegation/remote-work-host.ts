@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import type {
   AgentRoleRecord,
   DelegationCatalog,
+  MessageAttachment,
   MessageOrigin,
   MessageRecord,
   RemoteWorkSendPayload,
@@ -16,6 +17,7 @@ import type {
 import {
   delegationReportOutcome,
   isInterimTeamOutcome,
+  REMOTE_WORK_FEATURES,
   renderDelegatedWorkBriefing,
 } from "@cocurdex/shared";
 import {
@@ -27,6 +29,7 @@ import {
   requireAssistantOwns,
   sessionTakenOver,
   type WorkSessionDependencies,
+  workDelivered,
 } from "./work-session";
 import {
   buildCatalog,
@@ -48,6 +51,8 @@ export interface RemoteWorkHostDependencies extends WorkSessionDependencies {
   listRoles(): Promise<AgentRoleRecord[]>;
   getSession(sessionId: string): Promise<SessionRecord | null>;
   stopSession(sessionId: string): Promise<unknown>;
+  /** Refuses attachments another computer names that are not files it uploaded here. */
+  assertUploaded(attachments: readonly MessageAttachment[]): void;
   latestRun(sessionId: string): RunRecord | null;
   getRunReply(sessionId: string, runId: string): Promise<MessageRecord | null>;
   announceChanged(): void;
@@ -80,7 +85,10 @@ export class RemoteWorkHost {
       this.deps.listWorkspaces(),
       this.deps.listRoles(),
     ]);
-    return buildCatalog(workspaces, roles, []);
+    return {
+      ...buildCatalog(workspaces, roles, []),
+      features: REMOTE_WORK_FEATURES,
+    };
   }
 
   async start(
@@ -91,6 +99,8 @@ export class RemoteWorkHost {
       payload.prompt,
       "Describe the task to delegate.",
     );
+    const attachments = payload.attachments ?? [];
+    this.deps.assertUploaded(attachments);
     const workspaces = await this.deps.listWorkspaces();
     const workspace = resolveWorkspace(workspaces, payload.workspace);
     const role = payload.agentRole
@@ -102,6 +112,8 @@ export class RemoteWorkHost {
       agentRoleId: role?.id ?? null,
       title,
       isolateWorktree: payload.isolateWorktree === true,
+      baseRef: payload.baseRef ?? null,
+      mode: payload.mode ?? "edit",
     });
     try {
       this.deps.reports.enroll(session.id);
@@ -109,6 +121,7 @@ export class RemoteWorkHost {
         sessionId: session.id,
         messageId: crypto.randomUUID(),
         content: renderDelegatedWorkBriefing(sender.senderName, prompt, true),
+        attachments,
         delivery: "start-new-run",
         origin: senderOrigin(sender),
       });
@@ -144,6 +157,11 @@ export class RemoteWorkHost {
     const message = requirePrompt(payload.message, "The message is empty.");
     const session = await this.requireSession(payload.sessionId);
     await claimWorkSession(this.deps, session.id, payload.reclaim === true);
+    const delivery = await followUpDelivery(
+      this.deps,
+      session,
+      payload.delivery,
+    );
     await this.deps.sendSessionMessage({
       sessionId: session.id,
       messageId: crypto.randomUUID(),
@@ -152,10 +170,13 @@ export class RemoteWorkHost {
         message,
         this.deps.reports.isEnrolled(session.id),
       ),
-      delivery: await followUpDelivery(this.deps, session),
+      delivery,
       origin: senderOrigin(sender),
     });
-    return this.describe(session);
+    return {
+      ...(await this.describe(session)),
+      delivered: workDelivered(this.deps, session.id, delivery),
+    };
   }
 
   async stop(target: { sessionId: string }): Promise<RemoteWorkStatus> {

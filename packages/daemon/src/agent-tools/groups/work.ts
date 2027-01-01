@@ -1,11 +1,13 @@
-import type {
-  AgentToolCallerContext,
-  DelegatedWorkRecord,
-  DelegationCatalog,
-  DelegationCatalogQuery,
-  RoutineReport,
-  SendDelegatedWorkPayload,
-  StartDelegatedWorkPayload,
+import {
+  type AgentToolCallerContext,
+  DELEGATED_WORK_DELIVERIES,
+  DELEGATED_WORK_MODES,
+  type DelegatedWorkRecord,
+  type DelegationCatalog,
+  type DelegationCatalogQuery,
+  type RoutineReport,
+  type SendDelegatedWorkPayload,
+  type StartDelegatedWorkPayload,
 } from "@cocurdex/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 import { parseReport, reportStatusSchema } from "./report-input";
@@ -13,7 +15,10 @@ import { parseReport, reportStatusSchema } from "./report-input";
 export interface WorkToolDependencies {
   personaOf(sessionId: string): Promise<string | null>;
   catalog(query: DelegationCatalogQuery): Promise<DelegationCatalog>;
-  start(payload: StartDelegatedWorkPayload): Promise<DelegatedWorkRecord>;
+  start(
+    payload: StartDelegatedWorkPayload,
+    options: { turnOf: string },
+  ): Promise<DelegatedWorkRecord>;
   list(personaId: string): Promise<DelegatedWorkRecord[]>;
   send(
     payload: SendDelegatedWorkPayload,
@@ -33,6 +38,10 @@ export interface WorkToolDependencies {
 
 function optionalText(value: unknown) {
   return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function oneOf<T extends string>(options: readonly T[], value: unknown) {
+  return options.find((option) => option === value) ?? null;
 }
 
 const SESSION_ID = {
@@ -89,7 +98,7 @@ export function registerWorkTools(
       group: "work",
       name: "start",
       description:
-        "Delegate coding or other repository work to a work session in one of the user's workspaces. It runs on the user's coding agents (Claude Code, Codex, and others) with the workspace's usual agent and model unless you pick an agent role, or as a team when you pick a team template. The session appears in the user's work sidebar, where they can follow and take it over. Each time it finishes a turn with something for the user, its report comes back to you in this thread; turns with nothing to tell do not. When too many runs are active it waits for a slot (queuedBy) and starts by itself; do not start it again. Ask the user which workspace when it is unclear. Write the prompt as a complete task: goal, context the user gave you, and what done looks like.",
+        "Delegate coding or other repository work to a work session in one of the user's workspaces. It runs on the user's coding agents (Claude Code, Codex, and others) with the workspace's usual agent and model unless you pick an agent role, or as a team when you pick a team template. The session appears in the user's work sidebar, where they can follow and take it over. Each time it finishes a turn with something for the user, its report comes back to you in this thread; turns with nothing to tell do not. When too many runs are active it waits for a slot (queuedBy) and starts by itself; do not start it again. Ask the user which workspace when it is unclear. Write the prompt as a complete task: goal, context the user gave you, and what done looks like. The user's current message and its attachments go along by themselves, marked as their words, so do not repeat them; add only what you know beyond them. In a turn no user message started, nothing goes along.",
       inputSchema: {
         type: "object",
         properties: {
@@ -121,6 +130,38 @@ export function registerWorkTools(
             description:
               "Work in a new git worktree so the user's checkout stays untouched",
           },
+          baseRef: {
+            type: "string",
+            description:
+              "Branch, tag, or commit the new worktree starts from; implies isolateWorktree. Omit to start from the current checkout.",
+          },
+          mode: {
+            type: "string",
+            enum: [...DELEGATED_WORK_MODES],
+            description:
+              "inspect: only look and answer, nothing in the repository can change (Codex or Pi roles). plan: propose a plan the user approves before any change (not Pi). edit (default): do the work. Use inspect for questions.",
+          },
+          fromSessionId: {
+            type: "string",
+            description:
+              "Earlier work of yours this continues; its result and changed files go along. Use work_send instead when the same session should go on.",
+          },
+          userWords: {
+            type: "string",
+            description:
+              "The user's words this task rests on, quoted exactly, when they are not the current message",
+          },
+          attachments: {
+            type: "array",
+            items: { type: "string" },
+            description:
+              "Ids of attachments from this thread to pass on instead of the current message's own; an empty list passes none",
+          },
+          nextStep: {
+            type: "string",
+            description:
+              "What you will do when the result is back; it is returned to you with the report",
+          },
           host: {
             type: "string",
             description:
@@ -133,17 +174,28 @@ export function registerWorkTools(
     },
     isAvailable: isPersonal,
     execute: async (caller, input) =>
-      deps.start({
-        personaId: await persona(caller),
-        workspace: String(input.workspace),
-        prompt: String(input.prompt),
-        title: optionalText(input.title),
-        agentRole: optionalText(input.agentRole),
-        teamTemplate: optionalText(input.teamTemplate),
-        isolateWorktree: input.isolateWorktree === true,
-        host: optionalText(input.host),
-        issue: optionalText(input.issue),
-      }),
+      deps.start(
+        {
+          personaId: await persona(caller),
+          workspace: String(input.workspace),
+          prompt: String(input.prompt),
+          title: optionalText(input.title),
+          agentRole: optionalText(input.agentRole),
+          teamTemplate: optionalText(input.teamTemplate),
+          isolateWorktree: input.isolateWorktree === true,
+          host: optionalText(input.host),
+          issue: optionalText(input.issue),
+          baseRef: optionalText(input.baseRef),
+          mode: oneOf(DELEGATED_WORK_MODES, input.mode),
+          fromSessionId: optionalText(input.fromSessionId),
+          userWords: optionalText(input.userWords),
+          attachments: Array.isArray(input.attachments)
+            ? input.attachments.map(String)
+            : null,
+          nextStep: optionalText(input.nextStep),
+        },
+        { turnOf: caller.sessionId },
+      ),
   });
 
   registry.register({
@@ -169,12 +221,18 @@ export function registerWorkTools(
       name: "send",
       deferred: true,
       description:
-        "Send a follow-up instruction to a work session you delegated, for example the user's answer or a correction. A running session receives it in its current turn when it can, otherwise after it. Refused once the user took the session over, unless they ask you to continue it (reclaim).",
+        "Send a follow-up instruction to a work session you delegated, for example the user's answer or a correction. delivered in the answer says what happened: started (a new turn), steered (into the running turn), or queued (waits). Refused once the user took the session over, unless they ask you to continue it (reclaim).",
       inputSchema: {
         type: "object",
         properties: {
           sessionId: SESSION_ID,
           message: { type: "string", description: "The instruction" },
+          delivery: {
+            type: "string",
+            enum: [...DELEGATED_WORK_DELIVERIES],
+            description:
+              "While the session runs: queue waits for the turn to end, steer goes into it when the agent can take it. auto (default) steers when possible.",
+          },
           reclaim: {
             type: "boolean",
             description:
@@ -192,6 +250,7 @@ export function registerWorkTools(
           personaId: await persona(caller),
           sessionId: String(input.sessionId),
           message: String(input.message),
+          delivery: oneOf(DELEGATED_WORK_DELIVERIES, input.delivery),
         },
         { reclaimFrom: input.reclaim === true ? caller.sessionId : null },
       ),

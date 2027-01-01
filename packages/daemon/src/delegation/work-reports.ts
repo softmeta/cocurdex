@@ -1,5 +1,5 @@
 import type { WorkReportRepository } from "@cocurdex/db";
-import type { RoutineReport } from "@cocurdex/shared";
+import type { DelegatedWorkMode, RoutineReport } from "@cocurdex/shared";
 
 /** Reports that delegated work sessions make; stored so a restart between a run and its delivery keeps them. */
 export class WorkReports {
@@ -30,6 +30,14 @@ export class WorkReports {
 
   endHandBack(sessionId: string) {
     this.repository.endHandBack(sessionId);
+  }
+
+  mode(sessionId: string) {
+    return this.repository.mode(sessionId);
+  }
+
+  setMode(sessionId: string, mode: DelegatedWorkMode) {
+    this.repository.setMode(sessionId, mode, this.now());
   }
 
   forRun(sessionId: string, runId: string): RoutineReport | null {

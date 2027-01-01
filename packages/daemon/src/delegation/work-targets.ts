@@ -31,7 +31,13 @@ export type DelegationErrorCode =
   | "issue_not_found"
   | "work_taken_over"
   | "reclaim_needs_user"
-  | "work_busy";
+  | "work_busy"
+  | "mode_unsupported"
+  | "mode_and_template"
+  | "base_ref_unusable"
+  | "attachment_not_found"
+  | "remote_attachment"
+  | "remote_unsupported";
 
 function delegationReason(code: DelegationErrorCode) {
   const camel = code.replace(/_([a-z])/g, (_, letter: string) =>

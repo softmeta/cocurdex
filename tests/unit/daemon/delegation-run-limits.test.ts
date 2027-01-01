@@ -148,7 +148,8 @@ describe("run limits of work an assistant delegated", () => {
   it.each([
     [
       "the assistant stops it",
-      (service: CocurdexDaemonService) => service.stopSessionWork("w2"),
+      (service: CocurdexDaemonService) =>
+        service.delegations.stop({ personaId: "coach", sessionId: "w2" }),
     ],
     [
       "the assistant is deleted",

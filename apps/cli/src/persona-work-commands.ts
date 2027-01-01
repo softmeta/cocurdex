@@ -1,5 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { requestDaemon } from "@cocurdex/daemon/client";
+import {
+  DELEGATED_WORK_DELIVERIES,
+  DELEGATED_WORK_MODES,
+} from "@cocurdex/shared";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -12,9 +16,9 @@ import { findPersonaByRef } from "./persona-commands";
 
 const LIST_USAGE = "cocurdex persona work list <persona> [--json]";
 const START_USAGE =
-  "cocurdex persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> [--title <title>] [--role <role>|--team <template>] [--worktree] [--host <paired computer>] [--issue <COC-12|id>] [--json]";
+  "cocurdex persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> [--title <title>] [--role <role>|--team <template>] [--worktree] [--host <paired computer>] [--issue <COC-12|id>] [--mode inspect|plan|edit] [--base <ref>] [--from <session-id>] [--user-words <text>] [--attachments <id,id>] [--next-step <text>] [--json]";
 const SEND_USAGE =
-  "cocurdex persona work send <persona> <session-id> <message> [--json]";
+  "cocurdex persona work send <persona> <session-id> <message> [--delivery auto|steer|queue] [--json]";
 const STOP_USAGE = "cocurdex persona work stop <persona> <session-id> [--json]";
 const HAND_BACK_USAGE =
   "cocurdex persona work hand-back <persona> <session-id> [--json]";
@@ -42,6 +46,18 @@ async function promptFlag(parsed: ParsedArgs) {
   const file = stringFlag(parsed, "prompt-file");
   if (file) return readFile(file, "utf8");
   return getRequiredFlag(parsed, "prompt");
+}
+
+function choiceFlag<T extends string>(
+  parsed: ParsedArgs,
+  name: string,
+  choices: readonly T[],
+): T | null {
+  const value = stringFlag(parsed, name);
+  if (value === undefined) return null;
+  const choice = choices.find((item) => item === value);
+  if (!choice) throw new Error(`--${name} must be ${choices.join(", ")}`);
+  return choice;
 }
 
 function requiredArg(value: string | undefined, usage: string) {
@@ -107,6 +123,13 @@ export async function handlePersonaWorkCommand(
         isolateWorktree: parsed.flags.get("worktree") === true,
         host: stringFlag(parsed, "host") ?? null,
         issue: stringFlag(parsed, "issue") ?? null,
+        mode: choiceFlag(parsed, "mode", DELEGATED_WORK_MODES),
+        baseRef: stringFlag(parsed, "base") ?? null,
+        fromSessionId: stringFlag(parsed, "from") ?? null,
+        userWords: stringFlag(parsed, "user-words") ?? null,
+        attachments:
+          stringFlag(parsed, "attachments")?.split(",").filter(Boolean) ?? null,
+        nextStep: stringFlag(parsed, "next-step") ?? null,
       }),
     );
     printResult(work, parsed);
@@ -120,6 +143,7 @@ export async function handlePersonaWorkCommand(
         personaId: await personaId(personaRef, SEND_USAGE),
         sessionId,
         message,
+        delivery: choiceFlag(parsed, "delivery", DELEGATED_WORK_DELIVERIES),
       }),
     );
     printResult(work, parsed);

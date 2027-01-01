@@ -1,6 +1,9 @@
 import type {
   AgentInputDelivery,
   CreateSessionPayload,
+  DelegatedWorkDelivered,
+  DelegatedWorkDelivery,
+  DelegatedWorkMode,
   DelegatedWorkWaitingFor,
   MessageRecord,
   RunLimit,
@@ -8,6 +11,7 @@ import type {
   SessionRecord,
 } from "@cocurdex/shared";
 import type { TeamProgress } from "../team";
+import { workModeSettings } from "./work-mode";
 import type { WorkReports } from "./work-reports";
 import { branchSlug, DelegationError } from "./work-targets";
 
@@ -18,6 +22,7 @@ export interface WorkSessionDependencies {
   createWorktree(input: {
     workspaceId: string;
     branch: string;
+    startPoint?: string;
   }): Promise<{ path: string }>;
   sendSessionMessage(command: SendSessionCommand): Promise<MessageRecord>;
   hasActiveRun(sessionId: string): boolean;
@@ -123,6 +128,27 @@ export async function archiveWorkSession(
   await deps.archiveSession(session.id);
 }
 
+async function createWorktree(
+  deps: WorkSessionDependencies,
+  session: SessionRecord,
+  title: string,
+  baseRef: string | null,
+) {
+  try {
+    return await deps.createWorktree({
+      workspaceId: session.workspaceId,
+      branch: `assistant/${branchSlug(title)}-${session.id.slice(0, 6)}`,
+      ...(baseRef ? { startPoint: baseRef } : {}),
+    });
+  } catch (error) {
+    if (!baseRef) throw error;
+    throw new DelegationError(
+      "base_ref_unusable",
+      `Could not start a worktree from "${baseRef}": ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
 export async function createWorkSession(
   deps: WorkSessionDependencies,
   input: {
@@ -130,22 +156,39 @@ export async function createWorkSession(
     agentRoleId: string | null;
     title: string;
     isolateWorktree: boolean;
+    baseRef: string | null;
+    mode: DelegatedWorkMode;
   },
 ) {
+  const baseRef = input.baseRef?.trim() || null;
+  if (baseRef?.startsWith("-")) {
+    throw new DelegationError(
+      "base_ref_unusable",
+      `"${baseRef}" is not a branch, tag, or commit.`,
+    );
+  }
   const created = await deps.createSession({
     workspaceId: input.workspaceId,
     agentRoleId: input.agentRoleId,
     title: input.title,
   });
-  if (!input.isolateWorktree) return created;
   try {
-    const { path } = await deps.createWorktree({
-      workspaceId: created.workspaceId,
-      branch: `assistant/${branchSlug(input.title)}-${created.id.slice(0, 6)}`,
-    });
-    const isolated = { ...created, worktreePath: path };
-    await deps.saveSession(isolated);
-    return isolated;
+    let session = {
+      ...created,
+      ...workModeSettings(created.agentType, input.mode),
+    };
+    if (input.isolateWorktree || baseRef) {
+      const { path } = await createWorktree(
+        deps,
+        created,
+        input.title,
+        baseRef,
+      );
+      session = { ...session, worktreePath: path };
+    }
+    await deps.saveSession(session);
+    if (input.mode !== "edit") deps.reports.setMode(session.id, input.mode);
+    return session;
   } catch (error) {
     await deps.deleteSession?.(created.id).catch(() => undefined);
     throw error;
@@ -155,9 +198,23 @@ export async function createWorkSession(
 export async function followUpDelivery(
   deps: Pick<WorkSessionDependencies, "hasActiveRun" | "supportsSteering">,
   session: SessionRecord,
+  requested: DelegatedWorkDelivery = "auto",
 ): Promise<AgentInputDelivery> {
   if (!deps.hasActiveRun(session.id)) return "start-new-run";
+  if (requested === "queue") return "queue-after-run";
   return (await deps.supportsSteering(session))
     ? "steer-active-run"
     : "queue-after-run";
+}
+
+export function workDelivered(
+  deps: Pick<WorkSessionDependencies, "queuedBy">,
+  sessionId: string,
+  delivery: AgentInputDelivery,
+): DelegatedWorkDelivered {
+  if (delivery === "steer-active-run") return "steered";
+  if (delivery === "queue-after-run" || deps.queuedBy(sessionId)) {
+    return "queued";
+  }
+  return "started";
 }
