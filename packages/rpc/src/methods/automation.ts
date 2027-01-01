@@ -2,7 +2,9 @@ import type {
   AddApplicationPayload,
   AgentRequestRecord,
   AgentRoleRecord,
+  ApplicationAction,
   ApplicationConnection,
+  ApplicationGrant,
   ApplicationTool,
   AssistantGoalRecord,
   Brief,
@@ -24,6 +26,7 @@ import type {
   GoalTarget,
   GreetPersonalAgentPayload,
   InboxItem,
+  ListApplicationActionsPayload,
   ListGoalsPayload,
   McpLoginOutcome,
   McpLoginStartResult,
@@ -62,6 +65,7 @@ import type {
   ScriptRunSettings,
   ScriptRunSnapshot,
   SendDelegatedWorkPayload,
+  SetApplicationRulePayload,
   SpawnedTeammate,
   SpawnTeammatePayload,
   SpawnTeamTemplatePayload,
@@ -162,6 +166,9 @@ export type AutomationRequests = {
   "personalAgent.work.stop": DelegatedWorkTarget;
   "personalAgent.work.handBack": DelegatedWorkTarget;
   "personalAgent.work.archive": DelegatedWorkTarget;
+  "personalAgent.actions.list": ListApplicationActionsPayload;
+  "personalAgent.applicationRule.list": { personaId: string };
+  "personalAgent.applicationRule.set": SetApplicationRulePayload;
   "personalAgent.goal.list": ListGoalsPayload;
   "personalAgent.goal.get": GoalTarget;
   "personalAgent.goal.create": CreateGoalPayload;
@@ -270,6 +277,9 @@ export type AutomationResults = {
   "personalAgent.work.stop": DelegatedWorkRecord;
   "personalAgent.work.handBack": DelegatedWorkRecord;
   "personalAgent.work.archive": DelegatedWorkRecord;
+  "personalAgent.actions.list": ApplicationAction[];
+  "personalAgent.applicationRule.list": ApplicationGrant[];
+  "personalAgent.applicationRule.set": ApplicationGrant[];
   "personalAgent.goal.list": AssistantGoalRecord[];
   "personalAgent.goal.get": AssistantGoalRecord;
   "personalAgent.goal.create": AssistantGoalRecord;

@@ -83,6 +83,8 @@ export interface ApplicationPrincipal {
   personaId: string | null;
   delegated: boolean;
   workSession: boolean;
+  /** The delegated session the caller is, or works for. */
+  workSessionId?: string;
 }
 
 export interface ApplicationTool {
@@ -90,6 +92,9 @@ export interface ApplicationTool {
   description: string | null;
   inputSchema: Record<string, unknown>;
   readOnly: boolean;
+  /** The provider's own hints; null when it says nothing. */
+  destructive?: boolean | null;
+  openWorld?: boolean | null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

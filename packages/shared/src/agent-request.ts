@@ -84,7 +84,7 @@ export interface CreateAgentRequestPayload {
   key: string;
   title: string;
   detail: string;
-  options?: { label: string; detail?: string | null }[];
+  options?: { id?: string; label: string; detail?: string | null }[];
   /** The label of the recommended option. */
   recommended?: string | null;
   reason?: string | null;

@@ -292,7 +292,7 @@ describe("personal agents over the daemon socket", () => {
       await stub.close();
     }
   });
-  it("wakes an assistant in its home thread when its follow-up comes due", async () => {
+  it("acts on a due follow-up and writes what it found in the home thread", async () => {
     const stub = await startStubLlmServer();
     const daemon = await spawnDaemon();
     try {
@@ -314,7 +314,20 @@ describe("personal agents over the daemon socket", () => {
         (event) => events.push(event),
         daemon.options,
       );
-      stub.plan = { kind: "script", turns: [{ text: ["Checked the reply"] }] };
+      stub.plan = {
+        kind: "script",
+        turns: [
+          {
+            toolCalls: [
+              {
+                name: "background_report",
+                arguments: { message: "The landlord replied" },
+              },
+            ],
+          },
+          { text: ["Reported"] },
+        ],
+      };
       const later = await requestDaemon(
         "followUp.create",
         {
@@ -343,7 +356,7 @@ describe("personal agents over the daemon socket", () => {
         events.some(
           (event) =>
             event.type === "message.completed" &&
-            event.message.content === "Checked the reply",
+            event.message.content === "Reported",
         ),
       );
       const followUps = await requestDaemon(
@@ -359,15 +372,25 @@ describe("personal agents over the daemon socket", () => {
           [later.id, "canceled"],
         ]),
       );
-      const { messages } = await requestDaemon(
-        "session.listMessages",
-        { sessionId: assistant.homeSessionId },
-        daemon.options,
-      );
-      expect(
-        messages.find((message) => message.origin?.kind === "followUp")?.role,
-      ).toBe("user");
-      expect(stub.requests).toHaveLength(1);
+      const thread = async () =>
+        (
+          await requestDaemon(
+            "session.listMessages",
+            { sessionId: assistant.homeSessionId },
+            daemon.options,
+          )
+        ).messages;
+      let messages = await thread();
+      for (let tries = 0; messages.length === 0 && tries < 50; tries += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        messages = await thread();
+      }
+      expect(messages).toHaveLength(1);
+      expect(messages[0]).toMatchObject({
+        role: "assistant",
+        content: "The landlord replied",
+        origin: { kind: "background" },
+      });
       subscription.close();
     } finally {
       await daemon.dispose();

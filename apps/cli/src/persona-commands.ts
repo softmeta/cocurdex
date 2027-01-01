@@ -26,8 +26,8 @@ export function personaUsageLines() {
   return [
     "  cocurdex persona list [--json]",
     "  cocurdex persona show <persona> [--json]",
-    "  cocurdex persona create --name <name> [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto] [--json]",
-    "  cocurdex persona update <persona> [--name <name>] [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto] [--background on|off] [--pause-queue|--resume-queue] [--queue-limit <n>] [--pin|--unpin] [--mute|--unmute] [--json]",
+    "  cocurdex persona create --name <name> [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto|legacy] [--json]",
+    "  cocurdex persona update <persona> [--name <name>] [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto|legacy] [--background on|off] [--pause-queue|--resume-queue] [--queue-limit <n>] [--pin|--unpin] [--mute|--unmute] [--json]",
     "  cocurdex persona duplicate <persona> --name <name> [--json]",
     "  cocurdex persona delete <persona>",
     "  cocurdex persona send <persona> <message> [--wait] [--timeout <seconds>] [--json]",

@@ -13,9 +13,17 @@ export const PERSONAL_AGENT_TOOL_PROFILES = ["full", "delegated"] as const;
 export type PersonalAgentToolProfile =
   (typeof PERSONAL_AGENT_TOOL_PROFILES)[number];
 
-export const ASSISTANT_AUTONOMY = ["ask", "balanced", "auto"] as const;
-/** `legacy` marks assistants from before levels existed; they act as they always did. */
-export type AssistantAutonomy = (typeof ASSISTANT_AUTONOMY)[number] | "legacy";
+/**
+ * How much an assistant does outside this computer without asking. `legacy` checks nothing: it is
+ * where assistants from before levels existed stay until the user picks one.
+ */
+export const ASSISTANT_AUTONOMY = [
+  "ask",
+  "balanced",
+  "auto",
+  "legacy",
+] as const;
+export type AssistantAutonomy = (typeof ASSISTANT_AUTONOMY)[number];
 
 export function normalizeAssistantAutonomy(
   value: string | null | undefined,

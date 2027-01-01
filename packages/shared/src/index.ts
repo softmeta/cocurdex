@@ -10,6 +10,7 @@ export * from "./agent-tools";
 export * from "./agent-traits";
 export * from "./agent-versions";
 export * from "./alert";
+export * from "./application-approval";
 export * from "./applications";
 export * from "./assistant-background";
 export * from "./assistant-goal";

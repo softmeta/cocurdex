@@ -30,6 +30,7 @@ describe("application caller identity", () => {
         personaId: "assistant-a",
         delegated: true,
         workSession: false,
+        workSessionId: "work",
       });
   });
 

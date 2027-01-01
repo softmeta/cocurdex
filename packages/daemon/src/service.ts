@@ -59,6 +59,7 @@ import { AcpRegistryService, AgentAuthService } from "./acp-registry";
 import { AgentRequestService } from "./agent-requests";
 import { AgentToolBridge, registerDaemonAgentTools } from "./agent-tools";
 import { AgentCatalog, AgentRoleService } from "./agents";
+import { ApplicationActions } from "./application-actions";
 import { ApplicationService } from "./application-service";
 import { AssistantSessions } from "./assistant/assistant-sessions";
 import { DaemonAttachmentStore } from "./attachment-store";
@@ -105,6 +106,7 @@ import {
   PersonalAgentService,
   personaGreetingPrompt,
   renderAssistantTurnState,
+  unansweredInputsBefore,
 } from "./personal";
 import { DaemonProviderService } from "./provider";
 import { generateSessionText } from "./provider/session-title";
@@ -226,6 +228,7 @@ export class CocurdexDaemonService {
   readonly mcp: DaemonMcpService;
   readonly applications: ApplicationService;
   readonly goals: GoalService;
+  readonly applicationActions: ApplicationActions;
   readonly assistantBackground: AssistantBackground;
   readonly pdfAnnotationsService: DaemonPdfAnnotationsService;
   readonly attachments: DaemonAttachmentStore;
@@ -381,6 +384,7 @@ export class CocurdexDaemonService {
       removeDependents: async (agentId) => {
         await this.delegations.forgetPersona(agentId);
         this.goals.forgetPersona(agentId);
+        this.applicationActions.forgetPersona(agentId);
         const threads = this.assistantBackground.sessionIds(agentId);
         this.assistantBackground.forgetPersona(agentId);
         for (const sessionId of threads) await this.removeSession(sessionId);
@@ -463,6 +467,7 @@ export class CocurdexDaemonService {
     this.agentRequests = new AgentRequestService({
       repository: this.state.data.agentRequests,
       deliver: (request) => this.deliverAgentRequestNotice(request),
+      onResolved: (request) => this.applicationActions.resolved(request),
       remind: (request) =>
         this.outbox.alert(
           {
@@ -480,6 +485,18 @@ export class CocurdexDaemonService {
           areas: ["agent"],
         }),
     });
+    this.applicationActions = new ApplicationActions({
+      repository: this.state.data.applicationActions,
+      autonomy: (personaId) =>
+        this.state.data.personalAgents.getById(personaId)?.autonomy ?? "ask",
+      request: (payload) => this.agentRequests.create(payload),
+      announceChanged: () =>
+        this.events.emit("daemon.event", {
+          type: "data.changed",
+          areas: ["personal"],
+        }),
+    });
+    this.applicationActions.recover();
     this.outbox = new OutboxService({
       repository: this.state.data.pushOutbox,
       push: this.push,
@@ -860,6 +877,8 @@ export class CocurdexDaemonService {
         }),
     );
     registerDaemonAgentTools(this.agentTools.registry, {
+      applicationActions: this.applicationActions,
+      askedByUser: (sessionId) => this.askedByUser(sessionId),
       goals: this.goals,
       background: this.assistantBackground,
       state: this.state,
@@ -1818,6 +1837,19 @@ export class CocurdexDaemonService {
     if (!run || this.routines.runningRoutine(sessionId)) return null;
     const trigger = await this.state.getMessageById(run.triggerMessageId);
     return trigger?.role === "user" && !trigger.origin ? trigger : null;
+  }
+
+  /** False as soon as anything but the user's own words went into the running turn. */
+  private async askedByUser(sessionId: string) {
+    const trigger = await this.userTurnMessage(sessionId);
+    if (!trigger) return false;
+    const messages = await this.state.listMessagesBySessionId(sessionId);
+    const start = messages.findIndex((message) => message.id === trigger.id);
+    const inputs = [
+      ...unansweredInputsBefore(messages.slice(0, start)),
+      ...messages.slice(start).filter((message) => message.role === "user"),
+    ];
+    return inputs.every((message) => !message.origin);
   }
 
   resumeQueuedSession(sessionId: string) {

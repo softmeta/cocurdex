@@ -197,6 +197,12 @@ export async function handleAutomationRequest(
       return service.delegations.handBack(request.params);
     case "personalAgent.work.archive":
       return service.delegations.archive(request.params);
+    case "personalAgent.actions.list":
+      return service.applicationActions.list(request.params);
+    case "personalAgent.applicationRule.list":
+      return service.applicationActions.rules(request.params.personaId);
+    case "personalAgent.applicationRule.set":
+      return service.applicationActions.setRule(request.params);
     case "personalAgent.goal.list":
       return service.goals.list(request.params);
     case "personalAgent.goal.get":

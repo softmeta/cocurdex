@@ -1,3 +1,4 @@
+import { fenceExternalContent } from "./application-approval";
 import type { GoalCheckInput, GoalRef } from "./assistant-goal";
 import type { AgentId, DelegationReportOutcome, RunStatus } from "./contracts";
 import type { MessageAttachment } from "./message-attachments";
@@ -327,9 +328,16 @@ export function renderDelegatedWorkReport(input: {
     input.unsummarized
       ? "Its teammates finished after this, and the lead has not summed up their results."
       : "",
-    report ? `Summary: ${report.summary}` : "",
+    report
+      ? `Summary:\n${fenceExternalContent(report.summary, `work session ${input.sessionId}`)}`
+      : "",
     report?.question ? `Question for the user: ${report.question}` : "",
-    !report && input.reply ? shortenedReply(input.reply, input.readMore) : "",
+    !report && input.reply
+      ? fenceExternalContent(
+          shortenedReply(input.reply, input.readMore),
+          `work session ${input.sessionId}`,
+        )
+      : "",
     !report && !input.reply && input.problems?.length
       ? `It ended without a reply. Calls that did not work:\n${input.problems.map((problem) => `- ${problem}`).join("\n")}`
       : "",

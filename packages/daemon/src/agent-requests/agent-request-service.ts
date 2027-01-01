@@ -4,6 +4,7 @@ import {
   AGENT_REQUEST_KINDS,
   AGENT_REQUEST_LIMITS,
   type AgentRequestAnswer,
+  type AgentRequestKind,
   type AgentRequestOption,
   type AgentRequestRecord,
   agentRequestAnswerText,
@@ -41,10 +42,12 @@ function bounded(value: string, limit: number, field: string) {
 }
 
 function requestOptions(
+  kind: AgentRequestKind,
   options: CreateAgentRequestPayload["options"],
 ): AgentRequestOption[] {
   if (!options?.length) return [];
-  const { minOptions, maxOptions } = AGENT_REQUEST_LIMITS;
+  const { maxOptions } = AGENT_REQUEST_LIMITS;
+  const minOptions = kind === "approval" ? 1 : AGENT_REQUEST_LIMITS.minOptions;
   if (options.length < minOptions || options.length > maxOptions) {
     throw new ReasonError(
       "payload.invalid",
@@ -52,7 +55,7 @@ function requestOptions(
     );
   }
   return options.map((option, index) => ({
-    id: `o${index + 1}`,
+    id: option.id ?? `o${index + 1}`,
     label: bounded(option.label, AGENT_REQUEST_LIMITS.optionLabel, "option"),
     detail:
       option.detail?.trim().slice(0, AGENT_REQUEST_LIMITS.optionDetail) || null,
@@ -148,7 +151,7 @@ export class AgentRequestService {
     const key = bounded(payload.key, AGENT_REQUEST_LIMITS.key, "request key");
     const existing = this.deps.repository.findOpen(payload.sessionId, key);
     if (existing) return { request: existing, created: false };
-    const options = requestOptions(payload.options);
+    const options = requestOptions(payload.kind, payload.options);
     if (payload.kind === "decision" && options.length === 0) {
       throw new ReasonError(
         "payload.invalid",

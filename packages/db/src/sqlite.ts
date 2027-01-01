@@ -9,7 +9,9 @@ import {
   createSqliteAgentCapabilityCacheRepository,
 } from "./agents";
 import {
+  type ApplicationActionRepository,
   type AssistantEventRepository,
+  createSqliteApplicationActionRepository,
   createSqliteAssistantEventRepository,
   createSqliteGoalRepository,
   type GoalRepository,
@@ -176,6 +178,7 @@ export interface CocurdexDatabase {
   workReports: WorkReportRepository;
   goals: GoalRepository;
   assistantEvents: AssistantEventRepository;
+  applicationActions: ApplicationActionRepository;
   workspaceTrust: WorkspaceTrustRepository;
   transaction<T>(fn: () => T): T;
   reclaimFreePages(maxPages: number): { reclaimed: number; remaining: number };
@@ -284,6 +287,7 @@ export function createCocurdexDatabase(databasePath: string): CocurdexDatabase {
     workReports: createSqliteWorkReportRepository(database),
     goals: createSqliteGoalRepository(database),
     assistantEvents: createSqliteAssistantEventRepository(database),
+    applicationActions: createSqliteApplicationActionRepository(database),
     workspaceTrust: createSqliteWorkspaceTrustRepository(database),
     ...createProviderRepositories(database),
     transaction(fn) {

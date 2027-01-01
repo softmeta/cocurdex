@@ -105,7 +105,7 @@ describe("delegation reports", () => {
       reply: "long transcript",
       readMore: null,
     });
-    expect(content).toContain("Summary: Two fixes possible");
+    expect(content).toContain("Two fixes possible");
     expect(content).toContain("Question for the user: Keep the old flag?");
     expect(content).not.toContain("long transcript");
   });

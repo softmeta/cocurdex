@@ -54,5 +54,38 @@ export function createAssistantSchemaSql(): string {
 
     CREATE INDEX IF NOT EXISTS idx_assistant_batches_open
       ON assistant_batches(persona_id, finished_at);
+
+    CREATE TABLE IF NOT EXISTS application_actions (
+      id TEXT PRIMARY KEY,
+      persona_id TEXT NOT NULL,
+      session_id TEXT NOT NULL,
+      goal_issue_id TEXT,
+      connection_id TEXT NOT NULL,
+      connection_revision TEXT NOT NULL,
+      application_name TEXT NOT NULL,
+      tool TEXT NOT NULL,
+      args_hash TEXT NOT NULL,
+      args_preview TEXT NOT NULL,
+      risk TEXT NOT NULL,
+      basis TEXT,
+      request_id TEXT,
+      state TEXT NOT NULL,
+      error TEXT,
+      created_at TEXT NOT NULL,
+      finished_at TEXT
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_application_actions_call
+      ON application_actions(persona_id, connection_id, tool, args_hash);
+
+    CREATE TABLE IF NOT EXISTS application_grants (
+      persona_id TEXT NOT NULL,
+      connection_id TEXT NOT NULL,
+      tool TEXT NOT NULL,
+      goal_issue_id TEXT NOT NULL DEFAULT '',
+      rule TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (persona_id, connection_id, tool, goal_issue_id)
+    );
   `;
 }

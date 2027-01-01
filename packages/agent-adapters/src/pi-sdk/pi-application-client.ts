@@ -23,6 +23,8 @@ export function createPiApplicationClient(
         description: tool.description ?? null,
         inputSchema: tool.inputSchema,
         readOnly: tool.annotations?.readOnlyHint === true,
+        destructive: tool.annotations?.destructiveHint ?? null,
+        openWorld: tool.annotations?.openWorldHint ?? null,
       }));
     },
     async call(name: string, args: Record<string, unknown>): Promise<unknown> {

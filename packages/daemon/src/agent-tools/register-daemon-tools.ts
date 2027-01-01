@@ -1,4 +1,5 @@
 import type { AgentRequestService } from "../agent-requests";
+import type { ApplicationActions } from "../application-actions";
 import { resolveApplicationPrincipal } from "../application-principal";
 import type { ApplicationService } from "../application-service";
 import type { DaemonSettingsService } from "../daemon-settings";
@@ -43,6 +44,9 @@ export interface DaemonAgentToolDeps {
   memory: MemoryService;
   scriptRuns: ScriptRunModule;
   applications: ApplicationService;
+  applicationActions: ApplicationActions;
+  /** Whether everything the session's running turn answers was written by the user. */
+  askedByUser(sessionId: string): Promise<boolean>;
   personalAgents: PersonalAgentService;
   delegations: DelegationModule;
   goals: GoalService;
@@ -120,16 +124,57 @@ export function registerDaemonAgentTools(
       ? (deps.personalAgents.personaForSession(session)?.id ?? null)
       : null;
   };
-  registerApplicationTools(registry, deps.applications, (sessionId) =>
-    resolveApplicationPrincipal(sessionId, {
-      getSession: (id) => deps.state.getSession(id),
-      persona: (session) =>
-        deps.personalAgents.personaForSession(session)?.id ?? null,
-      delegation: (id) =>
-        deps.state.data.delegations.get(id)?.personaId ?? null,
-      teamLead: async (id) =>
-        (await deps.team.findForSession(id))?.team.leadSessionId ?? null,
-    }),
+  // The user meets a background thread's requests in the home thread, which outlives it.
+  const requestOwner = (sessionId: string) => {
+    const persona =
+      deps.state.data.personalAgents.findByBackgroundSession(sessionId);
+    return {
+      sessionId: persona?.homeSessionId ?? sessionId,
+      background: persona !== null,
+    };
+  };
+  registerApplicationTools(
+    registry,
+    deps.applications,
+    (sessionId) =>
+      resolveApplicationPrincipal(sessionId, {
+        getSession: (id) => deps.state.getSession(id),
+        persona: (session) =>
+          deps.personalAgents.personaForSession(session)?.id ?? null,
+        delegation: (id) =>
+          deps.state.data.delegations.get(id)?.personaId ?? null,
+        teamLead: async (id) =>
+          (await deps.team.findForSession(id))?.team.leadSessionId ?? null,
+      }),
+    {
+      guard: async (sessionId, principal, goal) => {
+        const { personaId } = principal;
+        if (!personaId) return null;
+        const owner = requestOwner(principal.workSessionId ?? sessionId);
+        const goalIssueId = goal
+          ? (await deps.goals.require({ goal, personaId })).issueId
+          : principal.workSessionId
+            ? (deps.state.data.delegations.get(principal.workSessionId)
+                ?.goalIssueId ?? null)
+            : null;
+        const caller = {
+          personaId,
+          sessionId,
+          requestSessionId: owner.sessionId,
+          background: owner.background,
+          askedByUser: await deps.askedByUser(sessionId),
+          goalIssueId,
+        };
+        return (call, execute) =>
+          deps.applicationActions.run(
+            caller,
+            call,
+            execute,
+            (result) =>
+              (result as { isError?: boolean } | null)?.isError === true,
+          );
+      },
+    },
   );
   registerWorkTools(registry, {
     personaOf,
@@ -180,15 +225,6 @@ export function registerDaemonAgentTools(
     create: (payload) => deps.followUps.create(payload),
     cancel: (id) => deps.followUps.cancel(id),
   });
-  // The user meets a background thread's requests in the home thread, which outlives it.
-  const requestOwner = (sessionId: string) => {
-    const persona =
-      deps.state.data.personalAgents.findByBackgroundSession(sessionId);
-    return {
-      sessionId: persona?.homeSessionId ?? sessionId,
-      background: persona !== null,
-    };
-  };
   registerBackgroundTools(registry, {
     reporting: (sessionId) => deps.background.reporting(sessionId),
     report: (sessionId, report) => deps.background.report(sessionId, report),

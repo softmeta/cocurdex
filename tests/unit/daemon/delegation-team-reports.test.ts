@@ -115,7 +115,7 @@ describe("reports of delegated work that leads a team", () => {
         WAIT,
       );
       const [report] = await reports();
-      expect(report?.content).toContain("Summary: Release shipped");
+      expect(report?.content).toContain("Release shipped");
       expect(report?.origin).toMatchObject({ outcome: "ready" });
     } finally {
       await dispose();
@@ -163,7 +163,7 @@ describe("reports of delegated work that leads a team", () => {
         WAIT,
       );
       const [report] = await reports();
-      expect(report?.content).toContain("Summary: Delegated to the team");
+      expect(report?.content).toContain("Delegated to the team");
       expect(service.runs.hasActiveRun("lead")).toBe(false);
     } finally {
       await dispose();

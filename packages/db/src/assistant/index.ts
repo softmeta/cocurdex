@@ -1,4 +1,8 @@
 export {
+  type ApplicationActionRepository,
+  createSqliteApplicationActionRepository,
+} from "./application-action-repository";
+export {
   type AssistantEventRepository,
   createSqliteAssistantEventRepository,
 } from "./event-repository";
