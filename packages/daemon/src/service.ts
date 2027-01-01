@@ -151,6 +151,12 @@ import { createKeepAwake } from "./system";
 import { TeamModule, type TeammateReportCommand } from "./team";
 import { TerminalService } from "./terminal";
 import {
+  createWaitService,
+  isWaitSignIn,
+  type WaitService,
+  waitLabel,
+} from "./waits";
+import {
   createWorkspaceChangeCoordinator,
   type WorkspaceChangeCoordinator,
 } from "./workspace-changes";
@@ -229,6 +235,7 @@ export class CocurdexDaemonService {
   readonly applications: ApplicationService;
   readonly goals: GoalService;
   readonly applicationActions: ApplicationActions;
+  readonly waits: WaitService;
   readonly assistantBackground: AssistantBackground;
   readonly pdfAnnotationsService: DaemonPdfAnnotationsService;
   readonly attachments: DaemonAttachmentStore;
@@ -390,6 +397,7 @@ export class CocurdexDaemonService {
         for (const sessionId of threads) await this.removeSession(sessionId);
         await this.removeRoutinesOf(agentId);
         this.followUps.deleteForAgent(agentId);
+        this.waits.forgetPersona(agentId);
       },
       applyRole: (agentId, homeSessionId, role) =>
         this.applyPersonaRole(agentId, homeSessionId, role),
@@ -467,7 +475,12 @@ export class CocurdexDaemonService {
     this.agentRequests = new AgentRequestService({
       repository: this.state.data.agentRequests,
       deliver: (request) => this.deliverAgentRequestNotice(request),
-      onResolved: (request) => this.applicationActions.resolved(request),
+      onResolved: (request) => {
+        this.applicationActions.resolved(request);
+        if (request.status === "done" && isWaitSignIn(request)) {
+          this.waits.resumeUnavailable();
+        }
+      },
       remind: (request) =>
         this.outbox.alert(
           {
@@ -497,6 +510,22 @@ export class CocurdexDaemonService {
         }),
     });
     this.applicationActions.recover();
+    this.waits = createWaitService({
+      state: this.state,
+      goals: () => this.goals,
+      delegations: () => this.delegations,
+      requests: () => this.agentRequests,
+      background: this.assistantBackground,
+      resolveIssue: (ref) => this.dataService.resolveIssue(ref),
+      gitHubToken: (personaId) => this.applications.gitHubToken(personaId),
+      hasActiveRun: (sessionId) => this.runs.hasActiveRun(sessionId),
+      submit: (command) => this.submitSessionMessage(command),
+      announceChanged: () =>
+        this.events.emit("daemon.event", {
+          type: "data.changed",
+          areas: ["personal"],
+        }),
+    });
     this.outbox = new OutboxService({
       repository: this.state.data.pushOutbox,
       push: this.push,
@@ -769,7 +798,11 @@ export class CocurdexDaemonService {
         this.state.data.personalAgents.getById(id) !== null,
       workOf,
       openWaits,
-      onClosed: (goal) => this.agentRequests.withdrawForGoal(goal.issueId),
+      onClosed: (goal) => {
+        this.agentRequests.withdrawForGoal(goal.issueId);
+        this.waits.cancelForGoal(goal.issueId);
+        this.followUps.cancelForGoal(goal.issueId);
+      },
       announceChanged: () =>
         this.events.emit("daemon.event", {
           type: "data.changed",
@@ -778,6 +811,7 @@ export class CocurdexDaemonService {
     });
     this.dataService.onIssueChanged = (issue, actor) => {
       if (actor?.kind !== "session") this.goals.onIssueChanged(issue);
+      this.waits.poke("issue", issue.id);
     };
     this.delegations = new DelegationModule({
       ...workSessions,
@@ -893,6 +927,7 @@ export class CocurdexDaemonService {
       remoteWork: this.remoteWork,
       routines: this.routines,
       followUps: this.followUps,
+      waits: this.waits,
       agentRequests: this.agentRequests,
       workspaces: this.workspaces,
       settings: this.settings,
@@ -906,7 +941,9 @@ export class CocurdexDaemonService {
       emit: (event) => this.runtime.emitAgentEvent(event),
       afterPersistedEvents: (work) => this.runtime.withEventPersistence(work),
       onRunSettled: (run) => {
-        void this.continueQueue(run.sessionId);
+        void this.continueQueue(run.sessionId).finally(() =>
+          this.waits.poke("session", run.sessionId),
+        );
       },
       onRunEnded: (run) => this.runCapacity.onRunEnded(run),
       now: () => new Date().toISOString(),
@@ -1189,6 +1226,7 @@ export class CocurdexDaemonService {
       if (!this.stopping) {
         this.routines.start();
         this.followUps.start();
+        this.waits.start();
         this.agentRequests.start();
         this.assistantBackground.start();
         this.outbox.start();
@@ -1721,13 +1759,16 @@ export class CocurdexDaemonService {
         .listByGoal(issueId)
         .map((row) => row.workSessionId),
     );
-    return this.agentRequests
-      .listOpen()
-      .filter(
-        (request) =>
-          request.goalIssueId === issueId || sessions.has(request.sessionId),
-      )
-      .map((request) => request.title);
+    return [
+      ...this.agentRequests
+        .listOpen()
+        .filter(
+          (request) =>
+            request.goalIssueId === issueId || sessions.has(request.sessionId),
+        )
+        .map((request) => request.title),
+      ...this.waits.openFor(issueId).map(waitLabel),
+    ];
   }
 
   reopenGoal(payload: ReopenGoalPayload, actor: IssueActor) {
@@ -1948,6 +1989,7 @@ export class CocurdexDaemonService {
     await this.startupRecovery;
     this.routines.stop();
     await this.followUps.stop();
+    await this.waits.stop();
     this.agentRequests.stop();
     await this.assistantBackground.stop();
     this.outbox.stop();

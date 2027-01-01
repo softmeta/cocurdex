@@ -15,6 +15,7 @@ export * from "./applications";
 export * from "./assistant-background";
 export * from "./assistant-goal";
 export * from "./assistant-session";
+export * from "./assistant-wait";
 export * from "./attachment-http";
 export * from "./brief";
 export type { BrowserTab, BrowserTabsSnapshot } from "./browser-tabs";

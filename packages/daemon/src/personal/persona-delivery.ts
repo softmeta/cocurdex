@@ -130,7 +130,7 @@ export class PersonaDeliveryBridge {
         id: followUpMessageId(followUp.id),
         personaId: persona.id,
         urgent: true,
-        goalIssueId: null,
+        goalIssueId: followUp.goalIssueId,
       });
       return;
     }

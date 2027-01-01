@@ -40,6 +40,7 @@ function setUp(autonomy: AssistantAutonomy = "balanced") {
       agentType: "pi",
       status: "idle",
       writeMode: "read-only",
+      sessionModeId: null,
       createdAt: now,
       updatedAt: now,
       lastMessageAt: null,

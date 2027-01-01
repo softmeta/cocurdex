@@ -87,5 +87,29 @@ export function createAssistantSchemaSql(): string {
       created_at TEXT NOT NULL,
       PRIMARY KEY (persona_id, connection_id, tool, goal_issue_id)
     );
+
+    CREATE TABLE IF NOT EXISTS assistant_waits (
+      id TEXT PRIMARY KEY,
+      persona_id TEXT NOT NULL,
+      goal_issue_id TEXT,
+      source TEXT NOT NULL,
+      target TEXT NOT NULL,
+      title TEXT NOT NULL,
+      condition TEXT NOT NULL,
+      baseline_json TEXT NOT NULL DEFAULT '{}',
+      check_id TEXT,
+      resume_session_id TEXT,
+      note TEXT,
+      failures_json TEXT NOT NULL DEFAULT '[]',
+      attempt_limit INTEGER NOT NULL,
+      deadline_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'waiting',
+      result TEXT,
+      created_at TEXT NOT NULL,
+      resolved_at TEXT
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_assistant_waits_status
+      ON assistant_waits(status, created_at);
   `;
 }

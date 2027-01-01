@@ -106,6 +106,7 @@ export class FollowUpService {
       createdAt: now.toISOString(),
       firedAt: null,
       canceledAt: null,
+      goalIssueId: payload.goalIssueId ?? null,
     };
     this.deps.repository.insert(followUp);
     this.deps.announceChanged();
@@ -124,6 +125,12 @@ export class FollowUpService {
     this.deps.announceChanged();
     this.schedule();
     return this.deps.repository.getById(id) ?? followUp;
+  }
+
+  cancelForGoal(goalIssueId: string) {
+    for (const followUp of this.deps.repository.listPending()) {
+      if (followUp.goalIssueId === goalIssueId) this.cancel(followUp.id);
+    }
   }
 
   deleteForAgent(agentId: string) {

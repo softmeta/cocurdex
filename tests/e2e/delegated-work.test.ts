@@ -5,6 +5,7 @@ import type {
   AgentRequestRecord,
   AgentRoleRecord,
   AssistantGoalRecord,
+  AssistantWait,
   DelegatedWorkRecord,
   MessageRecord,
   PersonalAgentRecord,
@@ -457,6 +458,72 @@ describe("delegated work", () => {
       expect((await goalOf(ref)).phase).toBe("done");
       const accepted = await run(["persona", "goal", "drop", ref]);
       expect(accepted.code).not.toBe(0);
+    } finally {
+      await dispose();
+    }
+  });
+
+  it("tells the assistant when an issue it waits for closes", async () => {
+    const { stub, daemon, cli, createPersona, messages, dispose } =
+      await setUp();
+    try {
+      const coach = await createPersona("Coach");
+      await cli(["persona", "update", "Coach", "--background", "off"]);
+      const goal = await cli<AssistantGoalRecord>([
+        "persona",
+        "goal",
+        "create",
+        "Coach",
+        "--title",
+        "Announce the release",
+      ]);
+      const blocker = await cli<{ id: string; identifier: string }>([
+        "issue",
+        "create",
+        "--title",
+        "Ship the release",
+      ]);
+      stub.plan = { kind: "stream", chunks: ["Announcing"] };
+      const wait = await cli<AssistantWait>([
+        "persona",
+        "wait",
+        "add",
+        "Coach",
+        "--source",
+        "issue",
+        "--target",
+        blocker.identifier,
+        "--for",
+        "closed",
+        "--goal",
+        goal.identifier,
+      ]);
+      const goalPhase = async () =>
+        (
+          await cli<AssistantGoalRecord>([
+            "persona",
+            "goal",
+            "show",
+            goal.identifier,
+          ])
+        ).phase;
+      expect(await goalPhase()).toBe("waiting_event");
+
+      await requestDaemon(
+        "issue.update",
+        { viewId: "project", id: blocker.id, status: "done" },
+        daemon.options,
+      );
+      await eventually(
+        () => messages(coach.homeSessionId),
+        (items) =>
+          items.some(
+            (message) =>
+              message.origin?.kind === "followUp" &&
+              message.origin.followUpId === wait.id,
+          ),
+      );
+      await eventually(goalPhase, (phase) => phase === "active");
     } finally {
       await dispose();
     }

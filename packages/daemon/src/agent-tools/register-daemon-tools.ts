@@ -16,6 +16,7 @@ import type { ScriptRunModule } from "../script-run";
 import { readSessionActivity, type TurnStartContext } from "../session-control";
 import type { DaemonState } from "../state";
 import type { TeamModule } from "../team";
+import type { WaitService } from "../waits";
 import type { WorkspaceHost } from "../workspace-host";
 import { registerApplicationTools } from "./groups/applications";
 import { registerAssistantTools } from "./groups/assistant";
@@ -33,6 +34,7 @@ import { registerRoutineTools } from "./groups/routines";
 import { registerScriptRunTools } from "./groups/script-run";
 import { registerSettingsTools } from "./groups/settings";
 import { registerTeamTools } from "./groups/team";
+import { registerWaitTools } from "./groups/waits";
 import { registerWorkTools } from "./groups/work";
 import type { AgentToolRegistry } from "./tool-registry";
 
@@ -54,6 +56,7 @@ export interface DaemonAgentToolDeps {
   remoteWork: RemoteWorkHost;
   routines: RoutineService;
   followUps: FollowUpService;
+  waits: WaitService;
   agentRequests: AgentRequestService;
   workspaces: WorkspaceHost;
   settings: DaemonSettingsService;
@@ -224,6 +227,14 @@ export function registerDaemonAgentTools(
     get: (id) => deps.followUps.get(id),
     create: (payload) => deps.followUps.create(payload),
     cancel: (id) => deps.followUps.cancel(id),
+    resolveGoal: async (goal, personaId) =>
+      (await deps.goals.require({ goal, personaId })).issueId,
+  });
+  registerWaitTools(registry, {
+    personaOf,
+    create: (payload) => deps.waits.create(payload),
+    list: (personaId) => deps.waits.list({ personaId }),
+    cancel: (id, personaId) => deps.waits.cancel(id, personaId),
   });
   registerBackgroundTools(registry, {
     reporting: (sessionId) => deps.background.reporting(sessionId),

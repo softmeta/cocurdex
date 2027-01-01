@@ -18,6 +18,7 @@ function mapFollowUp(row: SqliteRow): FollowUpRecord {
     createdAt: String(row.created_at),
     firedAt: nullableString(row.fired_at),
     canceledAt: nullableString(row.canceled_at),
+    goalIssueId: nullableString(row.goal_issue_id),
   };
 }
 
@@ -51,8 +52,9 @@ export function createSqliteFollowUpRepository(
       database
         .prepare(
           `INSERT INTO follow_ups (
-             id, agent_id, due_at, note, status, created_at, fired_at, canceled_at
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+             id, agent_id, due_at, note, status, created_at, fired_at, canceled_at,
+             goal_issue_id
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           followUp.id,
@@ -63,6 +65,7 @@ export function createSqliteFollowUpRepository(
           followUp.createdAt,
           followUp.firedAt,
           followUp.canceledAt,
+          followUp.goalIssueId,
         );
     },
     markFired(id, firedAt) {

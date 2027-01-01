@@ -11,3 +11,7 @@ export {
   type GoalRepository,
 } from "./goal-repository";
 export { createAssistantSchemaSql } from "./schema";
+export {
+  createSqliteWaitRepository,
+  type WaitRepository,
+} from "./wait-repository";

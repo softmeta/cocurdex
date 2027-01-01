@@ -17,10 +17,13 @@ export interface FollowUpRecord {
   createdAt: string;
   firedAt: string | null;
   canceledAt: string | null;
+  /** Cancelled with the goal it is for. */
+  goalIssueId: string | null;
 }
 
 export interface CreateFollowUpPayload {
   agentId: string;
   dueAt: string;
   note: string;
+  goalIssueId?: string | null;
 }

@@ -203,6 +203,12 @@ export async function handleAutomationRequest(
       return service.applicationActions.rules(request.params.personaId);
     case "personalAgent.applicationRule.set":
       return service.applicationActions.setRule(request.params);
+    case "personalAgent.wait.list":
+      return service.waits.list(request.params);
+    case "personalAgent.wait.create":
+      return service.waits.create(request.params);
+    case "personalAgent.wait.cancel":
+      return service.waits.cancel(request.params.id);
     case "personalAgent.goal.list":
       return service.goals.list(request.params);
     case "personalAgent.goal.get":

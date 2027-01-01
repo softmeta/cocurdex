@@ -14,6 +14,7 @@ export const agentToolGroupIds = [
   "decks",
   "settings",
   "history",
+  "wait",
   "work",
   "applications",
   "assistant",

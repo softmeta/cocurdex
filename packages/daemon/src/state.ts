@@ -317,6 +317,7 @@ export class DaemonState {
       goals: this.database.goals,
       assistantEvents: this.database.assistantEvents,
       applicationActions: this.database.applicationActions,
+      waits: this.database.waits,
       search: this.database.search,
     };
   }

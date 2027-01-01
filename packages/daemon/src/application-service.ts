@@ -310,6 +310,22 @@ export class ApplicationService {
     };
   }
 
+  /** The token of a GitHub connection this assistant may use. */
+  async gitHubToken(personaId: string) {
+    const location = await this.mcp.location();
+    const servers = await this.mcp.config.readServers();
+    for (const [id, config] of Object.entries(servers)) {
+      const metadata = readApplicationMetadata(config);
+      if (metadata?.applicationId !== "github" || config.enabled === false)
+        continue;
+      if (!metadata.allPersonas && !metadata.personaIds.includes(personaId))
+        continue;
+      const token = readPiMcpAccessToken(location, id);
+      if (token) return token;
+    }
+    return null;
+  }
+
   private async githubTokenInUse(token: string, exceptId: string) {
     const location = await this.mcp.location();
     const servers = await this.mcp.config.readServers();

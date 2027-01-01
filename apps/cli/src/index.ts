@@ -59,6 +59,11 @@ import {
   printRows,
   stringFlag,
 } from "./parse-args";
+import {
+  handlePersonaActionsCommand,
+  handlePersonaRuleCommand,
+  personaApplicationUsageLines,
+} from "./persona-application-commands";
 import { handlePersonaCommand, personaUsageLines } from "./persona-commands";
 import {
   handlePersonaFollowUpCommand,
@@ -68,6 +73,10 @@ import {
   handlePersonaGoalCommand,
   personaGoalUsageLines,
 } from "./persona-goal-commands";
+import {
+  handlePersonaWaitCommand,
+  personaWaitUsageLines,
+} from "./persona-wait-commands";
 import {
   handlePersonaWorkCommand,
   personaWorkUsageLines,
@@ -183,6 +192,21 @@ async function main(rawArgs: string[]) {
 
   if (resource === "persona" && action === "goal") {
     await handlePersonaGoalCommand(args, parsed);
+    return;
+  }
+
+  if (resource === "persona" && action === "actions") {
+    await handlePersonaActionsCommand(args, parsed);
+    return;
+  }
+
+  if (resource === "persona" && action === "rule") {
+    await handlePersonaRuleCommand(args, parsed);
+    return;
+  }
+
+  if (resource === "persona" && action === "wait") {
+    await handlePersonaWaitCommand(args, parsed);
     return;
   }
 
@@ -591,6 +615,8 @@ function usageLines(): string[] {
     ...personaWorkUsageLines(),
     ...personaGoalUsageLines(),
     ...personaFollowUpUsageLines(),
+    ...personaWaitUsageLines(),
+    ...personaApplicationUsageLines(),
     ...routineUsageLines(),
     ...inboxUsageLines(),
     ...teamUsageLines(),

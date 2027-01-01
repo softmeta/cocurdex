@@ -544,6 +544,7 @@ function addAssistantWork(database: DatabaseSync): void {
     }
   }
   addColumns(database, "personal_agents", PERSONAL_AGENT_WORK_COLUMNS);
+  addColumns(database, "follow_ups", { goal_issue_id: "TEXT" });
   addColumns(database, "agent_requests", AGENT_REQUEST_DECISION_COLUMNS);
   database.exec(createAssistantSchemaSql());
 }

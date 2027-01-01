@@ -14,7 +14,9 @@ import {
   createSqliteApplicationActionRepository,
   createSqliteAssistantEventRepository,
   createSqliteGoalRepository,
+  createSqliteWaitRepository,
   type GoalRepository,
+  type WaitRepository,
 } from "./assistant";
 import { createSqliteDecksRepository, type DecksRepository } from "./decks";
 import {
@@ -179,6 +181,7 @@ export interface CocurdexDatabase {
   goals: GoalRepository;
   assistantEvents: AssistantEventRepository;
   applicationActions: ApplicationActionRepository;
+  waits: WaitRepository;
   workspaceTrust: WorkspaceTrustRepository;
   transaction<T>(fn: () => T): T;
   reclaimFreePages(maxPages: number): { reclaimed: number; remaining: number };
@@ -288,6 +291,7 @@ export function createCocurdexDatabase(databasePath: string): CocurdexDatabase {
     goals: createSqliteGoalRepository(database),
     assistantEvents: createSqliteAssistantEventRepository(database),
     applicationActions: createSqliteApplicationActionRepository(database),
+    waits: createSqliteWaitRepository(database),
     workspaceTrust: createSqliteWorkspaceTrustRepository(database),
     ...createProviderRepositories(database),
     transaction(fn) {
