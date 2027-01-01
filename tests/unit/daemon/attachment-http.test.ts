@@ -2,15 +2,15 @@ import { readdir } from "node:fs/promises";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { createAttachmentHttpHandler } from "@cocurdex/daemon/internal/attachment-http";
-import { DaemonAttachmentStore } from "@cocurdex/daemon/internal/attachment-store";
+import { createAttachmentHttpHandler } from "@windilo/daemon/internal/attachment-http";
+import { DaemonAttachmentStore } from "@windilo/daemon/internal/attachment-store";
 import {
   buildDaemonAttachmentUploadUrl,
   buildDaemonImageAttachmentUrl,
   type HostPrincipal,
   type ImageAttachment,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -87,7 +87,7 @@ describe("createAttachmentHttpHandler", () => {
   };
 
   beforeEach(async () => {
-    userDataPath = await tempDirs.create("cocurdex-attachment-http-");
+    userDataPath = await tempDirs.create("windilo-attachment-http-");
   });
 
   afterEach(async () => {
@@ -161,7 +161,7 @@ describe("createAttachmentHttpHandler", () => {
     const response = await fetch(
       buildDaemonImageAttachmentUrl(
         webSocketUrl,
-        path.join(userDataPath, "cocurdex.sqlite"),
+        path.join(userDataPath, "windilo.sqlite"),
       ),
       { headers: { Authorization: `Bearer ${LOCAL_TOKEN}` } },
     );

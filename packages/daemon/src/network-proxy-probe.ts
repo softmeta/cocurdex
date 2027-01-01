@@ -2,13 +2,13 @@ import type {
   EnvMap,
   NetworkProxySettings,
   NetworkProxyTestResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   getSystemProxySnapshot,
   isManualProxyIncomplete,
   isValidProxyUrl,
   resolveProxyEnvAssignments,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Agent, type Dispatcher, EnvHttpProxyAgent, fetch } from "undici";
 
 const DEFAULT_PROBE_URL = "https://ipinfo.io/json";

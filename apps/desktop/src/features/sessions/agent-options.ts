@@ -2,7 +2,7 @@ import {
   type AgentDescriptor,
   type BuiltInAgentId,
   getBuiltInAgentDescriptor,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const BUILT_IN_AGENT_DISPLAY_ORDER: readonly BuiltInAgentId[] = [
   "pi",

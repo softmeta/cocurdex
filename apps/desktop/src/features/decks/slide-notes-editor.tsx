@@ -1,4 +1,4 @@
-import type { Slide } from "@cocurdex/shared";
+import type { Slide } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { Textarea } from "@/components/ui/textarea";
 

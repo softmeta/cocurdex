@@ -1,4 +1,4 @@
-import type { AgentId, AgentSessionMode } from "@cocurdex/shared";
+import type { AgentId, AgentSessionMode } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { usesAgentAxisForCollaboration } from "./collaboration-mode";
 import { RuntimeAxisSubmenu } from "./provider-model";

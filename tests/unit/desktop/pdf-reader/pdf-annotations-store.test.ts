@@ -2,7 +2,7 @@ import {
   applyPdfAnnotationsOperation,
   type PdfAnnotationsOperation,
   type PdfDocumentAnnotations,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { createStore } from "jotai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {

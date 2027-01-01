@@ -1,7 +1,7 @@
 import type {
   AgentPermissionOption,
   AgentPlanApprovalOutcome,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";

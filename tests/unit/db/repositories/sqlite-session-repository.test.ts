@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
-import { createSqliteSessionRepository } from "@cocurdex/db/internal/repositories/sqlite-session-repository";
-import { createSqliteWorkspaceRepository } from "@cocurdex/db/internal/repositories/sqlite-workspace-repository";
-import { createSchemaSql } from "@cocurdex/db/internal/schema";
+import { createSqliteSessionRepository } from "@windilo/db/internal/repositories/sqlite-session-repository";
+import { createSqliteWorkspaceRepository } from "@windilo/db/internal/repositories/sqlite-workspace-repository";
+import { createSchemaSql } from "@windilo/db/internal/schema";
 import { describe, expect, it } from "vitest";
 
 function createDatabase() {
@@ -83,11 +83,11 @@ describe("createSqliteSessionRepository", () => {
       updatedAt: now,
       lastMessageAt: null,
       archivedAt: null,
-      worktreePath: "/tmp/cocurdex-data/worktrees/abcd/session-1",
+      worktreePath: "/tmp/windilo-data/worktrees/abcd/session-1",
     });
 
     expect(await sessions.getById("session-1")).toMatchObject({
-      worktreePath: "/tmp/cocurdex-data/worktrees/abcd/session-1",
+      worktreePath: "/tmp/windilo-data/worktrees/abcd/session-1",
     });
   });
 

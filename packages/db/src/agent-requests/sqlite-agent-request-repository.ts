@@ -3,7 +3,7 @@ import {
   AGENT_REQUEST_KINDS,
   AGENT_REQUEST_STATUSES,
   type AgentRequestRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type { AgentRequestRepository } from "./agent-request-repository";
 

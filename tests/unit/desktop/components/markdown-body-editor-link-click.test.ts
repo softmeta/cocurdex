@@ -17,8 +17,8 @@ describe("resolveLinkClickTarget", () => {
     });
   });
 
-  it("routes cocurdex links to the entity they name", () => {
-    expect(resolveLinkClickTarget("cocurdex://issue/abc-1")).toEqual({
+  it("routes windilo links to the entity they name", () => {
+    expect(resolveLinkClickTarget("windilo://issue/abc-1")).toEqual({
       kind: "entity",
       ref: { kind: "issue", id: "abc-1" },
     });

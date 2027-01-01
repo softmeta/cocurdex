@@ -42,7 +42,7 @@ func TestAPNsSendsAnEncryptedAlertOverHTTP2(t *testing.T) {
 	sender, err := NewAPNsSender(APNsConfig{
 		KeyID:      "KEY123",
 		TeamID:     "TEAM123",
-		Topic:      "dev.cocurdex.mobile",
+		Topic:      "com.windilo.mobile",
 		PrivateKey: key,
 		Endpoints:  map[string]string{EnvironmentSandbox: server.URL},
 		Client:     server.Client(),
@@ -66,7 +66,7 @@ func TestAPNsSendsAnEncryptedAlertOverHTTP2(t *testing.T) {
 		t.Fatalf("unexpected request %s %s", request.Proto, request.URL.Path)
 	}
 	headers := map[string]string{
-		"apns-topic":       "dev.cocurdex.mobile",
+		"apns-topic":       "com.windilo.mobile",
 		"apns-push-type":   "alert",
 		"apns-priority":    "10",
 		"apns-collapse-id": "request-1",

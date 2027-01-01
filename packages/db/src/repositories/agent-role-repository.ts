@@ -1,4 +1,4 @@
-import type { AgentRoleRecord } from "@cocurdex/shared";
+import type { AgentRoleRecord } from "@windilo/shared";
 
 export interface AgentRoleRepository {
   list(): Promise<AgentRoleRecord[]>;

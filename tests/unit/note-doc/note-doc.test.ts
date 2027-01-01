@@ -10,7 +10,7 @@ import {
   noteDocToMarkdown,
   parseNoteMarkdown,
   serializeNoteMarkdown,
-} from "@cocurdex/note-doc/internal/index";
+} from "@windilo/note-doc/internal/index";
 import { describe, expect, it } from "vitest";
 import * as Y from "yjs";
 
@@ -59,7 +59,7 @@ describe("note markdown", () => {
 
   it("keeps app-stored image references through the collaborative doc", () => {
     const image =
-      "![checkout](cocurdex://image/3f1c2a9e-4b7d-4e2a-9c1f-0a1b2c3d4e5f.png)";
+      "![checkout](windilo://image/3f1c2a9e-4b7d-4e2a-9c1f-0a1b2c3d4e5f.png)";
     const markdown = noteDocToMarkdown(
       createNoteDocState(`Repro:\n\n${image}\n\nSee ${image} inline.`),
     );

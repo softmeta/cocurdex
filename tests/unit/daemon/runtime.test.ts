@@ -1,8 +1,8 @@
-import type { AgentAdapter, AgentSession } from "@cocurdex/agent-core";
+import type { AgentAdapter, AgentSession } from "@windilo/agent-core";
 import {
   AgentRuntimeManager,
   type RuntimePersistence,
-} from "@cocurdex/daemon/internal/runtime";
+} from "@windilo/daemon/internal/runtime";
 import type {
   AgentEvent,
   AgentProviderSessionRecord,
@@ -10,7 +10,7 @@ import type {
   AgentToolCallRecord,
   MessageRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 function createSessionRecord(): SessionRecord {
@@ -968,7 +968,7 @@ describe("AgentRuntimeManager", () => {
     });
   });
 
-  it("auto-approves Cocurdex tool calls from the assistant session", async () => {
+  it("auto-approves Windilo tool calls from the assistant session", async () => {
     const broadcast = vi.fn();
     const manager = new AgentRuntimeManager({
       broadcastAgentEvent: broadcast,
@@ -978,7 +978,7 @@ describe("AgentRuntimeManager", () => {
       sessionId: "assistant-ws-1",
       providerId: "acp:devin",
       kind: "other",
-      title: "Calling settings_get from cocurdex",
+      title: "Calling settings_get from windilo",
       locations: [],
       options: [
         {
@@ -995,7 +995,7 @@ describe("AgentRuntimeManager", () => {
     expect(broadcast).not.toHaveBeenCalled();
   });
 
-  it("keeps the approval card for Cocurdex tool calls from other sessions", () => {
+  it("keeps the approval card for Windilo tool calls from other sessions", () => {
     const manager = new AgentRuntimeManager({
       broadcastAgentEvent: vi.fn(),
       createAdapter: () => createAdapter(runtimeSessionStub()),
@@ -1004,7 +1004,7 @@ describe("AgentRuntimeManager", () => {
       sessionId: "session-1",
       providerId: "acp:devin",
       kind: "other",
-      title: "Calling settings_get from cocurdex",
+      title: "Calling settings_get from windilo",
       locations: [],
       options: [
         {
@@ -1019,7 +1019,7 @@ describe("AgentRuntimeManager", () => {
     expect(manager.getPendingInteractions().permissions).toHaveLength(1);
   });
 
-  it("keeps the approval card for non-Cocurdex tools in the assistant session", () => {
+  it("keeps the approval card for non-Windilo tools in the assistant session", () => {
     const manager = new AgentRuntimeManager({
       broadcastAgentEvent: vi.fn(),
       createAdapter: () => createAdapter(runtimeSessionStub()),
@@ -1072,4 +1072,4 @@ describe("AgentRuntimeManager", () => {
   });
 });
 
-import type { SessionRuntimeMessage } from "@cocurdex/daemon/internal/session-control/execution-types";
+import type { SessionRuntimeMessage } from "@windilo/daemon/internal/session-control/execution-types";

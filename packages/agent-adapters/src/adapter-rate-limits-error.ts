@@ -1,4 +1,4 @@
-import type { AgentRateLimitsErrorCode } from "@cocurdex/shared";
+import type { AgentRateLimitsErrorCode } from "@windilo/shared";
 
 export class AdapterRateLimitsProbeError extends Error {
   readonly code: AgentRateLimitsErrorCode;

@@ -1,4 +1,4 @@
-import type { MessageAttachment } from "@cocurdex/shared";
+import type { MessageAttachment } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { type MouseEvent, type ReactNode, type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";

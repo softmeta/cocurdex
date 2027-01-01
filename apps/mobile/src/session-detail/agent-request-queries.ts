@@ -1,4 +1,4 @@
-import type { AgentRequestOutcome, AgentRequestRecord } from "@cocurdex/shared";
+import type { AgentRequestOutcome, AgentRequestRecord } from "@windilo/shared";
 import useSWRSubscription, {
   type SWRSubscriptionOptions,
 } from "swr/subscription";

@@ -6,10 +6,10 @@ import { promisify } from "node:util";
 const execFileAsync = promisify(execFile);
 
 const GIT_IDENTITY_ENV = {
-  GIT_AUTHOR_NAME: "Cocurdex",
-  GIT_AUTHOR_EMAIL: "cocurdex@localhost",
-  GIT_COMMITTER_NAME: "Cocurdex",
-  GIT_COMMITTER_EMAIL: "cocurdex@localhost",
+  GIT_AUTHOR_NAME: "Windilo",
+  GIT_AUTHOR_EMAIL: "windilo@localhost",
+  GIT_COMMITTER_NAME: "Windilo",
+  GIT_COMMITTER_EMAIL: "windilo@localhost",
 };
 
 export function runGitWithInput(

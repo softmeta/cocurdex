@@ -1,7 +1,7 @@
 import type {
   AgentPlanApprovalDecision,
   AgentPlanApprovalRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   Check,
   ChevronDown,

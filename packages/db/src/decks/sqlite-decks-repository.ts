@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import type { DeckContent, DeckRecord, DeckSummary } from "@cocurdex/shared";
+import type { DeckContent, DeckRecord, DeckSummary } from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import {
   DeckConflictError,

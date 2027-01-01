@@ -1,4 +1,4 @@
-import type { AgentSessionConfigOption } from "@cocurdex/shared";
+import type { AgentSessionConfigOption } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { ChoiceRow, type RuntimeChoice } from "@/session-runtime";
 import type { OpenOptionSheet } from "@/ui";

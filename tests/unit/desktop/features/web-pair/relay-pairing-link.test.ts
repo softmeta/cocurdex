@@ -1,4 +1,4 @@
-import { buildHostPairingLink } from "@cocurdex/shared";
+import { buildHostPairingLink } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { readRelayPairingLink } from "@/features/web-pair/relay-pairing-link";
 

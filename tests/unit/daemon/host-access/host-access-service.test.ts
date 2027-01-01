@@ -1,7 +1,7 @@
-import { HostAccessService } from "@cocurdex/daemon/internal/host-access/host-access-service";
-import { relayRouteId } from "@cocurdex/daemon/internal/host-access/relay-connector";
-import { createCocurdexDatabase } from "@cocurdex/db";
-import { decodeBase64Url, pairingSafetyCode } from "@cocurdex/secure-channel";
+import { HostAccessService } from "@windilo/daemon/internal/host-access/host-access-service";
+import { relayRouteId } from "@windilo/daemon/internal/host-access/relay-connector";
+import { createWindiloDatabase } from "@windilo/db";
+import { decodeBase64Url, pairingSafetyCode } from "@windilo/secure-channel";
 import { describe, expect, it } from "vitest";
 
 const local = { kind: "local" } as const;
@@ -21,7 +21,7 @@ async function setup(options: { remoteAccessAllowed?: boolean } = {}) {
   let now = new Date("2026-10-11T00:00:00.000Z");
   const service = new HostAccessService({
     localToken: "local-secret",
-    repository: createCocurdexDatabase(":memory:").hostAccess,
+    repository: createWindiloDatabase(":memory:").hostAccess,
     settings: {
       get: async (key) => settings.get(key) ?? null,
       set: async (key, value) => {
@@ -48,7 +48,7 @@ describe("HostAccessService", () => {
     const { service, settings } = await setup();
     const again = new HostAccessService({
       localToken: "x",
-      repository: createCocurdexDatabase(":memory:").hostAccess,
+      repository: createWindiloDatabase(":memory:").hostAccess,
       settings: {
         get: async (key) => settings.get(key) ?? null,
         set: async () => {

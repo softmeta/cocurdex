@@ -1,5 +1,5 @@
-import { RemoteFileError } from "@cocurdex/client-runtime";
-import { type ImageAttachment, pathBaseName } from "@cocurdex/shared";
+import { RemoteFileError } from "@windilo/client-runtime";
+import { type ImageAttachment, pathBaseName } from "@windilo/shared";
 import {
   launchImageLibraryAsync,
   UIImagePickerPreferredAssetRepresentationMode,

@@ -1,12 +1,12 @@
 import { DatabaseSync } from "node:sqlite";
-import { OutboxService } from "@cocurdex/daemon/internal/outbox/outbox-service";
+import { OutboxService } from "@windilo/daemon/internal/outbox/outbox-service";
 import type {
   PreparedPush,
   PushSendResult,
-} from "@cocurdex/daemon/internal/push/push-service";
-import { createSqlitePushOutboxRepository } from "@cocurdex/db";
-import { initializeDatabase } from "@cocurdex/db/internal/migrations";
-import type { AlertEvent, SessionRecord } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/push/push-service";
+import { createSqlitePushOutboxRepository } from "@windilo/db";
+import { initializeDatabase } from "@windilo/db/internal/migrations";
+import type { AlertEvent, SessionRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const session = {

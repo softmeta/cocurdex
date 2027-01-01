@@ -1,4 +1,4 @@
-import { AgentSteeringUnavailableError } from "@cocurdex/agent-core";
+import { AgentSteeringUnavailableError } from "@windilo/agent-core";
 import {
   type AgentRuntimeProviderConfig,
   type MessageAttachment,
@@ -7,7 +7,7 @@ import {
   type SendSessionCommand,
   type SessionRecord,
   validateSessionId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentCatalog } from "../agents";
 import type { PersonalAgentService } from "../personal";
 import type { ProviderCredentials } from "../provider-credentials";

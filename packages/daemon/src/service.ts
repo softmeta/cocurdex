@@ -1,8 +1,8 @@
 import { EventEmitter } from "node:events";
 import os, { homedir } from "node:os";
-import { closeDurableHosts } from "@cocurdex/agent-adapters";
-import { loginPiProvider } from "@cocurdex/agent-adapters/provider-auth";
-import { DAEMON_PROTOCOL_VERSION } from "@cocurdex/rpc";
+import { closeDurableHosts } from "@windilo/agent-adapters";
+import { loginPiProvider } from "@windilo/agent-adapters/provider-auth";
+import { DAEMON_PROTOCOL_VERSION } from "@windilo/rpc";
 import type {
   AgentEvent,
   AgentId,
@@ -11,7 +11,6 @@ import type {
   AgentRuntimeProviderConfig,
   AppBootstrapData,
   ArchiveSessionsResult,
-  CocurdexDaemonEvent,
   CreateSessionPayload,
   FollowUpRecord,
   ForkSessionPayload,
@@ -35,7 +34,8 @@ import type {
   UpdateSessionAttentionPayload,
   UpdateSessionRuntimePayload,
   UpdateSessionTitlePayload,
-} from "@cocurdex/shared";
+  WindiloDaemonEvent,
+} from "@windilo/shared";
 import {
   type AgentRequestRecord,
   buildPolicy,
@@ -49,7 +49,7 @@ import {
   toolMayMutateWorkspace,
   untrustedPermissionMode,
   validateSessionId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { AcpRegistryService, AgentAuthService } from "./acp-registry";
 import { AgentRequestService } from "./agent-requests";
 import { AgentToolBridge, registerDaemonAgentTools } from "./agent-tools";
@@ -144,7 +144,7 @@ import {
 import { WorkspaceHost, withMissingRootPaths } from "./workspace-host";
 import { WorktreeLifecycle } from "./worktree-lifecycle";
 
-export interface CocurdexDaemonServiceOptions {
+export interface WindiloDaemonServiceOptions {
   runtimeFingerprint: string;
   socketPath?: string;
   startedAt?: string;
@@ -155,7 +155,7 @@ export interface CocurdexDaemonServiceOptions {
   runtime?: DaemonRuntime;
 }
 
-export interface CocurdexDaemonStatus {
+export interface WindiloDaemonStatus {
   hostId: string;
   pid: number;
   protocolVersion: number;
@@ -170,7 +170,7 @@ function errorMessage(error: unknown, fallback: string) {
 
 const CHECKPOINT_RECONCILE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
-export class CocurdexDaemonService {
+export class WindiloDaemonService {
   readonly events = new EventEmitter();
   readonly agents: AgentCatalog;
   readonly agentRoles: AgentRoleService;
@@ -247,7 +247,7 @@ export class CocurdexDaemonService {
   private shutdownPromise: Promise<void> | null = null;
   private readonly checkpointReconcileTimer: NodeJS.Timeout;
 
-  constructor(options: CocurdexDaemonServiceOptions) {
+  constructor(options: WindiloDaemonServiceOptions) {
     this.runtimeFingerprint = options.runtimeFingerprint;
     this.socketPath = options.socketPath ?? "";
     this.startedAt = options.startedAt ?? new Date().toISOString();
@@ -1089,7 +1089,7 @@ export class CocurdexDaemonService {
     return this.sessionLifecycle.restoreSessions(sessionIds);
   }
 
-  status(): CocurdexDaemonStatus {
+  status(): WindiloDaemonStatus {
     return {
       hostId: this.hostAccess.identity().hostId,
       pid: process.pid,
@@ -1648,10 +1648,10 @@ export class CocurdexDaemonService {
 }
 
 export function onAgentEvent(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   listener: (event: AgentEvent) => void,
 ) {
-  const daemonListener = (event: CocurdexDaemonEvent) => {
+  const daemonListener = (event: WindiloDaemonEvent) => {
     if (isAgentEvent(event) && !("conversationId" in event)) {
       listener(event);
     }

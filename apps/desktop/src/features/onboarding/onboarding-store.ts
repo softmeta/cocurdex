@@ -1,15 +1,15 @@
-import { isUnknownDaemonMethodError } from "@cocurdex/rpc";
+import { isUnknownDaemonMethodError } from "@windilo/rpc";
 import {
   applyOnboardingUpdate,
   DEFAULT_ONBOARDING_STATE,
   type OnboardingState,
   type OnboardingUpdateInput,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import useSWR, { mutate } from "swr";
 import { desktopApi } from "@/lib";
 
 const ONBOARDING_KEY = "onboarding";
-const LEGACY_DISMISSED_KEY = "cocurdex.onboarding-hidden";
+const LEGACY_DISMISSED_KEY = "windilo.onboarding-hidden";
 
 export interface OnboardingAccess {
   state: OnboardingState;

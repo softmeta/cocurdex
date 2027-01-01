@@ -7,7 +7,7 @@ import {
   type IssueRecord,
   type UpdateIssuePayload,
   type ViewFull,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export interface IssueToolDependencies {
@@ -22,7 +22,7 @@ const isNotSubagent = (caller: AgentToolCallerContext) =>
   caller.sessionKind !== "subagent";
 
 function issueUri(id: string) {
-  return `cocurdex://issue/${id}`;
+  return `windilo://issue/${id}`;
 }
 
 function summarize(issue: IssueRecord) {
@@ -51,7 +51,7 @@ export function registerIssueTools(
       readOnly: true,
       deferred: true,
       description:
-        "List Cocurdex issues from a view (default 'project'). Returns compact summaries with identifiers and cocurdex://issue/<id> URIs.",
+        "List Windilo issues from a view (default 'project'). Returns compact summaries with identifiers and windilo://issue/<id> URIs.",
       inputSchema: {
         type: "object",
         properties: {
@@ -113,7 +113,7 @@ export function registerIssueTools(
       readOnly: true,
       deferred: true,
       description:
-        "Read a Cocurdex issue by ID or identifier (e.g. 'COC-12'), including its description, relations, and activity.",
+        "Read a Windilo issue by ID or identifier (e.g. 'COC-12'), including its description, relations, and activity.",
       inputSchema: {
         type: "object",
         properties: {
@@ -145,7 +145,7 @@ export function registerIssueTools(
       name: "create",
       deferred: true,
       description:
-        "Create a new Cocurdex issue. Link the returned cocurdex://issue/<id> URI in chat.",
+        "Create a new Windilo issue. Link the returned windilo://issue/<id> URI in chat.",
       inputSchema: {
         type: "object",
         properties: {
@@ -208,7 +208,7 @@ export function registerIssueTools(
       name: "update",
       deferred: true,
       description:
-        "Update an existing Cocurdex issue's title, description, status, priority, or labels.",
+        "Update an existing Windilo issue's title, description, status, priority, or labels.",
       inputSchema: {
         type: "object",
         properties: {
@@ -270,7 +270,7 @@ export function registerIssueTools(
       group: "issues",
       name: "comment",
       deferred: true,
-      description: "Post a Markdown comment on an existing Cocurdex issue.",
+      description: "Post a Markdown comment on an existing Windilo issue.",
       inputSchema: {
         type: "object",
         properties: {

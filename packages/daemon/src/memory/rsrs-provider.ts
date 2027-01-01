@@ -9,8 +9,8 @@ import type {
   MemoryRememberResult,
   MemorySettings,
   MemoryUpdateInput,
-} from "@cocurdex/shared";
-import { findBuiltInAgentByRsrsHost, ReasonError } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { findBuiltInAgentByRsrsHost, ReasonError } from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type {
   MemoryProvider,
@@ -296,8 +296,8 @@ export class RsrsMemoryProvider implements MemoryProvider {
       const status = await readRsrsStatus(executable, RUNTIME_START_TIMEOUT_MS);
       if (!status.hasKeys || status.workspaceMode === "off") return;
       const result = await recallMemories(this.invoker(executable, "read"), {
-        query: "Cocurdex memory readiness",
-        project: "cocurdex/me",
+        query: "Windilo memory readiness",
+        project: "windilo/me",
         limit: 1,
         timeoutMs: RUNTIME_START_TIMEOUT_MS,
       });
@@ -419,7 +419,7 @@ export class RsrsMemoryProvider implements MemoryProvider {
   }
 
   async snapshot() {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "cocurdex-memory-"));
+    const dir = await mkdtemp(path.join(os.tmpdir(), "windilo-memory-"));
     const file = path.join(dir, "memories.json");
     try {
       await this.exportTo(file);

@@ -1,4 +1,4 @@
-import type { ApplicationPrincipal, SessionRecord } from "@cocurdex/shared";
+import type { ApplicationPrincipal, SessionRecord } from "@windilo/shared";
 
 type ApplicationSession = Pick<
   SessionRecord,

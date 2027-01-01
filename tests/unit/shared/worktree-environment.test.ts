@@ -4,7 +4,7 @@ import {
   normalizeWorkspaceActions,
   parseWorkspaceActionsJson,
   suggestWorktreeSetupScript,
-} from "@cocurdex/shared/internal/worktree-environment";
+} from "@windilo/shared/internal/worktree-environment";
 import { describe, expect, it } from "vitest";
 
 describe("suggestWorktreeSetupScript", () => {

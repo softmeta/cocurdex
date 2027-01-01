@@ -1,4 +1,4 @@
-import type { AgentPermissionMode } from "@cocurdex/shared";
+import type { AgentPermissionMode } from "@windilo/shared";
 
 export const GROK_PERMISSION_NOTIFICATION_METHOD = "x.ai/yolo_mode_changed";
 

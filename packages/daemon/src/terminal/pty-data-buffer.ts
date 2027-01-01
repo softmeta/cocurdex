@@ -1,4 +1,4 @@
-import type { PtyDataEvent } from "@cocurdex/shared";
+import type { PtyDataEvent } from "@windilo/shared";
 
 export interface PtyDataBuffer {
   append(terminalId: string, workspaceId: string, data: string): void;

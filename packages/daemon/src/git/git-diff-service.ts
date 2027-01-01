@@ -12,7 +12,7 @@ import type {
   WorkspaceGitStatusEntry,
   WorkspaceGitStatusResult,
   WorkspaceGitTreeStatus,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SimpleGit } from "simple-git";
 import { createGitClient } from "./git-client";
 

@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
-import { createSqlitePendingSettingsChangeRepository } from "@cocurdex/db/internal/repositories/sqlite-pending-settings-change-repository";
-import { createSchemaSql } from "@cocurdex/db/internal/schema";
+import { createSqlitePendingSettingsChangeRepository } from "@windilo/db/internal/repositories/sqlite-pending-settings-change-repository";
+import { createSchemaSql } from "@windilo/db/internal/schema";
 import { describe, expect, it } from "vitest";
 
 function createDatabase() {

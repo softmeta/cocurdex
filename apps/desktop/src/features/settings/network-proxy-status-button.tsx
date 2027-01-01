@@ -2,7 +2,7 @@ import {
   formatProxyEgressDetail,
   type NetworkProxyTestResult,
   redactProxyUrl,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { TFunction } from "i18next";
 import { Cable, Unplug } from "lucide-react";
 import {

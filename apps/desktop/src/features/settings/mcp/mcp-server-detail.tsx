@@ -4,7 +4,7 @@ import {
   type McpServerScope,
   type McpServerStatus,
   sameMcpServerConfig,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Check, PlugZap } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";

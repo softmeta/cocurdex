@@ -1,4 +1,4 @@
-import { isValidMcpServerName } from "@cocurdex/shared";
+import { isValidMcpServerName } from "@windilo/shared";
 import { z } from "zod";
 import {
   agentIdSchema,

@@ -1,6 +1,6 @@
-import { lookupExecutable } from "@cocurdex/agent-core";
-import type { CompatibleProviderModel } from "@cocurdex/shared";
-import { isReasoningEffort } from "@cocurdex/shared";
+import { lookupExecutable } from "@windilo/agent-core";
+import type { CompatibleProviderModel } from "@windilo/shared";
+import { isReasoningEffort } from "@windilo/shared";
 import {
   T3_CLAUDE_MODEL_CATALOG,
   type T3ClaudeModelCatalogEntry,

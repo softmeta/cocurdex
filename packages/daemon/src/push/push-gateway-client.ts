@@ -1,7 +1,7 @@
 import { createHash, type KeyObject, sign } from "node:crypto";
-import type { PushRegistration } from "@cocurdex/shared";
+import type { PushRegistration } from "@windilo/shared";
 
-const SIGNATURE_LABEL = "cocurdex-push/1";
+const SIGNATURE_LABEL = "windilo-push/1";
 const REQUEST_TIMEOUT_MS = 10_000;
 
 export type PushSendOutcome = "sent" | "unregistered" | "failed";
@@ -82,7 +82,7 @@ export function createPushGatewayClient(options: PushGatewayClientOptions) {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        authorization: `Cocurdex-Push key=${publicKey}, ts=${timestamp}, sig=${signature}`,
+        authorization: `Windilo-Push key=${publicKey}, ts=${timestamp}, sig=${signature}`,
       },
       body,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

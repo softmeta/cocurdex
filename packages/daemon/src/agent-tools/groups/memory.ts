@@ -4,7 +4,7 @@ import type {
   MemoryRecallResult,
   MemoryRememberInput,
   MemoryRememberResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../../diagnostics";
 import type { AgentToolRegistry } from "../tool-registry";
 

@@ -1,11 +1,11 @@
-import { resolveDaemonRuntime } from "@cocurdex/daemon/internal/background/launch-command";
+import { resolveDaemonRuntime } from "@windilo/daemon/internal/background/launch-command";
 import { describe, expect, it } from "vitest";
 
 const base = {
   env: {},
-  execPath: "/opt/cocurdex/runtime/node",
+  execPath: "/opt/windilo/runtime/node",
   execArgv: ["--disable-warning=ExperimentalWarning"],
-  scriptPath: "/opt/cocurdex/lib/daemon.cjs",
+  scriptPath: "/opt/windilo/lib/daemon.cjs",
   electronVersion: undefined,
 };
 
@@ -14,28 +14,28 @@ describe("daemon runtime", () => {
     expect(resolveDaemonRuntime(base)).toEqual({
       kind: "headless",
       launchCommand: [
-        "/opt/cocurdex/runtime/node",
+        "/opt/windilo/runtime/node",
         "--disable-warning=ExperimentalWarning",
-        "/opt/cocurdex/lib/daemon.cjs",
+        "/opt/windilo/lib/daemon.cjs",
       ],
     });
   });
 
   it("uses the app launcher the desktop app hands its daemon", () => {
     const env = {
-      COCURDEX_APP_LAUNCH_COMMAND: JSON.stringify(["/A/Cocurdex"]),
+      WINDILO_APP_LAUNCH_COMMAND: JSON.stringify(["/A/Windilo"]),
     };
     expect(resolveDaemonRuntime({ ...base, env })).toEqual({
       kind: "app",
-      launchCommand: ["/A/Cocurdex"],
+      launchCommand: ["/A/Windilo"],
     });
     expect(
       resolveDaemonRuntime({
         ...base,
         electronVersion: "45.2.2",
-        execPath: "/A/Cocurdex",
+        execPath: "/A/Windilo",
       }),
-    ).toEqual({ kind: "app", launchCommand: ["/A/Cocurdex"] });
+    ).toEqual({ kind: "app", launchCommand: ["/A/Windilo"] });
   });
 
   it("has no relaunch command for a daemon run from source", () => {

@@ -47,13 +47,13 @@ jobs:
           for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
             os="${target%/*}"
             arch="${target#*/}"
-            name="cocurdex-relay-${version}-${os}-${arch}"
-            binary="cocurdex-relay"
-            if [ "$os" = windows ]; then binary="cocurdex-relay.exe"; fi
+            name="windilo-relay-${version}-${os}-${arch}"
+            binary="windilo-relay"
+            if [ "$os" = windows ]; then binary="windilo-relay.exe"; fi
             mkdir -p "build/${name}"
             CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath \
-              -ldflags="-s -w -X github.com/softmeta/cocurdex/services/relay/internal/relay.Version=${version}" \
-              -o "build/${name}/${binary}" ./cmd/cocurdex-relay
+              -ldflags="-s -w -X github.com/softmeta/windilo/services/relay/internal/relay.Version=${version}" \
+              -o "build/${name}/${binary}" ./cmd/windilo-relay
             if [ "$os" = windows ]; then
               (cd build && zip -qr "../dist/${name}.zip" "${name}")
             else
@@ -69,7 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           version="${VERSION#relay-v}"
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cocurdex-relay"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/windilo-relay"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker buildx create --use --name relay-builder
           docker buildx build --platform linux/amd64,linux/arm64 \
@@ -86,5 +86,5 @@ jobs:
           set -euo pipefail
           gh release create "$VERSION" dist/* \
             --title "Relay ${VERSION#relay-}" \
-            --notes "Self-hostable relay for Cocurdex remote access. Image: ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cocurdex-relay:${VERSION#relay-v}" \
+            --notes "Self-hostable relay for Windilo remote access. Image: ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/windilo-relay:${VERSION#relay-v}" \
             --latest=false

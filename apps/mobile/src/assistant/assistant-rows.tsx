@@ -1,4 +1,4 @@
-import type { BriefRoutineResult, PersonalAgentRecord } from "@cocurdex/shared";
+import type { BriefRoutineResult, PersonalAgentRecord } from "@windilo/shared";
 import { SymbolView } from "expo-symbols";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

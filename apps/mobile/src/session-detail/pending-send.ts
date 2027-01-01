@@ -1,4 +1,4 @@
-import type { ImageAttachment, MessageRecord } from "@cocurdex/shared";
+import type { ImageAttachment, MessageRecord } from "@windilo/shared";
 import type { TranscriptItem } from "./transcript";
 
 export interface PendingSend {

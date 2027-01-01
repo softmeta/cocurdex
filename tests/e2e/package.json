@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/e2e",
+  "name": "@windilo/e2e",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,20 +9,20 @@
     "test:headless": "vitest run --config vitest.headless.config.ts"
   },
   "dependencies": {
-    "@cocurdex/agent-adapters": "workspace:*",
-    "@cocurdex/cli": "workspace:*",
-    "@cocurdex/client-runtime": "workspace:*",
-    "@cocurdex/daemon": "workspace:*",
-    "@cocurdex/db": "workspace:*",
-    "@cocurdex/product-skills": "workspace:*",
-    "@cocurdex/push": "workspace:*",
-    "@cocurdex/relay": "workspace:*",
-    "@cocurdex/rpc": "workspace:*",
-    "@cocurdex/secure-channel": "workspace:*",
-    "@cocurdex/shared": "workspace:*",
-    "@cocurdex/test-fixtures": "workspace:*",
-    "@cocurdex/test-harness": "workspace:*",
-    "@cocurdex/web": "workspace:*"
+    "@windilo/agent-adapters": "workspace:*",
+    "@windilo/cli": "workspace:*",
+    "@windilo/client-runtime": "workspace:*",
+    "@windilo/daemon": "workspace:*",
+    "@windilo/db": "workspace:*",
+    "@windilo/product-skills": "workspace:*",
+    "@windilo/push": "workspace:*",
+    "@windilo/relay": "workspace:*",
+    "@windilo/rpc": "workspace:*",
+    "@windilo/secure-channel": "workspace:*",
+    "@windilo/shared": "workspace:*",
+    "@windilo/test-fixtures": "workspace:*",
+    "@windilo/test-harness": "workspace:*",
+    "@windilo/web": "workspace:*"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

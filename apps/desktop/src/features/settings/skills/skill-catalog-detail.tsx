@@ -1,4 +1,4 @@
-import type { SkillAuditFinding, SkillCatalogResult } from "@cocurdex/shared";
+import type { SkillAuditFinding, SkillCatalogResult } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { SettingsGroup } from "@/components";
 import { Badge, Button, Text } from "@/components/ui";

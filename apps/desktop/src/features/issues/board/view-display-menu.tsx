@@ -6,7 +6,7 @@ import {
   type ViewDisplay,
   type ViewGroupBy,
   type ViewLayout,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import {
   CircleDashed,

@@ -1,4 +1,4 @@
-import { type EntityRef, parseEntityRef } from "@cocurdex/shared";
+import { type EntityRef, parseEntityRef } from "@windilo/shared";
 
 const NOTE_LINK_PREFIX = "note://";
 

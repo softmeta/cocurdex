@@ -1,11 +1,11 @@
 import path from "node:path";
-import { createCocurdexDatabase } from "@cocurdex/db/internal/sqlite";
-import { DEFAULT_VIEW_ID, entityUri } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createWindiloDatabase } from "@windilo/db/internal/sqlite";
+import { DEFAULT_VIEW_ID, entityUri } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
-const databases: ReturnType<typeof createCocurdexDatabase>[] = [];
+const databases: ReturnType<typeof createWindiloDatabase>[] = [];
 
 afterAll(async () => {
   for (const database of databases.splice(0)) database.close();
@@ -13,8 +13,8 @@ afterAll(async () => {
 });
 
 async function seed() {
-  const database = createCocurdexDatabase(
-    path.join(tempDirs.createSync("cocurdex-links-"), "cocurdex.sqlite"),
+  const database = createWindiloDatabase(
+    path.join(tempDirs.createSync("windilo-links-"), "windilo.sqlite"),
   );
   databases.push(database);
   const issue = await database.issues.createIssue({
@@ -44,7 +44,7 @@ async function seed() {
   return { database, issue, deck, note, target };
 }
 
-describe("CocurdexDatabase.entityLinks", () => {
+describe("WindiloDatabase.entityLinks", () => {
   it("lists manual links from both ends and body mentions with titles", async () => {
     const { database, issue, deck, note, target } = await seed();
     const noteRef = { kind: "note", id: note.id } as const;
@@ -118,7 +118,7 @@ describe("CocurdexDatabase.entityLinks", () => {
     await database.workspaces.upsert({
       id: "workspace",
       name: "Gift cards",
-      rootPaths: [path.join(tempDirs.createSync("cocurdex-links-ws-"), "shop")],
+      rootPaths: [path.join(tempDirs.createSync("windilo-links-ws-"), "shop")],
       createdAt: timestamp,
       updatedAt: timestamp,
       lastOpenedAt: timestamp,

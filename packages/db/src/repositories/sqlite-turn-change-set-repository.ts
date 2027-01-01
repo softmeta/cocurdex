@@ -3,7 +3,7 @@ import type {
   HostCheckpointKind,
   TurnChangeSet,
   TurnFileChange,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   parseJson,
   type SqliteRow,

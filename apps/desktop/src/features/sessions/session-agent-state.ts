@@ -14,7 +14,7 @@ import {
   isPlanModeId,
   type SessionRecord,
   supportsInSessionRuntimeAxis,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 import { i18n } from "@/i18n";
 import { resources } from "@/i18n/resources";

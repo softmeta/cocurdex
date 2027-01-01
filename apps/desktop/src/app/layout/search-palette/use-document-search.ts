@@ -1,4 +1,4 @@
-import type { SearchDocumentResult } from "@cocurdex/shared";
+import type { SearchDocumentResult } from "@windilo/shared";
 import { useRef, useState } from "react";
 import { desktopApi } from "@/lib";
 

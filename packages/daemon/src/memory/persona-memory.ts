@@ -1,4 +1,4 @@
-import type { MemoryEntry, MemoryRecallItem } from "@cocurdex/shared";
+import type { MemoryEntry, MemoryRecallItem } from "@windilo/shared";
 
 const CONTEXT_BUDGET = 1500;
 

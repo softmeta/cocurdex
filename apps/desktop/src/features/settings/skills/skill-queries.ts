@@ -1,4 +1,4 @@
-import type { SkillCatalogResult, SkillRef } from "@cocurdex/shared";
+import type { SkillCatalogResult, SkillRef } from "@windilo/shared";
 import useSWR from "swr";
 import useSWRImmutable from "swr/immutable";
 import { skillsApi } from "./skills-api";

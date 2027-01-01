@@ -13,7 +13,7 @@ function commitCount() {
 }
 
 function buildNumber() {
-  const raw = process.env.COCURDEX_MOBILE_BUILD_NUMBER ?? commitCount() ?? "1";
+  const raw = process.env.WINDILO_MOBILE_BUILD_NUMBER ?? commitCount() ?? "1";
   const value = Number(raw);
   if (!Number.isInteger(value) || value < 1) {
     throw new Error(`Mobile build number must be a positive integer: ${raw}`);
@@ -22,7 +22,7 @@ function buildNumber() {
 }
 
 function appVersion(fallback) {
-  const raw = process.env.COCURDEX_MOBILE_VERSION;
+  const raw = process.env.WINDILO_MOBILE_VERSION;
   if (raw === undefined || raw === "") return fallback;
   if (!/^\d+\.\d+\.\d+$/.test(raw)) {
     throw new Error(`Mobile version must be MAJOR.MINOR.PATCH: ${raw}`);
@@ -31,7 +31,7 @@ function appVersion(fallback) {
 }
 
 function releaseVersion(version) {
-  const raw = process.env.COCURDEX_MOBILE_RELEASE_VERSION;
+  const raw = process.env.WINDILO_MOBILE_RELEASE_VERSION;
   if (raw === undefined || raw === "") return version;
   if (raw !== version && !raw.startsWith(`${version}-`)) {
     throw new Error(`Mobile release version ${raw} must extend ${version}`);

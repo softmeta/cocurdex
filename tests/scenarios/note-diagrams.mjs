@@ -63,7 +63,7 @@ function readRendered() {
 }
 
 async function captureEditor(session, name) {
-  const artifacts = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+  const artifacts = process.env.WINDILO_TEST_ARTIFACTS_DIR;
   if (!artifacts) return null;
   const clip = await session.run(() => {
     const rect = document

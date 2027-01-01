@@ -20,7 +20,7 @@ export async function createMacManifest(directory, arch, version) {
   }
   const files = [];
   for (const extension of ["zip", "dmg"]) {
-    const url = `Cocurdex-mac-${arch}.${extension}`;
+    const url = `Windilo-mac-${arch}.${extension}`;
     const file = path.join(directory, url);
     const hash = createHash("sha512");
     for await (const chunk of createReadStream(file)) {
@@ -46,7 +46,7 @@ export function mergeMacManifests(manifests, version, assets) {
     return manifest.files;
   });
   const expected = architectures.flatMap((arch) =>
-    ["zip", "dmg"].map((extension) => `Cocurdex-mac-${arch}.${extension}`),
+    ["zip", "dmg"].map((extension) => `Windilo-mac-${arch}.${extension}`),
   );
   if (
     files.length !== expected.length ||

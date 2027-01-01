@@ -1,5 +1,5 @@
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
-import type { AgentToolCallRecord, MessageAttachment } from "@cocurdex/shared";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
+import type { AgentToolCallRecord, MessageAttachment } from "@windilo/shared";
 import {
   assertNoDocumentAttachments,
   buildTextWithContextAttachments,

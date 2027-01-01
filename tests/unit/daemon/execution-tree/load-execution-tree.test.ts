@@ -1,5 +1,5 @@
-import { loadExecutionTree } from "@cocurdex/daemon/internal/execution-tree/load-execution-tree";
-import type { SessionRecord } from "@cocurdex/shared";
+import { loadExecutionTree } from "@windilo/daemon/internal/execution-tree/load-execution-tree";
+import type { SessionRecord } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 function session(id: string, parentSessionId: string | null = null) {

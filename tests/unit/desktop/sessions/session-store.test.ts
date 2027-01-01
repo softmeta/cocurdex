@@ -1,4 +1,4 @@
-import type { SessionRecord, WorkspaceRecord } from "@cocurdex/shared";
+import type { SessionRecord, WorkspaceRecord } from "@windilo/shared";
 import { createStore } from "jotai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getAgentInputDelivery } from "@/features/agent/follow-up-behavior/follow-up-behavior-types";

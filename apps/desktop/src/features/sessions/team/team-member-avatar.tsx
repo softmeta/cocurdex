@@ -1,4 +1,4 @@
-import type { AgentRoleRecord } from "@cocurdex/shared";
+import type { AgentRoleRecord } from "@windilo/shared";
 import { AgentRoleAvatar } from "../agent-role/agent-role-avatar";
 
 export function TeamMemberAvatar({

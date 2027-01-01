@@ -1,4 +1,4 @@
-import type { TimelineEntrySize, TimelineSeqRange } from "@cocurdex/db";
+import type { TimelineEntrySize, TimelineSeqRange } from "@windilo/db";
 
 export const TRANSCRIPT_WINDOW_BYTES = 256 * 1024;
 

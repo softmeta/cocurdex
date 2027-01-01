@@ -1,4 +1,4 @@
-import type { SessionRecord } from "@cocurdex/shared";
+import type { SessionRecord } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

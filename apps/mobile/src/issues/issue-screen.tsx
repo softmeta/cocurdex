@@ -1,10 +1,10 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import type {
   EntityLink,
   IssueRecord,
   IssueSummary,
   ViewFull,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Stack, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";

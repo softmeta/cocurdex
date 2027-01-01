@@ -1,4 +1,4 @@
-import type { PtyActivityEvent } from "@cocurdex/shared";
+import type { PtyActivityEvent } from "@windilo/shared";
 import { FitAddon } from "@xterm/addon-fit";
 import { SearchAddon } from "@xterm/addon-search";
 import { WebLinksAddon } from "@xterm/addon-web-links";

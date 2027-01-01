@@ -7,7 +7,7 @@ import {
   normalizeDocumentAnnotations,
   type PdfAnnotationsOperation,
   type PdfDocumentAnnotations,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const PDF_ANNOTATIONS_DIR = "pdf-annotations";
 const STORAGE_VERSION = 1;

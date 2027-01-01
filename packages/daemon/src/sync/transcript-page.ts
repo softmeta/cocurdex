@@ -1,9 +1,9 @@
-import type { CocurdexDatabase } from "@cocurdex/db";
-import type { MessageRecord, SessionTranscriptPage } from "@cocurdex/shared";
+import type { WindiloDatabase } from "@windilo/db";
+import type { MessageRecord, SessionTranscriptPage } from "@windilo/shared";
 import { selectTranscriptWindow } from "./transcript-window";
 
 export type TranscriptPageDatabase = Pick<
-  CocurdexDatabase,
+  WindiloDatabase,
   "timeline" | "messages" | "toolCalls" | "messageTurnStats" | "turnChangeSets"
 >;
 

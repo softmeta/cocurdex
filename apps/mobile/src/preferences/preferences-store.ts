@@ -1,4 +1,4 @@
-import type { ActivityDisplayMode } from "@cocurdex/client-runtime";
+import type { ActivityDisplayMode } from "@windilo/client-runtime";
 import { File, Paths } from "expo-file-system";
 import { useSyncExternalStore } from "react";
 import { Appearance } from "react-native";

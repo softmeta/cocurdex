@@ -49,7 +49,7 @@ function searchTool(create: SearchToolFactory) {
 }
 
 export const SearchTools = defineExtension({
-  name: "cocurdex-search-tools",
+  name: "windilo-search-tools",
   tools: [
     searchTool(createLsTool),
     searchTool(createFindTool),

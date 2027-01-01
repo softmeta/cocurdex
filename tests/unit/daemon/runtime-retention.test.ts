@@ -1,13 +1,9 @@
 import v8, { getHeapSnapshot } from "node:v8";
 import vm from "node:vm";
-import type { AgentAdapter, AgentSession } from "@cocurdex/agent-core";
-import { createRemoteDeltaBatcher } from "@cocurdex/daemon/internal/remote-delta-batcher";
-import { AgentRuntimeManager } from "@cocurdex/daemon/internal/runtime";
-import type {
-  AgentEvent,
-  MessageRecord,
-  SessionRecord,
-} from "@cocurdex/shared";
+import type { AgentAdapter, AgentSession } from "@windilo/agent-core";
+import { createRemoteDeltaBatcher } from "@windilo/daemon/internal/remote-delta-batcher";
+import { AgentRuntimeManager } from "@windilo/daemon/internal/runtime";
+import type { AgentEvent, MessageRecord, SessionRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const WARMUP_ROUNDS = 12;

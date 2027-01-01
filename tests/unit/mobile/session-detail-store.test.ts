@@ -2,13 +2,13 @@ import {
   createSessionDetailStore,
   DETAIL_RELOAD_DELAY_MS,
   DETAIL_STREAM_BATCH_MS,
-} from "@cocurdex/mobile/internal/session-detail/session-detail-store";
+} from "@windilo/mobile/internal/session-detail/session-detail-store";
 import type {
   AgentToolCallRecord,
   MessageRecord,
   SessionObservationSnapshot,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calls, fakeConnection } from "./fake-connection";
 

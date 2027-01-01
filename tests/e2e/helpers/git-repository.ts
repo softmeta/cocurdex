@@ -14,12 +14,12 @@ export interface GitRepositoryFixture {
 }
 
 export async function createGitRepository(): Promise<GitRepositoryFixture> {
-  const dir = mkdtempSync(path.join(tmpdir(), "cocurdex-e2e-repo-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "windilo-e2e-repo-"));
   const repoPath = path.join(dir, "repo");
   await mkdir(repoPath);
   runGit(repoPath, ["init", "-b", "main"]);
-  runGit(repoPath, ["config", "user.name", "Cocurdex E2E"]);
-  runGit(repoPath, ["config", "user.email", "e2e@cocurdex.local"]);
+  runGit(repoPath, ["config", "user.name", "Windilo E2E"]);
+  runGit(repoPath, ["config", "user.email", "e2e@windilo.local"]);
   await writeFile(path.join(repoPath, "README.md"), "# Fixture\n");
   runGit(repoPath, ["add", "README.md"]);
   runGit(repoPath, ["commit", "-m", "Initial commit"]);

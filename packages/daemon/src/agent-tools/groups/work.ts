@@ -6,7 +6,7 @@ import type {
   RoutineReport,
   SendDelegatedWorkPayload,
   StartDelegatedWorkPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 import { parseReport, reportStatusSchema } from "./report-input";
 

@@ -6,37 +6,37 @@
     "paths": {
       "@/*": ["../../../apps/desktop/src/*"],
       "@desktop/*": ["../../../apps/desktop/*"],
-      "@cocurdex/shared/errors": ["../../../packages/shared/src/errors.ts"],
-      "@cocurdex/shared/node": ["../../../packages/shared/src/node.ts"],
-      "@cocurdex/shared": ["../../../packages/shared/src/index.ts"],
-      "@cocurdex/rpc": ["../../../packages/rpc/src/index.ts"],
-      "@cocurdex/rpc/client": ["../../../packages/rpc/src/client.ts"],
-      "@cocurdex/client-runtime": [
+      "@windilo/shared/errors": ["../../../packages/shared/src/errors.ts"],
+      "@windilo/shared/node": ["../../../packages/shared/src/node.ts"],
+      "@windilo/shared": ["../../../packages/shared/src/index.ts"],
+      "@windilo/rpc": ["../../../packages/rpc/src/index.ts"],
+      "@windilo/rpc/client": ["../../../packages/rpc/src/client.ts"],
+      "@windilo/client-runtime": [
         "../../../packages/client-runtime/src/index.ts"
       ],
-      "@cocurdex/rpc/method-scopes": [
+      "@windilo/rpc/method-scopes": [
         "../../../packages/rpc/src/method-scopes.ts"
       ],
-      "@cocurdex/daemon": ["../../../packages/daemon/src/index.ts"],
-      "@cocurdex/daemon/client": ["../../../packages/daemon/src/client.ts"],
-      "@cocurdex/daemon/background-launch": [
+      "@windilo/daemon": ["../../../packages/daemon/src/index.ts"],
+      "@windilo/daemon/client": ["../../../packages/daemon/src/client.ts"],
+      "@windilo/daemon/background-launch": [
         "../../../packages/daemon/src/background/launch-args.ts"
       ],
-      "@cocurdex/daemon/paths": ["../../../packages/daemon/src/paths.ts"],
-      "@cocurdex/agent-core": ["../../../packages/agent-core/src/index.ts"],
-      "@cocurdex/agent-adapters": [
+      "@windilo/daemon/paths": ["../../../packages/daemon/src/paths.ts"],
+      "@windilo/agent-core": ["../../../packages/agent-core/src/index.ts"],
+      "@windilo/agent-adapters": [
         "../../../packages/agent-adapters/src/index.ts"
       ],
-      "@cocurdex/agent-adapters/desktop-provider": [
+      "@windilo/agent-adapters/desktop-provider": [
         "../../../packages/agent-adapters/src/desktop-provider.ts"
       ],
-      "@cocurdex/db": ["../../../packages/db/src/index.ts"],
-      "@cocurdex/note-doc/bytes": ["../../../packages/note-doc/src/bytes.ts"],
-      "@cocurdex/note-doc/preview": [
+      "@windilo/db": ["../../../packages/db/src/index.ts"],
+      "@windilo/note-doc/bytes": ["../../../packages/note-doc/src/bytes.ts"],
+      "@windilo/note-doc/preview": [
         "../../../packages/note-doc/src/preview.ts"
       ],
-      "@cocurdex/note-doc": ["../../../packages/note-doc/src/index.ts"],
-      "@cocurdex/product-skills": [
+      "@windilo/note-doc": ["../../../packages/note-doc/src/index.ts"],
+      "@windilo/product-skills": [
         "../../../packages/product-skills/src/index.ts"
       ]
     }

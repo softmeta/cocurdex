@@ -2,7 +2,7 @@ import {
   MERMAID_THEME_CSS,
   MERMAID_THEME_VARIABLES,
   type MermaidAppearance,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type { MermaidConfig } from "mermaid";
 
 export type { MermaidAppearance };

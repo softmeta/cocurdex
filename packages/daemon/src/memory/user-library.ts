@@ -5,7 +5,7 @@ import {
   type MemoryEntry,
   type MemoryRecallItem,
   type MemoryUserLibraryStatus,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { parseRecallPayload, parseShowPayload } from "./rsrs";
 import { execRuntimeCli, findRuntime, type RuntimeEndpoint } from "./runtime";
 
@@ -22,7 +22,7 @@ function tag(id: string) {
   return `${MEMORY_USER_LIBRARY_PREFIX}${id}`;
 }
 
-// The user's own rsrs store, read through the runtime the user runs. Cocurdex
+// The user's own rsrs store, read through the runtime the user runs. Windilo
 // never starts that runtime, runs the user's CLI, or sends it a write.
 export class UserRsrsLibrary {
   private endpoint: { value: RuntimeEndpoint | null; at: number } | null = null;

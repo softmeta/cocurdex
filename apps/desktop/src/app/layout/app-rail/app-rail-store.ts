@@ -6,21 +6,21 @@ import { APP_VIEWS, type AppView } from "../right-panel-tab-sets";
 export const activeAppAtom = atom<AppView | null>(null);
 
 export const appDockPinnedAtom = atomWithStorage(
-  "cocurdex.app-rail.dock-pinned",
+  "windilo.app-rail.dock-pinned",
   true,
   undefined,
   { getOnInit: true },
 );
 
 export const appDockVisibilityAtom = atomWithStorage<ChatDockVisibility>(
-  "cocurdex.app-rail.dock-visibility",
+  "windilo.app-rail.dock-visibility",
   "open",
   undefined,
   { getOnInit: true },
 );
 
 const pinnedAppsStorageAtom = atomWithStorage<readonly AppView[]>(
-  "cocurdex.app-rail.pinned-apps",
+  "windilo.app-rail.pinned-apps",
   ["issues", "notes"],
   undefined,
   { getOnInit: true },

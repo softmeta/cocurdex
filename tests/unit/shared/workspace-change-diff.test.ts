@@ -9,11 +9,11 @@ import {
   parseUnifiedDiff,
   sumFileStats,
   turnFileChangeType,
-} from "@cocurdex/shared/internal/workspace-change-diff";
+} from "@windilo/shared/internal/workspace-change-diff";
 import type {
   TurnChangeFileContent,
   TurnFileChange,
-} from "@cocurdex/shared/internal/workspace-changes";
+} from "@windilo/shared/internal/workspace-changes";
 import { describe, expect, it } from "vitest";
 
 function file(

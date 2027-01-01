@@ -1,10 +1,10 @@
-import type { ConnectionState, HostConnection } from "@cocurdex/client-runtime";
+import type { ConnectionState, HostConnection } from "@windilo/client-runtime";
 import type {
-  CocurdexDaemonEvent,
   SessionAttentionSnapshot,
   SessionRecord,
+  WindiloDaemonEvent,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type SessionsConnection = Pick<
   HostConnection,
@@ -20,7 +20,7 @@ export interface HostSessionsSnapshot {
   attention: readonly SessionAttentionSnapshot[];
 }
 
-const ATTENTION_EVENTS = new Set<CocurdexDaemonEvent["type"]>([
+const ATTENTION_EVENTS = new Set<WindiloDaemonEvent["type"]>([
   "session.upserted",
   "state.changed",
   "run.updated",
@@ -183,7 +183,7 @@ export function createSessionsStore(connection: SessionsConnection) {
     publish({ sessions: change(snapshot.sessions) });
   }
 
-  function handleEvent(event: CocurdexDaemonEvent) {
+  function handleEvent(event: WindiloDaemonEvent) {
     if (event.type === "session.upserted") {
       const session = event.session;
       applySessionChange((sessions) => upsert(sessions, session));

@@ -2,7 +2,7 @@ import {
   findInlineMath,
   parseNoteMarkdown,
   serializeNoteMarkdown,
-} from "@cocurdex/note-doc/internal/index";
+} from "@windilo/note-doc/internal/index";
 import { describe, expect, it } from "vitest";
 
 const roundTrip = (markdown: string) =>

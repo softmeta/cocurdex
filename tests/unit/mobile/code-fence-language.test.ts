@@ -1,4 +1,4 @@
-import { codeFenceLanguage } from "@cocurdex/mobile/internal/files/source-language";
+import { codeFenceLanguage } from "@windilo/mobile/internal/files/source-language";
 import { describe, expect, it } from "vitest";
 
 describe("codeFenceLanguage", () => {

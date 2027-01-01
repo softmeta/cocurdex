@@ -1,6 +1,6 @@
-import { type EntityRef, isLinkableEntityKind } from "@cocurdex/shared";
+import { type EntityRef, isLinkableEntityKind } from "@windilo/shared";
 
-const OPEN_ENTITY_EVENT = "cocurdex:open-entity";
+const OPEN_ENTITY_EVENT = "windilo:open-entity";
 
 export function openEntity(ref: EntityRef) {
   window.dispatchEvent(new CustomEvent(OPEN_ENTITY_EVENT, { detail: ref }));

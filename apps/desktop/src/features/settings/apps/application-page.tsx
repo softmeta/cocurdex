@@ -3,7 +3,7 @@ import {
   type ApplicationConnection,
   type ApplicationId,
   type PersonalAgentRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ArrowUpRight, ChevronLeft, Plug, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-import type { ProviderModelRecord } from "@cocurdex/shared";
+import type { ProviderModelRecord } from "@windilo/shared";
 import { RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppRemoveButton } from "@/components";

@@ -1,15 +1,15 @@
 import {
   type AgentEvent,
   type AlertEvent,
-  type CocurdexDaemonEvent,
   type DaemonEventMeta,
   isAgentEvent,
-} from "@cocurdex/shared";
+  type WindiloDaemonEvent,
+} from "@windilo/shared";
 import { onLocalHostEvent } from "./daemon-client";
 import type { ProductEventApi } from "./types";
 
 type DaemonEventListener = (
-  event: CocurdexDaemonEvent,
+  event: WindiloDaemonEvent,
   meta: DaemonEventMeta,
 ) => void;
 
@@ -33,14 +33,14 @@ export function onDaemonAlert(
   });
 }
 
-function onEventType<T extends CocurdexDaemonEvent["type"], P>(
+function onEventType<T extends WindiloDaemonEvent["type"], P>(
   type: T,
-  select: (event: Extract<CocurdexDaemonEvent, { type: T }>) => P,
+  select: (event: Extract<WindiloDaemonEvent, { type: T }>) => P,
 ) {
   return (listener: (payload: P) => void) =>
     onDaemonEvent((event) => {
       if (event.type === type) {
-        listener(select(event as Extract<CocurdexDaemonEvent, { type: T }>));
+        listener(select(event as Extract<WindiloDaemonEvent, { type: T }>));
       }
     });
 }

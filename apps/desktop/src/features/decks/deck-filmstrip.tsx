@@ -1,4 +1,4 @@
-import type { DeckContent } from "@cocurdex/shared";
+import type { DeckContent } from "@windilo/shared";
 import { ArrowLeft, ArrowRight, Copy, Trash2 } from "lucide-react";
 import type { KeyboardEvent, ReactElement } from "react";
 import { useTranslation } from "react-i18next";

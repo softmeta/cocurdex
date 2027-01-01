@@ -1,8 +1,8 @@
 {
   "ios": {
-    "NSLocalNetworkUsageDescription": "Cocurdex 通过局域网连接你配对的电脑。",
-    "NSCameraUsageDescription": "Cocurdex 使用相机扫描电脑上的配对二维码。",
-    "NSPhotoLibraryUsageDescription": "Cocurdex 让你在发给智能体的消息里附上照片。",
+    "NSLocalNetworkUsageDescription": "Windilo 通过局域网连接你配对的电脑。",
+    "NSCameraUsageDescription": "Windilo 使用相机扫描电脑上的配对二维码。",
+    "NSPhotoLibraryUsageDescription": "Windilo 让你在发给智能体的消息里附上照片。",
     "Localizable.strings": {
       "PUSH_FALLBACK": "电脑上有新动态",
       "PUSH_UNTITLED_SESSION": "未命名会话",

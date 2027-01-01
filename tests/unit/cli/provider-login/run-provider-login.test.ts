@@ -1,10 +1,10 @@
-// biome-ignore-all lint/plugin: CLI usage and argument errors are the cocurdex command contract that scripts read.
+// biome-ignore-all lint/plugin: CLI usage and argument errors are the windilo command contract that scripts read.
 import {
   type ProviderLoginClient,
   type ProviderLoginUi,
   runProviderLogin,
-} from "@cocurdex/cli/internal/provider-login/run-provider-login";
-import type { ProviderAuthLoginUpdate } from "@cocurdex/shared";
+} from "@windilo/cli/internal/provider-login/run-provider-login";
+import type { ProviderAuthLoginUpdate } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 function createClient(updates: ProviderAuthLoginUpdate[]) {

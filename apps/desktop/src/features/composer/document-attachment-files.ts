@@ -2,7 +2,7 @@ import {
   type AgentId,
   type DocumentAttachment,
   getAgentTraits,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { desktopApi } from "@/lib";
 
 export const DOCUMENT_ATTACHMENT_ACCEPT = "application/pdf";

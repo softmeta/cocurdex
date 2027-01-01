@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { probeNetworkProxy } from "@cocurdex/daemon/internal/network-proxy-probe";
-import type { NetworkProxySettings } from "@cocurdex/shared";
+import { probeNetworkProxy } from "@windilo/daemon/internal/network-proxy-probe";
+import type { NetworkProxySettings } from "@windilo/shared";
 import { afterEach, describe, expect, it } from "vitest";
 
 const servers: ReturnType<typeof createServer>[] = [];

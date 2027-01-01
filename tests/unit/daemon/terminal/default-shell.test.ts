@@ -1,7 +1,7 @@
 import {
   defaultShellArgs,
   resolveDefaultShell,
-} from "@cocurdex/daemon/internal/terminal/default-shell";
+} from "@windilo/daemon/internal/terminal/default-shell";
 import { describe, expect, it } from "vitest";
 
 const WINDOWS_POWERSHELL_DIR = "C:\\Windows\\System32\\WindowsPowerShell\\v1.0";

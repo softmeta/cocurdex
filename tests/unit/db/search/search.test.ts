@@ -1,17 +1,17 @@
 import path from "node:path";
-import { createCocurdexDatabase } from "@cocurdex/db/internal/sqlite";
-import { DEFAULT_VIEW_ID } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createWindiloDatabase } from "@windilo/db/internal/sqlite";
+import { DEFAULT_VIEW_ID } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
 
 afterAll(() => tempDirs.cleanup());
 
-describe("CocurdexDatabase.search", () => {
+describe("WindiloDatabase.search", () => {
   it("searches notes and issues through the shared FTS projection", async () => {
-    const database = createCocurdexDatabase(
-      path.join(tempDirs.createSync("cocurdex-search-"), "cocurdex.sqlite"),
+    const database = createWindiloDatabase(
+      path.join(tempDirs.createSync("windilo-search-"), "windilo.sqlite"),
     );
     const note = await database.notes.create({ title: "Storage design" });
     await database.notes.update({
@@ -37,11 +37,8 @@ describe("CocurdexDatabase.search", () => {
   });
 
   it("distinguishes all workspaces from unassigned records", async () => {
-    const database = createCocurdexDatabase(
-      path.join(
-        tempDirs.createSync("cocurdex-search-scope-"),
-        "cocurdex.sqlite",
-      ),
+    const database = createWindiloDatabase(
+      path.join(tempDirs.createSync("windilo-search-scope-"), "windilo.sqlite"),
     );
     await database.notes.create({
       title: "Unassigned scope",

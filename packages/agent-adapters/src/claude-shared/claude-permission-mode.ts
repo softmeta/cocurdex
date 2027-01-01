@@ -1,4 +1,4 @@
-import { type AgentPermissionMode, isPlanModeId } from "@cocurdex/shared";
+import { type AgentPermissionMode, isPlanModeId } from "@windilo/shared";
 
 export function getClaudePermissionMode(
   permissionMode: AgentPermissionMode | undefined,

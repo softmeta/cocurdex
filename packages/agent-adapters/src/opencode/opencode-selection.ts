@@ -1,6 +1,6 @@
-import type { AgentProviderSnapshot } from "@cocurdex/shared";
-import { isPlanModeId } from "@cocurdex/shared";
 import type { ModelRef } from "@opencode/client";
+import type { AgentProviderSnapshot } from "@windilo/shared";
+import { isPlanModeId } from "@windilo/shared";
 
 export const OPENCODE_BUILD_AGENT = "build";
 const OPENCODE_PLAN_AGENT = "plan";

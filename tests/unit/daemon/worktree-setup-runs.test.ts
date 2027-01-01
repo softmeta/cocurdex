@@ -1,8 +1,8 @@
 import {
   WorktreeSetupRuns,
   waitForWorktreeSetup,
-} from "@cocurdex/daemon/internal/worktree-setup-runs";
-import type { AgentEvent } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/worktree-setup-runs";
+import type { AgentEvent } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function deferred<T>() {

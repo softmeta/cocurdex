@@ -2,7 +2,7 @@ import {
   MERMAID_THEME_CSS,
   MERMAID_THEME_VARIABLES,
   type MermaidAppearance,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 
 export function allowsMermaidNavigation(url: string) {
   return url === "about:blank";
@@ -54,7 +54,7 @@ export function mermaidRenderScript({
   appearance,
 }: MermaidRequest) {
   const request = { id, source, config: mermaidConfig(appearance) };
-  return `window.cocurdexMermaid.render(${scriptValue(request)});true;`;
+  return `window.windiloMermaid.render(${scriptValue(request)});true;`;
 }
 
 function isPositive(value: unknown): value is number {

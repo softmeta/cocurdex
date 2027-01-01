@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { AgentId, RunRecord } from "@cocurdex/shared";
+import type { AgentId, RunRecord } from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type { RunRepository } from "./run-repository";
 

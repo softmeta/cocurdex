@@ -15,33 +15,33 @@ import {
   type SavedHost,
   savedHostEndpoint,
   savedHostSafetyCode,
-} from "@cocurdex/client-runtime";
-import { portableMessageCompressor } from "@cocurdex/client-runtime/secure-transport";
-import { requestDaemon } from "@cocurdex/daemon/client";
+} from "@windilo/client-runtime";
+import { portableMessageCompressor } from "@windilo/client-runtime/secure-transport";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   createDaemonRpcClient,
   createWebSocketTransport,
   daemonWebSocketProtocols,
-} from "@cocurdex/rpc/client";
+} from "@windilo/rpc/client";
 import {
   encodeBase64Url,
   generateKeyPair,
   type MessageCompressor,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import {
   emptyWorktreeEnvironment,
   type HostAccessScope,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   saveStubProvider,
   startChatSession,
-} from "@cocurdex/test-harness/helpers/chat-session";
+} from "@windilo/test-harness/helpers/chat-session";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
-import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
+} from "@windilo/test-harness/helpers/daemon-process";
+import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { approveDevice } from "./helpers/approve-device";
 import { runCli } from "./helpers/cli";

@@ -1,20 +1,20 @@
+import type { AgentInfo, ModelInfo } from "@opencode/client";
 import {
   assertOpenCodeModelAvailable,
   getOpenCodePrimaryAgentIds,
   listOpenCodeModelsWhenReady,
   listOpenCodeProviderModels,
-} from "@cocurdex/agent-adapters/internal/opencode/opencode-models";
-import type { AgentInfo, ModelInfo } from "@opencode/client";
+} from "@windilo/agent-adapters/internal/opencode/opencode-models";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const runtimeMocks = vi.hoisted(() => ({ connect: vi.fn() }));
 
 vi.mock(
-  "@cocurdex/agent-adapters/internal/opencode/opencode-runtime",
+  "@windilo/agent-adapters/internal/opencode/opencode-runtime",
   async () => {
     const actual = await vi.importActual<
-      typeof import("@cocurdex/agent-adapters/internal/opencode/opencode-runtime")
-    >("@cocurdex/agent-adapters/internal/opencode/opencode-runtime");
+      typeof import("@windilo/agent-adapters/internal/opencode/opencode-runtime")
+    >("@windilo/agent-adapters/internal/opencode/opencode-runtime");
     return {
       ...actual,
       connectOpenCode: runtimeMocks.connect,

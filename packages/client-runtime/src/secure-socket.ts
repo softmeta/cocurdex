@@ -9,12 +9,12 @@ import {
   type NoiseCrypto,
   SECURE_CHANNEL_WEBSOCKET_PROTOCOL,
   type SecureChannel,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import type {
   RemoteChannelAccepted,
   RemoteChannelReply,
-} from "@cocurdex/shared";
-import { hostEndpointBase } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { hostEndpointBase } from "@windilo/shared";
 import { HostAccessError } from "./host-access-error";
 
 // Outlasts the relay's 10s HostAcceptTimeout (services/relay/internal/relay/

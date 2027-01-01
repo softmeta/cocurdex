@@ -1,5 +1,5 @@
 import { deflateSync } from "node:zlib";
-import type { SlideFrame } from "@cocurdex/shared";
+import type { SlideFrame } from "@windilo/shared";
 import {
   type DeckGradient,
   type DeckTheme,

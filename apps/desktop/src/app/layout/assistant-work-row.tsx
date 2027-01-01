@@ -1,4 +1,4 @@
-import type { DelegatedWorkRecord } from "@cocurdex/shared";
+import type { DelegatedWorkRecord } from "@windilo/shared";
 import { Briefcase, Laptop } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

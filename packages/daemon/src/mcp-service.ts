@@ -5,7 +5,7 @@ import {
   signOutPiMcpServer,
   testPiMcpServer,
   validatePiMcpServerConfig,
-} from "@cocurdex/agent-adapters/pi-mcp";
+} from "@windilo/agent-adapters/pi-mcp";
 import {
   type AgentId,
   type AgentMcpServer,
@@ -15,7 +15,7 @@ import {
   PI_MCP_AGENT_ID,
   ReasonError,
   toAgentMcpServer,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { DaemonMcpConfigService } from "./mcp-config";
 import { listMcpImportFiles, scanMcpImports } from "./mcp-imports";
 import { McpLoginSessions } from "./mcp-logins";

@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { SkillFileEntry, SkillSourceSkill } from "@cocurdex/shared";
+import type { SkillFileEntry, SkillSourceSkill } from "@windilo/shared";
 import {
   classifySkillFile,
   countScripts,

@@ -1,4 +1,4 @@
-import type { TurnChangeSet } from "@cocurdex/shared";
+import type { TurnChangeSet } from "@windilo/shared";
 import type { GitCommitInfo } from "@/lib";
 import { turnChangeSetKey } from "./git-diff-scope";
 

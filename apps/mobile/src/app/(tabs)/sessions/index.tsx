@@ -1,5 +1,5 @@
-import { countActiveSessionFilters } from "@cocurdex/client-runtime";
-import type { AgentId } from "@cocurdex/shared";
+import { countActiveSessionFilters } from "@windilo/client-runtime";
+import type { AgentId } from "@windilo/shared";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

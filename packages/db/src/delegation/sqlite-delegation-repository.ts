@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { RemoteWorkSnapshot } from "@cocurdex/shared";
+import type { RemoteWorkSnapshot } from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type {
   DelegationRepository,

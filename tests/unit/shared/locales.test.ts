@@ -1,4 +1,4 @@
-import { isSupportedLocale, matchSupportedLocale } from "@cocurdex/shared";
+import { isSupportedLocale, matchSupportedLocale } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 describe("matchSupportedLocale", () => {

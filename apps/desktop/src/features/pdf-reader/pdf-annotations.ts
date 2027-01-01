@@ -6,7 +6,7 @@ export type {
   PdfHighlightColor,
   PdfQuad,
   PdfUserBookmark,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 export {
   applyPdfAnnotationsOperation,
   createBookmark,
@@ -19,4 +19,4 @@ export {
   normalizeDocumentAnnotations,
   PDF_HIGHLIGHT_COLORS,
   setDocumentAnnotations,
-} from "@cocurdex/shared";
+} from "@windilo/shared";

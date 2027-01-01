@@ -1,4 +1,4 @@
-import type { DaemonTransport } from "@cocurdex/rpc/client";
+import type { DaemonTransport } from "@windilo/rpc/client";
 import type { ForegroundWakeup } from "./foreground-wakeup";
 
 export interface LocalHostEndpoint {

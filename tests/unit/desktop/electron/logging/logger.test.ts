@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 const writtenEntries: Record<string, unknown>[] = [];
@@ -41,11 +41,11 @@ afterAll(() => tempDirs.cleanup());
 
 afterEach(async () => {
   await shutdownLogging();
-  delete process.env.COCURDEX_DIAGNOSTICS;
+  delete process.env.WINDILO_DIAGNOSTICS;
 });
 
 async function makeLoggingContext() {
-  const root = await tempDirs.create("cocurdex-logger-");
+  const root = await tempDirs.create("windilo-logger-");
   const logDirectory = path.join(root, "logs");
   const sessionLogDirectory = path.join(logDirectory, "sessions");
   const diagnosticsPreferencesPath = path.join(

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 
-export const HTML_PREVIEW_SCHEME = "cocurdex-html";
+export const HTML_PREVIEW_SCHEME = "windilo-html";
 export const HTML_PREVIEW_URL_PATTERN =
-  /^cocurdex-html:\/\/preview\/[0-9a-f-]{36}(?:#[^\s]*)?$/;
+  /^windilo-html:\/\/preview\/[0-9a-f-]{36}(?:#[^\s]*)?$/;
 
 const MAX_PREVIEW_BYTES = 16 * 1024 * 1024;
 const MAX_PREVIEWS = 32;

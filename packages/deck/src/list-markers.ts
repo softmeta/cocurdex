@@ -1,4 +1,4 @@
-import type { TextParagraph } from "@cocurdex/shared";
+import type { TextParagraph } from "@windilo/shared";
 
 const BULLET_GLYPHS = ["•", "–", "◦"];
 

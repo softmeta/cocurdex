@@ -37,7 +37,7 @@ async function render({ id, source, config }) {
   const container = document.getElementById("diagram");
   try {
     mermaid.initialize(config);
-    const result = await mermaid.render(`cocurdex-mermaid-${id}`, source);
+    const result = await mermaid.render(`windilo-mermaid-${id}`, source);
     container.innerHTML = result.svg;
     const svg = container.querySelector("svg");
     const box = svg.viewBox.baseVal;
@@ -60,7 +60,7 @@ async function render({ id, source, config }) {
 
 let queue = Promise.resolve();
 
-window.cocurdexMermaid = {
+window.windiloMermaid = {
   render(request) {
     queue = queue.then(() => render(request));
   },

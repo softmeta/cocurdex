@@ -1,11 +1,11 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { validatePiMcpServerConfig } from "@cocurdex/agent-adapters/pi-mcp";
+import { validatePiMcpServerConfig } from "@windilo/agent-adapters/pi-mcp";
 import {
   listMcpImportFiles,
   scanMcpImports,
-} from "@cocurdex/daemon/internal/mcp-imports";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/mcp-imports";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -19,8 +19,8 @@ async function writeJson(filePath: string, value: unknown) {
 
 describe("scanMcpImports", () => {
   it("reads other agents' configs and compares them with Pi's", async () => {
-    const home = await tempDirs.create("cocurdex-mcp-home-");
-    const workspace = await tempDirs.create("cocurdex-mcp-ws-");
+    const home = await tempDirs.create("windilo-mcp-home-");
+    const workspace = await tempDirs.create("windilo-mcp-ws-");
     await writeJson(path.join(home, ".claude.json"), {
       projects: {},
       mcpServers: {
@@ -79,8 +79,8 @@ describe("scanMcpImports", () => {
   });
 
   it("reads Codex TOML and OpenCode JSONC configs", async () => {
-    const home = await tempDirs.create("cocurdex-mcp-home-");
-    const workspace = await tempDirs.create("cocurdex-mcp-ws-");
+    const home = await tempDirs.create("windilo-mcp-home-");
+    const workspace = await tempDirs.create("windilo-mcp-ws-");
     await mkdir(path.join(home, ".codex"), { recursive: true });
     await writeFile(
       path.join(home, ".codex", "config.toml"),

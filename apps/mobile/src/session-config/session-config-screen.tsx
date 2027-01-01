@@ -1,11 +1,11 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import {
   type AgentPermissionMode,
   isAgentPermissionModeSupportedForModel,
   isAttendedConfigChange,
   type SessionRuntimeSelection,
   sessionConfigurationOf,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

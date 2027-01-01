@@ -3,9 +3,9 @@ import {
   type EntityRef,
   entityUri,
   parseEntityRef,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
-const ENTITY_LINK_ORIGIN = "https://cocurdex.entity/";
+const ENTITY_LINK_ORIGIN = "https://windilo.entity/";
 
 type HtmlNode = {
   tagName?: string;

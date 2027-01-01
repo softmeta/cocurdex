@@ -1,5 +1,5 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { TaskApi } from "@cocurdex/shared";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { TaskApi } from "@windilo/shared";
 
 export const taskApi: Omit<TaskApi, "onAgentEvent"> = {
   listSessions: () => requestDaemon("session.list"),

@@ -4,7 +4,7 @@ import {
   deckImageHashes,
   type SlideLayoutId,
   type TextParagraph,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import PptxGenJS from "pptxgenjs";
 import { type DeckImageLoader, loadDeckImages } from "./images";
 import { SLIDE_LAYOUTS } from "./layouts";

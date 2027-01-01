@@ -66,7 +66,7 @@ function current() {
 if (process.argv.includes("--check")) {
   if (current() !== output) {
     console.error(
-      "mermaid-runtime.generated.ts is stale; run pnpm --filter @cocurdex/mobile generate:mermaid-runtime",
+      "mermaid-runtime.generated.ts is stale; run pnpm --filter @windilo/mobile generate:mermaid-runtime",
     );
     process.exit(1);
   }

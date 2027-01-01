@@ -3,18 +3,18 @@ import path from "node:path";
 import {
   getDefaultSkillsSourceRoot,
   getProductSkillsPackVersion,
-} from "@cocurdex/product-skills/internal/manifest";
+} from "@windilo/product-skills/internal/manifest";
 import {
   getProductSkillsStatus,
   installProductSkills,
-} from "@cocurdex/product-skills/internal/sync-product-skills";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/product-skills/internal/sync-product-skills";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
 
 async function copySource(): Promise<string> {
-  const dir = await tempDirs.create("cocurdex-skills-src-");
+  const dir = await tempDirs.create("windilo-skills-src-");
   await cp(getDefaultSkillsSourceRoot(), dir, { recursive: true });
   return dir;
 }
@@ -34,7 +34,7 @@ describe("product skills pack version", () => {
 
   it("changes when a skill file changes and flags managed installs for update", async () => {
     const source = await copySource();
-    const home = await tempDirs.create("cocurdex-skills-home-");
+    const home = await tempDirs.create("windilo-skills-home-");
     const installed = await installProductSkills("global", undefined, {
       home,
       sourceRoot: source,
@@ -42,8 +42,8 @@ describe("product skills pack version", () => {
     });
 
     await writeFile(
-      path.join(source, "cocurdex-note", "SKILL.md"),
-      "---\nname: cocurdex-note\n---\nchanged\n",
+      path.join(source, "windilo-note", "SKILL.md"),
+      "---\nname: windilo-note\n---\nchanged\n",
     );
 
     const status = await getProductSkillsStatus("global", undefined, {

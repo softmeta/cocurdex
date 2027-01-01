@@ -20,7 +20,7 @@ export function BrowserTabs({ onEmpty }: { onEmpty(): void }) {
         {snapshot.tabs.map((tab) => {
           const title =
             tab.title ||
-            (tab.url.startsWith("cocurdex-html:")
+            (tab.url.startsWith("windilo-html:")
               ? t("tabs.htmlPreview")
               : tab.url) ||
             t("placeholder.title");

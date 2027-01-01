@@ -4,7 +4,7 @@ import type {
   IssueRecord,
   IssueSummary,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Flag, FolderKanban } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Text } from "@/components/ui";

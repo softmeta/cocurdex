@@ -1,4 +1,4 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   type AcpRegistryAgentId,
   type AcpRegistryAgentUpdate,
@@ -6,18 +6,18 @@ import {
   type AgentId,
   isAcpRegistryAgentId,
   isAgentId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import { type ParsedArgs, printResult, stringFlag } from "./parse-args";
 
 export function agentAuthUsageLines() {
   return [
-    "  cocurdex agent auth <agent> [--json]",
-    "  cocurdex agent login <agent> [--method <method-id>]",
-    "  cocurdex agent login cancel <agent>",
-    "  cocurdex agent logout <agent>",
-    "  cocurdex agent updates [--refresh] [--json]",
-    "  cocurdex agent update <agent> [--json]",
+    "  windilo agent auth <agent> [--json]",
+    "  windilo agent login <agent> [--method <method-id>]",
+    "  windilo agent login cancel <agent>",
+    "  windilo agent logout <agent>",
+    "  windilo agent updates [--refresh] [--json]",
+    "  windilo agent update <agent> [--json]",
   ];
 }
 
@@ -68,7 +68,7 @@ export async function handleAgentCommand(
   if (action === "auth") {
     const agentId = requireRegistryAgentId(
       args[0],
-      "cocurdex agent auth <agent>",
+      "windilo agent auth <agent>",
     );
     const state = await withDaemon(() =>
       requestDaemon("agent.auth.read", { agentId }),
@@ -85,14 +85,14 @@ export async function handleAgentCommand(
   if (action === "login" && args[0] === "cancel") {
     const agentId = requireAgentId(
       args[1],
-      "cocurdex agent login cancel <agent>",
+      "windilo agent login cancel <agent>",
     );
     await withDaemon(() => requestDaemon("agent.login.cancel", { agentId }));
     printResult({ cancelled: true, agentId }, parsed);
     return true;
   }
   if (action === "login") {
-    const agentId = requireAgentId(args[0], "cocurdex agent login <agent>");
+    const agentId = requireAgentId(args[0], "windilo agent login <agent>");
     const methodId = stringFlag(parsed, "method");
     await withDaemon(() => requestDaemon("agent.login", { agentId, methodId }));
     printResult({ loggedIn: true, agentId, methodId }, parsed);
@@ -116,7 +116,7 @@ export async function handleAgentCommand(
   if (action === "update") {
     const agentId = requireRegistryAgentId(
       args[0],
-      "cocurdex agent update <agent>",
+      "windilo agent update <agent>",
     );
     const agent = await withDaemon(() =>
       requestDaemon("acpRegistry.update", { agentId }),
@@ -132,7 +132,7 @@ export async function handleAgentCommand(
   if (action === "logout") {
     const agentId = requireRegistryAgentId(
       args[0],
-      "cocurdex agent logout <agent>",
+      "windilo agent logout <agent>",
     );
     await withDaemon(() => requestDaemon("agent.logout", { agentId }));
     printResult({ loggedOut: true, agentId }, parsed);

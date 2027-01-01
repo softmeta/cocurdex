@@ -8,7 +8,7 @@ import {
   type MemoryStatus,
   withMemoryProvider,
   withMemoryProviderSettings,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-import type { AgentId, SessionRecord } from "@cocurdex/shared";
+import type { AgentId, SessionRecord } from "@windilo/shared";
 import {
   defaultOrderDirection,
   groupChildren,
@@ -8,7 +8,7 @@ import {
   type SessionOrderDirection,
   type SessionOrdering,
   subtreeActivityAt,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const SESSION_GROUPINGS = [
   "workspace",

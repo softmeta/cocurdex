@@ -1,7 +1,7 @@
 import type {
   ApplicationConnection,
   UpdateApplicationPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { requestDaemon } from "@/lib";

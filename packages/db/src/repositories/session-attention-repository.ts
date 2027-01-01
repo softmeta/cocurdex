@@ -1,7 +1,7 @@
 import type {
   SessionActivityKind,
   SessionResultDisposition,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface StoredSessionAttention {
   sessionId: string;

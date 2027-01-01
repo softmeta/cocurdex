@@ -1,5 +1,5 @@
-import { type SavedHost, savedHostSafetyCode } from "@cocurdex/client-runtime";
-import type { HostAccessScope } from "@cocurdex/shared";
+import { type SavedHost, savedHostSafetyCode } from "@windilo/client-runtime";
+import type { HostAccessScope } from "@windilo/shared";
 import { Stack, useRouter } from "expo-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

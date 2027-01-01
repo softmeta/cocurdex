@@ -1,4 +1,4 @@
-import type { AgentMessageDeltaEvent, MessageRecord } from "@cocurdex/shared";
+import type { AgentMessageDeltaEvent, MessageRecord } from "@windilo/shared";
 
 export function mergeMessageDelta(
   existingMessage: MessageRecord | null,

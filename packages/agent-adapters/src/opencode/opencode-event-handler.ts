@@ -1,16 +1,16 @@
 import type {
-  AgentEvent,
-  AgentToolCallRecord,
-  AgentUsageRecord,
-  SessionRecord,
-} from "@cocurdex/shared";
-import type {
   FormCreated,
   OpenCodeEvent,
   SessionStructuredError,
   TokenUsageInfo,
   ToolContent1,
 } from "@opencode/client";
+import type {
+  AgentEvent,
+  AgentToolCallRecord,
+  AgentUsageRecord,
+  SessionRecord,
+} from "@windilo/shared";
 import { createPermissionOptions } from "../shared";
 import {
   type ContextCompactionTracker,

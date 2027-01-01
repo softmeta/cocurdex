@@ -1,14 +1,10 @@
-import type { AgentAdapter, AgentSession } from "@cocurdex/agent-core";
-import { AgentRuntimeManager } from "@cocurdex/daemon/internal/runtime";
+import type { AgentAdapter, AgentSession } from "@windilo/agent-core";
+import { AgentRuntimeManager } from "@windilo/daemon/internal/runtime";
 import {
   type ReclaimCandidate,
   selectRuntimesToReclaim,
-} from "@cocurdex/daemon/internal/runtime-reclaim";
-import type {
-  AgentEvent,
-  MessageRecord,
-  SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/daemon/internal/runtime-reclaim";
+import type { AgentEvent, MessageRecord, SessionRecord } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 const MINUTE = 60_000;

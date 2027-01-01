@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/softmeta/cocurdex/services/relay/internal/relay"
+	"github.com/softmeta/windilo/services/relay/internal/relay"
 )
 
 func TestCountsRelayedTrafficPerAccount(t *testing.T) {

@@ -1,12 +1,12 @@
 import type {
   AcpConnection,
   AcpConnectionFactory,
-} from "@cocurdex/agent-adapters/internal/acp/acp-connection";
+} from "@windilo/agent-adapters/internal/acp/acp-connection";
 import {
   GROK_BUILD_BILLING_METHOD,
   parseGrokBuildRateLimits,
   readGrokBuildRateLimits,
-} from "@cocurdex/agent-adapters/internal/grok-build/grok-build-rate-limits";
+} from "@windilo/agent-adapters/internal/grok-build/grok-build-rate-limits";
 import { describe, expect, it, vi } from "vitest";
 
 const TEST_GROK_LAUNCH = { command: "grok", args: ["agent", "stdio"] };

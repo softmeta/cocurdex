@@ -1,4 +1,4 @@
-import type { DeckImageMimeType } from "@cocurdex/shared";
+import type { DeckImageMimeType } from "@windilo/shared";
 
 export interface ImageInfo {
   mimeType: DeckImageMimeType;

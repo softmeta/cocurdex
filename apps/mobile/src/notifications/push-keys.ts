@@ -1,11 +1,11 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { secureStorage } from "@/storage";
 
 const APP_GROUPS = "com.apple.security.application-groups";
-const KEY_INDEX = "cocurdex.pushKeys";
+const KEY_INDEX = "windilo.pushKeys";
 
 function appGroup(): string | null {
   const groups: unknown = Constants.expoConfig?.ios?.entitlements?.[APP_GROUPS];
@@ -15,7 +15,7 @@ function appGroup(): string | null {
 
 function storeOptions(accessGroup: string): SecureStore.SecureStoreOptions {
   return {
-    keychainService: "dev.cocurdex.push",
+    keychainService: "com.windilo.push",
     accessGroup,
     keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
   };

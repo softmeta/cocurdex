@@ -1,10 +1,10 @@
-import { getFallbackAgentPermissionModes } from "@cocurdex/shared/internal/agent-permission-modes";
-import { supportsInSessionRuntimeAxis } from "@cocurdex/shared/internal/agent-runtime-capabilities";
-import { getAgentTraits } from "@cocurdex/shared/internal/agent-traits";
+import { getFallbackAgentPermissionModes } from "@windilo/shared/internal/agent-permission-modes";
+import { supportsInSessionRuntimeAxis } from "@windilo/shared/internal/agent-runtime-capabilities";
+import { getAgentTraits } from "@windilo/shared/internal/agent-traits";
 import {
   type AgentId,
   BUILT_IN_AGENT_IDS,
-} from "@cocurdex/shared/internal/contracts";
+} from "@windilo/shared/internal/contracts";
 import { describe, expect, it } from "vitest";
 
 describe("agent runtime capabilities", () => {

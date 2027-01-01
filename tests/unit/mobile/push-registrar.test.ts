@@ -1,9 +1,9 @@
-import type { KeyValueStorage } from "@cocurdex/client-runtime";
+import type { KeyValueStorage } from "@windilo/client-runtime";
 import {
   createPushRegistrar,
   type PushDevice,
-} from "@cocurdex/mobile/internal/notifications/push-registrar";
-import type { PushRegistration } from "@cocurdex/shared";
+} from "@windilo/mobile/internal/notifications/push-registrar";
+import type { PushRegistration } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 function memoryStorage(): KeyValueStorage {

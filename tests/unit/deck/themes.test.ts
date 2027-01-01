@@ -1,16 +1,16 @@
-import type { DeckTheme } from "@cocurdex/deck";
+import type { DeckTheme } from "@windilo/deck";
 import {
   DECK_THEMES,
   formatCounter,
   paintHex,
   resolveSlide,
-} from "@cocurdex/deck";
-import { compileDeckMarkdown } from "@cocurdex/deck/markdown";
+} from "@windilo/deck";
+import { compileDeckMarkdown } from "@windilo/deck/markdown";
 import {
   DECK_THEME_IDS,
   type DeckContent,
   SLIDE_LAYOUT_IDS,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function luminance(hex: string): number {

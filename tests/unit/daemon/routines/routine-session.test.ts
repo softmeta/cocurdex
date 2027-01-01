@@ -1,6 +1,6 @@
-import { createRoutineSessions } from "@cocurdex/daemon/internal/routines/routine-session";
-import type { PersonalAgentRow } from "@cocurdex/db";
-import type { RoutineRecord, SessionRecord } from "@cocurdex/shared";
+import { createRoutineSessions } from "@windilo/daemon/internal/routines/routine-session";
+import type { PersonalAgentRow } from "@windilo/db";
+import type { RoutineRecord, SessionRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const routine = {

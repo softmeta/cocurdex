@@ -1,4 +1,4 @@
-import type { AgentToolCallRecord } from "@cocurdex/shared";
+import type { AgentToolCallRecord } from "@windilo/shared";
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)

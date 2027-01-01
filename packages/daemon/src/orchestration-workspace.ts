@@ -5,7 +5,7 @@ import {
   decideWorkspaceIsolation,
   type WorkspaceIsolationDecision,
   type WorkspaceIsolationInput,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { APP_WORKTREE_BRANCH_PREFIX } from "./git-worktree";
 import {
   getWorktreeBasePath,

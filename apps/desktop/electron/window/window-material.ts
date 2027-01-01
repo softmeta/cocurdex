@@ -2,7 +2,7 @@ import type { BrowserWindowConstructorOptions } from "electron";
 
 export type WindowMaterial = "vibrancy" | "mica";
 
-export const WINDOW_MATERIAL_ARGUMENT = "--cocurdex-window-material";
+export const WINDOW_MATERIAL_ARGUMENT = "--windilo-window-material";
 
 const TRANSPARENT = "#00000000";
 // DWM system backdrops (DWMWA_SYSTEMBACKDROP_TYPE) need Windows 11 22H2,

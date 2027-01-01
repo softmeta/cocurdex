@@ -2,7 +2,7 @@ import type {
   AgentEvent,
   AgentToolCallRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { CodexAppServerNotification } from "./codex-app-server-client";
 import { getItem, isRecord } from "./codex-app-server-events";
 import { createCodexTurnStream } from "./codex-turn-stream";

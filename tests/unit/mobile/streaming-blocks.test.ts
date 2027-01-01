@@ -1,5 +1,5 @@
-import { splitMermaidBlocks } from "@cocurdex/mobile/internal/markdown/markdown-segments";
-import { streamingBlocks } from "@cocurdex/mobile/internal/markdown/streaming-blocks";
+import { splitMermaidBlocks } from "@windilo/mobile/internal/markdown/markdown-segments";
+import { streamingBlocks } from "@windilo/mobile/internal/markdown/streaming-blocks";
 import { describe, expect, it } from "vitest";
 
 function blocks(markdown: string, live: boolean, split = true) {

@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import {
   type AgentToolCallContent,
   summarizeToolCallDiff,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const PAGE_SIZE = 200;
 

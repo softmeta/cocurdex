@@ -43,7 +43,7 @@ function keyringVault(userDataPath: string) {
   const scope = createHash("sha256")
     .update(realpathSync(userDataPath))
     .digest("hex");
-  const service = `com.cocurdex.credentials.${scope}`;
+  const service = `com.windilo.credentials.${scope}`;
   const entry = async (id: string) => {
     const { AsyncEntry } = await loadNativeKeyring();
     return new AsyncEntry(service, id);

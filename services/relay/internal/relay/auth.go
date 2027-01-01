@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-const credentialLabel = "cocurdex-relay-credential/2"
+const credentialLabel = "windilo-relay-credential/2"
 
 var (
 	ErrRouteMismatch     = errors.New("route id does not match the host key")

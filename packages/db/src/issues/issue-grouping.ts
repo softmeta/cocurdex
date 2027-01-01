@@ -6,7 +6,7 @@ import {
   UNGROUPED_COLUMN_ID,
   type ViewColumnRecord,
   type ViewGroupBy,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   type ColumnRow,
   fallbackColumnId,

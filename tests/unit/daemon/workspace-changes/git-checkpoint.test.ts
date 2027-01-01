@@ -3,9 +3,9 @@ import path from "node:path";
 import {
   captureGitCommit,
   createGitCheckpointAdapter,
-} from "@cocurdex/daemon/internal/workspace-changes/git-checkpoint";
-import { runGit } from "@cocurdex/daemon/internal/workspace-changes/git-run";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/workspace-changes/git-checkpoint";
+import { runGit } from "@windilo/daemon/internal/workspace-changes/git-run";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -13,7 +13,7 @@ const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 async function createGitWorkspace() {
-  const root = await tempDirs.create("cocurdex-git-checkpoint-");
+  const root = await tempDirs.create("windilo-git-checkpoint-");
   await runGit(["init"], { cwd: root });
   await runGit(["checkout", "-b", "main"], { cwd: root, allowFailure: true });
   await writeFile(path.join(root, "readme.md"), "hello\n", "utf8");
@@ -190,7 +190,7 @@ describe("git checkpoint adapter", () => {
       [
         "for-each-ref",
         "--format=%(refname)",
-        "refs/cocurdex/checkpoints/session-1",
+        "refs/windilo/checkpoints/session-1",
       ],
       { cwd: workspace, allowFailure: true },
     );

@@ -1,8 +1,8 @@
 import { realpath } from "node:fs/promises";
 import path from "node:path";
-import { TerminalService } from "@cocurdex/daemon/internal/terminal/terminal-service";
-import type { TerminalDaemonEvent } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { TerminalService } from "@windilo/daemon/internal/terminal/terminal-service";
+import type { TerminalDaemonEvent } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();

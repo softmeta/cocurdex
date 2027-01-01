@@ -1,4 +1,4 @@
-import type { DeckSummary } from "@cocurdex/shared";
+import type { DeckSummary } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { AppConfirmDialog } from "@/components";
 

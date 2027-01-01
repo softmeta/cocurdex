@@ -1,4 +1,4 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import { useRouter } from "expo-router";
 import { AgentIcon, usePermissionModeLabels } from "@/agents";
 import { runtimeSummary, useRuntimeLabels } from "@/session-runtime";

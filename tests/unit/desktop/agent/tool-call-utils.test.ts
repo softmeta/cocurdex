@@ -2,7 +2,7 @@ import {
   type AgentToolCallRecord,
   formatToolCallData,
   formatToolCallOutput,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   getSubagentChildSessionId,

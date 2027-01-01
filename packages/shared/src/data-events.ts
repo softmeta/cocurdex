@@ -7,7 +7,7 @@ import type { TerminalDaemonEvent } from "./terminal";
 import type { WorkspaceSearchDaemonEvent } from "./workspace-search";
 import type { WorkspaceWatchDaemonEvent } from "./workspace-watch";
 
-export const cocurdexDataAreas = [
+export const windiloDataAreas = [
   "notes",
   "decks",
   "issues",
@@ -21,11 +21,11 @@ export const cocurdexDataAreas = [
   "applications",
 ] as const;
 
-export type CocurdexDataArea = (typeof cocurdexDataAreas)[number];
+export type WindiloDataArea = (typeof windiloDataAreas)[number];
 
-export interface CocurdexDataChangedEvent {
+export interface WindiloDataChangedEvent {
   type: "data.changed";
-  areas: CocurdexDataArea[];
+  areas: WindiloDataArea[];
 }
 
 export interface DaemonEventMeta {
@@ -33,10 +33,10 @@ export interface DaemonEventMeta {
   epoch: string | null;
 }
 
-export type CocurdexDaemonEvent =
+export type WindiloDaemonEvent =
   | AgentEvent
   | AlertEvent
-  | CocurdexDataChangedEvent
+  | WindiloDataChangedEvent
   | PeerMessageEvent
   | ScriptRunChangedEvent
   | TeamChangedEvent
@@ -44,7 +44,7 @@ export type CocurdexDaemonEvent =
   | WorkspaceSearchDaemonEvent
   | WorkspaceWatchDaemonEvent;
 
-type NonAgentDaemonEvent = Exclude<CocurdexDaemonEvent, AgentEvent>;
+type NonAgentDaemonEvent = Exclude<WindiloDaemonEvent, AgentEvent>;
 
 const nonAgentDaemonEventTypes: Record<NonAgentDaemonEvent["type"], true> = {
   alert: true,
@@ -62,6 +62,6 @@ const nonAgentDaemonEventTypes: Record<NonAgentDaemonEvent["type"], true> = {
   "workspace.gitStateChanged": true,
 };
 
-export function isAgentEvent(event: CocurdexDaemonEvent): event is AgentEvent {
+export function isAgentEvent(event: WindiloDaemonEvent): event is AgentEvent {
   return !Object.hasOwn(nonAgentDaemonEventTypes, event.type);
 }

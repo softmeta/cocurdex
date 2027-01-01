@@ -5,7 +5,7 @@ import {
   renderScriptRunReport,
   SCRIPT_RUN_HARD_MAX_AGENTS,
   type ScriptRunRecord,
-} from "@cocurdex/shared/internal/script-run";
+} from "@windilo/shared/internal/script-run";
 import { describe, expect, it } from "vitest";
 
 describe("parseScriptRunSettings", () => {

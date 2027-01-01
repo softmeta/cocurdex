@@ -1,4 +1,4 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import { withDaemon } from "./daemon-command";
 import type { ParsedArgs } from "./parse-args";
 import {
@@ -11,10 +11,10 @@ import { resolveWorkspaceId } from "./workspace-lookup";
 
 export function worktreeUsageLines() {
   return [
-    "  cocurdex worktree list [--json]",
-    "  cocurdex worktree settings [--root <path>] [--fetch|--no-fetch] [--json]",
-    "  cocurdex worktree create --workspace <id|path> --branch <name> [--start-point <rev>] [--json]",
-    "  cocurdex worktree remove --workspace <id|path> --path <worktree-path> [--json]",
+    "  windilo worktree list [--json]",
+    "  windilo worktree settings [--root <path>] [--fetch|--no-fetch] [--json]",
+    "  windilo worktree create --workspace <id|path> --branch <name> [--start-point <rev>] [--json]",
+    "  windilo worktree remove --workspace <id|path> --path <worktree-path> [--json]",
   ];
 }
 
@@ -85,7 +85,7 @@ export async function handleWorktreeCommand(
     const worktreePath = stringFlag(parsed, "path") ?? args[0];
     if (!worktreePath) {
       throw new Error(
-        "Usage: cocurdex worktree remove --workspace <id|path> --path <worktree-path>",
+        "Usage: windilo worktree remove --workspace <id|path> --path <worktree-path>",
       );
     }
     const workspaceId = await resolveWorkspaceId(workspaceValue);

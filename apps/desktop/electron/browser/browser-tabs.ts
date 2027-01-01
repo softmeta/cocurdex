@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { BrowserTab, BrowserTabsSnapshot } from "@cocurdex/shared";
+import type { BrowserTab, BrowserTabsSnapshot } from "@windilo/shared";
 import type { BrowserWindow, Rectangle, Size } from "electron";
 import { createBrowserView } from "./browser-view";
 import {

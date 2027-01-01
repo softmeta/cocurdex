@@ -4,7 +4,7 @@ import {
   type PersonalAgentDraft,
   type PersonalAgentRecord,
   type SaveAgentRolePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Field, FieldLabel, Input, Textarea } from "@/components/ui";

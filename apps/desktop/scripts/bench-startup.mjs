@@ -27,8 +27,8 @@ const child = spawn(require("electron"), ["."], {
   cwd: appDir,
   env: {
     ...process.env,
-    COCURDEX_REMOTE_DEBUGGING_PORT: String(port),
-    COCURDEX_USER_DATA_PATH: userData,
+    WINDILO_REMOTE_DEBUGGING_PORT: String(port),
+    WINDILO_USER_DATA_PATH: userData,
   },
   stdio: "ignore",
 });
@@ -96,7 +96,7 @@ try {
     const page = await connect();
     if (index === 0 && !onboarding) {
       await page.evaluate(
-        'localStorage.setItem("cocurdex.onboarding-hidden", "true")',
+        'localStorage.setItem("windilo.onboarding-hidden", "true")',
       );
     }
     if (index >= WARMUP_RELOADS) samples.push(await page.evaluate(PROBE));

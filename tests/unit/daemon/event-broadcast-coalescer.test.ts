@@ -1,9 +1,9 @@
-import { createEventBroadcastCoalescer } from "@cocurdex/daemon/internal/event-broadcast-coalescer";
+import { createEventBroadcastCoalescer } from "@windilo/daemon/internal/event-broadcast-coalescer";
 import type {
   AgentEvent,
   AgentMessageDeltaEvent,
   AgentToolCallRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 function delta(

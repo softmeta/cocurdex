@@ -1,4 +1,4 @@
-import type { TaskApi } from "@cocurdex/shared";
+import type { TaskApi } from "@windilo/shared";
 import { commandDaemon, requestDaemon as rpc } from "./daemon-client";
 import { onDaemonAgentEvent } from "./daemon-events";
 

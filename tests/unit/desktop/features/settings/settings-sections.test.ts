@@ -1,7 +1,7 @@
 import {
   HOST_ACCESS_SCOPES,
   PAIRABLE_HOST_ACCESS_SCOPES,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   groupSettingsSectionsByCluster,

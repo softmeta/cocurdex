@@ -3,7 +3,7 @@ import {
   buildChildProcessEnv,
   killProcessTree,
   spawnCommand,
-} from "@cocurdex/agent-adapters";
+} from "@windilo/agent-adapters";
 import {
   isMemoryImportance,
   type MemoryDoctorCheck,
@@ -11,7 +11,7 @@ import {
   type MemoryEntry,
   type MemoryImportance,
   type MemoryRecallItem,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { RsrsInvoke } from "./rsrs-invoke";
 
 const VERSION_TIMEOUT_MS = 20_000;

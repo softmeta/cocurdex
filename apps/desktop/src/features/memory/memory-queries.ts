@@ -1,4 +1,4 @@
-import { DEFAULT_MEMORY_SETTINGS } from "@cocurdex/shared";
+import { DEFAULT_MEMORY_SETTINGS } from "@windilo/shared";
 import useSWR, { mutate } from "swr";
 import { desktopApi } from "@/lib";
 import { useMountEffect } from "@/lib/react-hooks";

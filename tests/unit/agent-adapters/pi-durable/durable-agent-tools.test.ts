@@ -1,9 +1,3 @@
-import {
-  AGENT_TOOLS_EXTENSION,
-  DurableAgentTools,
-} from "@cocurdex/agent-adapters/internal/pi-durable/durable-agent-tools";
-import type { AgentToolInvoker } from "@cocurdex/agent-core";
-import type { AgentToolDescriptor } from "@cocurdex/shared";
 import type {
   ConversationId,
   Extension,
@@ -11,6 +5,12 @@ import type {
   ToolRegistration,
 } from "@earendil-works/pi-durable";
 import { TOOL_SEARCH_TOOL_NAME } from "@earendil-works/pi-durable/tool-search";
+import {
+  AGENT_TOOLS_EXTENSION,
+  DurableAgentTools,
+} from "@windilo/agent-adapters/internal/pi-durable/durable-agent-tools";
+import type { AgentToolInvoker } from "@windilo/agent-core";
+import type { AgentToolDescriptor } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function invoker(
@@ -73,19 +73,19 @@ describe("DurableAgentTools", () => {
 
     expect(agentTools.extensionNamesFor(personalId)).toEqual([
       AGENT_TOOLS_EXTENSION,
-      "cocurdex-tool:memory_recall",
-      "cocurdex-tool:routine_list",
+      "windilo-tool:memory_recall",
+      "windilo-tool:routine_list",
     ]);
     expect(agentTools.extensionNamesFor(routineId)).toEqual([
       AGENT_TOOLS_EXTENSION,
-      "cocurdex-tool:routine_report",
+      "windilo-tool:routine_report",
     ]);
 
     const instructionsSection = baseExtension.sections?.find(
-      (section) => section.key === "cocurdex_agent_tools_instructions",
+      (section) => section.key === "windilo_agent_tools_instructions",
     );
     const deferredSection = baseExtension.sections?.find(
-      (section) => section.key === "cocurdex_deferred_tools",
+      (section) => section.key === "windilo_deferred_tools",
     );
 
     const promptInput = (
@@ -111,7 +111,7 @@ describe("DurableAgentTools", () => {
       ),
     ).toBeUndefined();
 
-    const routineListTool = installed.get("cocurdex-tool:routine_list")
+    const routineListTool = installed.get("windilo-tool:routine_list")
       ?.tools?.[0] as ToolRegistration;
     const toolSearchTool = { name: TOOL_SEARCH_TOOL_NAME } as ToolRegistration;
 

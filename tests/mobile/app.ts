@@ -1,8 +1,8 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import { createFingerprintAsync } from "@expo/fingerprint";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   androidApkPath,
   androidSdk,
@@ -25,8 +25,8 @@ const NATIVE_SOURCE_DIRS = ["plugins", "native-locales"].map((dir) =>
   path.join(mobileDir, dir),
 );
 const APP_FILE: Record<MobilePlatform, string> = {
-  ios: "Cocurdex.app",
-  android: "Cocurdex.apk",
+  ios: "Windilo.app",
+  android: "Windilo.apk",
 };
 
 const { values, positionals } = parseArgs({
@@ -85,7 +85,7 @@ async function nativeFingerprint(platform: MobilePlatform) {
     extraSources: [
       {
         type: "contents",
-        id: "cocurdexNativeBuildInputs",
+        id: "windiloNativeBuildInputs",
         contents: buildInputs(),
         reasons: [
           "markdownFeatures",
@@ -144,7 +144,7 @@ async function androidSigningArgs(workDir: string) {
     "-validity",
     "365",
     "-dname",
-    "CN=Cocurdex e2e",
+    "CN=Windilo e2e",
   ]);
   return [
     "--ks",

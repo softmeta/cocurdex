@@ -1,4 +1,4 @@
-import { formatElapsed } from "@cocurdex/client-runtime";
+import { formatElapsed } from "@windilo/client-runtime";
 import { useState, useSyncExternalStore } from "react";
 
 const TICK_MS = 1000;

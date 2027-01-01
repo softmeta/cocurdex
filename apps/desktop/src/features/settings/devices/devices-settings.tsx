@@ -1,5 +1,5 @@
-import { savedHostSafetyCode } from "@cocurdex/client-runtime";
-import { hostPairingAddresses } from "@cocurdex/shared";
+import { savedHostSafetyCode } from "@windilo/client-runtime";
+import { hostPairingAddresses } from "@windilo/shared";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

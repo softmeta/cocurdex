@@ -1,4 +1,4 @@
-import { buildIssueAgentPrompt } from "@cocurdex/client-runtime";
+import { buildIssueAgentPrompt } from "@windilo/client-runtime";
 import { toast } from "sonner";
 import { i18n } from "@/i18n";
 import { issuesIpc } from "./issues-ipc";

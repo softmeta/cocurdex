@@ -1,11 +1,11 @@
-import type { NetworkSignal } from "@cocurdex/client-runtime/internal/platform";
+import type { NetworkSignal } from "@windilo/client-runtime/internal/platform";
 import {
   type ConnectionSupervisorOptions,
   createConnectionSupervisor,
   type DaemonEventSubscriber,
-} from "@cocurdex/client-runtime/internal/supervisor";
-import type { DaemonEventSubscription } from "@cocurdex/rpc/client";
-import { DaemonClientError } from "@cocurdex/rpc/client";
+} from "@windilo/client-runtime/internal/supervisor";
+import type { DaemonEventSubscription } from "@windilo/rpc/client";
+import { DaemonClientError } from "@windilo/rpc/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const subscribe = vi.fn<DaemonEventSubscriber>();

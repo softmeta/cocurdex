@@ -5,7 +5,7 @@ const MAX_HANDOFF_CHARS = 100_000;
 /**
  * `history_handoff`: the agent ends its current context on purpose and continues in a fresh one
  * that starts with the text it wrote. Nothing is lost: earlier items stay readable through the
- * Cocurdex history tools.
+ * Windilo history tools.
  */
 const historyHandoff = defineTool({
   name: "history_handoff",
@@ -39,6 +39,6 @@ const historyHandoff = defineTool({
 });
 
 export const HistoryTools = defineExtension({
-  name: "cocurdex-history-tools",
+  name: "windilo-history-tools",
   tools: [historyHandoff],
 });

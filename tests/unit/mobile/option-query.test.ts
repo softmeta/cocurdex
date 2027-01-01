@@ -1,4 +1,4 @@
-import { matchesQuery } from "@cocurdex/mobile/internal/ui/option-query";
+import { matchesQuery } from "@windilo/mobile/internal/ui/option-query";
 import { describe, expect, it } from "vitest";
 
 const model = { label: "GPT-4.1 mini", supporting: "OpenAI" };

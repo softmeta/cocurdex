@@ -2,7 +2,7 @@ import type {
   RefineSessionTitlePayload,
   SessionRecord,
   UpdateSessionTitlePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import { generateProviderSessionTitle } from "../provider/session-title";
 import type { ProviderCredentials } from "../provider-credentials";

@@ -1,7 +1,7 @@
 import path from "node:path";
-import type { ForkProviderSessionPayload } from "@cocurdex/agent-core";
-import type { AgentProviderSessionRecord } from "@cocurdex/shared";
 import type { SessionManager } from "@earendil-works/pi-coding-agent";
+import type { ForkProviderSessionPayload } from "@windilo/agent-core";
+import type { AgentProviderSessionRecord } from "@windilo/shared";
 import { serializeProviderSessionState } from "../shared";
 import { getPiAgentDir } from "./pi-paths";
 

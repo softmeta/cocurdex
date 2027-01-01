@@ -2,7 +2,7 @@ import {
   type AgentRoleRecord,
   matchSupportedLocale,
   type SupportedLocale,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const LANGUAGE_NAMES: Record<SupportedLocale, string> = {
   "en-US": "English",
@@ -74,7 +74,7 @@ export function personaGreetingPrompt({
 }: PersonaGreetingInput) {
   const language = LANGUAGE_NAMES[resolveLocale(locale)];
   const systemPrompt = [
-    `You are ${role.name.trim()}, a personal assistant who lives in the user's Cocurdex app. You are about to send the very first message of your conversation with the user, before they have said anything.`,
+    `You are ${role.name.trim()}, a personal assistant who lives in the user's Windilo app. You are about to send the very first message of your conversation with the user, before they have said anything.`,
     section("How you describe yourself", role.description),
     section("Your instructions", role.instructions),
     section("Your personality and voice", soul),

@@ -2,14 +2,14 @@ import type {
   ContextTransferRecord,
   MessageRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   buildContextHandoffText,
   contextHandoffBudget,
   isChatSession,
   isHandoffVisibleMessage,
   resolveStartContext,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { MemoryService } from "../memory";
 import {
   inboxTurnContent,

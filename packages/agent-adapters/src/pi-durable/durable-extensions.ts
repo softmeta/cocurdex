@@ -1,4 +1,3 @@
-import { PERSONAL_AGENT_DELEGATED_BLOCKED_TOOLS } from "@cocurdex/shared";
 import type { Context } from "@earendil-works/chord/context";
 import {
   defineExtension,
@@ -11,8 +10,9 @@ import {
   ToolTask,
   UserEntry,
 } from "@earendil-works/pi-durable";
+import { PERSONAL_AGENT_DELEGATED_BLOCKED_TOOLS } from "@windilo/shared";
 import { renderPiWorkspaceRootsPrompt } from "../pi-sdk/pi-workspace-roots";
-import { CocurdexRunDoc } from "./durable-docs";
+import { WindiloRunDoc } from "./durable-docs";
 import {
   approvalKey,
   createAskUserTool,
@@ -40,7 +40,7 @@ const PI_CHAT_SYSTEM_PROMPT = [
 ].join("\n");
 
 const ASSISTANT_PREAMBLE =
-  "You are an assistant running inside Cocurdex. You can inspect files, run commands, and edit files in your working directory with your tools, and use the Cocurdex tools you are offered.";
+  "You are an assistant running inside Windilo. You can inspect files, run commands, and edit files in your working directory with your tools, and use the Windilo tools you are offered.";
 
 const RUN_ENTRY_PAGE = 200;
 
@@ -105,13 +105,13 @@ export function createRunPolicy(
   isReadOnlyMcpTool: (toolName: string) => boolean = () => false,
 ) {
   return defineExtension({
-    name: "cocurdex-run-policy",
+    name: "windilo-run-policy",
     tools: [createAskUserTool(interactions)],
     hooks: [
       hook(ToolTask, {
         async beforeTool(call, api, context) {
           const run = await api.snapshot(
-            CocurdexRunDoc,
+            WindiloRunDoc,
             api.conversationId,
             context,
           );
@@ -121,7 +121,7 @@ export function createRunPolicy(
           ) {
             return {
               block:
-                "Local shell and file-editing tools are disabled for this assistant. Use Cocurdex tools, allowed applications, or work_start to delegate coding work.",
+                "Local shell and file-editing tools are disabled for this assistant. Use Windilo tools, allowed applications, or work_start to delegate coding work.",
             };
           }
           const allowed = run?.policy?.allowedTools;
@@ -172,7 +172,7 @@ export function createRunPolicy(
       hook(GenerationTask, {
         async onYield(_answer, api, context) {
           const run = await api.snapshot(
-            CocurdexRunDoc,
+            WindiloRunDoc,
             api.conversationId,
             context,
           );
@@ -194,7 +194,7 @@ export function createRunPolicy(
 
 export function createAssistantExtension(resources: WorkspaceResourceCache) {
   return defineExtension({
-    name: "cocurdex-assistant",
+    name: "windilo-assistant",
     sections: [
       section("preamble", () => ASSISTANT_PREAMBLE, { tag: false }),
       section("project_context", async (input) => {
@@ -208,7 +208,7 @@ export function createAssistantExtension(resources: WorkspaceResourceCache) {
         const cwd = input.env?.cwd;
         if (!cwd) return undefined;
         const run = await input.read.snapshot(
-          CocurdexRunDoc,
+          WindiloRunDoc,
           input.conversationId,
           context,
         );
@@ -224,7 +224,7 @@ export function createAssistantExtension(resources: WorkspaceResourceCache) {
       }),
       section("workspace_roots", async (input, context) => {
         const run = await input.read.snapshot(
-          CocurdexRunDoc,
+          WindiloRunDoc,
           input.conversationId,
           context,
         );
@@ -236,10 +236,10 @@ export function createAssistantExtension(resources: WorkspaceResourceCache) {
       }),
       section("cwd", (input) => input.env?.cwd.replace(/\\/g, "/")),
       section(
-        "cocurdex_sections",
+        "windilo_sections",
         async (input, context) => {
           const run = await input.read.snapshot(
-            CocurdexRunDoc,
+            WindiloRunDoc,
             input.conversationId,
             context,
           );
@@ -258,6 +258,6 @@ export function createAssistantExtension(resources: WorkspaceResourceCache) {
 }
 
 export const ChatExtension = defineExtension({
-  name: "cocurdex-chat",
+  name: "windilo-chat",
   sections: [section("preamble", () => PI_CHAT_SYSTEM_PROMPT, { tag: false })],
 });

@@ -1,5 +1,5 @@
-import type { ContextFolderAttachment } from "@cocurdex/shared";
 import { act, renderHook, waitFor } from "@testing-library/react";
+import type { ContextFolderAttachment } from "@windilo/shared";
 import { createStore, Provider } from "jotai";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";

@@ -2,7 +2,7 @@ import type {
   AgentEvent,
   MessageRecord,
   QueuedAgentInputRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 import { messagesBySessionAtom } from "../view/message-store";
 

@@ -14,8 +14,8 @@ import type {
   DiscoverAgentCapabilitiesPayload,
   ForkProviderSessionPayload,
   SendAgentMessagePayload,
-} from "@cocurdex/agent-core";
-import { AgentSteeringUnavailableError } from "@cocurdex/agent-core";
+} from "@windilo/agent-core";
+import { AgentSteeringUnavailableError } from "@windilo/agent-core";
 import type {
   AgentDescriptor,
   AgentMcpServerRuntime,
@@ -27,8 +27,8 @@ import type {
   AgentToolCallRecord,
   MessageRecord,
   SessionRecord,
-} from "@cocurdex/shared";
-import { hashLogValue } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { hashLogValue } from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import {
   additionalWorkspaceRoots,
@@ -180,8 +180,8 @@ function buildAcpInitializeRequest(
       terminal: false,
     },
     clientInfo: {
-      name: "Cocurdex",
-      title: "Cocurdex",
+      name: "Windilo",
+      title: "Windilo",
       version: "0.0.0",
     },
     _meta: initializeMeta,

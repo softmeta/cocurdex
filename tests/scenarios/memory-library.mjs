@@ -13,21 +13,21 @@ const SEED = [
     key: "tea",
     title: "Prefers tea",
     content: "Drinks green tea in the morning",
-    project: "cocurdex/me",
+    project: "windilo/me",
     tags: ["taste"],
   },
   {
     key: "sencha",
     title: "Favorite tea is sencha",
     content: "Sencha over matcha",
-    project: "cocurdex/me",
+    project: "windilo/me",
     parent: "tea",
   },
   {
     key: "coach",
     title: "Runs on Tuesdays",
     content: "Training plan from the coach",
-    project: "cocurdex/agent/coach",
+    project: "windilo/agent/coach",
   },
 ];
 

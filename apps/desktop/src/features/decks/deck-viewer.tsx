@@ -1,4 +1,4 @@
-import type { DeckRecord } from "@cocurdex/shared";
+import type { DeckRecord } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { ImagePlus, MonitorPlay, Play, Presentation } from "lucide-react";
 import { useState } from "react";

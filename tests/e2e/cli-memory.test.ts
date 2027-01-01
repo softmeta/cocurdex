@@ -1,10 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { startFakeAiMemory } from "@cocurdex/test-fixtures/fake-ai-memory";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { writeFakeRsrs } from "@cocurdex/test-harness/fixtures/fake-rsrs/index.mjs";
-import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
+import { requestDaemon } from "@windilo/daemon/client";
+import { startFakeAiMemory } from "@windilo/test-fixtures/fake-ai-memory";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { writeFakeRsrs } from "@windilo/test-harness/fixtures/fake-rsrs/index.mjs";
+import { spawnDaemon } from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
@@ -19,20 +19,20 @@ const SEED = {
       id: "m-tea",
       title: "Prefers tea",
       content: "Green tea in the morning",
-      project: "cocurdex/me",
+      project: "windilo/me",
       tags: ["taste"],
     },
     {
       id: "m-coach",
       title: "Runs on Tuesdays",
       content: "Training plan",
-      project: "cocurdex/agent/coach",
+      project: "windilo/agent/coach",
       tags: [],
     },
   ],
 };
 
-describe("cocurdex memory CLI", () => {
+describe("windilo memory CLI", () => {
   afterAll(async () => {
     await tempDirs.cleanup();
   });
@@ -67,7 +67,7 @@ describe("cocurdex memory CLI", () => {
         "--title",
         "Likes hiking",
         "--project",
-        "cocurdex/me",
+        "windilo/me",
         "Long walks on weekends",
       ])) as { id: string };
       expect(await cli(["memory", "list", "--partition", "me"])).toMatchObject({

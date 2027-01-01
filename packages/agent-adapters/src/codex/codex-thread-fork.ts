@@ -1,5 +1,5 @@
-import type { ForkProviderSessionPayload } from "@cocurdex/agent-core";
-import type { AgentProviderSessionRecord } from "@cocurdex/shared";
+import type { ForkProviderSessionPayload } from "@windilo/agent-core";
+import type { AgentProviderSessionRecord } from "@windilo/shared";
 import { serializeProviderSessionState } from "../shared";
 import type { acquireCodexClient } from "./codex-app-server-pool";
 

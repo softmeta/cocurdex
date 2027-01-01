@@ -6,14 +6,14 @@ import path from "node:path";
 import {
   createAgentRegistry,
   setInstalledAcpRegistryAgents,
-} from "@cocurdex/agent-core";
-import type { AcpRegistryEntry } from "@cocurdex/daemon/internal/acp-registry/acp-registry-catalog";
-import { resolveInstalledCommand } from "@cocurdex/daemon/internal/acp-registry/acp-registry-install";
+} from "@windilo/agent-core";
+import type { AcpRegistryEntry } from "@windilo/daemon/internal/acp-registry/acp-registry-catalog";
+import { resolveInstalledCommand } from "@windilo/daemon/internal/acp-registry/acp-registry-install";
 import {
   ACP_REGISTRY_AGENTS_SETTING_KEY,
   AcpRegistryService,
-} from "@cocurdex/daemon/internal/acp-registry/acp-registry-service";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/acp-registry/acp-registry-service";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { create as createTar } from "tar";
 import {
   afterAll,
@@ -134,7 +134,7 @@ describe("AcpRegistryService", () => {
   let archiveSha: string;
 
   beforeEach(async () => {
-    userDataPath = await tempDirs.create("cocurdex-acp-registry-");
+    userDataPath = await tempDirs.create("windilo-acp-registry-");
     const source = path.join(userDataPath, "source");
     await mkdir(path.join(source, "bin"), { recursive: true });
     await writeFile(path.join(source, "bin", "demo"), "#!/bin/sh\n");
@@ -556,7 +556,7 @@ describe("AcpRegistryService", () => {
     expect(await service.listUpdates()).toEqual([]);
   });
 
-  it("never offers an update for a command installed outside Cocurdex", async () => {
+  it("never offers an update for a command installed outside Windilo", async () => {
     const newer = binaryEntry(archiveUrl, archiveSha, "9.0.0");
     const grokEntry = {
       ...newer,

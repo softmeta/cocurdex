@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/unit-agent-core",
+  "name": "@windilo/unit-agent-core",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,7 +7,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/agent-core": "workspace:*"
+    "@windilo/agent-core": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

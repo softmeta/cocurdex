@@ -3,9 +3,9 @@ import {
   parseFilePathCandidate,
   parseLocalFileHref,
   resolveCandidatePath,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 
-export const FILE_LINK_SCHEME = "cocurdex-file:";
+export const FILE_LINK_SCHEME = "windilo-file:";
 
 export interface FileLinkTarget {
   path: string;

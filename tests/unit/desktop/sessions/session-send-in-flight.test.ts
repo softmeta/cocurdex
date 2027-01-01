@@ -1,4 +1,4 @@
-import type { SessionRecord } from "@cocurdex/shared";
+import type { SessionRecord } from "@windilo/shared";
 import { createStore } from "jotai";
 import { describe, expect, it } from "vitest";
 import {

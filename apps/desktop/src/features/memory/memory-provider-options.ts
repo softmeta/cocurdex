@@ -1,4 +1,4 @@
-import type { MemoryStatus } from "@cocurdex/shared";
+import type { MemoryStatus } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 
 export const MEMORY_PROVIDER_NONE = "none";

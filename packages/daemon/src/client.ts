@@ -6,22 +6,22 @@ import {
   type DaemonRequestPayloadByMethod,
   type DaemonResultByMethod,
   daemonMethodHasNoParams,
-} from "@cocurdex/rpc";
+} from "@windilo/rpc";
 import {
   createDaemonRpcClient,
   type DaemonEventSubscription,
   type DaemonRpcRequestOptions,
   type DaemonRpcSubscribeOptions,
   type DaemonTransport,
-} from "@cocurdex/rpc/client";
-import type { CocurdexDaemonEvent, DaemonEventMeta } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared/errors";
+} from "@windilo/rpc/client";
+import type { DaemonEventMeta, WindiloDaemonEvent } from "@windilo/shared";
+import { ReasonError } from "@windilo/shared/errors";
 import { getConfiguredUserDataPath, getDaemonMetadataPath } from "./paths.ts";
 
 export {
   DaemonClientError,
   type DaemonEventSubscription,
-} from "@cocurdex/rpc/client";
+} from "@windilo/rpc/client";
 
 export interface RequestClientOptions extends DaemonRpcRequestOptions {
   metadata?: DaemonMetadata;
@@ -127,7 +127,7 @@ export async function requestDaemon<M extends DaemonMethod>(
 }
 
 export async function subscribeDaemonEvents(
-  onEvent: (event: CocurdexDaemonEvent, meta: DaemonEventMeta) => void,
+  onEvent: (event: WindiloDaemonEvent, meta: DaemonEventMeta) => void,
   options: DaemonEventSubscriptionOptions = {},
 ): Promise<DaemonEventSubscription> {
   const client = await socketClient(options);

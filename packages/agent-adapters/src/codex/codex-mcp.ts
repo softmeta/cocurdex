@@ -1,4 +1,4 @@
-import type { AgentMcpServerRuntime } from "@cocurdex/shared";
+import type { AgentMcpServerRuntime } from "@windilo/shared";
 import { isRecord } from "./codex-app-server-events";
 
 export const CODEX_MCP_STARTUP_STATUS_METHOD =

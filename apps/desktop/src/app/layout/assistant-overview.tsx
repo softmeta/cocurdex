@@ -2,7 +2,7 @@ import {
   INBOX_FAILURE_KINDS,
   INBOX_NEEDS_YOU_KINDS,
   type PersonalAgentRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   AlarmClock,

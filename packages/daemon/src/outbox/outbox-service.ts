@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import type { PushOutboxRepository, PushOutboxRow } from "@cocurdex/db";
-import type { AlertEvent, SessionRecord } from "@cocurdex/shared";
+import type { PushOutboxRepository, PushOutboxRow } from "@windilo/db";
+import type { AlertEvent, SessionRecord } from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { PushTrigger } from "../push/push-content";
 import type { PreparedPush, PushSendResult } from "../push/push-service";

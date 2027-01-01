@@ -3,8 +3,8 @@ import type {
   AgentSession,
   CreateAgentSessionPayload,
   SendAgentMessagePayload,
-} from "@cocurdex/agent-core";
-import { getAgentDescriptor } from "@cocurdex/agent-core";
+} from "@windilo/agent-core";
+import { getAgentDescriptor } from "@windilo/agent-core";
 import {
   type AgentEvent,
   type AgentMcpServerRuntime,
@@ -18,7 +18,7 @@ import {
   isPlanModeId,
   isReasoningEffort,
   type MessageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import {
   logOutgoingPromptForDiagnostics,

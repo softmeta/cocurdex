@@ -1,4 +1,4 @@
-import type { AgentRoleRecord, SaveAgentRolePayload } from "@cocurdex/shared";
+import type { AgentRoleRecord, SaveAgentRolePayload } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

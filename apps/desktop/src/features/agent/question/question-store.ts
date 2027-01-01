@@ -1,4 +1,4 @@
-import type { AgentEvent, AgentQuestionRequestRecord } from "@cocurdex/shared";
+import type { AgentEvent, AgentQuestionRequestRecord } from "@windilo/shared";
 import { atom } from "jotai";
 
 type QuestionsBySession = Record<string, AgentQuestionRequestRecord[]>;

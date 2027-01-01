@@ -2,7 +2,7 @@ import type {
   AcpRegistryCatalogAgent,
   AcpRegistryInstallPlan,
   AcpRegistryLaunchCommand,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Copy, ExternalLink, TriangleAlert } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -3,14 +3,14 @@ import {
   type AgentAdapter,
   getAgentDescriptor,
   getInstalledAcpRegistryAgent,
-} from "@cocurdex/agent-core";
+} from "@windilo/agent-core";
 import {
   type AcpRegistryAgentId,
   type AgentProviderModelAxes,
   type AgentRateLimitsRecord,
   type CompatibleProviderModel,
   getAcpRegistryId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   AcpAgentAdapter,
   type AcpAgentAdapterOptions,

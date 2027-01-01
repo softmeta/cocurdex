@@ -1,10 +1,10 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createCocurdexDatabase } from "@cocurdex/db";
-import { initializeDatabase } from "@cocurdex/db/internal/migrations";
-import type { MessageRecord } from "@cocurdex/shared";
-import { seedHistoricalDatabase } from "@cocurdex/test-fixtures/database";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createWindiloDatabase } from "@windilo/db";
+import { initializeDatabase } from "@windilo/db/internal/migrations";
+import type { MessageRecord } from "@windilo/shared";
+import { seedHistoricalDatabase } from "@windilo/test-fixtures/database";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -14,8 +14,8 @@ afterAll(() => tempDirs.cleanup());
 const now = "2026-10-14T00:00:00.000Z";
 
 async function open() {
-  const database = createCocurdexDatabase(
-    path.join(tempDirs.createSync("sync-"), "cocurdex.sqlite"),
+  const database = createWindiloDatabase(
+    path.join(tempDirs.createSync("sync-"), "windilo.sqlite"),
   );
   await database.workspaces.upsert({
     id: "workspace-1",

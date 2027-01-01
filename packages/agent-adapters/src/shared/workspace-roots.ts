@@ -1,4 +1,4 @@
-import { workspacePathsEqual } from "@cocurdex/shared";
+import { workspacePathsEqual } from "@windilo/shared";
 
 export function additionalWorkspaceRoots(
   primaryRootPath: string,

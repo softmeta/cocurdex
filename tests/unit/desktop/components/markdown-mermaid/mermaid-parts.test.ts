@@ -9,21 +9,21 @@ function parseSvg(markup: string) {
     .documentElement;
 }
 
-const FIRST_RENDER = `<svg id="cocurdex-mermaid-1" xmlns="http://www.w3.org/2000/svg">
-  <marker id="cocurdex-mermaid-1_flowchart-v2-pointEnd"/>
-  <g id="cocurdex-mermaid-1-flowchart-Web-0" class="node"><rect/></g>
-  <g id="cocurdex-mermaid-1-flowchart-Server-1" class="node"><rect/></g>
+const FIRST_RENDER = `<svg id="windilo-mermaid-1" xmlns="http://www.w3.org/2000/svg">
+  <marker id="windilo-mermaid-1_flowchart-v2-pointEnd"/>
+  <g id="windilo-mermaid-1-flowchart-Web-0" class="node"><rect/></g>
+  <g id="windilo-mermaid-1-flowchart-Server-1" class="node"><rect/></g>
 </svg>`;
 
-const SECOND_RENDER = `<svg id="cocurdex-mermaid-2" xmlns="http://www.w3.org/2000/svg">
-  <marker id="cocurdex-mermaid-2_flowchart-v2-pointEnd"/>
-  <g id="cocurdex-mermaid-2-clients" class="cluster">
-    <g id="cocurdex-mermaid-2-flowchart-Web-0" class="node"><rect/></g>
+const SECOND_RENDER = `<svg id="windilo-mermaid-2" xmlns="http://www.w3.org/2000/svg">
+  <marker id="windilo-mermaid-2_flowchart-v2-pointEnd"/>
+  <g id="windilo-mermaid-2-clients" class="cluster">
+    <g id="windilo-mermaid-2-flowchart-Web-0" class="node"><rect/></g>
   </g>
-  <g id="cocurdex-mermaid-2-flowchart-Server-1" class="node"><rect/></g>
-  <path id="cocurdex-mermaid-2-L_Web_Server_0" data-id="L_Web_Server_0"/>
+  <g id="windilo-mermaid-2-flowchart-Server-1" class="node"><rect/></g>
+  <path id="windilo-mermaid-2-L_Web_Server_0" data-id="L_Web_Server_0"/>
   <g class="edgeLabel"><g class="label" data-id="L_Web_Server_0"/></g>
-  <g id="cocurdex-mermaid-2-flowchart-Db-4" class="node"><rect/></g>
+  <g id="windilo-mermaid-2-flowchart-Db-4" class="node"><rect/></g>
 </svg>`;
 
 function ids(elements: Element[]) {
@@ -38,10 +38,10 @@ describe("newMermaidParts", () => {
     const next = collectMermaidParts(parseSvg(SECOND_RENDER));
 
     expect(ids(newMermaidParts(next, new Set(previous.keys())))).toEqual([
-      "cocurdex-mermaid-2-clients",
+      "windilo-mermaid-2-clients",
       "L_Web_Server_0",
       "L_Web_Server_0",
-      "cocurdex-mermaid-2-flowchart-Db-4",
+      "windilo-mermaid-2-flowchart-Db-4",
     ]);
   });
 
@@ -54,7 +54,7 @@ describe("newMermaidParts", () => {
     );
 
     expect(ids(newMermaidParts(next, withoutWeb))).toEqual([
-      "cocurdex-mermaid-2-clients",
+      "windilo-mermaid-2-clients",
     ]);
   });
 

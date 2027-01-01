@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 import { mapSession } from "../mappers";
 import type { SqliteRow } from "../sqlite-types";
 import { allocateTimelineSeq } from "../timeline-sequence";

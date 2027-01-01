@@ -1,4 +1,3 @@
-import type { TurnChangeDiffFile } from "@cocurdex/shared";
 import {
   type DiffsThemeNames,
   type FileDiffMetadata,
@@ -8,6 +7,7 @@ import {
   type SupportedLanguages,
 } from "@pierre/diffs";
 import type { GitStatusEntry } from "@pierre/trees";
+import type { TurnChangeDiffFile } from "@windilo/shared";
 import type {
   GitChangeKind,
   GitContentsOmittedReason,

@@ -1,6 +1,6 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { RendererLogPayload } from "@cocurdex/shared";
-import { formatErrorForLog } from "@cocurdex/shared/node";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { RendererLogPayload } from "@windilo/shared";
+import { formatErrorForLog } from "@windilo/shared/node";
 import { app, ipcMain } from "electron";
 import { chatDaemonOptions } from "../chat/app-state";
 import { listCrashDumps } from "./crash-reporter";

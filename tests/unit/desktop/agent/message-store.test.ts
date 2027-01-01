@@ -1,4 +1,4 @@
-import type { AgentEvent, MessageRecord } from "@cocurdex/shared";
+import type { AgentEvent, MessageRecord } from "@windilo/shared";
 import { createStore } from "jotai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {

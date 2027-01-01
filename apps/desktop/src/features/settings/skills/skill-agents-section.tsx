@@ -2,7 +2,7 @@ import type {
   InstalledSkill,
   SkillAgentVisibility,
   SkillLinkAgent,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsGroup } from "@/components";

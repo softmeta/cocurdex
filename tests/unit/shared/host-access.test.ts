@@ -6,7 +6,7 @@ import {
   normalizeRelayUrl,
   parseHostPairingLink,
   parseRelayCredential,
-} from "@cocurdex/shared/internal/host-access";
+} from "@windilo/shared/internal/host-access";
 import { describe, expect, it } from "vitest";
 
 describe("buildLocalWebClientUrl", () => {
@@ -69,7 +69,7 @@ describe("parseHostPairingLink", () => {
     expect(
       parseHostPairingLink("http://host.local:47820/#pair=%20"),
     ).toBeNull();
-    expect(parseHostPairingLink("cocurdex://host#pair=abc")).toBeNull();
+    expect(parseHostPairingLink("windilo://host#pair=abc")).toBeNull();
     expect(parseHostPairingLink("not a link")).toBeNull();
   });
 });

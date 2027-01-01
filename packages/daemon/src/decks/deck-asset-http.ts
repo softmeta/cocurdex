@@ -2,13 +2,13 @@ import { createReadStream } from "node:fs";
 import { open } from "node:fs/promises";
 import type http from "node:http";
 import { pipeline } from "node:stream";
-import { sniffImageMimeType } from "@cocurdex/deck/image-info";
+import { sniffImageMimeType } from "@windilo/deck/image-info";
 import {
   DAEMON_DECK_ASSET_HASH_QUERY,
   DAEMON_DECK_ASSET_HTTP_PATH,
   type HostPrincipal,
   principalHasScope,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { readBearerToken } from "../host-access";
 import {
   corsHeaders,

@@ -1,4 +1,4 @@
-import type { IssueRecord } from "@cocurdex/shared";
+import type { IssueRecord } from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import { ArrowLeft, ChevronDown, ChevronUp, ClipboardCopy } from "lucide-react";
 import { useRef, useState } from "react";

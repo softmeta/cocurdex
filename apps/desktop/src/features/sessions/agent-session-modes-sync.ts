@@ -1,4 +1,4 @@
-import type { AgentEvent, AgentSessionMode } from "@cocurdex/shared";
+import type { AgentEvent, AgentSessionMode } from "@windilo/shared";
 import { atom } from "jotai";
 import { agentsAtom, applyAgentSessionModesAtom } from "./session-agent-state";
 import { sessionsAtom } from "./session-navigation-state";

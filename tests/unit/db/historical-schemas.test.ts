@@ -1,14 +1,14 @@
 import { DatabaseSync } from "node:sqlite";
 import {
-  COCURDEX_APPLICATION_ID,
   CURRENT_SCHEMA_VERSION,
   FIRST_MIGRATABLE_SCHEMA_VERSION,
   initializeDatabase,
-} from "@cocurdex/db/internal/migrations";
+  WINDILO_APPLICATION_ID,
+} from "@windilo/db/internal/migrations";
 import {
   historicalSchemaVersions,
   seedHistoricalDatabase,
-} from "@cocurdex/test-fixtures/database";
+} from "@windilo/test-fixtures/database";
 import { describe, expect, it } from "vitest";
 
 interface SchemaObjectRow {
@@ -83,7 +83,7 @@ function migrateHistoricalDatabase(version: number) {
   const database = new DatabaseSync(":memory:");
   seedHistoricalDatabase(database, version, "/acme-shop");
   expect(database.prepare("PRAGMA application_id").get()).toEqual({
-    application_id: COCURDEX_APPLICATION_ID,
+    application_id: WINDILO_APPLICATION_ID,
   });
   expect(database.prepare("PRAGMA user_version").get()).toEqual({
     user_version: version,

@@ -1,5 +1,5 @@
-import { grokBuildSubagentProtocol } from "@cocurdex/agent-adapters/internal/grok-build/grok-build-subagents";
-import type { AgentToolCallRecord } from "@cocurdex/shared";
+import { grokBuildSubagentProtocol } from "@windilo/agent-adapters/internal/grok-build/grok-build-subagents";
+import type { AgentToolCallRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function toolCall(rawInput: unknown, rawOutput: unknown): AgentToolCallRecord {

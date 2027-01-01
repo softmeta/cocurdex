@@ -1,13 +1,13 @@
 import {
   buildExecutionTree,
   type ExecutionTreeSource,
-} from "@cocurdex/daemon/internal/execution-tree/build-execution-tree";
+} from "@windilo/daemon/internal/execution-tree/build-execution-tree";
 import type {
   AgentPermissionRequestRecord,
   AgentToolCallRecord,
   RunRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function session(

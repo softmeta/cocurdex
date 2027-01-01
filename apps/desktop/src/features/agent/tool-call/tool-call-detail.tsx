@@ -1,9 +1,9 @@
-import { getLineRangeLabel } from "@cocurdex/client-runtime";
+import { getLineRangeLabel } from "@windilo/client-runtime";
 import {
   type AgentToolCallRecord,
   formatToolCallData,
   formatToolCallOutput,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom, useAtomValue, useSetAtom } from "jotai";
 import { FileText, Terminal } from "lucide-react";
 import { useMemo, useState } from "react";

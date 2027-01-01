@@ -1,4 +1,4 @@
-import { isMemoryImportance } from "@cocurdex/shared";
+import { isMemoryImportance } from "@windilo/shared";
 import type { MemoryTransferEntry } from "./provider";
 
 function text(value: unknown) {

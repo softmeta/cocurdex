@@ -2,10 +2,10 @@ import { existsSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-/** Pi-durable's own SQLite file, next to cocurdex.sqlite. */
+/** Pi-durable's own SQLite file, next to windilo.sqlite. */
 export const DURABLE_DATABASE_FILENAME = "pi-durable.sqlite";
 
-/** The prefix pi-durable's tables carried while they lived in cocurdex.sqlite (schema 41 to 54). */
+/** The prefix pi-durable's tables carried while they lived in windilo.sqlite (schema 41 to 54). */
 const SHARED_TABLE_PREFIX = "pi_durable_";
 const SHARED_IDENTIFIER = /\bpi_durable_/g;
 
@@ -65,7 +65,7 @@ function copyInto(target: string, source: string, objects: SchemaObject[]) {
 }
 
 /**
- * Moves pi-durable's tables out of cocurdex.sqlite into their own file, unprefixed, where
+ * Moves pi-durable's tables out of windilo.sqlite into their own file, unprefixed, where
  * pi-durable runs on its own connection. The copy is built beside the target and renamed into
  * place before the shared tables are dropped, so a crash leaves them to copy again; a file
  * already at the target is moved aside, never overwritten.

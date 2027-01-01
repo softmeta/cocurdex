@@ -1,5 +1,5 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { SearchDocumentKind } from "@cocurdex/shared";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { SearchDocumentKind } from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import type { ParsedArgs } from "./parse-args";
 import { printResult, stringFlag } from "./parse-args";
@@ -10,7 +10,7 @@ export async function handleSearchCommand(
 ): Promise<void> {
   const query = args.join(" ").trim();
   if (!query) {
-    throw new Error("Usage: cocurdex search <query>");
+    throw new Error("Usage: windilo search <query>");
   }
   const kindFlag = stringFlag(parsed, "kind");
   if (kindFlag && kindFlag !== "note" && kindFlag !== "issue") {

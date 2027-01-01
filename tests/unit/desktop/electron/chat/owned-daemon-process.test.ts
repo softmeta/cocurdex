@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import { spawnOwnedDaemonProcess } from "@desktop/electron/chat/owned-daemon-process";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -60,7 +60,7 @@ describe("spawnOwnedDaemonProcess", () => {
   it.runIf(process.platform !== "win32")(
     "kills the process group when the owner pipe closes",
     async () => {
-      const userDataPath = await tempDirs.create("cocurdex-owned-daemon-");
+      const userDataPath = await tempDirs.create("windilo-owned-daemon-");
       const daemonEntryPath = path.join(
         import.meta.dirname,
         "owned-daemon-process.fixture.cjs",

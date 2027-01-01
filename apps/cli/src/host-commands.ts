@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   buildHostPairingLink,
   type HostAccessScope,
@@ -11,7 +11,7 @@ import {
   isHostAccessScope,
   OFFICIAL_RELAY_URL,
   parseRelayCredential,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -34,16 +34,16 @@ const DEFAULT_PAIRING_SCOPES: HostAccessScope[] = [
 
 export function hostUsageLines() {
   return [
-    "  cocurdex host status [--json]",
-    "  cocurdex host remote enable [--port <port>] [--keep-awake on|off] | disable [--json]",
-    "  cocurdex host relay set official|<url> [--relay-only on|off] [--credential <file>] | relay set --credential <file> | relay off [--json]",
-    "  cocurdex host push set <url> | push off | push status [--json]",
-    "  cocurdex host pair --label <name> [--scopes read,interact,approvals] [--ttl <minutes>] [--json]",
-    "  cocurdex host pairings [--json] | host pairing cancel <pairing-id>",
-    "  cocurdex host devices [--json] | host approve <device-id> --code <safety code> | host revoke <device-id>",
-    "  cocurdex host scopes <device-id> --scopes read,interact,approvals,files.read [--json]",
-    "  cocurdex host audit [--limit <n>] [--json]",
-    "  cocurdex host traffic [--reset] [--json]",
+    "  windilo host status [--json]",
+    "  windilo host remote enable [--port <port>] [--keep-awake on|off] | disable [--json]",
+    "  windilo host relay set official|<url> [--relay-only on|off] [--credential <file>] | relay set --credential <file> | relay off [--json]",
+    "  windilo host push set <url> | push off | push status [--json]",
+    "  windilo host pair --label <name> [--scopes read,interact,approvals] [--ttl <minutes>] [--json]",
+    "  windilo host pairings [--json] | host pairing cancel <pairing-id>",
+    "  windilo host devices [--json] | host approve <device-id> --code <safety code> | host revoke <device-id>",
+    "  windilo host scopes <device-id> --scopes read,interact,approvals,files.read [--json]",
+    "  windilo host audit [--limit <n>] [--json]",
+    "  windilo host traffic [--reset] [--json]",
     ...REMOTE_HOST_USAGE_LINES,
   ];
 }
@@ -139,7 +139,7 @@ async function setRelay(url: string | null | undefined, parsed: ParsedArgs) {
   }
   if (!status.settings.enabled) {
     console.log(
-      "The relay is set; run `cocurdex host remote enable` to connect.",
+      "The relay is set; run `windilo host remote enable` to connect.",
     );
   }
   printRelayStatus(status);
@@ -229,11 +229,11 @@ async function createPairing(parsed: ParsedArgs) {
   console.log(`Scopes: ${created.pairing.scopes.join(", ")}`);
   console.log(`Expires: ${created.pairing.expiresAt}`);
   console.log(
-    "The device then waits for approval: run `cocurdex host approve <device-id> --code <safety code>` with the code the device shows.",
+    "The device then waits for approval: run `windilo host approve <device-id> --code <safety code>` with the code the device shows.",
   );
   if (links.length === 0) {
     console.log(
-      "Remote access is off. Run `cocurdex host remote enable` to get a pairing link.",
+      "Remote access is off. Run `windilo host remote enable` to get a pairing link.",
     );
     return;
   }

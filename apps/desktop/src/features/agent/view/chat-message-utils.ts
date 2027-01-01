@@ -1,9 +1,9 @@
-import type { ContextAttachment, MessageRecord } from "@cocurdex/shared";
+import type { ContextAttachment, MessageRecord } from "@windilo/shared";
 import {
   getContextItemRef,
   isContextFolderAttachment,
   isContextItemAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type MentionContentSegment =
   | { kind: "text"; text: string }

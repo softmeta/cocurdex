@@ -1,4 +1,4 @@
-import { buildHostPairingLink, parseHostPairingLink } from "@cocurdex/shared";
+import { buildHostPairingLink, parseHostPairingLink } from "@windilo/shared";
 import jsQR from "jsqr";
 import { describe, expect, it } from "vitest";
 import { pairingQrShape } from "@/features/settings/devices/pairing-qr-path";

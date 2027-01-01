@@ -1,11 +1,11 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import {
   type DelegatedWorkRecord,
   INBOX_FAILURE_KINDS,
   INBOX_NEEDS_YOU_KINDS,
   type PersonalAgentRecord,
   type RoutineRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { type Href, Stack, useRouter } from "expo-router";
 import { type AndroidSymbol, type SFSymbol, SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";

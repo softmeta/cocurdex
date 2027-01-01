@@ -1,4 +1,4 @@
-import { requestDaemon, subscribeDaemonEvents } from "@cocurdex/daemon/client";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
 import type {
   AlertEvent,
   Brief,
@@ -7,16 +7,16 @@ import type {
   PersonalAgentRecord,
   RoutineRecord,
   RoutineRunRecord,
-} from "@cocurdex/shared";
-import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
+} from "@windilo/shared";
+import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
 import {
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import {
   type StubLlmRequest,
   startStubLlmServer,
-} from "@cocurdex/test-harness/helpers/llm-stub";
+} from "@windilo/test-harness/helpers/llm-stub";
 import { describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 

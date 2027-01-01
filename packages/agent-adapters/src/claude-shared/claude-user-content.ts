@@ -1,6 +1,6 @@
 import type { SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { MessageAttachment } from "@cocurdex/shared";
-import { isDocumentAttachment, isImageAttachment } from "@cocurdex/shared";
+import type { MessageAttachment } from "@windilo/shared";
+import { isDocumentAttachment, isImageAttachment } from "@windilo/shared";
 import {
   buildTextWithContextAttachments,
   readAttachmentBase64,

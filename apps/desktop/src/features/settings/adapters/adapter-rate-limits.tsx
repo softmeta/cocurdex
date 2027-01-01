@@ -1,7 +1,7 @@
 import type {
   AgentRateLimitsRecord,
   AgentRateLimitWindow,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { CircularProgress, Spinner, Text } from "@/components/ui";

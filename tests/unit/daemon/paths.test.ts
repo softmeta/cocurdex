@@ -4,19 +4,19 @@ import {
   getDaemonSocketPath,
   getDefaultUserDataPath,
   isAppManagedWorktreePath,
-} from "@cocurdex/daemon/internal/paths";
+} from "@windilo/daemon/internal/paths";
 import { describe, expect, it } from "vitest";
 
 describe("getDefaultUserDataPath", () => {
   it("matches the Electron userData directory named after productName", () => {
     expect(getDefaultUserDataPath("darwin", {}, "/Users/example")).toBe(
-      path.join("/Users/example", "Library", "Application Support", "Cocurdex"),
+      path.join("/Users/example", "Library", "Application Support", "Windilo"),
     );
     expect(getDefaultUserDataPath("win32", {}, "C:\\Users\\example")).toBe(
-      path.join("C:\\Users\\example", "AppData", "Roaming", "Cocurdex"),
+      path.join("C:\\Users\\example", "AppData", "Roaming", "Windilo"),
     );
     expect(getDefaultUserDataPath("linux", {}, "/home/example")).toBe(
-      path.join("/home/example", ".config", "Cocurdex"),
+      path.join("/home/example", ".config", "Windilo"),
     );
   });
 
@@ -27,24 +27,24 @@ describe("getDefaultUserDataPath", () => {
         { APPDATA: "D:\\Roaming" },
         "C:\\Users\\example",
       ),
-    ).toBe(path.join("D:\\Roaming", "Cocurdex"));
+    ).toBe(path.join("D:\\Roaming", "Windilo"));
     expect(
       getDefaultUserDataPath(
         "linux",
-        { XDG_CONFIG_HOME: "/etc/cocurdex" },
+        { XDG_CONFIG_HOME: "/etc/windilo" },
         "/home/example",
       ),
-    ).toBe(path.join("/etc/cocurdex", "Cocurdex"));
+    ).toBe(path.join("/etc/windilo", "Windilo"));
   });
 });
 
 describe("getDaemonSocketPath", () => {
   it("uses a filesystem socket on macOS and Linux", () => {
-    expect(getDaemonSocketPath("/tmp/cocurdex", "darwin")).toBe(
-      "/tmp/cocurdex/daemon.sock",
+    expect(getDaemonSocketPath("/tmp/windilo", "darwin")).toBe(
+      "/tmp/windilo/daemon.sock",
     );
-    expect(getDaemonSocketPath("/tmp/cocurdex", "linux")).toBe(
-      "/tmp/cocurdex/daemon.sock",
+    expect(getDaemonSocketPath("/tmp/windilo", "linux")).toBe(
+      "/tmp/windilo/daemon.sock",
     );
   });
 
@@ -60,15 +60,15 @@ describe("getDaemonSocketPath", () => {
   });
 
   it("uses a profile-specific named pipe on Windows", () => {
-    const first = getDaemonSocketPath("C:\\Users\\a\\Cocurdex", "win32");
-    const second = getDaemonSocketPath("C:\\Users\\b\\Cocurdex", "win32");
+    const first = getDaemonSocketPath("C:\\Users\\a\\Windilo", "win32");
+    const second = getDaemonSocketPath("C:\\Users\\b\\Windilo", "win32");
 
-    expect(first).toMatch(/^\\\\\.\\pipe\\cocurdex-daemon-[a-f0-9]{16}$/);
+    expect(first).toMatch(/^\\\\\.\\pipe\\windilo-daemon-[a-f0-9]{16}$/);
     expect(second).not.toBe(first);
   });
 });
 
-const userDataPath = path.resolve("/tmp/cocurdex-data");
+const userDataPath = path.resolve("/tmp/windilo-data");
 const customRootPath = path.resolve("/tmp/custom-worktrees");
 
 describe("session worktree paths", () => {

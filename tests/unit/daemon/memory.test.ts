@@ -1,13 +1,13 @@
-import { AgentToolBridge } from "@cocurdex/daemon/internal/agent-tools/agent-tool-bridge";
-import { registerMemoryTools } from "@cocurdex/daemon/internal/agent-tools/groups/memory";
-import { AgentToolRegistry } from "@cocurdex/daemon/internal/agent-tools/tool-registry";
+import { AgentToolBridge } from "@windilo/daemon/internal/agent-tools/agent-tool-bridge";
+import { registerMemoryTools } from "@windilo/daemon/internal/agent-tools/groups/memory";
+import { AgentToolRegistry } from "@windilo/daemon/internal/agent-tools/tool-registry";
 import {
   parseInjectedHosts,
   parseRecallPayload,
   parseRememberPayload,
   parseRsrsJson,
   parseShowPayload,
-} from "@cocurdex/daemon/internal/memory/rsrs";
+} from "@windilo/daemon/internal/memory/rsrs";
 import {
   buildMemoryRecallQuery,
   DEFAULT_MEMORY_SETTINGS,
@@ -16,7 +16,7 @@ import {
   parseMemorySettings,
   redactMemorySecrets,
   withMemoryProvider,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 const caller = {
@@ -144,11 +144,11 @@ describe("memory recall query", () => {
   it("combines project, title, and message and caps the query", () => {
     expect(
       buildMemoryRecallQuery({
-        project: "cocurdex",
+        project: "windilo",
         title: "Memory",
         message: "how does it work",
       }),
-    ).toBe("cocurdex Memory how does it work");
+    ).toBe("windilo Memory how does it work");
     expect(
       buildMemoryRecallQuery({
         project: null,
@@ -337,11 +337,11 @@ describe("memory agent tools", () => {
   it("forwards a recall call to the memory service", async () => {
     const { registry, deps } = registryWith(true);
     const result = await registry.call(caller, "memory_recall", {
-      query: "cocurdex",
+      query: "windilo",
       limit: 3,
     });
     expect(deps.recall).toHaveBeenCalledWith(
-      { query: "cocurdex", limit: 3 },
+      { query: "windilo", limit: 3 },
       expect.objectContaining({ sessionId: "session-1" }),
     );
     expect(result).toMatchObject({ items: [{ id: "memory-1" }] });

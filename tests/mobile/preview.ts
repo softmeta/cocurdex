@@ -1,8 +1,8 @@
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
-import { parseHostPairingLink } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { parseHostPairingLink } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { startAndroidTarget } from "./lib/android";
 import { buildAndroidApp } from "./lib/android-build";
 import { runCommand } from "./lib/command";
@@ -32,7 +32,7 @@ function pairingDeepLink(pairingLink: string) {
     code: parsed.code,
     hk: parsed.hostKey,
   });
-  return `cocurdex://pair?${query}`;
+  return `windilo://pair?${query}`;
 }
 
 function untilInterrupted() {

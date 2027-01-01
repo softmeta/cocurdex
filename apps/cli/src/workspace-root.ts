@@ -1,5 +1,5 @@
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import { withDaemon } from "./daemon-command";
 
 export function isInside(parent: string, child: string) {

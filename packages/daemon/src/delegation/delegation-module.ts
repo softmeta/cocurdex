@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { DelegationRepository, DelegationRow } from "@cocurdex/db";
+import type { DelegationRepository, DelegationRow } from "@windilo/db";
 import {
   type AgentEvent,
   type AgentRoleRecord,
@@ -25,7 +25,7 @@ import {
   type StartDelegatedWorkPayload,
   type TeamTemplateRecord,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { RemoteWorkGateway } from "./remote-work-gateway";
 import { RemoteWorkWatcher } from "./remote-work-watcher";
 import type { WorkReports } from "./work-reports";

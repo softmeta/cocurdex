@@ -2,7 +2,7 @@ import {
   isContextFileAttachment,
   isContextFolderAttachment,
   type MessageAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 import { requestChatContextAtom } from "@/lib/chat-context-store";
 

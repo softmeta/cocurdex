@@ -1,16 +1,16 @@
 import { symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { handleDaemonRequest } from "@cocurdex/daemon/internal/handler";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { DaemonRequest } from "@cocurdex/rpc";
+import { handleDaemonRequest } from "@windilo/daemon/internal/handler";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { DaemonRequest } from "@windilo/rpc";
 import type {
   ContextFileAttachment,
   HostPrincipal,
   ImageAttachment,
   MessageAttachment,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -43,7 +43,7 @@ async function setup() {
   const userDataPath = tempDirs.createSync("send-access-");
   const workspace = tempDirs.createSync("send-access-ws-");
   const outside = tempDirs.createSync("send-access-out-");
-  const service = new CocurdexDaemonService({
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "send-access-test",
     userDataPath,
   });

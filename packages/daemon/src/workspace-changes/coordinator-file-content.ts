@@ -6,12 +6,12 @@ import type {
   TurnChangeFileContentRequest,
   TurnChangeSet,
   TurnFileChange,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   buildTurnChangeDiffFile,
   createUnifiedDiff,
   mimeTypeForPath,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { HostCheckpoint, HostCheckpointAdapter } from "./checkpoint";
 import { MAX_CHECKPOINT_FILE_BYTES, MAX_REVIEW_TEXT_BYTES } from "./hash";
 import { mapWithConcurrency } from "./map-with-concurrency";

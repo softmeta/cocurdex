@@ -4,8 +4,8 @@ import {
   DaemonMcpConfigService,
   getMcpConfigPath,
   validateMcpConfig,
-} from "@cocurdex/daemon/internal/mcp-config";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/mcp-config";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -13,8 +13,8 @@ const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 describe("MCP configuration", () => {
-  it("stores validated config in Cocurdex-owned Pi state", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-mcp-");
+  it("stores validated config in Windilo-owned Pi state", async () => {
+    const userDataPath = await tempDirs.create("windilo-mcp-");
     const service = new DaemonMcpConfigService(userDataPath);
     const saved = await service.saveConfig(
       '{"mcpServers":{"local":{"command":"node","args":["server.js"]}}}',
@@ -42,7 +42,7 @@ describe("MCP configuration", () => {
   });
 
   it("keeps concurrent saves intact and in request order", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-mcp-");
+    const userDataPath = await tempDirs.create("windilo-mcp-");
     const service = new DaemonMcpConfigService(userDataPath);
 
     const [first, second] = await Promise.all([
@@ -58,14 +58,14 @@ describe("MCP configuration", () => {
 
 describe("MCP server agent targets", () => {
   it("keeps a server's agents when an edit does not mention them", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-mcp-");
+    const userDataPath = await tempDirs.create("windilo-mcp-");
     const service = new DaemonMcpConfigService(userDataPath);
     await service.saveServer("local", { command: "a" });
     await service.setServerAgents("local", ["pi", "codex"]);
     await service.saveServer("renamed", { command: "b" }, "local");
     expect((await service.readServers()).renamed).toEqual({
       command: "b",
-      cocurdex: { agents: ["pi", "codex"] },
+      windilo: { agents: ["pi", "codex"] },
     });
   });
 });

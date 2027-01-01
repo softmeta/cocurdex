@@ -9,10 +9,10 @@ import {
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { AgentToolBridge } from "@cocurdex/daemon/internal/agent-tools/agent-tool-bridge";
-import { registerMemoryTools } from "@cocurdex/daemon/internal/agent-tools/groups/memory";
-import { RsrsMemoryProvider } from "@cocurdex/daemon/internal/memory/rsrs-provider";
-import { MemoryService } from "@cocurdex/daemon/internal/memory/service";
+import { AgentToolBridge } from "@windilo/daemon/internal/agent-tools/agent-tool-bridge";
+import { registerMemoryTools } from "@windilo/daemon/internal/agent-tools/groups/memory";
+import { RsrsMemoryProvider } from "@windilo/daemon/internal/memory/rsrs-provider";
+import { MemoryService } from "@windilo/daemon/internal/memory/service";
 import {
   DEFAULT_MEMORY_SETTINGS,
   type MemorySettings,
@@ -21,8 +21,8 @@ import {
   RSRS_CLI_VERSION,
   RSRS_MIN_CLI_VERSION,
   type SessionRecord,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it, onTestFinished } from "vitest";
 import { createMemoryStore } from "./helpers/memory-store";
 
@@ -66,7 +66,7 @@ function fakeMessages(): MessageRecord[] {
       id: "u1",
       sessionId: "chat-1",
       role: "user",
-      content: "How do I run Cocurdex?",
+      content: "How do I run Windilo?",
       attachments: [],
       createdAt: "2026-10-28T10:00:00.000Z",
     },
@@ -154,7 +154,7 @@ if (command === "--version" || command === "v") {
   process.stdout.write("policy text");
 } else if (command === "list") {
   send({ command: "list", status: "ok", summary: { count: 2 }, details: [
-    { id: "me-1", title: "Prefers tea", content: "Tea, not coffee", importance: "important", project: "cocurdex/me", tags: ["taste"], created_at: "2026-10-01T00:00:00Z", updated_at: "2026-10-02T00:00:00Z", recall_count: 3 },
+    { id: "me-1", title: "Prefers tea", content: "Tea, not coffee", importance: "important", project: "windilo/me", tags: ["taste"], created_at: "2026-10-01T00:00:00Z", updated_at: "2026-10-02T00:00:00Z", recall_count: 3 },
     { id: "other-1", title: "Repo note", content: "Use pnpm", importance: "trivial", project: "acme-shop", tags: [] },
   ] });
 } else if (command === "history") {
@@ -218,7 +218,7 @@ async function createService(
     version?: string;
   } = {},
 ) {
-  const directory = await temp.create("cocurdex-memory-");
+  const directory = await temp.create("windilo-memory-");
   const logPath = path.join(directory, "calls.log");
   const executable = await createFakeRsrs(directory, logPath, options);
   const settings = normalizeMemorySettings({
@@ -248,7 +248,7 @@ async function createService(
 }
 
 async function createRsrsProvider() {
-  const directory = await temp.create("cocurdex-memory-");
+  const directory = await temp.create("windilo-memory-");
   const logPath = path.join(directory, "calls.log");
   const cliPath = await createFakeRsrs(directory, logPath);
   const provider = new RsrsMemoryProvider({
@@ -275,8 +275,8 @@ async function createGlobalService(options: {
   onTestFinished(() => {
     process.env.RSRS_DATA_DIR = isolated;
   });
-  const directory = await temp.create("cocurdex-memory-");
-  const home = await temp.create("cocurdex-home-");
+  const directory = await temp.create("windilo-memory-");
+  const home = await temp.create("windilo-home-");
   const dataDir = path.join(home, ".rsrs");
   const logPath = path.join(directory, "calls.log");
   await mkdir(dataDir, { recursive: true });
@@ -371,7 +371,7 @@ async function startUserRuntime(home: string) {
 
 describe("MemoryService with a fake rsrs CLI", () => {
   it("adds the user's own rsrs store to recall as read-only reference", async () => {
-    const home = await temp.create("cocurdex-user-home-");
+    const home = await temp.create("windilo-user-home-");
     const runtime = await startUserRuntime(home);
     try {
       const { service } = await createService({ userLibraryHome: home });
@@ -505,7 +505,7 @@ describe("MemoryService with a fake rsrs CLI", () => {
     expect(status.dataDir).toBe("/tmp/rsrs");
     expect(status.cloud.connected).toBe(false);
 
-    const result = await service.recall({ query: "cocurdex" });
+    const result = await service.recall({ query: "windilo" });
     expect(result.items).toEqual([
       {
         id: "memory-1",
@@ -519,15 +519,15 @@ describe("MemoryService with a fake rsrs CLI", () => {
 
   it("switches to a newly configured rsrs executable", async () => {
     const { service } = await createService();
-    await service.recall({ query: "cocurdex" });
-    const other = await temp.create("cocurdex-memory-other-");
+    await service.recall({ query: "windilo" });
+    const other = await temp.create("windilo-memory-other-");
     const otherLog = path.join(other, "calls.log");
     const otherExecutable = await createFakeRsrs(other, otherLog);
     await service.setSettings({
       ...(await service.getSettings()),
       cliPath: otherExecutable,
     });
-    await service.recall({ query: "cocurdex" });
+    await service.recall({ query: "windilo" });
     const calls = (await readFile(otherLog, "utf8"))
       .trim()
       .split("\n")
@@ -538,12 +538,12 @@ describe("MemoryService with a fake rsrs CLI", () => {
   it("reads the library through the rsrs CLI", async () => {
     const { provider, logPath } = await createRsrsProvider();
     expect(
-      await provider.list({ limit: 50, since: null, project: "cocurdex/me" }),
+      await provider.list({ limit: 50, since: null, project: "windilo/me" }),
     ).toEqual([
       expect.objectContaining({
         id: "me-1",
         content: "Tea, not coffee",
-        project: "cocurdex/me",
+        project: "windilo/me",
         tags: ["taste"],
         updatedAt: "2026-10-02T00:00:00Z",
       }),
@@ -581,7 +581,7 @@ describe("MemoryService with a fake rsrs CLI", () => {
     await service.getStatus();
     const context = await service.buildTurnContext(
       fakeSession(),
-      "How do I run Cocurdex?",
+      "How do I run Windilo?",
       "chat",
     );
     expect(context?.brief).toContain("<memory-context");
@@ -617,7 +617,7 @@ describe("MemoryService with a fake rsrs CLI", () => {
   it("stores the session summary on its own instead of claiming a similar memory as its cause", async () => {
     const { service } = await createService();
     const earlier = await service.remember({
-      title: "Cocurdex chat：Test chat",
+      title: "Windilo chat：Test chat",
       content: "An earlier summary of the same chat",
       force: true,
     });
@@ -636,17 +636,17 @@ describe("MemoryService with a fake rsrs CLI", () => {
   it("recalls from its own store when rsrs fails", async () => {
     const { service } = await createService({ failRecall: true });
     await service.remember({
-      title: "Run Cocurdex with pnpm dev",
+      title: "Run Windilo with pnpm dev",
       content: "The dev app starts with pnpm dev",
       force: true,
     });
     const context = await service.buildTurnContext(
       fakeSession(),
-      "How do I run Cocurdex?",
+      "How do I run Windilo?",
       "chat",
     );
     expect(context?.items.map((item) => item.title)).toEqual([
-      "Run Cocurdex with pnpm dev",
+      "Run Windilo with pnpm dev",
     ]);
     expect((await service.getStatus()).lastRecall).toMatchObject({
       sessionId: "chat-1",
@@ -735,9 +735,9 @@ describe("MemoryService with a fake rsrs CLI", () => {
     await service.getStatus();
     const settings = await service.getSettings();
     await service.setSettings({ ...settings, enabled: false });
-    expect(await service.recall({ query: "cocurdex" })).toMatchObject({
+    expect(await service.recall({ query: "windilo" })).toMatchObject({
       items: [],
-      error: expect.stringContaining("cocurdex memory on"),
+      error: expect.stringContaining("windilo memory on"),
     });
     expect(await service.saveSession({ sessionId: "chat-1" })).toMatchObject({
       saved: false,
@@ -840,7 +840,7 @@ describe("MemoryService with a fake rsrs CLI", () => {
   it.skipIf(process.platform === "win32")(
     "waits for the user before downloading rsrs into its private store",
     async () => {
-      const directory = await temp.create("cocurdex-memory-");
+      const directory = await temp.create("windilo-memory-");
       const service = new MemoryService({
         userDataPath: directory,
         state: createState(

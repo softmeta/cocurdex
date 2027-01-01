@@ -1,4 +1,4 @@
-import { SessionCommandQueue } from "@cocurdex/daemon/internal/session-control/commands";
+import { SessionCommandQueue } from "@windilo/daemon/internal/session-control/commands";
 import { describe, expect, it } from "vitest";
 
 describe("session command serialization", () => {

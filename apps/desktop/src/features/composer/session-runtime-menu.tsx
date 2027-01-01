@@ -7,7 +7,7 @@ import type {
   CompatibleProviderModel,
   ProviderModelRecord,
   ReasoningEffort,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   findSessionConfigOption,
   getAgentTraits,
@@ -20,7 +20,7 @@ import {
   isBaselineSpeedOptionValue,
   resolveOpenCodeRuntimeValue,
   supportsInSessionRuntimeAxis,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {

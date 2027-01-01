@@ -3,7 +3,7 @@ import type {
   ReasoningEffortChoice,
   SessionRuntimeAxes,
   ThinkingLevelOption,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 
 export interface RuntimeLabels {

@@ -1,10 +1,10 @@
-import { buildInbox } from "@cocurdex/daemon/internal/inbox/build-inbox";
+import { buildInbox } from "@windilo/daemon/internal/inbox/build-inbox";
 import type {
   RoutineRecord,
   RoutineRunRecord,
   SessionAttentionSnapshot,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function session(

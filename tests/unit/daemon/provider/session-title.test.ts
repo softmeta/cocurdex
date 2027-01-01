@@ -1,18 +1,18 @@
 import {
   generateProviderSessionTitle,
   type SessionTitleDeps,
-} from "@cocurdex/daemon/internal/provider/session-title";
+} from "@windilo/daemon/internal/provider/session-title";
 import type {
   ProviderConfigRecord,
   ProviderModelRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const generateAgentConversationTitleMock = vi.hoisted(() => vi.fn());
 const generatePiConversationTitleMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@cocurdex/agent-adapters", () => ({
+vi.mock("@windilo/agent-adapters", () => ({
   generateAgentConversationTitle: generateAgentConversationTitleMock,
   generatePiConversationTitle: generatePiConversationTitleMock,
   listPiBuiltInProviderIds: () => [],

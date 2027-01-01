@@ -1,6 +1,6 @@
-import type { ActivityState } from "@cocurdex/client-runtime";
+import type { ActivityState } from "@windilo/client-runtime";
 import { useState } from "react";
-import type { CocurdexMarkMotion } from "@/components/cocurdex-mark";
+import type { WindiloMarkMotion } from "@/components/windilo-mark";
 
 export function useActivityMotion(activity: ActivityState) {
   const { toolActivityId } = activity;
@@ -14,7 +14,7 @@ export function useActivityMotion(activity: ActivityState) {
     setCycle({ toolActivityId, working: toolActivityId !== undefined });
   }
 
-  let motion: CocurdexMarkMotion = "thinking";
+  let motion: WindiloMarkMotion = "thinking";
   if (isUsingTools || cycle.working) {
     motion = "working";
   } else if (activity.kind === "responding") {

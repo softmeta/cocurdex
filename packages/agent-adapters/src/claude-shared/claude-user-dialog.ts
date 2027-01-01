@@ -3,7 +3,7 @@ import type {
   UserDialogRequest,
   UserDialogResult,
 } from "@anthropic-ai/claude-agent-sdk";
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
 
 export const CLAUDE_SUPPORTED_DIALOG_KINDS = ["resume_return"];
 

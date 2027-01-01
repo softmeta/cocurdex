@@ -5,7 +5,7 @@ import type {
   TableData,
   TextParagraph,
   TextRun,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { titleSlideLayout } from "./pptx-import";
 import type { PptxDocument, PptxItem, PptxSlide } from "./pptx-read";
 

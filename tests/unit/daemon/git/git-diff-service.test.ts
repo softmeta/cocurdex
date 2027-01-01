@@ -6,8 +6,8 @@ import {
   listGitBranches,
   listGitCommits,
   parsePorcelainToGitStatusEntries,
-} from "@cocurdex/daemon/internal/git/git-diff-service";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/git/git-diff-service";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { simpleGit } from "simple-git";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

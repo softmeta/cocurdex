@@ -1,9 +1,9 @@
-import { readPiMcpAccessToken } from "@cocurdex/agent-adapters/pi-mcp";
-import { ApplicationService } from "@cocurdex/daemon/internal/application-service";
-import { DaemonMcpService } from "@cocurdex/daemon/internal/mcp-service";
-import { routineRunPolicy } from "@cocurdex/daemon/internal/routines/routine-run-policy";
-import type { ApplicationConnection } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { readPiMcpAccessToken } from "@windilo/agent-adapters/pi-mcp";
+import { ApplicationService } from "@windilo/daemon/internal/application-service";
+import { DaemonMcpService } from "@windilo/daemon/internal/mcp-service";
+import { routineRunPolicy } from "@windilo/daemon/internal/routines/routine-run-policy";
+import type { ApplicationConnection } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 const dirs = createTempDirs();
@@ -83,7 +83,7 @@ describe("application connections", () => {
     const { mcp, apps, added } = await setup();
     await mcp.config.saveServer("custom", {
       command: "custom",
-      cocurdex: { agents: ["codex"] },
+      windilo: { agents: ["codex"] },
     });
     const second = await apps.add({
       applicationId: "notion",
@@ -117,8 +117,8 @@ describe("application connections", () => {
     ).rejects.toMatchObject({ reason: "application.managed" });
     await mcp.config.updateServer(added.id, (config) => ({
       ...config,
-      cocurdex: {
-        ...(config.cocurdex as Record<string, unknown>),
+      windilo: {
+        ...(config.windilo as Record<string, unknown>),
         agents: ["codex", "pi"],
       },
     }));
@@ -210,11 +210,11 @@ describe("application connections", () => {
     });
     expect(kept.allPersonas).toBe(false);
     await mcp.config.updateServer(open.id, (config) => {
-      const extension = config.cocurdex as {
+      const extension = config.windilo as {
         application: Record<string, unknown>;
       };
       const { allPersonas: _dropped, ...legacy } = extension.application;
-      return { ...config, cocurdex: { ...extension, application: legacy } };
+      return { ...config, windilo: { ...extension, application: legacy } };
     });
     const [legacy] = (await apps.list()).filter((item) => item.id === open.id);
     expect(legacy).toMatchObject({ allPersonas: false, personaIds: ["a"] });
@@ -503,7 +503,7 @@ describe("application connections", () => {
     expect(factory).not.toHaveBeenCalled();
     await mcp.config.updateServer(added.id, (config) => ({
       ...config,
-      cocurdex: { application: null, agents: ["codex"] },
+      windilo: { application: null, agents: ["codex"] },
     }));
     expect(await apps.list()).toEqual([]);
     expect(await mcp.serversForAgent("codex")).toEqual([]);

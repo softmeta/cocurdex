@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { isSkillAllowedForPersonalAssistant } from "@cocurdex/shared";
 import {
   DefaultResourceLoader,
   formatSkillsForPrompt,
   type Skill,
 } from "@earendil-works/pi-coding-agent";
+import { isSkillAllowedForPersonalAssistant } from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import { resolveAdditionalSkillPaths } from "../pi-sdk/pi-skill-diagnostics";
 

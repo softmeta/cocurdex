@@ -1,4 +1,4 @@
-import type { AgentEvent } from "@cocurdex/shared";
+import type { AgentEvent } from "@windilo/shared";
 
 function asRecord(value: unknown) {
   return value !== null && typeof value === "object"

@@ -1,4 +1,4 @@
-import type { ImageAttachment } from "@cocurdex/shared";
+import type { ImageAttachment } from "@windilo/shared";
 
 export function resolveImagePreviewGallery(
   attachment: ImageAttachment,

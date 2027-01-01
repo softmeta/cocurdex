@@ -1,4 +1,4 @@
-import type { ProviderModelRecord } from "@cocurdex/shared";
+import type { ProviderModelRecord } from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import {
   createPiModelRuntime,

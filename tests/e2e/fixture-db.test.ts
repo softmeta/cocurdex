@@ -1,11 +1,11 @@
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { docImageUri, findDocImages } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { requestDaemon } from "@windilo/daemon/client";
+import { docImageUri, findDocImages } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   type InstalledFixture,
   installFixtureDb,
-} from "@cocurdex/test-harness/fixture-db/install";
+} from "@windilo/test-harness/fixture-db/install";
 import {
   FIXTURE_DECKS,
   FIXTURE_ISSUES,
@@ -15,15 +15,15 @@ import {
   FIXTURE_TEAM_SESSION,
   FIXTURE_TEAMMATE_TOOL_CALLS,
   FIXTURE_WORKSPACE_ID,
-} from "@cocurdex/test-harness/fixture-db/recipe";
+} from "@windilo/test-harness/fixture-db/recipe";
 import {
   findSensitiveText,
   scanForSensitiveData,
-} from "@cocurdex/test-harness/fixture-db/sensitive-data";
+} from "@windilo/test-harness/fixture-db/sensitive-data";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();

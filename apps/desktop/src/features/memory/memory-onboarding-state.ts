@@ -1,4 +1,4 @@
-import { DEFAULT_MEMORY_SETTINGS, type MemoryStatus } from "@cocurdex/shared";
+import { DEFAULT_MEMORY_SETTINGS, type MemoryStatus } from "@windilo/shared";
 import { atom, useAtom } from "jotai";
 import { desktopApi } from "@/lib";
 import { revalidateMemory, useMemoryStatus } from "./memory-queries";

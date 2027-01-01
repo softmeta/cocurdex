@@ -8,12 +8,12 @@ import path from "node:path";
 import {
   parseRememberPayload,
   recallMemories,
-} from "@cocurdex/daemon/internal/memory/rsrs";
+} from "@windilo/daemon/internal/memory/rsrs";
 import {
   execRuntimeCli,
   findRuntime,
-} from "@cocurdex/daemon/internal/memory/runtime";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/memory/runtime";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const temp = createTempDirs();
@@ -84,7 +84,7 @@ async function writeEndpointFile(dataDir: string, url: string) {
 describe("rsrs runtime RPC client", () => {
   it("runs partitioned recall argv through cli.exec with the health scope", async () => {
     const bodies: RpcBody[] = [];
-    const dataDir = await temp.create("cocurdex-runtime-");
+    const dataDir = await temp.create("windilo-runtime-");
     const runtime = await startRuntime(
       (body) => {
         bodies.push(body);
@@ -111,7 +111,7 @@ describe("rsrs runtime RPC client", () => {
       if (!endpoint) throw new Error("expected an endpoint");
       const result = await recallMemories(
         (args, timeoutMs) => execRuntimeCli(endpoint, args, timeoutMs),
-        { query: "tea", limit: 5, project: "cocurdex/me" },
+        { query: "tea", limit: 5, project: "windilo/me" },
       );
       expect(result).toEqual({
         items: [expect.objectContaining({ id: "memory-1", score: 0.8 })],
@@ -126,7 +126,7 @@ describe("rsrs runtime RPC client", () => {
           "--limit",
           "5",
           "--project",
-          "cocurdex/me",
+          "windilo/me",
           "tea",
         ],
         scope: {
@@ -143,7 +143,7 @@ describe("rsrs runtime RPC client", () => {
 
   it("ignores a runtime that speaks another protocol version", async () => {
     const runtime = await startRuntime(() => null, { v: 2 });
-    const dataDir = await temp.create("cocurdex-runtime-");
+    const dataDir = await temp.create("windilo-runtime-");
     await writeEndpointFile(dataDir, runtime.url);
     try {
       await expect(findRuntime(dataDir)).resolves.toBeNull();
@@ -153,8 +153,8 @@ describe("rsrs runtime RPC client", () => {
   });
 
   it("refuses a runtime that serves another data directory", async () => {
-    const dataDir = await temp.create("cocurdex-runtime-");
-    const otherDataDir = await temp.create("cocurdex-runtime-other-");
+    const dataDir = await temp.create("windilo-runtime-");
+    const otherDataDir = await temp.create("windilo-runtime-other-");
     const runtime = await startRuntime(() => null, { data_dir: otherDataDir });
     await writeEndpointFile(dataDir, runtime.url);
     try {

@@ -1,7 +1,7 @@
 import {
   type AgentProviderSnapshot,
   roleDraftFromSession,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const snapshot = {

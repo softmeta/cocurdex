@@ -1,7 +1,7 @@
 import { chmod, lstat, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { writeFileAtomically } from "@cocurdex/daemon/internal/workspace-changes/atomic-write";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { writeFileAtomically } from "@windilo/daemon/internal/workspace-changes/atomic-write";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -13,7 +13,7 @@ describe("writeFileAtomically", () => {
     if (process.platform === "win32") {
       return;
     }
-    const directory = await tempDirs.create("cocurdex-atomic-");
+    const directory = await tempDirs.create("windilo-atomic-");
     const target = path.join(directory, "tool.sh");
     await writeFile(target, "old\n", "utf8");
     await chmod(target, 0o755);
@@ -26,7 +26,7 @@ describe("writeFileAtomically", () => {
     if (process.platform === "win32") {
       return;
     }
-    const directory = await tempDirs.create("cocurdex-atomic-");
+    const directory = await tempDirs.create("windilo-atomic-");
     const target = path.join(directory, "secret.env");
     await writeFile(target, "old\n", { mode: 0o600 });
     await chmod(target, 0o600);
@@ -35,7 +35,7 @@ describe("writeFileAtomically", () => {
   });
 
   it("does not leave a temp file after a failed replace", async () => {
-    const directory = await tempDirs.create("cocurdex-atomic-");
+    const directory = await tempDirs.create("windilo-atomic-");
     const target = path.join(directory, "file.txt");
     const { mkdir, readdir } = await import("node:fs/promises");
     await mkdir(target);
@@ -43,7 +43,7 @@ describe("writeFileAtomically", () => {
       writeFileAtomically(target, Buffer.from("x")),
     ).rejects.toThrow();
     const leftover = (await readdir(directory)).filter((name) =>
-      name.startsWith(".cocurdex-restore-"),
+      name.startsWith(".windilo-restore-"),
     );
     expect(leftover).toEqual([]);
   });

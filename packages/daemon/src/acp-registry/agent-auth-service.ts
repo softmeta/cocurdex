@@ -3,14 +3,14 @@ import {
   loginAcpRegistryProvider,
   logoutAcpRegistryProvider,
   readAcpRegistryProviderAuth,
-} from "@cocurdex/agent-adapters";
+} from "@windilo/agent-adapters";
 import {
   type AcpRegistryAgentId,
   type AgentAuthState,
   type AgentId,
   isAcpRegistryAgentId,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AcpRegistryService } from "./acp-registry-service";
 
 export interface AgentAuthProvider {

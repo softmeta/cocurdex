@@ -1,4 +1,4 @@
-import { normalizeGeneratedCommitMessage } from "@cocurdex/agent-adapters/internal/pi-sdk/pi-commit-message";
+import { normalizeGeneratedCommitMessage } from "@windilo/agent-adapters/internal/pi-sdk/pi-commit-message";
 import { describe, expect, it } from "vitest";
 
 describe("normalizeGeneratedCommitMessage", () => {

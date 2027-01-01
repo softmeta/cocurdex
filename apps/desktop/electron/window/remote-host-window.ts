@@ -1,5 +1,5 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { RemoteHostRecord } from "@cocurdex/shared";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { RemoteHostRecord } from "@windilo/shared";
 import {
   app,
   BrowserWindow,

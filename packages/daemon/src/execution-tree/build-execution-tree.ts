@@ -9,7 +9,7 @@ import type {
   SessionExecutionTree,
   SessionInteractionSnapshot,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { findSpawningToolCall } from "./spawning-tool-call";
 
 export interface ExecutionTreeSource {

@@ -1,14 +1,14 @@
 import type {
   AgentId,
   AgentRunLimits,
-  CocurdexDaemonEvent,
   CommitMessageModelSelection,
   MemorySettings,
   NetworkProxySettings,
   OnboardingState,
   OnboardingUpdateInput,
+  WindiloDaemonEvent,
   WorkspaceWorktreeEnvironment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   AGENT_RUN_LIMITS_SETTING_KEY,
   applyOnboardingUpdate,
@@ -21,7 +21,7 @@ import {
   parseOnboardingState,
   ReasonError,
   resolveStoredAgentRunLimits,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { requireCatalogEntry, WORKTREE_ENVIRONMENT_KEY } from "./agent-tools";
 import type { DaemonCommitMessageService } from "./commit-message";
 import type { MemoryService } from "./memory";
@@ -44,7 +44,7 @@ export interface DaemonSettingsDeps {
     workspaceId: string,
   ): Promise<WorkspaceWorktreeEnvironment>;
   setDisabledAgentIds?(agentIds: readonly AgentId[]): Promise<void>;
-  emit: (event: CocurdexDaemonEvent) => void;
+  emit: (event: WindiloDaemonEvent) => void;
 }
 
 export class DaemonSettingsService {

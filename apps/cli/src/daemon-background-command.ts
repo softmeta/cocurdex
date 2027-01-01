@@ -1,13 +1,13 @@
 import { userInfo } from "node:os";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { DaemonBackgroundStatus } from "@cocurdex/rpc";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { DaemonBackgroundStatus } from "@windilo/rpc";
 import { withDaemon } from "./daemon-command";
 import { type ParsedArgs, printResult } from "./parse-args";
 
-const USAGE = "Usage: cocurdex daemon background on|off|status [--json]";
+const USAGE = "Usage: windilo daemon background on|off|status [--json]";
 
 export function daemonBackgroundUsageLines() {
-  return ["  cocurdex daemon background on|off|status [--json]"];
+  return ["  windilo daemon background on|off|status [--json]"];
 }
 
 function describeDaemonBackground(
@@ -18,19 +18,19 @@ function describeDaemonBackground(
     return "Background mode is not available for this daemon (source build)";
   }
   if (!status.enabled) {
-    return "Background mode is off: the daemon stops when Cocurdex quits";
+    return "Background mode is off: the daemon stops when Windilo quits";
   }
   if (!status.registered) {
-    return "Background mode is on, but the login item is missing; run `cocurdex daemon background on` to restore it";
+    return "Background mode is on, but the login item is missing; run `windilo daemon background on` to restore it";
   }
   if (status.startsAt === "boot") {
-    return "Background mode is on: the daemon keeps running after Cocurdex quits and starts when this computer boots";
+    return "Background mode is on: the daemon keeps running after Windilo quits and starts when this computer boots";
   }
   const bootHint =
     platform === "linux"
       ? `run \`sudo loginctl enable-linger ${userInfo().username}\``
       : "turn on automatic login for this account";
-  return `Background mode is on: the daemon keeps running after Cocurdex quits and starts when you sign in. To have it running after a restart without signing in, ${bootHint}`;
+  return `Background mode is on: the daemon keeps running after Windilo quits and starts when you sign in. To have it running after a restart without signing in, ${bootHint}`;
 }
 
 function backgroundRequest(mode: string | undefined) {

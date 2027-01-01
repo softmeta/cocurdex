@@ -20,8 +20,8 @@ import type { NoiseCrypto } from "./noise-crypto";
 import type { SecureTransport } from "./transport";
 
 export const SECURE_CHANNEL_VERSION = 1;
-export const SECURE_CHANNEL_PROLOGUE_LABEL = "cocurdex-remote/1";
-export const SECURE_CHANNEL_WEBSOCKET_PROTOCOL = "cocurdex.secure.v1";
+export const SECURE_CHANNEL_PROLOGUE_LABEL = "windilo-remote/1";
+export const SECURE_CHANNEL_WEBSOCKET_PROTOCOL = "windilo.secure.v1";
 
 const ENVELOPE_LENGTH_BYTES = 2;
 const MAX_ENVELOPE_LENGTH = 1024;

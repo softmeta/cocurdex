@@ -1,3 +1,7 @@
+import { Editor, type Editor as EditorType, Extension } from "@tiptap/core";
+import Collaboration from "@tiptap/extension-collaboration";
+import { Placeholder } from "@tiptap/extensions";
+import { Plugin } from "@tiptap/pm/state";
 import {
   buildNoteDocExtensions,
   MATH_LANGUAGE,
@@ -5,15 +9,11 @@ import {
   NOTE_DOC_FIELD,
   parseNoteMarkdown,
   serializeNoteMarkdown,
-} from "@cocurdex/note-doc";
+} from "@windilo/note-doc";
 import {
   decodeNoteDocBytes,
   encodeNoteDocBytes,
-} from "@cocurdex/note-doc/bytes";
-import { Editor, type Editor as EditorType, Extension } from "@tiptap/core";
-import Collaboration from "@tiptap/extension-collaboration";
-import { Placeholder } from "@tiptap/extensions";
-import { Plugin } from "@tiptap/pm/state";
+} from "@windilo/note-doc/bytes";
 import * as Y from "yjs";
 import type {
   NoteBlockStyle,

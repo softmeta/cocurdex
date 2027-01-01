@@ -1,4 +1,4 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 
 export function pickCurrentHost(
   saved: readonly SavedHost[],

@@ -2,7 +2,7 @@ import {
   type IssueRecord,
   sortIssueColumns,
   type ViewColumnRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export function groupIssuesByColumn(
   columns: readonly ViewColumnRecord[],

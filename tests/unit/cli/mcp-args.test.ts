@@ -1,17 +1,17 @@
-// biome-ignore-all lint/plugin: CLI usage and argument errors are the cocurdex command contract that scripts read.
+// biome-ignore-all lint/plugin: CLI usage and argument errors are the windilo command contract that scripts read.
 import {
   buildMcpServerConfig,
   MCP_ADD_OPTIONS,
   parseMcpArgs,
   redactMcpServer,
-} from "@cocurdex/cli/internal/mcp-args";
+} from "@windilo/cli/internal/mcp-args";
 import { describe, expect, it } from "vitest";
 
 function build(args: string[]) {
   return buildMcpServerConfig(parseMcpArgs(args, MCP_ADD_OPTIONS));
 }
 
-describe("cocurdex mcp add arguments", () => {
+describe("windilo mcp add arguments", () => {
   it("passes everything after -- to the server command", () => {
     expect(
       build([
@@ -78,14 +78,14 @@ describe("cocurdex mcp add arguments", () => {
   });
 });
 
-describe("cocurdex mcp add --agent", () => {
+describe("windilo mcp add --agent", () => {
   it("records the agents that receive the server", () => {
     expect(
       build(["fs", "--agent", "codex", "--agent", "acp:gemini", "--", "npx"])
         .config,
     ).toEqual({
       command: "npx",
-      cocurdex: { agents: ["codex", "acp:gemini"] },
+      windilo: { agents: ["codex", "acp:gemini"] },
     });
   });
 
@@ -107,7 +107,7 @@ describe("redactMcpServer", () => {
           "X-Ref": "Bearer ${TOKEN}",
           "X-Cmd": "!pass show mcp",
         },
-        oauth: { clientId: "cocurdex", clientSecret: "shh" },
+        oauth: { clientId: "windilo", clientSecret: "shh" },
       }),
     ).toEqual({
       url: "https://example.invalid/mcp",
@@ -116,7 +116,7 @@ describe("redactMcpServer", () => {
         "X-Ref": "Bearer ${TOKEN}",
         "X-Cmd": "!pass show mcp",
       },
-      oauth: { clientId: "cocurdex", clientSecret: "<redacted>" },
+      oauth: { clientId: "windilo", clientSecret: "<redacted>" },
     });
   });
 });

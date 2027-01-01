@@ -1,4 +1,4 @@
-import type { DaemonMethod } from "@cocurdex/rpc";
+import type { DaemonMethod } from "@windilo/rpc";
 
 const METHOD_TIMEOUTS: Partial<Record<DaemonMethod, number>> = {
   "daemon.status": 2_000,

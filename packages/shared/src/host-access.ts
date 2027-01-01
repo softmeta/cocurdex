@@ -326,7 +326,7 @@ export function hostPairingAddresses(
   );
 }
 
-export const OFFICIAL_RELAY_URL = "https://relay.cocurdex.com";
+export const OFFICIAL_RELAY_URL = "https://relay.windilo.com";
 
 export const RELAY_CONNECT_PATH = "/v1/connect/";
 

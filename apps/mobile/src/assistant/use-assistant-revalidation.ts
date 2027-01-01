@@ -1,4 +1,4 @@
-import type { CocurdexDaemonEvent } from "@cocurdex/shared";
+import type { WindiloDaemonEvent } from "@windilo/shared";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect } from "react";
 import { hostConnection } from "@/connection";
@@ -6,7 +6,7 @@ import { revalidateAssistant } from "./assistant-queries";
 
 const REFRESH_DELAY_MS = 250;
 const WATCHED_AREAS = ["routines", "personal"];
-const WATCHED_EVENTS = new Set<CocurdexDaemonEvent["type"]>([
+const WATCHED_EVENTS = new Set<WindiloDaemonEvent["type"]>([
   "session.upserted",
   "state.changed",
   "turn.completed",
@@ -18,7 +18,7 @@ const WATCHED_EVENTS = new Set<CocurdexDaemonEvent["type"]>([
   "plan.approval.resolved",
 ]);
 
-function watched(event: CocurdexDaemonEvent) {
+function watched(event: WindiloDaemonEvent) {
   if (event.type === "data.changed") {
     return event.areas.some((area) => WATCHED_AREAS.includes(area));
   }

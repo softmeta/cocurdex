@@ -1,7 +1,7 @@
-import type { IssuePlace } from "@cocurdex/client-runtime";
-import { EMPTY_ISSUE_FILTERS } from "@cocurdex/mobile/internal/issues/issue-filters";
-import { issueSections } from "@cocurdex/mobile/internal/issues/issue-sections";
-import type { IssueFieldOption, IssueRecord } from "@cocurdex/shared";
+import type { IssuePlace } from "@windilo/client-runtime";
+import { EMPTY_ISSUE_FILTERS } from "@windilo/mobile/internal/issues/issue-filters";
+import { issueSections } from "@windilo/mobile/internal/issues/issue-sections";
+import type { IssueFieldOption, IssueRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const now = "2026-10-25T00:00:00.000Z";

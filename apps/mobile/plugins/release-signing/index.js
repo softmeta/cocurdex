@@ -1,6 +1,6 @@
 const { withXcodeProject } = require("expo/config-plugins");
 
-const PROFILES_ENV = "COCURDEX_IOS_PROVISIONING_PROFILES";
+const PROFILES_ENV = "WINDILO_IOS_PROVISIONING_PROFILES";
 const SIGNING_IDENTITY = "Apple Distribution";
 
 function provisioningProfiles() {

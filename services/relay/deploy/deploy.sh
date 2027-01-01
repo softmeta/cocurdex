@@ -1,16 +1,16 @@
 #!/bin/sh
 set -eu
 
-ROOT=/opt/cocurdex-relay
-SERVICE=cocurdex-relay.service
-HEALTH_URL=${COCURDEX_RELAY_HEALTH_URL:-http://127.0.0.1:8081/healthz}
-SMOKE_CREDENTIAL=${COCURDEX_RELAY_SMOKE_CREDENTIAL:-}
-RELEASES_URL=${COCURDEX_RELAY_RELEASES_URL:-https://github.com/softmeta/cocurdex/releases/download}
-INSTALL_PATH=/usr/local/sbin/deploy-cocurdex-relay
+ROOT=/opt/windilo-relay
+SERVICE=windilo-relay.service
+HEALTH_URL=${WINDILO_RELAY_HEALTH_URL:-http://127.0.0.1:8081/healthz}
+SMOKE_CREDENTIAL=${WINDILO_RELAY_SMOKE_CREDENTIAL:-}
+RELEASES_URL=${WINDILO_RELAY_RELEASES_URL:-https://github.com/softmeta/windilo/releases/download}
+INSTALL_PATH=/usr/local/sbin/deploy-windilo-relay
 KEEP_RELEASES=3
 
 fail() {
-  echo "deploy-cocurdex-relay: $*" >&2
+  echo "deploy-windilo-relay: $*" >&2
   exit 1
 }
 
@@ -35,7 +35,7 @@ healthy() {
 }
 
 smoke_tested() {
-  binary="$ROOT/$1/cocurdex-relay"
+  binary="$ROOT/$1/windilo-relay"
   "$binary" version >/dev/null 2>&1 || return 0
   if [ -n "$SMOKE_CREDENTIAL" ]; then
     "$binary" smoke --url "${HEALTH_URL%/healthz}" --credential-file "$SMOKE_CREDENTIAL"
@@ -62,7 +62,7 @@ switch_to() {
     if [ -n "$previous" ] && [ "$previous" != "$target" ]; then
       ln -sfn "$previous" "$ROOT/previous"
     fi
-    echo "cocurdex-relay is running $target"
+    echo "windilo-relay is running $target"
     return 0
   fi
   if [ -n "$previous" ]; then
@@ -104,7 +104,7 @@ deploy() {
   if [ "$(readlink "$ROOT/current" 2>/dev/null || true)" = "$version" ]; then
     fail "$version is already running"
   fi
-  package_name="cocurdex-relay-$version-linux-$(release_arch)"
+  package_name="windilo-relay-$version-linux-$(release_arch)"
   incoming=$(mktemp -d "$ROOT/.incoming.XXXXXX")
   trap 'rm -rf -- "$incoming"' EXIT
   download "$tag/$package_name.tar.gz" "$incoming/$package_name.tar.gz"
@@ -114,7 +114,7 @@ deploy() {
   (cd "$incoming" && sha256sum -c --quiet expected) || fail "checksum mismatch for $package_name.tar.gz"
   tar -xzf "$incoming/$package_name.tar.gz" -C "$incoming" --no-same-owner
   package="$incoming/$package_name"
-  [ -x "$package/cocurdex-relay" ] || fail "package has no cocurdex-relay binary"
+  [ -x "$package/windilo-relay" ] || fail "package has no windilo-relay binary"
   rm -rf -- "${ROOT:?}/$version"
   chown -R root:root "$package"
   mv -T "$package" "$ROOT/$version"
@@ -140,7 +140,7 @@ setup() {
     systemctl restart "$SERVICE"
     healthy || fail "$SERVICE did not come back after switching its unit to $ROOT/current"
   fi
-  echo "$SERVICE runs $(readlink "$ROOT/current") from $ROOT/current; deploy with: sudo deploy-cocurdex-relay deploy <relay-vX.Y.Z>"
+  echo "$SERVICE runs $(readlink "$ROOT/current") from $ROOT/current; deploy with: sudo deploy-windilo-relay deploy <relay-vX.Y.Z>"
 }
 
 rollback() {

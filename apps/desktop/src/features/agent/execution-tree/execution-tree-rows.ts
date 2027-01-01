@@ -5,7 +5,7 @@ import type {
   ExecutionToolCallNode,
   RunRecord,
   SessionExecutionTree,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface ExecutionCallSummary {
   toolCount: number;

@@ -1,5 +1,5 @@
 import type { RequestPermissionRequest } from "@agentclientprotocol/sdk/unstable";
-import { mapPermissionDecision } from "@cocurdex/agent-adapters/internal/acp/acp-mappers";
+import { mapPermissionDecision } from "@windilo/agent-adapters/internal/acp/acp-mappers";
 import { describe, expect, it } from "vitest";
 
 const request: RequestPermissionRequest = {
@@ -31,7 +31,7 @@ const scopedRequest: RequestPermissionRequest = {
     },
     {
       optionId: "allow-project",
-      name: "Yes, always allow devin commands in cocurdex",
+      name: "Yes, always allow devin commands in windilo",
       kind: "allow_always",
     },
     {

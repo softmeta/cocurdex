@@ -1,5 +1,5 @@
-import { archivedSessionRows } from "@cocurdex/mobile/internal/sessions/archived-sessions";
-import type { SessionRecord, WorkspaceRecord } from "@cocurdex/shared";
+import { archivedSessionRows } from "@windilo/mobile/internal/sessions/archived-sessions";
+import type { SessionRecord, WorkspaceRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function session(

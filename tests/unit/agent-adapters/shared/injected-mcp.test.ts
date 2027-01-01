@@ -2,9 +2,9 @@ import {
   acpInjectedMcpServers,
   claudeInjectedMcpServers,
   codexInjectedMcpServers,
-} from "@cocurdex/agent-adapters/internal/shared/injected-mcp";
-import type { AgentMcpServer } from "@cocurdex/shared";
-import { AGENT_TOOL_SERVER_NAME } from "@cocurdex/shared";
+} from "@windilo/agent-adapters/internal/shared/injected-mcp";
+import type { AgentMcpServer } from "@windilo/shared";
+import { AGENT_TOOL_SERVER_NAME } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const servers: AgentMcpServer[] = [

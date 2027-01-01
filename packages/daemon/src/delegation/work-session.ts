@@ -4,7 +4,7 @@ import type {
   MessageRecord,
   SendSessionCommand,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { branchSlug, DelegationError } from "./work-targets";
 
 export interface WorkSessionDependencies {

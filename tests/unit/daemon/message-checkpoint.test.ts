@@ -1,6 +1,6 @@
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { AgentMessageDeltaEvent } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { AgentMessageDeltaEvent } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -11,7 +11,7 @@ const now = "2026-10-14T00:00:00.000Z";
 
 async function createService() {
   const userDataPath = tempDirs.createSync("checkpoint-");
-  const service = new CocurdexDaemonService({
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "checkpoint-test",
     userDataPath,
   });
@@ -73,7 +73,7 @@ describe("streaming message checkpoints", () => {
     ]);
     await service.shutdown();
 
-    const restarted = new CocurdexDaemonService({
+    const restarted = new WindiloDaemonService({
       runtimeFingerprint: "checkpoint-test",
       userDataPath,
     });

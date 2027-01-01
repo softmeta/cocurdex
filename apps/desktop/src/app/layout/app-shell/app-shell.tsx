@@ -1,4 +1,4 @@
-import { normalizeWorkspaceRootPaths } from "@cocurdex/shared";
+import { normalizeWorkspaceRootPaths } from "@windilo/shared";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

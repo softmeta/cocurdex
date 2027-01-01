@@ -6,7 +6,7 @@ import {
   isDelegatedSession,
   type RunRecord,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { RunAdmissionQueue } from "./run-admission-queue";
 
 export interface RunCapacityDeps {

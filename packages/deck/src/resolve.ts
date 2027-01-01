@@ -12,7 +12,7 @@ import {
   type TableData,
   type TextParagraph,
   type TextRole,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { SLIDE_LAYOUTS, type SlotSpec } from "./layouts";
 import { fitTable, fitText } from "./text-fit";
 import {

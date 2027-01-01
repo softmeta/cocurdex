@@ -1,7 +1,7 @@
 import {
   buildDaemonPdfUrl,
   pathBaseName,
-} from "@cocurdex/shared/internal/files";
+} from "@windilo/shared/internal/files";
 import { describe, expect, it } from "vitest";
 
 describe("pathBaseName", () => {

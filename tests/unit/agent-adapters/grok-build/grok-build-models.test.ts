@@ -2,11 +2,11 @@ import { existsSync } from "node:fs";
 import type {
   AcpConnection,
   AcpConnectionFactory,
-} from "@cocurdex/agent-adapters/internal/acp/acp-connection";
+} from "@windilo/agent-adapters/internal/acp/acp-connection";
 import {
   listGrokBuildProviderModels,
   resetGrokBuildProviderModelsCache,
-} from "@cocurdex/agent-adapters/internal/grok-build/grok-build-models";
+} from "@windilo/agent-adapters/internal/grok-build/grok-build-models";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const TEST_GROK_LAUNCH = { command: "grok", args: ["agent", "stdio"] };

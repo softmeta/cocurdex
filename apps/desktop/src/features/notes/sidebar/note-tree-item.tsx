@@ -1,5 +1,5 @@
-import type { NoteSummary } from "@cocurdex/shared";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
+import type { NoteSummary } from "@windilo/shared";
 import {
   ChevronRight,
   Copy,

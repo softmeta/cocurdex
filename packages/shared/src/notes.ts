@@ -38,7 +38,7 @@ export interface NoteRecord extends NoteSummary {
 }
 
 /**
- * Text that points any agent with the `cocurdex` CLI at a note, for pasting
+ * Text that points any agent with the `windilo` CLI at a note, for pasting
  * into a chat or terminal outside the app.
  */
 export function buildNoteAgentReference(note: {
@@ -46,7 +46,7 @@ export function buildNoteAgentReference(note: {
   title: string;
 }): string {
   const title = note.title.trim() || "Untitled";
-  return `Cocurdex note "${title}" (id: ${note.id}). Read it with: cocurdex note show ${note.id} --json`;
+  return `Windilo note "${title}" (id: ${note.id}). Read it with: windilo note show ${note.id} --json`;
 }
 
 export interface CreateNotePayload {

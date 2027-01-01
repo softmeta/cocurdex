@@ -1,4 +1,4 @@
-import type { MermaidAppearance } from "@cocurdex/client-runtime";
+import type { MermaidAppearance } from "@windilo/client-runtime";
 
 export type RenderedDiagram = {
   svg: string;

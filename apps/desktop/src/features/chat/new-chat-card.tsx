@@ -2,13 +2,13 @@ import {
   getChatThinkingLevelOptions,
   NEW_CHAT_THINKING_LEVEL,
   resolveChatThinkingLevel,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type {
   AgentProviderSnapshot,
   AgentThinkingLevel,
   MessageAttachment,
-} from "@cocurdex/shared";
-import { createProviderSnapshotForModel } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { createProviderSnapshotForModel } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Settings2 } from "lucide-react";
 import { useState } from "react";

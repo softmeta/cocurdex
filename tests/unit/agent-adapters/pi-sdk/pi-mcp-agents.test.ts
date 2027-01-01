@@ -1,4 +1,4 @@
-import { onlyPiMcpServers } from "@cocurdex/agent-adapters/internal/pi-sdk/pi-mcp-agents";
+import { onlyPiMcpServers } from "@windilo/agent-adapters/internal/pi-sdk/pi-mcp-agents";
 import { describe, expect, it } from "vitest";
 
 function entry(
@@ -16,21 +16,21 @@ describe("onlyPiMcpServers", () => {
         entry("legacy", { command: "a" }),
         entry("shared", {
           command: "b",
-          cocurdex: { agents: ["pi", "codex"] },
+          windilo: { agents: ["pi", "codex"] },
         }),
         entry("claude-only", {
           command: "c",
-          cocurdex: { agents: ["claude-agent"] },
+          windilo: { agents: ["claude-agent"] },
         }),
         entry("managed", {
           url: "https://mcp.notion.com/mcp",
-          cocurdex: { application: null, agents: ["pi"] },
+          windilo: { application: null, agents: ["pi"] },
         }),
         entry(
           "project-managed",
           {
             url: "https://mcp.notion.com/mcp",
-            cocurdex: { application: null },
+            windilo: { application: null },
           },
           "project",
         ),

@@ -2,7 +2,7 @@ import type {
   ProviderApi,
   ProviderModelCapability,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ChevronRight, SlidersHorizontal } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";

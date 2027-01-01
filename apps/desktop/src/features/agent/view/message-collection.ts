@@ -1,4 +1,4 @@
-import type { MessageRecord } from "@cocurdex/shared";
+import type { MessageRecord } from "@windilo/shared";
 
 type CollectionIndex = {
   positions: Map<string, number>;

@@ -2,7 +2,7 @@ import type {
   PairedHostEndpoint,
   RemoteFileClient,
   RemoteFileRead,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import {
   type AttachmentUploadKind,
   buildDaemonAttachmentUploadUrl,
@@ -14,7 +14,7 @@ import {
   type DeckDownload,
   type DocumentAttachment,
   type ImageAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { resolveLocalDaemonConnection } from "./daemon-client";
 import { getHostBridge } from "./host-bridge";
 
@@ -53,7 +53,7 @@ function remoteFileClient(host: PairedHostEndpoint) {
     void remoteFiles?.client.then((client) => client.close());
     remoteFiles = {
       host,
-      client: import("@cocurdex/client-runtime/remote-files").then(
+      client: import("@windilo/client-runtime/remote-files").then(
         ({ createRemoteFileClient }) =>
           createRemoteFileClient({ endpoint: async () => host }),
       ),

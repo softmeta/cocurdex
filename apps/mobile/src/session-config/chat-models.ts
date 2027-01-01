@@ -1,4 +1,4 @@
-import { isChatCapableModel, isChatSupportedApi } from "@cocurdex/shared";
+import { isChatCapableModel, isChatSupportedApi } from "@windilo/shared";
 import useSWR from "swr";
 import { hostConnection } from "@/connection";
 

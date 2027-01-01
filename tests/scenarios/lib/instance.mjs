@@ -29,7 +29,7 @@ const APP_SOURCE_ROOTS = [
 const BUILT_MAIN = path.join(DESKTOP_DIR, "out", "main", "main.js");
 const BUILT_RENDERER = path.join(DESKTOP_DIR, "out", "renderer", "index.html");
 const BUILT_RENDERER_URL = "app://renderer/index.html";
-const RENDERER_MODE_ENV = "COCURDEX_SCENARIO_RENDERER";
+const RENDERER_MODE_ENV = "WINDILO_SCENARIO_RENDERER";
 const BUILD_HEAP_MB = 6144;
 const BUILD_OUTPUT_LIMIT = 64 * 1024 * 1024;
 const RENDERER_URL_PATTERN = /Local:\s+(http:\/\/localhost:\d+\/)/;
@@ -329,16 +329,16 @@ export async function launchIsolatedInstance({ prepareUserData } = {}) {
     mode,
     {
       ...process.env,
-      COCURDEX_USER_DATA_PATH: userDataPath,
-      COCURDEX_REMOTE_DEBUGGING_PORT: String(port),
-      COCURDEX_DISABLE_MEMORY_AUTO_START: "1",
+      WINDILO_USER_DATA_PATH: userDataPath,
+      WINDILO_REMOTE_DEBUGGING_PORT: String(port),
+      WINDILO_DISABLE_MEMORY_AUTO_START: "1",
       RSRS_DATA_DIR: path.join(userDataPath, "rsrs"),
     },
     logFd,
   );
   closeSync(logFd);
   const stop = async ({ keepLog = false } = {}) => {
-    const artifacts = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+    const artifacts = process.env.WINDILO_TEST_ARTIFACTS_DIR;
     const tree = treePids(child.pid);
     killTree(child.pid);
     await waitForExit(tree);

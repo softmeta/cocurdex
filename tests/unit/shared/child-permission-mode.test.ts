@@ -1,7 +1,4 @@
-import {
-  type AgentPermissionMode,
-  childPermissionMode,
-} from "@cocurdex/shared";
+import { type AgentPermissionMode, childPermissionMode } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const claude = (permissionMode: AgentPermissionMode | null) => ({

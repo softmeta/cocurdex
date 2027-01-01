@@ -10,7 +10,7 @@ import {
   type SessionRecord,
   sessionConfiguration,
   supportsInSessionRuntimeAxis,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";

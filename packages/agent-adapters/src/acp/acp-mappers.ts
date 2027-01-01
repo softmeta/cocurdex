@@ -9,7 +9,7 @@ import type {
   AgentNegotiatedCapabilities,
   AgentPermissionResolution,
   MessageAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   buildTextWithContextAttachments,
   readAttachmentBase64,

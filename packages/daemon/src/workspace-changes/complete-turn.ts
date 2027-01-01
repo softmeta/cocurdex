@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
-import type { AgentSession } from "@cocurdex/agent-core";
+import type { AgentSession } from "@windilo/agent-core";
 import type {
   NativeWorkspaceChangeEvidence,
   TurnChangeOutcome,
   TurnChangeSet,
   TurnFileChange,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   applyContentLineStats,
   attributeTurnFiles,
@@ -15,7 +15,7 @@ import {
   selectChangeSetSource,
   sumFileStats,
   withoutFilePatches,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { HostCheckpoint, HostCheckpointAdapter } from "./checkpoint";
 import { resolveWorkspacePath, sanitizeTurnFileChanges } from "./path-safety";

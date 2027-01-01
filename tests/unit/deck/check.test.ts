@@ -1,5 +1,5 @@
-import { checkDeck, resolveSlide } from "@cocurdex/deck";
-import type { DeckContent, Slide } from "@cocurdex/shared";
+import { checkDeck, resolveSlide } from "@windilo/deck";
+import type { DeckContent, Slide } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function deckOf(slides: Slide[]): DeckContent {

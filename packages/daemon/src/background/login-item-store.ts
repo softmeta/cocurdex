@@ -1,7 +1,7 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { userInfo } from "node:os";
 import path from "node:path";
-import { runCommand } from "@cocurdex/agent-core";
+import { runCommand } from "@windilo/agent-core";
 import type { LoginItem } from "./login-item";
 
 const REG_TIMEOUT_MS = 10_000;

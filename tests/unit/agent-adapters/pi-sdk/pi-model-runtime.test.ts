@@ -1,6 +1,6 @@
-import { resolvePiRuntimeModel } from "@cocurdex/agent-adapters/internal/pi-sdk/pi-model-runtime";
-import type { RuntimeProviderConfig } from "@cocurdex/agent-core";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
+import { resolvePiRuntimeModel } from "@windilo/agent-adapters/internal/pi-sdk/pi-model-runtime";
+import type { RuntimeProviderConfig } from "@windilo/agent-core";
 import { describe, expect, it, vi } from "vitest";
 
 const OPENROUTER_TEMPLATE = {
@@ -41,7 +41,7 @@ function config(
     modelName: "Claude Sonnet 4.5",
     api: "openai-completions",
     baseUrl: "https://openrouter.ai/api/v1",
-    headersJson: JSON.stringify({ "HTTP-Referer": "https://cocurdex.local" }),
+    headersJson: JSON.stringify({ "HTTP-Referer": "https://windilo.local" }),
     apiKey: "sk-test",
     ...override,
   };

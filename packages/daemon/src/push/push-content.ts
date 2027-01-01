@@ -6,7 +6,7 @@ import {
   type PushNotificationContent,
   type PushNotificationKind,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const MAX_TITLE_LENGTH = 120;
 const MAX_DETAIL_LENGTH = 300;

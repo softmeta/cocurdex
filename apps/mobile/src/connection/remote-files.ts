@@ -3,8 +3,8 @@ import {
   type RemoteFileClient,
   type RemoteFileReadRequest,
   savedHostEndpoint,
-} from "@cocurdex/client-runtime";
-import type { ImageAttachment } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import type { ImageAttachment } from "@windilo/shared";
 import { Directory, File, Paths } from "expo-file-system";
 import { hosts, mobileNoiseCrypto } from "@/hosts";
 

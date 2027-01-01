@@ -9,11 +9,11 @@ export const RSRS_REPO_URL = "https://github.com/risense-ai/respire-cli";
 export const RSRS_DASHBOARD_URL = "https://dash.rsrs.rs";
 
 export const MEMORY_INSTALL_HINT =
-  "Set up memory from Settings > Memory, or run: cocurdex memory install.";
+  "Set up memory from Settings > Memory, or run: windilo memory install.";
 export const MEMORY_ENABLE_HINT =
-  "Turn memory on in Settings > Memory, or run: cocurdex memory on.";
+  "Turn memory on in Settings > Memory, or run: windilo memory on.";
 export const MEMORY_IDENTITY_HINT =
-  "For local-only memory, run: cocurdex memory install. Multi-device sync is managed by rsrs itself: sign in with rsrs login, then manage sync with rsrs web or the rsrs app.";
+  "For local-only memory, run: windilo memory install. Multi-device sync is managed by rsrs itself: sign in with rsrs login, then manage sync with rsrs web or the rsrs app.";
 
 export const MEMORY_SYNC_MANAGED_BY_RSRS =
   "Multi-device sync is managed by rsrs itself. Sign in with: rsrs login. Manage sync with: rsrs web, or the rsrs app.";
@@ -325,7 +325,7 @@ export function isUserLibraryMemoryId(id: string) {
   return id.startsWith(MEMORY_USER_LIBRARY_PREFIX);
 }
 
-// The user's own rsrs store (~/.rsrs), read-only for Cocurdex.
+// The user's own rsrs store (~/.rsrs), read-only for Windilo.
 export interface MemoryUserLibraryStatus {
   detected: boolean;
   reachable: boolean;
@@ -356,7 +356,7 @@ export interface MemoryProviderStatus {
   id: MemoryProviderId;
   /** The library answers and can be synced with. */
   available: boolean;
-  /** Cocurdex is installing or starting the library. */
+  /** Windilo is installing or starting the library. */
   preparing: boolean;
   version: string | null;
   /** Where the library lives: a data folder or a server address. */
@@ -430,7 +430,7 @@ export type MemoryPartition =
   | { kind: "me" }
   | { kind: "agent"; agentId: string };
 
-const MEMORY_PARTITION_PREFIX = "cocurdex/";
+const MEMORY_PARTITION_PREFIX = "windilo/";
 const ME_PARTITION_PROJECT = `${MEMORY_PARTITION_PREFIX}me`;
 const AGENT_PARTITION_PREFIX = `${MEMORY_PARTITION_PREFIX}agent/`;
 

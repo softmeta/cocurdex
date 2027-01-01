@@ -7,8 +7,8 @@ import type {
   IssueSessionLink,
   IssueStatusCategory,
   IssueSummary,
-} from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import { getIssue, type IssueRow, toIssueSummary } from "./issue-storage";
 
 export class IssueLabelNotFoundError extends Error {

@@ -2,12 +2,12 @@ import {
   countIssuePlace,
   type IssuePlace,
   workspacesWithIssues,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type {
   IssueActivityLookup,
   IssueRecord,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { CapsuleTabs } from "@/ui";
 import { issuePlaceKey } from "./issue-place-key";

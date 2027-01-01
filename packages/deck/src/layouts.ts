@@ -4,7 +4,7 @@ import type {
   SlideLayoutId,
   SlideSlotId,
   TextRole,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { RoleTypography, TextAlign } from "./theme";
 
 export interface SlotSpec {

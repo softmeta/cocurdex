@@ -1,4 +1,4 @@
-import { type ProviderApi, providerApis } from "@cocurdex/shared";
+import { type ProviderApi, providerApis } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { AppSelect } from "@/components";
 

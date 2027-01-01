@@ -1,4 +1,4 @@
-import type { ViewGroupBy } from "@cocurdex/shared";
+import type { ViewGroupBy } from "@windilo/shared";
 
 export function isMultiValuedGrouping(groupBy: ViewGroupBy): boolean {
   return groupBy === "label";

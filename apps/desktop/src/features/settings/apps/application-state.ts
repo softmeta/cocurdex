@@ -1,4 +1,4 @@
-import type { ApplicationConnection } from "@cocurdex/shared";
+import type { ApplicationConnection } from "@windilo/shared";
 import type { TFunction } from "i18next";
 import type { AppStatusTone } from "@/components";
 

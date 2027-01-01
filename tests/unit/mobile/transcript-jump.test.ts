@@ -1,4 +1,4 @@
-import type { CondensedItem } from "@cocurdex/mobile/internal/session-detail/transcript-activity";
+import type { CondensedItem } from "@windilo/mobile/internal/session-detail/transcript-activity";
 import {
   hasUnseenLatest,
   INITIAL_JUMP_STATE,
@@ -6,7 +6,7 @@ import {
   type JumpState,
   nextJumpState,
   promptOutline,
-} from "@cocurdex/mobile/internal/session-detail/transcript-jump";
+} from "@windilo/mobile/internal/session-detail/transcript-jump";
 import { describe, expect, it } from "vitest";
 
 const VIEWPORT = 800;

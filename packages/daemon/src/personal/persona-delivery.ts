@@ -11,7 +11,7 @@ import {
   type SessionRecord,
   type UpdateSessionRuntimePayload,
   type UpdateSessionTitlePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { renderAgentRequestNotice } from "../agent-requests";
 import { logDaemonDiagnostic } from "../diagnostics";
 import { LOCAL_REQUEST_CONTEXT } from "../host-access";

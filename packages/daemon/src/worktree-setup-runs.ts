@@ -2,7 +2,7 @@ import {
   type AgentEvent,
   type AgentToolCallRecord,
   WORKTREE_SETUP_TOOL_KIND,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 interface SetupRun {
   script: string;

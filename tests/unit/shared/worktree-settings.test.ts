@@ -4,7 +4,7 @@ import {
   parseWorktreeSettings,
   serializeWorktreeSettings,
   sessionsUsingWorktreePath,
-} from "@cocurdex/shared/internal/worktree-settings";
+} from "@windilo/shared/internal/worktree-settings";
 import { describe, expect, it } from "vitest";
 
 describe("parseWorktreeSettings", () => {
@@ -103,7 +103,7 @@ describe("groupManagedWorktrees", () => {
         workspaceName: "beta",
         workspaceRootPath: "/repos/beta",
         path: "/wt/beta-1",
-        branch: "cocurdex/a",
+        branch: "windilo/a",
         head: "aaa",
         detached: false,
         sessions: [],
@@ -113,7 +113,7 @@ describe("groupManagedWorktrees", () => {
         workspaceName: "alpha",
         workspaceRootPath: "/repos/alpha",
         path: "/wt/alpha-1",
-        branch: "cocurdex/b",
+        branch: "windilo/b",
         head: "bbb",
         detached: false,
         sessions: [],

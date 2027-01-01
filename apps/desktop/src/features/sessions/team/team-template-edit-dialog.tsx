@@ -8,7 +8,7 @@ import {
   TEAM_TEMPLATE_NAME_TAKEN,
   type TeamTemplateMember,
   type TeamTemplateRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { ArrowLeft, Plus, Users } from "lucide-react";
 import { type FormEvent, useState, useSyncExternalStore } from "react";

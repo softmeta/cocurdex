@@ -1,4 +1,4 @@
-import { getToolCallInputSummary } from "@cocurdex/client-runtime";
+import { getToolCallInputSummary } from "@windilo/client-runtime";
 import {
   type AgentPermissionRequestRecord,
   type AgentPlanApprovalRecord,
@@ -13,7 +13,7 @@ import {
   type MessageRecord,
   type SessionInteractionSnapshot,
   stripPeerEnvelope,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type PostedSource =
   | { kind: "brief" }

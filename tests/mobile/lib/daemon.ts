@@ -3,26 +3,26 @@ import { readFile, realpath } from "node:fs/promises";
 import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   buildDaemonAttachmentUploadUrl,
   buildHostPairingLink,
   entityUri,
   type ImageAttachment,
   personalAgentRoleDraft,
-} from "@cocurdex/shared";
-import type { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { installFixtureDb } from "@cocurdex/test-harness/fixture-db/install";
-import { FIXTURE_WORKSPACE_ID } from "@cocurdex/test-harness/fixture-db/recipe";
-import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
+} from "@windilo/shared";
+import type { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { installFixtureDb } from "@windilo/test-harness/fixture-db/install";
+import { FIXTURE_WORKSPACE_ID } from "@windilo/test-harness/fixture-db/recipe";
+import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
 import {
   bundledDaemonPath,
   daemonLogTail,
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
-import { startDeviceApprover } from "@cocurdex/test-harness/helpers/device-approver";
-import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
+} from "@windilo/test-harness/helpers/daemon-process";
+import { startDeviceApprover } from "@windilo/test-harness/helpers/device-approver";
+import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
 import { EMULATOR_HOST_ALIAS } from "./android";
 import type { MobilePlatform } from "./target";
 
@@ -33,7 +33,7 @@ const LAST_ASSISTANT_MODEL = `Scroll Test Model ${ASSISTANT_MODEL_COUNT}`;
 const STUB_REQUEST_TAIL = 6;
 const DAEMON_LOG_TAIL = 150;
 const IMAGE_FIXTURE = createRequire(import.meta.url).resolve(
-  "@cocurdex/test-harness/fixtures/doc-images/checkout-screenshot.png",
+  "@windilo/test-harness/fixtures/doc-images/checkout-screenshot.png",
 );
 
 function freePort() {

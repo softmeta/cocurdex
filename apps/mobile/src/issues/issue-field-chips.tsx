@@ -1,4 +1,4 @@
-import type { ViewFull } from "@cocurdex/shared";
+import type { ViewFull } from "@windilo/shared";
 import { SymbolView } from "expo-symbols";
 import { type ReactElement, useRef } from "react";
 import { useTranslation } from "react-i18next";

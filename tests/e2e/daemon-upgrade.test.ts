@@ -1,11 +1,11 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { getDatabasePath } from "@cocurdex/daemon/paths";
-import { CURRENT_SCHEMA_VERSION } from "@cocurdex/db/internal/migrations";
-import { seedHistoricalDatabase } from "@cocurdex/test-fixtures/database";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
+import { requestDaemon } from "@windilo/daemon/client";
+import { getDatabasePath } from "@windilo/daemon/paths";
+import { CURRENT_SCHEMA_VERSION } from "@windilo/db/internal/migrations";
+import { seedHistoricalDatabase } from "@windilo/test-fixtures/database";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { spawnDaemon } from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();

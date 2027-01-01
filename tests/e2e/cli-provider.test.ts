@@ -3,11 +3,11 @@ import type { AddressInfo } from "node:net";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
-describe("cocurdex provider CLI", () => {
+describe("windilo provider CLI", () => {
   let daemon: DaemonProcess;
   let cli: (args: string[], input?: string) => ReturnType<typeof runCli>;
 

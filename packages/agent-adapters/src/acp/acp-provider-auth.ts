@@ -1,5 +1,5 @@
-import type { AgentAuthMethod } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+import type { AgentAuthMethod } from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import type { AcpConnection, AcpConnectionFactory } from "./acp-connection";
 import {
   type AcpModelCatalogSpec,

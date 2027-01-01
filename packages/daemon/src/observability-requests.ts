@@ -1,6 +1,6 @@
-import type { DaemonRequest, DaemonStatus } from "@cocurdex/rpc";
-import type { HostPrincipal } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+import type { DaemonRequest, DaemonStatus } from "@windilo/rpc";
+import type { HostPrincipal } from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import type { DaemonHealthMonitor } from "./daemon-health";
 import type { DaemonLogging } from "./daemon-logging";
 import { logDaemonDiagnostic } from "./diagnostics";

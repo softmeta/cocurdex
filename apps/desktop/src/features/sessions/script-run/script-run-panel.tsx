@@ -2,7 +2,7 @@ import type {
   ScriptRunAgentRecord,
   ScriptRunRecord,
   ScriptRunSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import {
   AlertCircle,

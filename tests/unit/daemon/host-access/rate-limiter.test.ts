@@ -1,4 +1,4 @@
-import { createFixedWindowRateLimiter } from "@cocurdex/daemon/internal/host-access/rate-limiter";
+import { createFixedWindowRateLimiter } from "@windilo/daemon/internal/host-access/rate-limiter";
 import { describe, expect, it } from "vitest";
 
 describe("createFixedWindowRateLimiter", () => {

@@ -9,19 +9,19 @@ import {
   type SavedHostStore,
   savedHostEndpoint,
   savedHostSafetyCode,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type {
   DaemonMethod,
   DaemonRequestPayloadByMethod,
   DaemonResultByMethod,
-} from "@cocurdex/rpc";
+} from "@windilo/rpc";
 import {
   createDaemonRpcClient,
   createSharedTransport,
   DaemonClientError,
   type DaemonRpcClient,
-} from "@cocurdex/rpc/client";
-import type { NoiseCrypto } from "@cocurdex/secure-channel";
+} from "@windilo/rpc/client";
+import type { NoiseCrypto } from "@windilo/secure-channel";
 import {
   type HostAccessScope,
   parseHostPairingLink,
@@ -30,7 +30,7 @@ import {
   type RemoteHostPairPayload,
   type RemoteHostRecord,
   type RemoteHostStatus,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const REMOTE_WORK_SCOPES: readonly HostAccessScope[] = [
   "read",
@@ -80,7 +80,7 @@ function isTransportFailure(error: unknown) {
 function pairTarget(payload: RemoteHostPairPayload) {
   if ("link" in payload) {
     const parsed = parseHostPairingLink(payload.link);
-    if (!parsed) throw new Error("That is not a Cocurdex pairing link.");
+    if (!parsed) throw new Error("That is not a Windilo pairing link.");
     return parsed;
   }
   return {

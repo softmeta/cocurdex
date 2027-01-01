@@ -6,10 +6,10 @@ import { RequestError } from "@agentclientprotocol/sdk/unstable";
 import type {
   AcpConnection,
   AcpConnectionFactory,
-} from "@cocurdex/agent-adapters/internal/acp/acp-connection";
-import { createGrokBuildAdapter } from "@cocurdex/agent-adapters/internal/grok-build/grok-build-adapter";
-import { AgentSteeringUnavailableError } from "@cocurdex/agent-core";
-import type { AgentEvent, SessionRecord } from "@cocurdex/shared";
+} from "@windilo/agent-adapters/internal/acp/acp-connection";
+import { createGrokBuildAdapter } from "@windilo/agent-adapters/internal/grok-build/grok-build-adapter";
+import { AgentSteeringUnavailableError } from "@windilo/agent-core";
+import type { AgentEvent, SessionRecord } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 const TEST_GROK_LAUNCH = { command: "grok", args: ["agent", "stdio"] };

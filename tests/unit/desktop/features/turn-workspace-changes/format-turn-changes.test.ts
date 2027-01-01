@@ -1,4 +1,4 @@
-import type { TurnChangeSet } from "@cocurdex/shared";
+import type { TurnChangeSet } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   fileOperationMarker,

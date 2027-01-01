@@ -1,13 +1,13 @@
-import { MATH_LANGUAGE } from "@cocurdex/note-doc";
+import type { NodeViewRendererProps } from "@tiptap/core";
+import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
+import type { Decoration } from "@tiptap/pm/view";
+import { MATH_LANGUAGE } from "@windilo/note-doc";
 import {
   createNotePreviews,
   hasEditingDecoration,
   type RenderedLanguage,
   renderedLanguage,
-} from "@cocurdex/note-doc/preview";
-import type { NodeViewRendererProps } from "@tiptap/core";
-import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
-import type { Decoration } from "@tiptap/pm/view";
+} from "@windilo/note-doc/preview";
 import type {
   NoteDiagram,
   NoteDiagramRequest,

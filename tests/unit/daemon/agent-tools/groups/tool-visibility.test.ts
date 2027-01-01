@@ -1,13 +1,13 @@
-import { registerHistoryTools } from "@cocurdex/daemon/internal/agent-tools/groups/history";
-import { registerMessagingTools } from "@cocurdex/daemon/internal/agent-tools/groups/messaging";
-import { registerScriptRunTools } from "@cocurdex/daemon/internal/agent-tools/groups/script-run";
-import { registerSettingsTools } from "@cocurdex/daemon/internal/agent-tools/groups/settings";
+import { registerHistoryTools } from "@windilo/daemon/internal/agent-tools/groups/history";
+import { registerMessagingTools } from "@windilo/daemon/internal/agent-tools/groups/messaging";
+import { registerScriptRunTools } from "@windilo/daemon/internal/agent-tools/groups/script-run";
+import { registerSettingsTools } from "@windilo/daemon/internal/agent-tools/groups/settings";
 import {
   registerTeamTools,
   type TeamToolDependencies,
-} from "@cocurdex/daemon/internal/agent-tools/groups/team";
-import { AgentToolRegistry } from "@cocurdex/daemon/internal/agent-tools/tool-registry";
-import type { AgentToolCallerContext } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/agent-tools/groups/team";
+import { AgentToolRegistry } from "@windilo/daemon/internal/agent-tools/tool-registry";
+import type { AgentToolCallerContext } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function registry() {

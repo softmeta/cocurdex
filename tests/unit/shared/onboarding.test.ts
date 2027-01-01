@@ -1,4 +1,4 @@
-import { parseOnboardingState } from "@cocurdex/shared";
+import { parseOnboardingState } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 describe("parseOnboardingState", () => {

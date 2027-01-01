@@ -1,5 +1,5 @@
-import { dispatchSessionTurn } from "@cocurdex/daemon/internal/session-control/dispatch-session-turn";
-import type { MessageRecord, SessionRecord } from "@cocurdex/shared";
+import { dispatchSessionTurn } from "@windilo/daemon/internal/session-control/dispatch-session-turn";
+import type { MessageRecord, SessionRecord } from "@windilo/shared";
 import { expect, it, vi } from "vitest";
 
 it("does not dispatch a turn cancelled while preparing its start context", async () => {

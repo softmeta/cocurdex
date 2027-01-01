@@ -1,4 +1,4 @@
-import type { HostDeviceApprovalFailure, PairedDevice } from "@cocurdex/shared";
+import type { HostDeviceApprovalFailure, PairedDevice } from "@windilo/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

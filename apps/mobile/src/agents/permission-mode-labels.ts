@@ -1,4 +1,4 @@
-import type { AgentPermissionMode } from "@cocurdex/shared";
+import type { AgentPermissionMode } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 
 export interface PermissionModeLabel {

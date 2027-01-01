@@ -21,7 +21,7 @@
     "scopesFooter": "The computer grants these permissions. To change them, open Settings › Devices on the computer."
   },
   "empty": {
-    "description": "On your computer, open Cocurdex Settings › Devices, create a pairing QR code, and scan it with this phone.",
+    "description": "On your computer, open Windilo Settings › Devices, create a pairing QR code, and scan it with this phone.",
     "paste": "Paste Pairing Link",
     "scan": "Scan to Pair",
     "title": "No Computers"
@@ -68,7 +68,7 @@
     },
     "close": "Close",
     "failure": {
-      "notPairingCode": "This isn't a Cocurdex pairing code."
+      "notPairingCode": "This isn't a Windilo pairing code."
     },
     "hint": "On your computer, open Settings › Devices › Pair Device.",
     "paste": "Paste Pairing Link",
@@ -82,7 +82,7 @@
     "filesWrite": "Write Files",
     "gitDestructive": "Destructive Git",
     "interact": "Interact",
-    "missingMessage": "To do this here, open Cocurdex on {{host}}, go to Settings › Devices, and turn on “{{scope}}” for this device.",
+    "missingMessage": "To do this here, open Windilo on {{host}}, go to Settings › Devices, and turn on “{{scope}}” for this device.",
     "missingTitle": "Not Allowed on This Device",
     "ok": "OK",
     "read": "Read"

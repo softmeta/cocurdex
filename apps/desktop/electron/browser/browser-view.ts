@@ -1,4 +1,4 @@
-import type { BrowserTab } from "@cocurdex/shared";
+import type { BrowserTab } from "@windilo/shared";
 import { WebContentsView } from "electron";
 import { resolveElectronEntryPath } from "../app-paths";
 import { getAnnotationScript } from "./annotation-script";

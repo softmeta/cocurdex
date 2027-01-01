@@ -1,4 +1,4 @@
-import type { AgentCapabilities, AgentSessionMode } from "@cocurdex/shared";
+import type { AgentCapabilities, AgentSessionMode } from "@windilo/shared";
 import { atom, useAtom } from "jotai";
 
 export const newSessionModesAtom = atom<Record<string, string | null>>({});

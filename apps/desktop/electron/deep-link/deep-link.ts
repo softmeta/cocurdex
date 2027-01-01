@@ -2,7 +2,7 @@ import {
   ENTITY_URI_PREFIX,
   type EntityRef,
   parseEntityRef,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { BrowserWindow } from "electron";
 
 export const DEEP_LINK_SCHEME = ENTITY_URI_PREFIX.slice(0, -"://".length);

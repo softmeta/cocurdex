@@ -1,4 +1,4 @@
-import { buildIssueAgentPrompt } from "@cocurdex/client-runtime";
+import { buildIssueAgentPrompt } from "@windilo/client-runtime";
 import { describe, expect, it } from "vitest";
 
 describe("buildIssueAgentPrompt", () => {

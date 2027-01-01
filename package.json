@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/workspace",
+  "name": "@windilo/workspace",
   "version": "0.1.0",
   "description": "A desktop-first multi-agent development workspace",
   "author": "softmeta LLC",
@@ -13,11 +13,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/softmeta/cocurdex.git"
+    "url": "git+https://github.com/softmeta/windilo.git"
   },
-  "homepage": "https://cocurdex.com",
+  "homepage": "https://windilo.com",
   "bugs": {
-    "url": "https://github.com/softmeta/cocurdex/issues"
+    "url": "https://github.com/softmeta/windilo/issues"
   },
   "scripts": {
     "acp:probe": "node ./scripts/acp-probe.mjs",

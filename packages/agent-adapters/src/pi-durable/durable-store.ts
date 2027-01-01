@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
-import { ReasonError } from "@cocurdex/shared";
 import type { Storage } from "@earendil-works/pi-durable";
 import { openNodeSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite/node";
+import { ReasonError } from "@windilo/shared";
 
 const databasePaths = new Map<string, string>();
 

@@ -6,7 +6,7 @@ import {
   LINKABLE_ENTITY_KINDS,
   parseEntityRef,
   sameEntity,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Link2, Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

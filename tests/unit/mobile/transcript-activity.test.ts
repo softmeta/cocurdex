@@ -1,6 +1,6 @@
-import type { TranscriptItem } from "@cocurdex/mobile/internal/session-detail/transcript";
-import { condenseTranscript } from "@cocurdex/mobile/internal/session-detail/transcript-activity";
-import type { AgentToolCallRecord } from "@cocurdex/shared";
+import type { TranscriptItem } from "@windilo/mobile/internal/session-detail/transcript";
+import { condenseTranscript } from "@windilo/mobile/internal/session-detail/transcript-activity";
+import type { AgentToolCallRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const user = (id: string): TranscriptItem => ({

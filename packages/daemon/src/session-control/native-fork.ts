@@ -4,7 +4,7 @@ import {
   type MessageRecord,
   resolveStartContext,
   type StartContextRun,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 
 export interface NativeForkDependencies {

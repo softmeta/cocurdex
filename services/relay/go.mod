@@ -1,4 +1,4 @@
-module github.com/softmeta/cocurdex/services/relay
+module github.com/softmeta/windilo/services/relay
 
 go 1.27.3
 

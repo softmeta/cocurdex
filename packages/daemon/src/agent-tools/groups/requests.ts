@@ -5,7 +5,7 @@ import {
   type AgentRequestRecord,
   type AgentToolCallerContext,
   type CreateAgentRequestPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export interface RequestToolDependencies {

@@ -1,17 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { listPiBuiltInProviderIds } from "@cocurdex/agent-adapters";
+import { listPiBuiltInProviderIds } from "@windilo/agent-adapters";
 import {
   logoutPiProvider,
   readPiProviderAuthState,
   registerBundledPiProviderOAuthFlows,
-} from "@cocurdex/agent-adapters/provider-auth";
+} from "@windilo/agent-adapters/provider-auth";
 import type {
   AgentProviderSnapshot,
   AgentRuntimeProviderConfig,
   ProviderAuthState,
   SessionRecord,
-} from "@cocurdex/shared";
-import { getAgentTraits, ReasonError } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { getAgentTraits, ReasonError } from "@windilo/shared";
 import type { DaemonState } from "../state";
 import { type CredentialVault, createCredentialVault } from "./vault";
 

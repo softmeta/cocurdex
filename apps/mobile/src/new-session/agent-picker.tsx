@@ -1,8 +1,5 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
-import {
-  type AgentAvailability,
-  getSessionRuntimeAxes,
-} from "@cocurdex/shared";
+import type { SavedHost } from "@windilo/client-runtime";
+import { type AgentAvailability, getSessionRuntimeAxes } from "@windilo/shared";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {

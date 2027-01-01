@@ -1,4 +1,4 @@
-import type { AgentRateLimitsRecord } from "@cocurdex/shared";
+import type { AgentRateLimitsRecord } from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import {
   createRateLimitsRecord,

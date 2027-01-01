@@ -46,7 +46,7 @@ import { ensureTimelineSequence } from "./timeline-sequence";
 import { createWorkReportsSchemaSql } from "./work-reports/schema";
 import { createWorkspaceTrustSchemaSql } from "./workspace-trust/schema";
 
-export const COCURDEX_APPLICATION_ID = 0x434f4355;
+export const WINDILO_APPLICATION_ID = 0x434f4355;
 export const FIRST_MIGRATABLE_SCHEMA_VERSION = 5;
 export const CURRENT_SCHEMA_VERSION = 59;
 
@@ -70,7 +70,7 @@ export class UnsupportedDatabaseVersionError extends Error {
 
   constructor(schemaVersion: number) {
     super(
-      `Cocurdex database schema version ${schemaVersion} is newer than the supported version ${CURRENT_SCHEMA_VERSION}`,
+      `Windilo database schema version ${schemaVersion} is newer than the supported version ${CURRENT_SCHEMA_VERSION}`,
     );
     this.name = "UnsupportedDatabaseVersionError";
     this.schemaVersion = schemaVersion;
@@ -104,7 +104,7 @@ export function shouldRecreateDatabase(database: DatabaseSync): boolean {
   if (tableCount === 0) {
     return false;
   }
-  return applicationId !== COCURDEX_APPLICATION_ID;
+  return applicationId !== WINDILO_APPLICATION_ID;
 }
 
 interface TableInfoRow {
@@ -846,21 +846,19 @@ function runMigrationStep(database: DatabaseSync, step: MigrationStep): void {
   }
 }
 
-function isCocurdexDatabase(state: DatabaseState): boolean {
-  return (
-    state.tableCount > 0 && state.applicationId === COCURDEX_APPLICATION_ID
-  );
+function isWindiloDatabase(state: DatabaseState): boolean {
+  return state.tableCount > 0 && state.applicationId === WINDILO_APPLICATION_ID;
 }
 
 export function hasPendingMigration(database: DatabaseSync): boolean {
   const state = readDatabaseState(database);
   return (
-    isCocurdexDatabase(state) && state.schemaVersion < CURRENT_SCHEMA_VERSION
+    isWindiloDatabase(state) && state.schemaVersion < CURRENT_SCHEMA_VERSION
   );
 }
 
 function migrateDatabase(database: DatabaseSync, state: DatabaseState): void {
-  if (!isCocurdexDatabase(state)) {
+  if (!isWindiloDatabase(state)) {
     return;
   }
   for (
@@ -871,7 +869,7 @@ function migrateDatabase(database: DatabaseSync, state: DatabaseState): void {
     const step = MIGRATION_STEPS.get(version);
     if (!step) {
       throw new Error(
-        `Missing Cocurdex migration from schema version ${version}`,
+        `Missing Windilo migration from schema version ${version}`,
       );
     }
     runMigrationStep(database, step);
@@ -881,7 +879,7 @@ function migrateDatabase(database: DatabaseSync, state: DatabaseState): void {
 export function initializeDatabase(database: DatabaseSync): void {
   const state = readDatabaseState(database);
   if (
-    isCocurdexDatabase(state) &&
+    isWindiloDatabase(state) &&
     state.schemaVersion > CURRENT_SCHEMA_VERSION
   ) {
     throw new UnsupportedDatabaseVersionError(state.schemaVersion);
@@ -946,6 +944,6 @@ export function initializeDatabase(database: DatabaseSync): void {
   ensureIssueIndexes(database);
   database.exec(createEntityLinksSchemaSql());
 
-  database.exec(`PRAGMA application_id = ${COCURDEX_APPLICATION_ID}`);
+  database.exec(`PRAGMA application_id = ${WINDILO_APPLICATION_ID}`);
   database.exec(`PRAGMA user_version = ${CURRENT_SCHEMA_VERSION}`);
 }

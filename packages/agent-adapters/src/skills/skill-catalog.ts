@@ -1,13 +1,13 @@
 import { readdir, readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import type { ListSlashCommandsPayload } from "@cocurdex/agent-core";
+import type { ListSlashCommandsPayload } from "@windilo/agent-core";
 import {
   type AgentId,
   type AgentSkillConvention,
   type AgentSlashCommand,
   getBuiltInAgentManifest,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { parse } from "yaml";
 import {
   type SkillLocationEnv,

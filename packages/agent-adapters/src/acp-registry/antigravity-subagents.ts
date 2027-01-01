@@ -1,5 +1,5 @@
 import type { SessionUpdate } from "@agentclientprotocol/sdk/unstable";
-import type { AgentToolCallRecord } from "@cocurdex/shared";
+import type { AgentToolCallRecord } from "@windilo/shared";
 import type { AcpDetachedReplyProtocol } from "../acp/acp-detached-replies";
 
 const INVOKE_SUBAGENT = "invoke_subagent";

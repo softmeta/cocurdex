@@ -1,7 +1,8 @@
+import type { OpenCodeEvent } from "@opencode/client";
 import {
   createOpencodeAdapter,
   deleteOpenCodeSession,
-} from "@cocurdex/agent-adapters/internal/opencode/opencode-adapter";
+} from "@windilo/agent-adapters/internal/opencode/opencode-adapter";
 import type {
   AgentEvent,
   AgentMcpServer,
@@ -11,18 +12,17 @@ import type {
   AgentQuestionRequestPayload,
   MessageRecord,
   SessionRecord,
-} from "@cocurdex/shared";
-import type { OpenCodeEvent } from "@opencode/client";
+} from "@windilo/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const runtimeMocks = vi.hoisted(() => ({ connect: vi.fn() }));
 
 vi.mock(
-  "@cocurdex/agent-adapters/internal/opencode/opencode-runtime",
+  "@windilo/agent-adapters/internal/opencode/opencode-runtime",
   async () => {
     const actual = await vi.importActual<
-      typeof import("@cocurdex/agent-adapters/internal/opencode/opencode-runtime")
-    >("@cocurdex/agent-adapters/internal/opencode/opencode-runtime");
+      typeof import("@windilo/agent-adapters/internal/opencode/opencode-runtime")
+    >("@windilo/agent-adapters/internal/opencode/opencode-runtime");
     return {
       ...actual,
       connectOpenCode: runtimeMocks.connect,
@@ -325,7 +325,7 @@ describe("createOpencodeAdapter", () => {
     expect(resolved).toBe(true);
   });
 
-  it("creates and persists a native session without injecting Cocurdex provider config", async () => {
+  it("creates and persists a native session without injecting Windilo provider config", async () => {
     const { client } = createClient();
     const updates: AgentProviderSessionRecord[] = [];
     const session = startAdapter({ client, sessionId: "app-create", updates });
@@ -335,7 +335,7 @@ describe("createOpencodeAdapter", () => {
     expect(client.session.create).toHaveBeenCalledWith({
       location: { directory: "/workspace" },
       permissions: [
-        { action: "cocurdex-session-*", resource: "*", effect: "deny" },
+        { action: "windilo-session-*", resource: "*", effect: "deny" },
       ],
       agent: "build",
       model: NATIVE_MODEL,
@@ -354,7 +354,7 @@ describe("createOpencodeAdapter", () => {
 
   it("gives a session its own tool server and the assigned MCP servers", async () => {
     const { client, mcpServers } = createClient();
-    mcpServers.set("cocurdex-mcp-retired", { type: "local", command: ["x"] });
+    mcpServers.set("windilo-mcp-retired", { type: "local", command: ["x"] });
     const session = startAdapter({
       client,
       sessionId: "app-tools",
@@ -373,10 +373,10 @@ describe("createOpencodeAdapter", () => {
     await session.sendMessage({ content: "Hello", history: [] });
 
     const names = [...mcpServers.keys()];
-    const own = names.find((name) => name.startsWith("cocurdex-session-"));
-    expect(own).toMatch(/^cocurdex-session-app-tools-[0-9a-f]{8}$/);
-    expect(names.sort()).toEqual(["cocurdex-mcp-fs", own].sort());
-    expect(mcpServers.get("cocurdex-mcp-fs")).toEqual({
+    const own = names.find((name) => name.startsWith("windilo-session-"));
+    expect(own).toMatch(/^windilo-session-app-tools-[0-9a-f]{8}$/);
+    expect(names.sort()).toEqual(["windilo-mcp-fs", own].sort());
+    expect(mcpServers.get("windilo-mcp-fs")).toEqual({
       type: "local",
       command: ["npx", "-y", "fs-server"],
       environment: { ROOT: "/srv" },
@@ -390,7 +390,7 @@ describe("createOpencodeAdapter", () => {
     expect(client.session.create).toHaveBeenCalledWith(
       expect.objectContaining({
         permissions: [
-          { action: "cocurdex-session-*", resource: "*", effect: "deny" },
+          { action: "windilo-session-*", resource: "*", effect: "deny" },
           { action: `${own}_*`, resource: "*", effect: "allow" },
         ],
       }),
@@ -401,7 +401,7 @@ describe("createOpencodeAdapter", () => {
 
     session.dispose();
     await vi.waitFor(() => expect(mcpServers.has(own ?? "")).toBe(false));
-    expect(mcpServers.has("cocurdex-mcp-fs")).toBe(true);
+    expect(mcpServers.has("windilo-mcp-fs")).toBe(true);
   });
 
   it("re-adds servers the OpenCode service lost", async () => {
@@ -421,7 +421,7 @@ describe("createOpencodeAdapter", () => {
     await session.sendMessage({ content: "Hello", history: [] });
     mcpServers.clear();
     await session.sendMessage({ content: "Again", history: [] });
-    expect(mcpServers.get("cocurdex-mcp-docs")).toEqual({
+    expect(mcpServers.get("windilo-mcp-docs")).toEqual({
       type: "remote",
       url: "https://docs.example.invalid/mcp",
     });
@@ -435,7 +435,7 @@ describe("createOpencodeAdapter", () => {
         model: NATIVE_MODEL,
         permissions: [
           { action: "bash", resource: "*", effect: "ask" },
-          { action: "cocurdex-session-*", resource: "*", effect: "deny" },
+          { action: "windilo-session-*", resource: "*", effect: "deny" },
         ],
       }),
     });
@@ -454,10 +454,10 @@ describe("createOpencodeAdapter", () => {
       sessionID: "ses_saved",
       permissions: [
         { action: "bash", resource: "*", effect: "ask" },
-        { action: "cocurdex-session-*", resource: "*", effect: "deny" },
+        { action: "windilo-session-*", resource: "*", effect: "deny" },
         {
           action: expect.stringMatching(
-            /^cocurdex-session-app-resumed-[0-9a-f]{8}_\*$/,
+            /^windilo-session-app-resumed-[0-9a-f]{8}_\*$/,
           ),
           resource: "*",
           effect: "allow",
@@ -785,7 +785,7 @@ describe("createOpencodeAdapter", () => {
     expect(events.at(-1)).toMatchObject({ status: "idle" });
   });
 
-  it("does not let concurrent Cocurdex sessions claim the same native session", async () => {
+  it("does not let concurrent Windilo sessions claim the same native session", async () => {
     const { client } = createClient();
     const first = startAdapter({
       client,

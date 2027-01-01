@@ -1,13 +1,13 @@
 import { createRequire } from "node:module";
 
-declare const __COCURDEX_CLI_VERSION__: string | undefined;
+declare const __WINDILO_CLI_VERSION__: string | undefined;
 
 export function getCliVersion(): string {
   if (
-    typeof __COCURDEX_CLI_VERSION__ === "string" &&
-    __COCURDEX_CLI_VERSION__.length > 0
+    typeof __WINDILO_CLI_VERSION__ === "string" &&
+    __WINDILO_CLI_VERSION__.length > 0
   ) {
-    return __COCURDEX_CLI_VERSION__;
+    return __WINDILO_CLI_VERSION__;
   }
 
   try {

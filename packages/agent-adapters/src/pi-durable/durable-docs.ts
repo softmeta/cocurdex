@@ -1,15 +1,15 @@
-import type { AgentRunPolicy } from "@cocurdex/agent-core";
+import { defineDoc } from "@earendil-works/pi-durable";
+import type { AgentRunPolicy } from "@windilo/agent-core";
 import type {
   AgentPermissionMode,
   PersonalAgentToolProfile,
-} from "@cocurdex/shared";
-import { defineDoc } from "@earendil-works/pi-durable";
+} from "@windilo/shared";
 
 /**
  * What the daemon hands a conversation for its next run, committed with the input so a run the
  * Harness resumes after a restart renders the same prompt and enforces the same policy.
  */
-export type CocurdexRunState = {
+export type WindiloRunState = {
   sections: Record<string, string>;
   workspaceRoots: string[];
   policy: {
@@ -33,8 +33,8 @@ export type CocurdexRunState = {
   personaAllowedSkills?: string[] | null;
 };
 
-export const CocurdexRunDoc = defineDoc<CocurdexRunState>({
-  kind: "cocurdex.run",
+export const WindiloRunDoc = defineDoc<WindiloRunState>({
+  kind: "windilo.run",
   version: 1,
   scope: "conversation",
   history: "latest",
@@ -48,8 +48,8 @@ export const CocurdexRunDoc = defineDoc<CocurdexRunState>({
  * store, so a recreated or different durable store can hold an unrelated conversation
  * under a stored ID; a session only resumes a conversation whose key matches its own.
  */
-export const CocurdexBindingDoc = defineDoc<{ key: string | null }>({
-  kind: "cocurdex.binding",
+export const WindiloBindingDoc = defineDoc<{ key: string | null }>({
+  kind: "windilo.binding",
   version: 1,
   scope: "conversation",
   history: "latest",
@@ -60,7 +60,7 @@ export const CocurdexBindingDoc = defineDoc<{ key: string | null }>({
 
 export function runPolicyState(
   policy: AgentRunPolicy | null | undefined,
-): CocurdexRunState["policy"] {
+): WindiloRunState["policy"] {
   if (!policy) return null;
   return {
     allowedTools: policy.allowedTools ? [...policy.allowedTools] : null,

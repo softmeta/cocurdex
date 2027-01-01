@@ -1,7 +1,7 @@
 import path from "node:path";
-import { HEADLESS_DAEMON_ENTRY } from "@cocurdex/daemon/background-launch";
+import { HEADLESS_DAEMON_ENTRY } from "@windilo/daemon/background-launch";
 
-export const WINDOWS_DAEMON_EXECUTABLE = "cocurdex-daemon.exe";
+export const WINDOWS_DAEMON_EXECUTABLE = "windilo-daemon.exe";
 
 interface HeadlessDaemonSource {
   cliDir: string;

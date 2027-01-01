@@ -6,7 +6,7 @@ import {
   type InboxItem,
   type RoutineRecord,
   type RoutineRunRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface BriefSources {
   day: string;

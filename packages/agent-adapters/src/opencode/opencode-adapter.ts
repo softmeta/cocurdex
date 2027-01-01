@@ -1,13 +1,13 @@
 import { realpath } from "node:fs/promises";
+import type { OpenCodeEvent } from "@opencode/client";
 import type {
   AgentAdapter,
   AgentSession,
   CreateAgentSessionPayload,
   SendAgentMessagePayload,
-} from "@cocurdex/agent-core";
-import { getAgentDescriptor } from "@cocurdex/agent-core";
-import type { AgentEvent, MessageRecord } from "@cocurdex/shared";
-import type { OpenCodeEvent } from "@opencode/client";
+} from "@windilo/agent-core";
+import { getAgentDescriptor } from "@windilo/agent-core";
+import type { AgentEvent, MessageRecord } from "@windilo/shared";
 import {
   logOutgoingPromptForDiagnostics,
   serializeProviderSessionState,

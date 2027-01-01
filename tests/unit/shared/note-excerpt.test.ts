@@ -1,4 +1,4 @@
-import { noteExcerpt } from "@cocurdex/shared";
+import { noteExcerpt } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 describe("noteExcerpt", () => {

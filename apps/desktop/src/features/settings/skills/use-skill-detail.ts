@@ -1,4 +1,4 @@
-import type { InstalledSkillDetail, SkillRef } from "@cocurdex/shared";
+import type { InstalledSkillDetail, SkillRef } from "@windilo/shared";
 import { useRef, useState } from "react";
 import { queryErrorMessage, useSkillDetailQuery } from "./skill-queries";
 

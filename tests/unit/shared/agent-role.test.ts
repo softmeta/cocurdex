@@ -1,4 +1,4 @@
-import type { AgentRoleRecord } from "@cocurdex/shared/internal/agent-role";
+import type { AgentRoleRecord } from "@windilo/shared/internal/agent-role";
 import {
   AGENT_ROLE_AVATAR_COLORS,
   agentRoleInitial,
@@ -6,7 +6,7 @@ import {
   defaultAgentRoleAvatarColor,
   normalizeAgentRoleAvatar,
   resolveAgentRoleAvatar,
-} from "@cocurdex/shared/internal/agent-role";
+} from "@windilo/shared/internal/agent-role";
 import { describe, expect, it } from "vitest";
 
 function role(overrides: Partial<AgentRoleRecord> = {}): AgentRoleRecord {

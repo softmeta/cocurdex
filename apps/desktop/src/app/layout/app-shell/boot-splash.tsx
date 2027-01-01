@@ -1,9 +1,9 @@
-import { CocurdexMark } from "@/components/cocurdex-mark";
+import { WindiloMark } from "@/components/windilo-mark";
 
 export function BootSplash() {
   return (
     <div className="app-drag flex h-screen items-center justify-center bg-app">
-      <CocurdexMark className="boot-mark size-20" />
+      <WindiloMark className="boot-mark size-20" />
     </div>
   );
 }

@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import type {
   MemoryImportance,
   MemoryPartition,
   MemoryUpdateInput,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import type { ParsedArgs } from "./parse-args";
 import { printResult, printRows, stringFlag } from "./parse-args";
@@ -77,14 +77,14 @@ async function updateInput(
 
 export function memoryLibraryUsageLines() {
   return [
-    "  cocurdex memory list [--partition me|agent:<persona-id>] [--since <date>] [--limit <n>] [--json]",
-    "  cocurdex memory update <id> [--title <title>] [--content <text> | --file <path>] [--tags a,b] [--importance important|trivial] [--json]",
-    "  cocurdex memory forget <id> [--json]",
-    "  cocurdex memory restore <full-id> [--json]",
-    "  cocurdex memory history [<id>] [--deleted] [--limit <n>] [--json]",
-    "  cocurdex memory revision [--json]",
-    "  cocurdex memory export <file> [--json]",
-    "  cocurdex memory import <file> [--json]",
+    "  windilo memory list [--partition me|agent:<persona-id>] [--since <date>] [--limit <n>] [--json]",
+    "  windilo memory update <id> [--title <title>] [--content <text> | --file <path>] [--tags a,b] [--importance important|trivial] [--json]",
+    "  windilo memory forget <id> [--json]",
+    "  windilo memory restore <full-id> [--json]",
+    "  windilo memory history [<id>] [--deleted] [--limit <n>] [--json]",
+    "  windilo memory revision [--json]",
+    "  windilo memory export <file> [--json]",
+    "  windilo memory import <file> [--json]",
   ];
 }
 
@@ -111,7 +111,7 @@ export async function handleMemoryLibraryCommand(
   }
 
   if (action === "update") {
-    const id = requireId(args, parsed, "cocurdex memory update <id> --title …");
+    const id = requireId(args, parsed, "windilo memory update <id> --title …");
     const input = await updateInput(id, parsed);
     printResult(
       await withDaemon(() => requestDaemon("memory.update", input)),
@@ -121,7 +121,7 @@ export async function handleMemoryLibraryCommand(
   }
 
   if (action === "forget" || action === "restore") {
-    const id = requireId(args, parsed, `cocurdex memory ${action} <id>`);
+    const id = requireId(args, parsed, `windilo memory ${action} <id>`);
     await withDaemon(() => requestDaemon(`memory.${action}`, { id }));
     printResult(
       { id, [action === "forget" ? "forgotten" : "restored"]: true },
@@ -154,7 +154,7 @@ export async function handleMemoryLibraryCommand(
 
   if (action === "export" || action === "import") {
     const file = args[0] ?? stringFlag(parsed, "file");
-    if (!file) throw new Error(`Usage: cocurdex memory ${action} <file>`);
+    if (!file) throw new Error(`Usage: windilo memory ${action} <file>`);
     const absolute = path.resolve(file);
     if (action === "export") {
       await withDaemon(() =>

@@ -1,8 +1,8 @@
-import { ApplicationService } from "@cocurdex/daemon/internal/application-service";
-import { DaemonMcpConfigService } from "@cocurdex/daemon/internal/mcp-config";
-import type { DaemonMcpService } from "@cocurdex/daemon/internal/mcp-service";
-import { mcpServerAllowsPersona, mcpServerPersonas } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { ApplicationService } from "@windilo/daemon/internal/application-service";
+import { DaemonMcpConfigService } from "@windilo/daemon/internal/mcp-config";
+import type { DaemonMcpService } from "@windilo/daemon/internal/mcp-service";
+import { mcpServerAllowsPersona, mcpServerPersonas } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -10,7 +10,7 @@ afterAll(() => tempDirs.cleanup());
 
 describe("custom applications and per-persona MCP permissions", () => {
   it("adds custom URL and stdio MCP servers as managed Applications with per-persona access", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-custom-app-");
+    const userDataPath = await tempDirs.create("windilo-custom-app-");
     const config = new DaemonMcpConfigService(userDataPath);
     const mcp = {
       config,
@@ -40,7 +40,7 @@ describe("custom applications and per-persona MCP permissions", () => {
       personaIds: ["persona-a"],
       serverConfig: {
         url: "https://mcp.internal.example/mcp",
-        oauth: { clientName: "Cocurdex" },
+        oauth: { clientName: "Windilo" },
       },
     });
     expect(remote.applicationId).toBe("custom");
@@ -75,7 +75,7 @@ describe("custom applications and per-persona MCP permissions", () => {
   });
 
   it("persists per-persona access on ordinary custom MCP servers and rejects managed applications", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-mcp-persona-");
+    const userDataPath = await tempDirs.create("windilo-mcp-persona-");
     const config = new DaemonMcpConfigService(userDataPath);
     await config.saveServer("finance", {
       command: "node",

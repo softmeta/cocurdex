@@ -1,4 +1,4 @@
-import type { RoutineRecord } from "@cocurdex/shared";
+import type { RoutineRecord } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { SidebarListRow, Text } from "@/components/ui";
 import { useScrollIntoViewWhenActive } from "@/lib/react-hooks";

@@ -1,7 +1,7 @@
 import {
   parseCodexRateLimits,
   readCodexRateLimits,
-} from "@cocurdex/agent-adapters/internal/codex/codex-rate-limits";
+} from "@windilo/agent-adapters/internal/codex/codex-rate-limits";
 import { describe, expect, it, vi } from "vitest";
 
 describe("parseCodexRateLimits", () => {

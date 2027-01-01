@@ -2,7 +2,7 @@ import {
   type IssueRecord,
   sortIssueColumns,
   type ViewFull,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

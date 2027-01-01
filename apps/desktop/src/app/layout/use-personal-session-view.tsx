@@ -2,7 +2,7 @@ import {
   isPersonalSession,
   resolveAgentRoleAvatar,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { type MutableRefObject, type Ref, useRef } from "react";
 import { useTranslation } from "react-i18next";

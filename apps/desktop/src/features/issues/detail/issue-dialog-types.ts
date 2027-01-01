@@ -1,4 +1,4 @@
-import type { IssueLabel, IssueRecord } from "@cocurdex/shared";
+import type { IssueLabel, IssueRecord } from "@windilo/shared";
 import type { IssueRelationChange } from "../issue-detail-store";
 
 export interface IssueFieldValues {

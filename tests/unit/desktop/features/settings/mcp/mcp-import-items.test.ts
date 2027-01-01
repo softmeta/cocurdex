@@ -1,4 +1,4 @@
-import type { McpImportCandidate } from "@cocurdex/shared";
+import type { McpImportCandidate } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { importableAgentSummary } from "@/features/settings/mcp/mcp-import-items";
 

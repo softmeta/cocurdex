@@ -1,9 +1,9 @@
-import { withMemoryIdentityHint } from "@cocurdex/shared";
+import { withMemoryIdentityHint } from "@windilo/shared";
 import type { RsrsCloudSummary } from "./rsrs";
 
 export function memoryStatusError(summary: RsrsCloudSummary) {
   if (summary.workspaceMode === "off")
-    return "Memory is paused in rsrs. Restore it in rsrs before using memory in Cocurdex.";
+    return "Memory is paused in rsrs. Restore it in rsrs before using memory in Windilo.";
   if (!summary.hasKeys)
     return withMemoryIdentityHint("Local memory has not been initialized.");
   if (summary.workspaceMode === "readonly")

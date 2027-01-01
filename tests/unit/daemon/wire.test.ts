@@ -15,26 +15,26 @@ import { pathToFileURL } from "node:url";
 import {
   requestDaemon,
   subscribeDaemonEvents,
-} from "@cocurdex/daemon/internal/client";
+} from "@windilo/daemon/internal/client";
 import {
   getDaemonMetadataPath,
   getDaemonSocketPath,
   getDatabasePath,
-} from "@cocurdex/daemon/internal/paths";
-import { startDaemonServer } from "@cocurdex/daemon/internal/wire";
+} from "@windilo/daemon/internal/paths";
+import { startDaemonServer } from "@windilo/daemon/internal/wire";
 import {
   createDaemonRpcClient,
   createWebSocketTransport,
   daemonWebSocketProtocols,
-} from "@cocurdex/rpc/client";
-import type { WorkspaceRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/rpc/client";
+import type { WorkspaceRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocket as NodeWebSocket } from "ws";
 
 const tempDirs = createTempDirs();
 
-process.env.COCURDEX_DISABLE_MEMORY_AUTO_START = "1";
+process.env.WINDILO_DISABLE_MEMORY_AUTO_START = "1";
 
 afterEach(async () => {
   await tempDirs.cleanup();
@@ -55,7 +55,7 @@ describe("startDaemonServer", () => {
       expect(metadata.webSocketUrl).toBe(daemon.webSocketUrl);
       expect(daemon.webSocketUrl).toMatch(/^ws:\/\/127\.0\.0\.1:\d+$/);
       const unauthenticated = new NodeWebSocket(daemon.webSocketUrl, [
-        "cocurdex.v1",
+        "windilo.v1",
       ]);
       unauthenticated.once("error", () => undefined);
       const [, rejected] = await once(unauthenticated, "unexpected-response");
@@ -370,7 +370,7 @@ describe("startDaemonServer", () => {
     }
   });
   it("closes owned resources and can be started again", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-daemon-");
+    const userDataPath = await tempDirs.create("windilo-daemon-");
     const first = await startDaemonServer({
       runtimeFingerprint: "first-runtime",
       token: "test-token",
@@ -540,7 +540,7 @@ it.skipIf(process.platform === "win32")(
 it("starts again through the canonical endpoint after an abrupt daemon exit", async () => {
   const userDataPath = await createDirectory();
   const moduleUrl = pathToFileURL(
-    createRequire(import.meta.url).resolve("@cocurdex/daemon/internal/wire"),
+    createRequire(import.meta.url).resolve("@windilo/daemon/internal/wire"),
   ).href;
   const child = spawn(
     process.execPath,
@@ -557,7 +557,7 @@ it("starts again through the canonical endpoint after an abrupt daemon exit", as
       userDataPath,
     ],
     {
-      env: { ...process.env, COCURDEX_DISABLE_MEMORY_AUTO_START: "1" },
+      env: { ...process.env, WINDILO_DISABLE_MEMORY_AUTO_START: "1" },
       stdio: ["ignore", "ignore", "pipe", "ipc"],
       windowsHide: true,
     },

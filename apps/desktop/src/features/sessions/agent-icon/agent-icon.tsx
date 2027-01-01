@@ -2,7 +2,7 @@ import {
   ACP_REGISTRY_AGENT_ID_PREFIX,
   type AgentId,
   isAcpRegistryAgentId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Bot } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib";

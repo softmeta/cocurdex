@@ -17,7 +17,7 @@ import {
   type ReasoningEffort,
   type SessionRecord,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { ProviderSecretRecord } from "./repositories";
 import {
   parseJson,

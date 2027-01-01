@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { RoutineReport, RoutineReportStatus } from "@cocurdex/shared";
+import type { RoutineReport, RoutineReportStatus } from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type {
   RecordedWorkReport,

@@ -1,4 +1,4 @@
-export const PDF_NOTE_CITATION_PROTOCOL = "cocurdex-pdf:";
+export const PDF_NOTE_CITATION_PROTOCOL = "windilo-pdf:";
 
 export interface PdfNoteCitationTarget {
   filePath: string;

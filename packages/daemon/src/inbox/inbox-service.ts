@@ -5,7 +5,7 @@ import {
   matchSupportedLocale,
   ReasonError,
   type SupportedLocale,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   isValidTimeZone,
   type RoutineService,

@@ -1,4 +1,4 @@
-import type { DeckColor } from "@cocurdex/shared";
+import type { DeckColor } from "@windilo/shared";
 import type { DeckPaintColor, DeckTheme, LinearGradient } from "../theme";
 import {
   contentLayouts,

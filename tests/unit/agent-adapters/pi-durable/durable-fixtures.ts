@@ -1,11 +1,11 @@
 import path from "node:path";
-import { useDurableStore } from "@cocurdex/agent-adapters";
-import { createCocurdexDatabase } from "@cocurdex/db";
+import { useDurableStore } from "@windilo/agent-adapters";
+import { createWindiloDatabase } from "@windilo/db";
 import {
   CHAT_WORKSPACE_ID,
   createProviderSnapshotForModel,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const databases: { close(): void }[] = [];
 
@@ -39,9 +39,9 @@ export function stubSnapshot(baseUrl: string) {
   });
 }
 
-export function useCocurdexDatabase(userDataPath: string) {
-  const databasePath = path.join(userDataPath, "cocurdex.sqlite");
-  const database = createCocurdexDatabase(databasePath);
+export function useWindiloDatabase(userDataPath: string) {
+  const databasePath = path.join(userDataPath, "windilo.sqlite");
+  const database = createWindiloDatabase(databasePath);
   databases.push(database);
   useDurableStore(userDataPath, database.durableDatabasePath);
   return { database, databasePath };

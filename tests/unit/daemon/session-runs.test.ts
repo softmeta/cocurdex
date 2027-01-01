@@ -1,8 +1,8 @@
-import { createAgentRegistry } from "@cocurdex/agent-core";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { MessageRecord } from "@cocurdex/shared";
-import { sessionConfiguration } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createAgentRegistry } from "@windilo/agent-core";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { MessageRecord } from "@windilo/shared";
+import { sessionConfiguration } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -15,8 +15,8 @@ afterEach(() => {
 afterAll(() => tempDirs.cleanup());
 
 async function createService(userDataPath?: string) {
-  const root = userDataPath ?? (await tempDirs.create("cocurdex-runs-"));
-  const service = new CocurdexDaemonService({
+  const root = userDataPath ?? (await tempDirs.create("windilo-runs-"));
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "test",
     userDataPath: root,
   });
@@ -76,7 +76,7 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-function send(service: CocurdexDaemonService, messageId: string) {
+function send(service: WindiloDaemonService, messageId: string) {
   return service.sendSessionMessage({
     sessionId: "session-1",
     messageId,

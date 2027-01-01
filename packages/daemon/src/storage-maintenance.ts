@@ -2,7 +2,7 @@ import type {
   CommandReceiptRepository,
   SyncRepository,
   ToolCallRepository,
-} from "@cocurdex/db";
+} from "@windilo/db";
 import { COMMAND_RECEIPT_TTL_MS } from "./command-receipt-log";
 import { logDaemonDiagnostic } from "./diagnostics";
 import {

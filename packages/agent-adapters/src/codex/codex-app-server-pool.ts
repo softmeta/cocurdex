@@ -46,7 +46,7 @@ function createPooledClient() {
 
   entry.client = new CodexAppServerClient({
     clientName: "agents_app_desktop",
-    clientTitle: "Cocurdex Desktop",
+    clientTitle: "Windilo Desktop",
     clientVersion: "0.1.0",
     onNotification(notification) {
       const threadId = getThreadId(notification.params);

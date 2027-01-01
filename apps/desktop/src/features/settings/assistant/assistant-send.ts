@@ -3,8 +3,8 @@ import type {
   MessageRecord,
   SessionRecord,
   WorkspaceRecord,
-} from "@cocurdex/shared";
-import { primaryWorkspaceRootPath } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { primaryWorkspaceRootPath } from "@windilo/shared";
 import { atom } from "jotai";
 import {
   appendMessageAtom,

@@ -4,13 +4,13 @@ import {
   formatContextFolderAttachments,
   formatContextItemAttachments,
   formatImageAttachmentSummary,
-} from "@cocurdex/agent-adapters/internal/shared/attachment-utils";
+} from "@windilo/agent-adapters/internal/shared/attachment-utils";
 import {
   buildMessageContextAttachment,
   CONTEXT_MESSAGE_LIMITS,
   type ContextFileAttachment,
   type ImageAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function createContextFile(

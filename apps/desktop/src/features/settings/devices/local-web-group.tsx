@@ -1,5 +1,5 @@
-import type { DaemonConnectionInfo } from "@cocurdex/rpc";
-import { buildLocalWebClientUrl } from "@cocurdex/shared";
+import type { DaemonConnectionInfo } from "@windilo/rpc";
+import { buildLocalWebClientUrl } from "@windilo/shared";
 import { ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

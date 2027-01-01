@@ -4,8 +4,8 @@ import type {
   SessionRootLimit,
   SessionStatusBucket,
   SessionUpdatedBucket,
-} from "@cocurdex/client-runtime";
-import type { SessionOrderDirection, SessionOrdering } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import type { SessionOrderDirection, SessionOrdering } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 
 export function useSessionListLabels() {

@@ -1,13 +1,13 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   DECK_EXPORT_FORMATS,
   type DeckContent,
   type DeckExportFormat,
   type DeckOp,
   type DeckSource,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import type { ParsedArgs } from "./parse-args";
 import {
@@ -19,17 +19,17 @@ import {
 import { readStdin } from "./read-stdin";
 
 const USAGE = {
-  show: "cocurdex deck show <id>",
-  update: "cocurdex deck update <id>",
-  edit: "cocurdex deck edit <id> --ops-file <path|->",
+  show: "windilo deck show <id>",
+  update: "windilo deck update <id>",
+  edit: "windilo deck edit <id> --ops-file <path|->",
   image:
-    "cocurdex deck image <id> --slide <slideId> --file <path.png|path.jpg> [--alt <text>] [--replace <elementId>]",
-  import: "cocurdex deck import <file.pptx> [--title <t>] [--workspace <id>]",
-  read: "cocurdex deck read <file.pptx> [--json]",
-  delete: "cocurdex deck delete <id>",
-  check: "cocurdex deck check <id>",
+    "windilo deck image <id> --slide <slideId> --file <path.png|path.jpg> [--alt <text>] [--replace <elementId>]",
+  import: "windilo deck import <file.pptx> [--title <t>] [--workspace <id>]",
+  read: "windilo deck read <file.pptx> [--json]",
+  delete: "windilo deck delete <id>",
+  check: "windilo deck check <id>",
   export:
-    "cocurdex deck export <id> --output <path.pptx|path.pdf> [--format pptx|pdf]",
+    "windilo deck export <id> --output <path.pptx|path.pdf> [--format pptx|pdf]",
 } as const;
 
 export async function handleDeckCommand(

@@ -56,7 +56,7 @@ export async function startFakeApns(): Promise<FakeApns> {
 }
 
 export function buildPushGateway(outDir: string) {
-  return buildGoBinary("@cocurdex/push", "cocurdex-push", outDir);
+  return buildGoBinary("@windilo/push", "windilo-push", outDir);
 }
 
 export async function startPushGateway(

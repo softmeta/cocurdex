@@ -1,4 +1,4 @@
-import { createClaudeResultAttribution } from "@cocurdex/agent-adapters/internal/claude-cli/claude-result-attribution";
+import { createClaudeResultAttribution } from "@windilo/agent-adapters/internal/claude-cli/claude-result-attribution";
 import { describe, expect, it } from "vitest";
 
 describe("createClaudeResultAttribution", () => {

@@ -5,9 +5,9 @@ import type {
 import {
   AcpAgentAdapter,
   type AcpConnection,
-} from "@cocurdex/agent-adapters/internal/acp/acp-agent-adapter";
-import type { ForkProviderSessionPayload } from "@cocurdex/agent-core";
-import type { AgentDescriptor } from "@cocurdex/shared";
+} from "@windilo/agent-adapters/internal/acp/acp-agent-adapter";
+import type { ForkProviderSessionPayload } from "@windilo/agent-core";
+import type { AgentDescriptor } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 const descriptor: AgentDescriptor = {

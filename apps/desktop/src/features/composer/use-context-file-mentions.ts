@@ -6,7 +6,7 @@ import {
   isContextItemAttachment,
   type ContextAttachment as MentionAttachment,
   pathBaseName,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { KeyboardEvent, RefObject } from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { buildContextFileAttachment } from "@/features/editor";

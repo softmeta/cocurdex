@@ -1,4 +1,4 @@
-import type { AgentDescriptor } from "@cocurdex/shared";
+import type { AgentDescriptor } from "@windilo/shared";
 import { type AdapterStatusKind, getAdapterStatus } from "@/features/sessions";
 
 const kindOrder: Record<AdapterStatusKind, number> = {

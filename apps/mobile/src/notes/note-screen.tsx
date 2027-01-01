@@ -1,5 +1,5 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
-import type { NoteSummary } from "@cocurdex/shared";
+import type { SavedHost } from "@windilo/client-runtime";
+import type { NoteSummary } from "@windilo/shared";
 import { Stack } from "expo-router";
 import type { ReactNode } from "react";
 import { useRef, useState } from "react";

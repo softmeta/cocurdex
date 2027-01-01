@@ -2,7 +2,7 @@ import {
   parseGitWorktreeList,
   remapPathUnderRoot,
   resolveSessionWorkingPath,
-} from "@cocurdex/shared/internal/git-worktree";
+} from "@windilo/shared/internal/git-worktree";
 import { describe, expect, it } from "vitest";
 
 describe("parseGitWorktreeList", () => {
@@ -14,7 +14,7 @@ describe("parseGitWorktreeList", () => {
       "",
       "worktree /tmp/worktrees/feature",
       "HEAD 1234561234561234561234561234561234561234",
-      "branch refs/heads/cocurdex/abcd1234",
+      "branch refs/heads/windilo/abcd1234",
       "",
       "worktree /tmp/worktrees/detached",
       "HEAD 789abc789abc789abc789abc789abc789abc789a",
@@ -35,7 +35,7 @@ describe("parseGitWorktreeList", () => {
       {
         path: "/tmp/worktrees/feature",
         head: "1234561234561234561234561234561234561234",
-        branch: "cocurdex/abcd1234",
+        branch: "windilo/abcd1234",
         detached: false,
         locked: false,
         prunable: false,

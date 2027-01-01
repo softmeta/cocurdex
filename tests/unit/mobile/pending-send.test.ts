@@ -1,5 +1,5 @@
-import { unconfirmedSends } from "@cocurdex/mobile/internal/session-detail/pending-send";
-import type { MessageRecord } from "@cocurdex/shared";
+import { unconfirmedSends } from "@windilo/mobile/internal/session-detail/pending-send";
+import type { MessageRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function userMessage(id: string): MessageRecord {

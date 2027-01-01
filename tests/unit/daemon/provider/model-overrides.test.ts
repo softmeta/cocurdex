@@ -1,12 +1,12 @@
-import { clearBuiltInProviderModelsCache } from "@cocurdex/daemon/internal/provider/models";
-import { DaemonProviderService } from "@cocurdex/daemon/internal/provider/service";
-import type { ProviderCredentials } from "@cocurdex/daemon/internal/provider-credentials/service";
-import { DaemonState } from "@cocurdex/daemon/internal/state";
+import { clearBuiltInProviderModelsCache } from "@windilo/daemon/internal/provider/models";
+import { DaemonProviderService } from "@windilo/daemon/internal/provider/service";
+import type { ProviderCredentials } from "@windilo/daemon/internal/provider-credentials/service";
+import { DaemonState } from "@windilo/daemon/internal/state";
 import type {
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   afterAll,
   afterEach,
@@ -19,8 +19,8 @@ import {
 
 const listPiProviderModelsMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@cocurdex/agent-adapters", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@cocurdex/agent-adapters")>()),
+vi.mock("@windilo/agent-adapters", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@windilo/agent-adapters")>()),
   listPiBuiltInProviderIds: () => ["xiaomi-token-plan-cn"],
   listPiProviderModels: listPiProviderModelsMock,
 }));

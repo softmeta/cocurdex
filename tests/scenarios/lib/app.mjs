@@ -61,7 +61,7 @@ async function installFixtureDb(userDataPath, workspaceParent) {
   return JSON.parse(stdout.trim().split(/\r?\n/).pop());
 }
 
-const SHARED_INSTANCE_ENV = "COCURDEX_SCENARIO_INSTANCE";
+const SHARED_INSTANCE_ENV = "WINDILO_SCENARIO_INSTANCE";
 
 function scenarioWorkspaces(workspaceRoot, fixtureDbInstall) {
   if (fixtureDbInstall) return fixtureDbWorkspaces(fixtureDbInstall);

@@ -1,4 +1,4 @@
-import { type GitWorktreeInfo, parseGitWorktreeList } from "@cocurdex/shared";
+import { type GitWorktreeInfo, parseGitWorktreeList } from "@windilo/shared";
 import { createGitClient } from "./git-client";
 
 export async function listGitWorktrees(

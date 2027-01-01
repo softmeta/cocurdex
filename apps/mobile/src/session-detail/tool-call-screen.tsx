@@ -1,8 +1,8 @@
-import { resolveCandidatePath } from "@cocurdex/client-runtime";
+import { resolveCandidatePath } from "@windilo/client-runtime";
 import type {
   AgentToolCallLocation,
   AgentToolCallRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import * as Clipboard from "expo-clipboard";
 import { Stack, useRouter } from "expo-router";
 import type { TFunction } from "i18next";

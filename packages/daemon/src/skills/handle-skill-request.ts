@@ -2,9 +2,9 @@ import type {
   DaemonMethod,
   DaemonRequest,
   DaemonResultByMethod,
-} from "@cocurdex/rpc";
+} from "@windilo/rpc";
 import type { DaemonRequestContext } from "../host-access/request-context";
-import type { CocurdexDaemonService } from "../service";
+import type { WindiloDaemonService } from "../service";
 import { DEFAULT_SKILL_SEARCH_LIMIT } from "./skill-catalog";
 
 export type SkillMethod = Extract<DaemonMethod, `skills.${string}`>;
@@ -16,7 +16,7 @@ export function isSkillRequest(
 }
 
 async function assertSourceAccess(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   context: DaemonRequestContext,
   source: string,
 ) {
@@ -31,7 +31,7 @@ async function assertSourceAccess(
 }
 
 export async function handleSkillRequest(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   request: DaemonRequest<SkillMethod>,
   context: DaemonRequestContext,
 ): Promise<DaemonResultByMethod[SkillMethod]> {

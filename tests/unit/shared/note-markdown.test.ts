@@ -5,7 +5,7 @@ import {
   parseNoteMarkdown,
   serializeNoteMarkdown,
   titleFromNoteId,
-} from "@cocurdex/shared/internal/note-markdown";
+} from "@windilo/shared/internal/note-markdown";
 import { describe, expect, it } from "vitest";
 
 describe("parseNoteMarkdown", () => {

@@ -7,7 +7,7 @@ import {
   type PairedDeviceRecord,
   PUSH_PLATFORMS,
   type PushPlatform,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type {
   HostAccessRepository,
   HostPairingConsumeResult,

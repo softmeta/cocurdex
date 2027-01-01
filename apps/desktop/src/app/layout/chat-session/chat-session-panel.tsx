@@ -1,9 +1,9 @@
 import {
   getChatThinkingLevelOptions,
   resolveChatThinkingLevel,
-} from "@cocurdex/client-runtime";
-import type { AgentThinkingLevel, SessionRecord } from "@cocurdex/shared";
-import { createProviderSnapshotForModel } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import type { AgentThinkingLevel, SessionRecord } from "@windilo/shared";
+import { createProviderSnapshotForModel } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";

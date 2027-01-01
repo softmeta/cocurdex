@@ -3,7 +3,7 @@ import {
   isAgentId,
   type McpServerConfig,
   withMcpServerAgents,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 type OptionKind = "flag" | "value" | "list";
 
@@ -94,7 +94,7 @@ export function buildMcpServerConfig(args: McpArgs): {
   const url = stringValue(args, "url");
   if (!name || (url === undefined) === (command.length === 0)) {
     throw new Error(
-      "Usage: cocurdex mcp add <name> (--url <url> | -- <command> [args...])",
+      "Usage: windilo mcp add <name> (--url <url> | -- <command> [args...])",
     );
   }
   const httpOnly = ["header", "bearer-token-env-var"];

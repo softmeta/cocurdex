@@ -5,7 +5,7 @@ import {
   type ContextCompactionTrigger,
   createContextCompactionToolCall,
   finishContextCompactionToolCall,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface ContextCompactionStart {
   id?: string;

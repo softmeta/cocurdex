@@ -1,4 +1,4 @@
-appId: dev.cocurdex.mobile
+appId: com.windilo.mobile
 ---
 - runFlow: shared/pair-by-link.yaml
 - scrollUntilVisible:

@@ -1,4 +1,4 @@
-import { responseStreamKey, type SavedHost } from "@cocurdex/client-runtime";
+import { responseStreamKey, type SavedHost } from "@windilo/client-runtime";
 import {
   type AgentPlanApprovalOutcome,
   buildMessageContextAttachment,
@@ -9,7 +9,7 @@ import {
   type SessionObservationSnapshot,
   supportsRewind,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { randomUUID } from "expo-crypto";
 import { Stack, useRouter } from "expo-router";
 import { type ReactNode, useMemo, useRef, useState } from "react";

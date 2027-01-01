@@ -1,5 +1,5 @@
-import type { MessageRecord } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+import type { MessageRecord } from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 
 export interface ForkPointInput {
   settled: readonly MessageRecord[];

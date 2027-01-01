@@ -3,7 +3,7 @@ import {
   parseFilePathCandidate,
   parseLocalFileHref,
   scanFilePathCandidates,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type { ReactNode } from "react";
 
 export interface ResolvedFilePath {
@@ -89,7 +89,7 @@ export function extractInlineCodeText(children: ReactNode): string | null {
   return null;
 }
 
-export const WORKSPACE_FILE_LINK_HOST = "cocurdex.workspace";
+export const WORKSPACE_FILE_LINK_HOST = "windilo.workspace";
 const WORKSPACE_FILE_LINK_ORIGIN = `https://${WORKSPACE_FILE_LINK_HOST}`;
 
 export function buildWorkspaceFileHref(candidate: FilePathCandidate): string {
@@ -170,7 +170,7 @@ function isReservedMarkdownHref(href: string): boolean {
     href.startsWith("ircs:") ||
     href.startsWith("xmpp:") ||
     href.startsWith("blob:") ||
-    href.startsWith("cocurdex-")
+    href.startsWith("windilo-")
   );
 }
 
@@ -219,7 +219,7 @@ export function rewriteMarkdownLocalFileLinks(content: string): string {
     .join("");
 }
 
-const INLINE_CODE_MASK = /%%COCURDEX_INLINE_(\d+)%%/g;
+const INLINE_CODE_MASK = /%%WINDILO_INLINE_(\d+)%%/g;
 
 const INLINE_CODE_SPAN = /`([^`\n]*)`/g;
 const MARKDOWN_LINK_ONLY = new RegExp(`^${MARKDOWN_LINK.source}$`);
@@ -250,7 +250,7 @@ function rewriteLinksOutsideInlineCode(segment: string): string {
     if (unwrapped !== null) {
       return unwrapped;
     }
-    const token = `%%COCURDEX_INLINE_${masks.length}%%`;
+    const token = `%%WINDILO_INLINE_${masks.length}%%`;
     masks.push(span);
     return token;
   });

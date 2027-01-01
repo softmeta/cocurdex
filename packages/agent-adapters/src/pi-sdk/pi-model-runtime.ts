@@ -1,8 +1,8 @@
 import path from "node:path";
-import type { RuntimeProviderConfig } from "@cocurdex/agent-core";
-import { DEFAULT_MODEL_CONTEXT_WINDOW, hostForLog } from "@cocurdex/shared";
 import type { Api, Model } from "@earendil-works/pi-ai";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
+import type { RuntimeProviderConfig } from "@windilo/agent-core";
+import { DEFAULT_MODEL_CONTEXT_WINDOW, hostForLog } from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import {
   buildModelCost,
@@ -27,7 +27,7 @@ export interface CreatePiModelRuntimeOptions {
 }
 
 /**
- * One pi model runtime over Cocurdex's own pi agent directory: `auth.json` holds pi logins and
+ * One pi model runtime over Windilo's own pi agent directory: `auth.json` holds pi logins and
  * `models-store.json` caches the remote catalogs pi refreshes. `models.json` there stays unused.
  */
 export async function createPiModelRuntime(
@@ -145,8 +145,8 @@ function registerCustomProvider(
 }
 
 /**
- * Resolves the model a Cocurdex provider config names. Built-in pi providers keep pi's own
- * auth, endpoint resolution, and request handling; only a Cocurdex-stored API key and the
+ * Resolves the model a Windilo provider config names. Built-in pi providers keep pi's own
+ * auth, endpoint resolution, and request handling; only a Windilo-stored API key and the
  * user's model edits are layered on. Custom providers are registered from the config.
  */
 export async function resolvePiRuntimeModel(

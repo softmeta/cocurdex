@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { listAgentSkills } from "@cocurdex/agent-adapters/internal/skills/skill-catalog";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { listAgentSkills } from "@windilo/agent-adapters/internal/skills/skill-catalog";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -25,7 +25,7 @@ async function writeSkill(
 
 describe("listAgentSkills", () => {
   it("discovers standard skills and maps native invocation syntax", async () => {
-    const rootPath = await tempDirs.create("cocurdex-skills-");
+    const rootPath = await tempDirs.create("windilo-skills-");
     const homePath = path.join(rootPath, "home");
     const workspaceRootPath = path.join(rootPath, "workspace");
     await writeSkill(
@@ -58,7 +58,7 @@ describe("listAgentSkills", () => {
   });
 
   it("discovers skills nested below an agent-owned root", async () => {
-    const rootPath = await tempDirs.create("cocurdex-skills-");
+    const rootPath = await tempDirs.create("windilo-skills-");
     const homePath = path.join(rootPath, "home");
     const workspaceRootPath = path.join(rootPath, "workspace");
     await writeSkill(
@@ -79,7 +79,7 @@ describe("listAgentSkills", () => {
   });
 
   it("lets an agent-specific workspace skill override a global standard skill", async () => {
-    const rootPath = await tempDirs.create("cocurdex-skills-");
+    const rootPath = await tempDirs.create("windilo-skills-");
     const homePath = path.join(rootPath, "home");
     const workspaceRootPath = path.join(rootPath, "workspace");
     await writeSkill(
@@ -107,7 +107,7 @@ describe("listAgentSkills", () => {
   });
 
   it("reads agent skills from the configured agent home", async () => {
-    const rootPath = await tempDirs.create("cocurdex-skills-");
+    const rootPath = await tempDirs.create("windilo-skills-");
     const homePath = path.join(rootPath, "home");
     const codexHome = path.join(rootPath, "custom-codex");
     const workspaceRootPath = path.join(rootPath, "workspace");

@@ -1,4 +1,4 @@
-import type { AgentThinkingLevel, ThinkingLevelOption } from "@cocurdex/shared";
+import type { AgentThinkingLevel, ThinkingLevelOption } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { useTranslation } from "react-i18next";
 import { ProviderModelMenu, ThinkingLevelSubmenu } from "@/features/sessions";

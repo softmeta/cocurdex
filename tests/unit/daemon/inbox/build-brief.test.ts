@@ -1,9 +1,9 @@
-import { buildBrief } from "@cocurdex/daemon/internal/inbox/build-brief";
+import { buildBrief } from "@windilo/daemon/internal/inbox/build-brief";
 import type {
   InboxItem,
   RoutineRecord,
   RoutineRunRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function item(id: string, kind: InboxItem["kind"], at: string): InboxItem {

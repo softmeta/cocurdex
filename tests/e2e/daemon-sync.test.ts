@@ -1,20 +1,20 @@
-import { requestDaemon, subscribeDaemonEvents } from "@cocurdex/daemon/client";
-import type { CocurdexDaemonEvent, MessageRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
+import type { MessageRecord, WindiloDaemonEvent } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   saveStubProvider,
   startChatSession,
-} from "@cocurdex/test-harness/helpers/chat-session";
+} from "@windilo/test-harness/helpers/chat-session";
 import {
   type DaemonProcess,
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import {
   type StubLlmServer,
   startStubLlmServer,
-} from "@cocurdex/test-harness/helpers/llm-stub";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -58,7 +58,7 @@ async function sendAndWait(
   sessionId: string,
   content: string,
 ) {
-  const events: CocurdexDaemonEvent[] = [];
+  const events: WindiloDaemonEvent[] = [];
   const subscription = await subscribeDaemonEvents(
     (event) => events.push(event),
     daemon.options,
@@ -213,7 +213,7 @@ describe("sync.pull across daemon restarts", () => {
       const userDataPath = tempDirs.createSync("cocu-sync-");
       const first = await spawnDaemon({ userDataPath });
       const session = await startWorkSession(first, stub);
-      const events: CocurdexDaemonEvent[] = [];
+      const events: WindiloDaemonEvent[] = [];
       const subscription = await subscribeDaemonEvents(
         (event) => events.push(event),
         first.options,
@@ -272,7 +272,7 @@ describe("sync.pull across daemon restarts", () => {
       try {
         const session = await startChatSession(daemon, stub);
         const before = await pull(daemon, session.id, null);
-        const events: CocurdexDaemonEvent[] = [];
+        const events: WindiloDaemonEvent[] = [];
         const subscription = await subscribeDaemonEvents(
           (event) => events.push(event),
           daemon.options,

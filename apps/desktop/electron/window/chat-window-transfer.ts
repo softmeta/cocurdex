@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 import type { ChatWindowTransfer } from "../../src/lib/chat-window-types";
 
 export class ChatWindowHandoff {

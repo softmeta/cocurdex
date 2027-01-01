@@ -1,5 +1,5 @@
 name: Feature request
-description: Propose a focused Cocurdex improvement
+description: Propose a focused Windilo improvement
 title: "feat: "
 body:
   - type: textarea

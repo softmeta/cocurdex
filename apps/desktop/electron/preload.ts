@@ -1,4 +1,4 @@
-import type { EntityRef, RendererLogPayload } from "@cocurdex/shared";
+import type { EntityRef, RendererLogPayload } from "@windilo/shared";
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type {
   AppUpdateChannel,
@@ -121,13 +121,11 @@ const hostBridge: HostBridge = {
     ipcRenderer.invoke("browser:activateTab", id),
   browserCloseTab: (id: string) => ipcRenderer.invoke("browser:closeTab", id),
   onBrowserTabs: (
-    listener: (
-      snapshot: import("@cocurdex/shared").BrowserTabsSnapshot,
-    ) => void,
+    listener: (snapshot: import("@windilo/shared").BrowserTabsSnapshot) => void,
   ) => {
     const handler = (
       _event: Electron.IpcRendererEvent,
-      snapshot: import("@cocurdex/shared").BrowserTabsSnapshot,
+      snapshot: import("@windilo/shared").BrowserTabsSnapshot,
     ) => listener(snapshot);
     ipcRenderer.on("browser:tabs", handler);
     return () => {

@@ -7,12 +7,12 @@ import type {
   SessionRecord,
   TeamTemplateRecord,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   isChatWorkspaceId,
   isPersonalWorkspaceId,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type DelegationErrorCode =
   | "persona_not_found"

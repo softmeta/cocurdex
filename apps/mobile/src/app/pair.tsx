@@ -1,4 +1,4 @@
-import { buildHostPairingLink } from "@cocurdex/shared";
+import { buildHostPairingLink } from "@windilo/shared";
 import Constants from "expo-constants";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
@@ -64,7 +64,7 @@ export default function PairScreen() {
     setFailure(null);
     const result = await hosts.pair(
       link,
-      Constants.deviceName ?? "Cocurdex Mobile",
+      Constants.deviceName ?? "Windilo Mobile",
     );
     setPairing(false);
     if ("failure" in result) {

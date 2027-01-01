@@ -1,4 +1,4 @@
-import type { MessageCompressor } from "@cocurdex/secure-channel";
+import type { MessageCompressor } from "@windilo/secure-channel";
 import { deflateSync, Inflate } from "fflate";
 
 const INFLATE_SLICE_BYTES = 1024;

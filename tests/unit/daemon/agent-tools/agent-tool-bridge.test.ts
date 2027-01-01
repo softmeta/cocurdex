@@ -1,5 +1,5 @@
-import { AgentToolBridge } from "@cocurdex/daemon/internal/agent-tools/agent-tool-bridge";
-import type { SessionRecord, TeamRoster } from "@cocurdex/shared";
+import { AgentToolBridge } from "@windilo/daemon/internal/agent-tools/agent-tool-bridge";
+import type { SessionRecord, TeamRoster } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const session: SessionRecord = {

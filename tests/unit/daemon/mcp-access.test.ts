@@ -1,15 +1,15 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { handleDaemonRequest } from "@cocurdex/daemon/internal/handler";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import { authorizeDaemonRequest } from "@cocurdex/daemon/internal/wire-request";
+import { handleDaemonRequest } from "@windilo/daemon/internal/handler";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import { authorizeDaemonRequest } from "@windilo/daemon/internal/wire-request";
 import type {
   DaemonMethod,
   DaemonRequest,
   DaemonRequestPayloadByMethod,
-} from "@cocurdex/rpc";
-import type { HostPrincipal } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/rpc";
+import type { HostPrincipal } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -31,7 +31,7 @@ async function setup() {
   const userDataPath = tempDirs.createSync("mcp-access-");
   const workspace = tempDirs.createSync("mcp-access-ws-");
   const outside = tempDirs.createSync("mcp-access-out-");
-  const service = new CocurdexDaemonService({
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "mcp-access-test",
     userDataPath,
   });

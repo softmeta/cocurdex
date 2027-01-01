@@ -2,7 +2,7 @@ import type {
   AgentProviderSnapshot,
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface ServerProviderConnection {
   config: ProviderConfigRecord | null;

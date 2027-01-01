@@ -1,4 +1,4 @@
-import type { RemoteHostStatus } from "@cocurdex/shared";
+import type { RemoteHostStatus } from "@windilo/shared";
 import useSWR from "swr";
 import { desktopApi, requestDaemon, useMountEffect } from "@/lib";
 

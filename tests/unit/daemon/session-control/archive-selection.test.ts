@@ -1,5 +1,5 @@
-import { selectArchivableRoots } from "@cocurdex/daemon/internal/session-control/archive-selection";
-import type { SessionRecord } from "@cocurdex/shared";
+import { selectArchivableRoots } from "@windilo/daemon/internal/session-control/archive-selection";
+import type { SessionRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function session(

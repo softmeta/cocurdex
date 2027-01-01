@@ -10,7 +10,7 @@ import {
   type MessageCompressor,
   MIN_COMPRESSED_MESSAGE_LENGTH,
   type SecureChannel,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import { describe, expect, it } from "vitest";
 
 const compressor: MessageCompressor = {

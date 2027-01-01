@@ -1,9 +1,9 @@
-import { createSavedHostStore, type SavedHost } from "@cocurdex/client-runtime";
+import { createSavedHostStore, type SavedHost } from "@windilo/client-runtime";
 import {
   type ChunkStore,
   createChunkedStorage,
   splitChunks,
-} from "@cocurdex/mobile/internal/storage/chunked-storage";
+} from "@windilo/mobile/internal/storage/chunked-storage";
 import { describe, expect, it } from "vitest";
 
 const KEYCHAIN_VALUE_BYTES = 2048;

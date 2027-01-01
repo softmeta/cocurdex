@@ -1,13 +1,13 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import {
   type AgentToolHttpBridge,
   createAgentToolHttpHandler,
   isAgentToolHttpRequest,
-} from "@cocurdex/daemon/internal/agent-tools/http-server";
-import type { AgentToolCatalog } from "@cocurdex/shared";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+} from "@windilo/daemon/internal/agent-tools/http-server";
+import type { AgentToolCatalog } from "@windilo/shared";
 import { afterEach, describe, expect, it } from "vitest";
 
 const servers: http.Server[] = [];

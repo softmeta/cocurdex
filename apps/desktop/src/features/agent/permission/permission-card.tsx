@@ -3,11 +3,11 @@ import {
   filterDetailsCoveredByText,
   type PermissionDetail,
   type PermissionRequestSummary,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type {
   AgentPermissionOption,
   AgentPermissionRequestRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Check, ShieldAlert, X } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";

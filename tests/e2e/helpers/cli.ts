@@ -1,10 +1,10 @@
 ﻿import { spawn } from "node:child_process";
 import path from "node:path";
-import { killProcessTree } from "@cocurdex/agent-adapters";
-import { repoRoot } from "@cocurdex/test-harness/helpers/daemon-process";
+import { killProcessTree } from "@windilo/agent-adapters";
+import { repoRoot } from "@windilo/test-harness/helpers/daemon-process";
 
 const cliPackageDir = path.join(repoRoot, "apps", "cli");
-const cliBinPath = path.join(cliPackageDir, "bin", "cocurdex.mjs");
+const cliBinPath = path.join(cliPackageDir, "bin", "windilo.mjs");
 
 const CLI_TIMEOUT_MS = 30_000;
 
@@ -29,8 +29,8 @@ export async function runCli(
     env: {
       ...process.env,
       ...options.env,
-      COCURDEX_USER_DATA_PATH: options.userDataPath,
-      COCURDEX_DISABLE_MEMORY_AUTO_START: "1",
+      WINDILO_USER_DATA_PATH: options.userDataPath,
+      WINDILO_DISABLE_MEMORY_AUTO_START: "1",
       NO_COLOR: "1",
       TZ: "UTC",
     },
@@ -55,7 +55,7 @@ export async function runCli(
   if (code === "timeout") {
     if (child.pid) await killProcessTree(child.pid);
     await exited;
-    throw new Error(`cocurdex ${args.join(" ")} timed out`);
+    throw new Error(`windilo ${args.join(" ")} timed out`);
   }
   return {
     code,

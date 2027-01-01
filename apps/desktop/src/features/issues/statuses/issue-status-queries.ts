@@ -1,5 +1,5 @@
-import type { IssueStatusCategory, ViewColumnRecord } from "@cocurdex/shared";
-import { sortOrderForColumnPosition } from "@cocurdex/shared";
+import type { IssueStatusCategory, ViewColumnRecord } from "@windilo/shared";
+import { sortOrderForColumnPosition } from "@windilo/shared";
 import useSWR from "swr";
 import { desktopApi, requestDaemon } from "@/lib";
 import { useMountEffect } from "@/lib/react-hooks";

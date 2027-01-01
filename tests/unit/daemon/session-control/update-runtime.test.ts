@@ -1,10 +1,10 @@
-import { resolveRuntimeUpdate } from "@cocurdex/daemon/internal/session-control/update-runtime";
+import { resolveRuntimeUpdate } from "@windilo/daemon/internal/session-control/update-runtime";
 import type {
   AgentProviderSnapshot,
   CompatibleProviderModel,
   ProviderModelRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const now = "2026-10-27T00:00:00.000Z";

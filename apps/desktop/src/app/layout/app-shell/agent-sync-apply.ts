@@ -1,4 +1,4 @@
-import type { SessionTranscriptSync, SyncPullResult } from "@cocurdex/shared";
+import type { SessionTranscriptSync, SyncPullResult } from "@windilo/shared";
 import type { getDefaultStore } from "jotai";
 import {
   appendMessageAtom,

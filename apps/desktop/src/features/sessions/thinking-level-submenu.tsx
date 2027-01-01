@@ -1,4 +1,4 @@
-import type { AgentThinkingLevel, ThinkingLevelOption } from "@cocurdex/shared";
+import type { AgentThinkingLevel, ThinkingLevelOption } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { RuntimeAxisSubmenu } from "./provider-model";
 

@@ -1,9 +1,9 @@
-import { NOTE_DOC_FIELD } from "@cocurdex/note-doc";
-import type { NoteRecord } from "@cocurdex/shared";
 import { offset } from "@floating-ui/dom";
 import Collaboration from "@tiptap/extension-collaboration";
 import DragHandle from "@tiptap/extension-drag-handle-react";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
+import { NOTE_DOC_FIELD } from "@windilo/note-doc";
+import type { NoteRecord } from "@windilo/shared";
 import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { Copy, GripVertical, Lock, MessageSquarePlus } from "lucide-react";
 import { useRef, useState } from "react";
@@ -190,14 +190,14 @@ function NoteEditorBody({
         }
         const resolvedHref = typeof anchor.href === "string" ? anchor.href : "";
         const isPdfCitation =
-          attrHref.startsWith("cocurdex-pdf:") ||
-          resolvedHref.startsWith("cocurdex-pdf:");
+          attrHref.startsWith("windilo-pdf:") ||
+          resolvedHref.startsWith("windilo-pdf:");
         if (!isPdfCitation) {
           return false;
         }
         event.preventDefault();
         const citation = parsePdfNoteCitationHref(
-          attrHref.startsWith("cocurdex-pdf:") ? attrHref : resolvedHref,
+          attrHref.startsWith("windilo-pdf:") ? attrHref : resolvedHref,
         );
         if (citation) {
           store.set(openPdfAtPageAtom, {

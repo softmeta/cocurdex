@@ -2,7 +2,7 @@ import {
   diagramColors,
   renderNativeDiagram,
   rendersNatively,
-} from "@cocurdex/mobile/internal/markdown/native-mermaid";
+} from "@windilo/mobile/internal/markdown/native-mermaid";
 import { describe, expect, it } from "vitest";
 
 const PALETTE = { background: "#ffffff", foreground: "#000000" };

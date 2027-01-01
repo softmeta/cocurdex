@@ -1,4 +1,4 @@
-import type { HostPrincipal } from "@cocurdex/shared";
+import type { HostPrincipal } from "@windilo/shared";
 
 export interface DaemonRequestContext {
   principal: HostPrincipal;

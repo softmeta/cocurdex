@@ -1,13 +1,13 @@
+import { Placeholder } from "@tiptap/extensions";
+import { type Extensions, ReactNodeViewRenderer } from "@tiptap/react";
 import {
   buildNoteDocExtensions,
   type NoteDocExtensionOptions,
-} from "@cocurdex/note-doc";
+} from "@windilo/note-doc";
 import {
   createNotePreviews,
   hasEditingDecoration,
-} from "@cocurdex/note-doc/preview";
-import { Placeholder } from "@tiptap/extensions";
-import { type Extensions, ReactNodeViewRenderer } from "@tiptap/react";
+} from "@windilo/note-doc/preview";
 import { BodyFind } from "./body-find";
 import { BoundaryParagraph } from "./boundary-paragraph";
 import { CodeBlockView } from "./code-block/code-block-view";

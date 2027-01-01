@@ -1,4 +1,4 @@
-import { parseNameStatusZero } from "@cocurdex/daemon/internal/commit-message/git-name-status";
+import { parseNameStatusZero } from "@windilo/daemon/internal/commit-message/git-name-status";
 import { describe, expect, it } from "vitest";
 
 describe("parseNameStatusZero", () => {

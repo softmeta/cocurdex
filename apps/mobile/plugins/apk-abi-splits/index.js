@@ -1,6 +1,6 @@
 const { withAppBuildGradle } = require("expo/config-plugins");
 
-const ABIS_ENV = "COCURDEX_ANDROID_APK_ABIS";
+const ABIS_ENV = "WINDILO_ANDROID_APK_ABIS";
 const SUPPORTED_ABIS = new Set(["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]);
 const ANDROID_BLOCK = /^android \{$/m;
 

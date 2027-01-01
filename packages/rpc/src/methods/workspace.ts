@@ -33,7 +33,7 @@ import type {
   WorkspaceWorktreeEnvironment,
   WorktreeSettings,
   WorktreeSettingsSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type WorkspaceRequests = {
   "workspace.list": undefined;

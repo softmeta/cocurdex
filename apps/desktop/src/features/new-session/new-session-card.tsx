@@ -2,8 +2,8 @@ import type {
   AgentRoleRecord,
   MessageAttachment,
   TeamTemplateRecord,
-} from "@cocurdex/shared";
-import { getThinkingLevelLabel } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { getThinkingLevelLabel } from "@windilo/shared";
 import { GitBranch } from "lucide-react";
 import { useId, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

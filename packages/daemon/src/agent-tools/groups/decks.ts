@@ -5,7 +5,7 @@ import type {
   DeckSummary,
   DeckWriteResult,
   UpdateDeckPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export interface DeckToolDependencies {
@@ -19,7 +19,7 @@ const isNotSubagent = (caller: AgentToolCallerContext) =>
   caller.sessionKind !== "subagent";
 
 function deckUri(id: string) {
-  return `cocurdex://deck/${id}`;
+  return `windilo://deck/${id}`;
 }
 
 function summarize(deck: DeckSummary) {
@@ -45,7 +45,7 @@ export function registerDeckTools(
       readOnly: true,
       deferred: true,
       description:
-        "List Cocurdex slide decks. Returns compact summaries with cocurdex://deck/<id> URIs.",
+        "List Windilo slide decks. Returns compact summaries with windilo://deck/<id> URIs.",
       inputSchema: {
         type: "object",
         properties: {
@@ -85,7 +85,7 @@ export function registerDeckTools(
       name: "read",
       readOnly: true,
       deferred: true,
-      description: "Read a Cocurdex slide deck's metadata and slide content.",
+      description: "Read a Windilo slide deck's metadata and slide content.",
       inputSchema: {
         type: "object",
         properties: {
@@ -114,7 +114,7 @@ export function registerDeckTools(
       name: "create",
       deferred: true,
       description:
-        "Create a new Cocurdex slide deck from Markdown slides (separated by '---'). Link the returned cocurdex://deck/<id> URI in chat.",
+        "Create a new Windilo slide deck from Markdown slides (separated by '---'). Link the returned windilo://deck/<id> URI in chat.",
       inputSchema: {
         type: "object",
         properties: {
@@ -156,7 +156,7 @@ export function registerDeckTools(
       name: "update",
       deferred: true,
       description:
-        "Update an existing Cocurdex slide deck's title and/or Markdown source.",
+        "Update an existing Windilo slide deck's title and/or Markdown source.",
       inputSchema: {
         type: "object",
         properties: {

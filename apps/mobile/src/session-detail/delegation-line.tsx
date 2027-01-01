@@ -1,7 +1,7 @@
 import type {
   DelegationReportOutcome,
   DelegationSource,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";

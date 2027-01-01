@@ -1,4 +1,4 @@
-import type { PersonalAgentToolProfile } from "@cocurdex/shared";
+import type { PersonalAgentToolProfile } from "@windilo/shared";
 
 export interface PersonalAgentRow {
   id: string;

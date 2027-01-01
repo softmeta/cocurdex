@@ -1,15 +1,15 @@
 import {
   type DaemonRequest,
   UNKNOWN_DAEMON_METHOD_MESSAGE,
-} from "@cocurdex/rpc";
-import { DAEMON_METHOD_SCOPES } from "@cocurdex/rpc/method-scopes";
+} from "@windilo/rpc";
+import { DAEMON_METHOD_SCOPES } from "@windilo/rpc/method-scopes";
 import {
   errorReason,
   type HostPrincipal,
   principalHasScope,
   ReasonError,
   UNATTENDED_EXECUTION_SCOPE,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DaemonShutdownGate } from "./daemon-shutdown-gate";
 import { logDaemonDiagnostic } from "./diagnostics";
 import { handleDaemonRequest } from "./handler";
@@ -25,14 +25,14 @@ import {
 } from "./observability-requests";
 import type { DaemonReceiptOutcome, DaemonReceiptStore } from "./rpc-receipts";
 import { logDaemonRequest, logRejectedDaemonRequest } from "./rpc-request-log";
-import type { CocurdexDaemonService } from "./service";
+import type { WindiloDaemonService } from "./service";
 import {
   normalizeWatchedSessions,
   type WatchedSessions,
 } from "./session-event-filter";
 
 export interface DaemonRequestRuntime {
-  service: CocurdexDaemonService;
+  service: WindiloDaemonService;
   gate: DaemonShutdownGate;
   receipts: DaemonReceiptStore;
   observability: DaemonObservability;
@@ -117,7 +117,7 @@ export function authorizeDaemonRequest(
 }
 
 function unattendedExecutionLookup(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
 ): UnattendedExecutionLookup {
   return {
     session: (sessionId) => service.getSession(sessionId),

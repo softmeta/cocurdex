@@ -1,4 +1,4 @@
-import type { DeckExportFormat } from "@cocurdex/shared";
+import type { DeckExportFormat } from "@windilo/shared";
 import { Download, FileText, Presentation } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

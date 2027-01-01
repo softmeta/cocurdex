@@ -2,7 +2,7 @@ import {
   type AgentId,
   type AgentMcpUnsupportedReason,
   PI_MCP_AGENT_ID,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type McpAgentAccessMode = "native" | "injected";
 

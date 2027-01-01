@@ -2,7 +2,7 @@ import type {
   TurnChangeSet,
   TurnFileChange,
   UndoTurnChangesResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtom } from "jotai";
 import { ChevronDown, RotateCcw } from "lucide-react";
 import { useState } from "react";

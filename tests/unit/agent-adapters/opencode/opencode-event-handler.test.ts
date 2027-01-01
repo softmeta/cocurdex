@@ -1,10 +1,10 @@
-import { OpenCodeTurn } from "@cocurdex/agent-adapters/internal/opencode/opencode-event-handler";
+import type { OpenCodeEvent } from "@opencode/client";
+import { OpenCodeTurn } from "@windilo/agent-adapters/internal/opencode/opencode-event-handler";
 import {
   type AgentEvent,
   readContextCompactionDetails,
   type SessionRecord,
-} from "@cocurdex/shared";
-import type { OpenCodeEvent } from "@opencode/client";
+} from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 const ROOT = "ses_root";

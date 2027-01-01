@@ -7,7 +7,7 @@ import type {
   GitWorktreeInfo,
   MessageAttachment,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { ReactNode, Ref } from "react";
 import type {
   ChatComposerHandle,

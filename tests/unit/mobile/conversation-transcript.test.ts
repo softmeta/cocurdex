@@ -1,5 +1,5 @@
-import { conversationTranscript } from "@cocurdex/mobile/internal/session-detail/conversation-transcript";
-import type { TranscriptItem } from "@cocurdex/mobile/internal/session-detail/transcript";
+import { conversationTranscript } from "@windilo/mobile/internal/session-detail/conversation-transcript";
+import type { TranscriptItem } from "@windilo/mobile/internal/session-detail/transcript";
 import { describe, expect, it } from "vitest";
 
 const user = (id: string): TranscriptItem => ({

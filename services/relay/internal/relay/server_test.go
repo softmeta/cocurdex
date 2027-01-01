@@ -14,7 +14,7 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
-	"github.com/softmeta/cocurdex/services/relay/internal/relay"
+	"github.com/softmeta/windilo/services/relay/internal/relay"
 )
 
 type testHost struct {

@@ -8,8 +8,8 @@ import {
   query as claudeQuery,
   type SDKUserMessage,
 } from "@anthropic-ai/claude-agent-sdk";
-import { lookupExecutable } from "@cocurdex/agent-core";
-import type { AgentRateLimitsRecord } from "@cocurdex/shared";
+import { lookupExecutable } from "@windilo/agent-core";
+import type { AgentRateLimitsRecord } from "@windilo/shared";
 import { AdapterRateLimitsProbeError } from "../adapter-rate-limits-error";
 import { logAdapterDiagnostic } from "../diagnostics";
 import { buildClaudeCliEnv } from "./claude-cli-process";
@@ -101,7 +101,7 @@ export async function readClaudePlanUsage(
 
   const abortController = new AbortController();
   const promptQueue = new ClaudeQueryPromptQueue();
-  const probeCwd = await mkdtemp(path.join(tmpdir(), "cocurdex-claude-usage-"));
+  const probeCwd = await mkdtemp(path.join(tmpdir(), "windilo-claude-usage-"));
   let query: ClaudeQuery | null = null;
   let drain: Promise<void> | null = null;
   let timer: NodeJS.Timeout | undefined;

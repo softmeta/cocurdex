@@ -5,14 +5,14 @@ import {
   decodeNoteDocBytes,
   diffNoteDoc,
   encodeNoteDocBytes,
-} from "@cocurdex/note-doc";
+} from "@windilo/note-doc";
 import type {
   ApplyNoteDocUpdatePayload,
   CreateNotePayload,
   GetNoteDocPayload,
   NoteRecord,
   UpdateNotePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { vi } from "vitest";
 
 export function noteRecord(id: string, overrides: Partial<NoteRecord> = {}) {

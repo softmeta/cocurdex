@@ -3,7 +3,7 @@ export {
   collectSessionSubtreeIds,
   isSubagentSession,
   limitSessionTreeRoots,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 export {
   type AdapterStatus,
   type AdapterStatusKind,

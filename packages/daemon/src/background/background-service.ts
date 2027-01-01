@@ -1,6 +1,6 @@
-import type { DaemonBackgroundStatus } from "@cocurdex/rpc";
-import type { HostPrincipal } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+import type { DaemonBackgroundStatus } from "@windilo/rpc";
+import type { HostPrincipal } from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import { type LoginItemTarget, loginItemFor } from "./login-item";
 import { type LoginItemStore, systemLoginItemStore } from "./login-item-store";
 

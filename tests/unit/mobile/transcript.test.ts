@@ -1,13 +1,13 @@
 import {
   buildTranscript,
   pendingInteraction,
-} from "@cocurdex/mobile/internal/session-detail/transcript";
+} from "@windilo/mobile/internal/session-detail/transcript";
 import type {
   AgentToolCallRecord,
   ImageAttachment,
   MessageRecord,
   SessionInteractionSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function message(

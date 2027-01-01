@@ -1,6 +1,6 @@
-import { ScriptRunModule } from "@cocurdex/daemon/internal/script-run/script-run-module";
-import type { SessionTurnOutcome } from "@cocurdex/daemon/internal/session-control/index";
-import type { ScriptRunRepository } from "@cocurdex/db";
+import { ScriptRunModule } from "@windilo/daemon/internal/script-run/script-run-module";
+import type { SessionTurnOutcome } from "@windilo/daemon/internal/session-control/index";
+import type { ScriptRunRepository } from "@windilo/db";
 import type {
   MessageRecord,
   ScriptRunAgentRecord,
@@ -8,7 +8,7 @@ import type {
   ScriptRunRecord,
   SendSessionCommand,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function session(overrides: Partial<SessionRecord>): SessionRecord {

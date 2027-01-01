@@ -3,7 +3,7 @@ import type {
   IssueLabel,
   ViewFilter,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import {
   type DateFilterField,

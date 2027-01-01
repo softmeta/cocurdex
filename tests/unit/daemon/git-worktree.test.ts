@@ -3,23 +3,23 @@ import path from "node:path";
 import {
   addGitWorktree,
   listGitWorktrees,
-} from "@cocurdex/daemon/internal/git-worktree";
-import { runGit } from "@cocurdex/daemon/internal/workspace-changes/git-run";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/git-worktree";
+import { runGit } from "@windilo/daemon/internal/workspace-changes/git-run";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
 
 async function createRepositoryFixture(): Promise<string> {
-  const fixturePath = await tempDirs.create("cocurdex-git-worktree-");
+  const fixturePath = await tempDirs.create("windilo-git-worktree-");
 
   const repositoryPath = path.join(fixturePath, "repository");
   await mkdir(repositoryPath);
   await runGit(["init"], { cwd: repositoryPath });
-  await runGit(["config", "user.name", "Cocurdex Tests"], {
+  await runGit(["config", "user.name", "Windilo Tests"], {
     cwd: repositoryPath,
   });
-  await runGit(["config", "user.email", "tests@cocurdex.local"], {
+  await runGit(["config", "user.email", "tests@windilo.local"], {
     cwd: repositoryPath,
   });
   await writeFile(path.join(repositoryPath, "README.md"), "# Fixture\n");
@@ -47,7 +47,7 @@ describe("listGitWorktrees", () => {
   });
 
   it("returns an empty list outside a git repository", async () => {
-    const directory = await tempDirs.create("cocurdex-non-git-");
+    const directory = await tempDirs.create("windilo-non-git-");
 
     await expect(listGitWorktrees(directory)).resolves.toEqual([]);
   });
@@ -60,11 +60,11 @@ describe("addGitWorktree", () => {
 
     const created = await addGitWorktree({
       repoRootPath: repositoryPath,
-      branch: "cocurdex/parallel",
+      branch: "windilo/parallel",
       userDataPath,
     });
 
-    expect(created.branch).toBe("cocurdex/parallel");
+    expect(created.branch).toBe("windilo/parallel");
     expect(created.path.includes("worktrees")).toBe(true);
     expect(created.path.includes(path.basename(userDataPath))).toBe(true);
 
@@ -75,12 +75,12 @@ describe("addGitWorktree", () => {
     ).trim();
     const worktrees = await listGitWorktrees(repositoryPath);
     expect(worktrees.map((worktree) => worktree.branch).sort()).toEqual(
-      ["cocurdex/parallel", current].sort(),
+      ["windilo/parallel", current].sort(),
     );
 
     await expect(
       runGit(["rev-parse", "--abbrev-ref", "HEAD"], { cwd: created.path }),
-    ).resolves.toBe("cocurdex/parallel\n");
+    ).resolves.toBe("windilo/parallel\n");
   });
 
   it("places the checkout under a configured root", async () => {
@@ -93,7 +93,7 @@ describe("addGitWorktree", () => {
 
     const created = await addGitWorktree({
       repoRootPath: repositoryPath,
-      branch: "cocurdex/custom-root",
+      branch: "windilo/custom-root",
       userDataPath,
       worktreeRootPath,
     });

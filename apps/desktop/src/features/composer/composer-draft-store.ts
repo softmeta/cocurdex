@@ -1,4 +1,4 @@
-import type { MessageAttachment } from "@cocurdex/shared";
+import type { MessageAttachment } from "@windilo/shared";
 import { atom } from "jotai";
 import type {
   EditorContentNode,

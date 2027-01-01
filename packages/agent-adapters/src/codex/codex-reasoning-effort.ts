@@ -1,4 +1,4 @@
-import type { ReasoningEffort } from "@cocurdex/shared";
+import type { ReasoningEffort } from "@windilo/shared";
 
 const CODEX_REASONING_EFFORT_LABELS: Record<ReasoningEffort, string> = {
   minimal: "Minimal",

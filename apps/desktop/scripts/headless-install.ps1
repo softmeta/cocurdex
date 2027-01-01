@@ -1,37 +1,37 @@
-# Installs the headless Cocurdex daemon and CLI from a GitHub release.
-#   irm https://github.com/softmeta/cocurdex/releases/latest/download/install.ps1 | iex
-# $env:COCURDEX_VERSION pins a release, $env:COCURDEX_DOWNLOAD_URL names a mirror that holds
-# the release assets, $env:COCURDEX_INSTALL_DIR overrides where it lands, and
-# $env:COCURDEX_NO_MODIFY_PATH=1 leaves the user PATH alone.
+# Installs the headless Windilo daemon and CLI from a GitHub release.
+#   irm https://github.com/softmeta/windilo/releases/latest/download/install.ps1 | iex
+# $env:WINDILO_VERSION pins a release, $env:WINDILO_DOWNLOAD_URL names a mirror that holds
+# the release assets, $env:WINDILO_INSTALL_DIR overrides where it lands, and
+# $env:WINDILO_NO_MODIFY_PATH=1 leaves the user PATH alone.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$repository = 'softmeta/cocurdex'
+$repository = 'softmeta/windilo'
 
 $osArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
 $arch = switch ($osArch) {
   'X64' { 'x64' }
-  default { throw "cocurdex install: unsupported architecture $osArch" }
+  default { throw "windilo install: unsupported architecture $osArch" }
 }
-$name = "cocurdex-headless-win32-$arch"
+$name = "windilo-headless-win32-$arch"
 $asset = "$name.zip"
-if ($env:COCURDEX_DOWNLOAD_URL) {
-  $base = $env:COCURDEX_DOWNLOAD_URL.TrimEnd('/')
-} elseif ($env:COCURDEX_VERSION) {
-  $version = $env:COCURDEX_VERSION.TrimStart('v')
+if ($env:WINDILO_DOWNLOAD_URL) {
+  $base = $env:WINDILO_DOWNLOAD_URL.TrimEnd('/')
+} elseif ($env:WINDILO_VERSION) {
+  $version = $env:WINDILO_VERSION.TrimStart('v')
   $base = "https://github.com/$repository/releases/download/v$version"
 } else {
   $base = "https://github.com/$repository/releases/latest/download"
 }
-$installDir = if ($env:COCURDEX_INSTALL_DIR) {
-  $env:COCURDEX_INSTALL_DIR
+$installDir = if ($env:WINDILO_INSTALL_DIR) {
+  $env:WINDILO_INSTALL_DIR
 } else {
-  Join-Path $env:LOCALAPPDATA 'Programs\cocurdex'
+  Join-Path $env:LOCALAPPDATA 'Programs\windilo'
 }
 $binDir = Join-Path $installDir 'bin'
-$launcher = Join-Path $binDir 'cocurdex.cmd'
+$launcher = Join-Path $binDir 'windilo.cmd'
 
-$work = Join-Path ([System.IO.Path]::GetTempPath()) ("cocurdex-install-" + [guid]::NewGuid())
+$work = Join-Path ([System.IO.Path]::GetTempPath()) ("windilo-install-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $work | Out-Null
 try {
   Write-Host "Downloading $asset"
@@ -40,13 +40,13 @@ try {
   Invoke-WebRequest -UseBasicParsing -Uri "$base/$asset.sha256" -OutFile "$archive.sha256"
   $expected = ((Get-Content -Raw "$archive.sha256").Trim() -split '\s+')[0].ToLowerInvariant()
   $actual = (Get-FileHash -Algorithm SHA256 -Path $archive).Hash.ToLowerInvariant()
-  if ($expected -ne $actual) { throw "cocurdex install: checksum mismatch for $asset" }
+  if ($expected -ne $actual) { throw "windilo install: checksum mismatch for $asset" }
 
   $extract = Join-Path $work 'extract'
   Expand-Archive -Path $archive -DestinationPath $extract
   $source = Join-Path $extract $name
-  if (-not (Test-Path (Join-Path $source 'bin\cocurdex.cmd'))) {
-    throw "cocurdex install: $asset has no bin\cocurdex.cmd"
+  if (-not (Test-Path (Join-Path $source 'bin\windilo.cmd'))) {
+    throw "windilo install: $asset has no bin\windilo.cmd"
   }
 
   $wasRunning = $false
@@ -62,7 +62,7 @@ try {
     }
     $ErrorActionPreference = 'Stop'
     if ($stopExit -ne 0) {
-      throw "cocurdex install: could not stop the running daemon; retry when it is idle`n$stopResult"
+      throw "windilo install: could not stop the running daemon; retry when it is idle`n$stopResult"
     }
     $stopStatus = try { ($stopResult | ConvertFrom-Json).status } catch { $null }
     if ($stopStatus -eq 'stopped') {
@@ -71,7 +71,7 @@ try {
     } elseif ($stopStatus -eq 'notRunning') {
       Write-Host 'No running daemon to stop'
     } else {
-      throw "cocurdex install: unexpected output from cocurdex daemon stop`n$stopResult"
+      throw "windilo install: unexpected output from windilo daemon stop`n$stopResult"
     }
   }
 
@@ -88,10 +88,10 @@ try {
 
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 $entries = if ($userPath) { $userPath -split ';' } else { @() }
-if (-not $env:COCURDEX_NO_MODIFY_PATH -and $entries -notcontains $binDir) {
+if (-not $env:WINDILO_NO_MODIFY_PATH -and $entries -notcontains $binDir) {
   $nextPath = (@($entries | Where-Object { $_ }) + $binDir) -join ';'
   [Environment]::SetEnvironmentVariable('Path', $nextPath, 'User')
-  Write-Host "Added $binDir to your PATH; open a new terminal to use cocurdex"
+  Write-Host "Added $binDir to your PATH; open a new terminal to use windilo"
 }
 
 $installed = (Get-Content (Join-Path $installDir 'VERSION'))[0]
@@ -103,8 +103,8 @@ if ($wasRunning) {
   $null = $restart.Handle
   $restart.WaitForExit()
   if ($restart.ExitCode -ne 0) {
-    throw "cocurdex install: could not restart the daemon; run ``cocurdex daemon status`` to start it"
+    throw "windilo install: could not restart the daemon; run ``windilo daemon status`` to start it"
   }
   Write-Host 'Restarted the daemon'
 }
-Write-Host 'Run `cocurdex daemon background on` to start the daemon when you sign in'
+Write-Host 'Run `windilo daemon background on` to start the daemon when you sign in'

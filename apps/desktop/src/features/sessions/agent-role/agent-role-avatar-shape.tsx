@@ -6,7 +6,7 @@ import {
   type AgentRoleAvatarColor,
   type AgentRoleAvatarFace,
   type AgentRoleAvatarShape,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib";
 import { agentRoleAvatarFillClassName } from "./agent-role-avatar-style";

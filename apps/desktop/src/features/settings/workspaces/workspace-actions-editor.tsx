@@ -1,4 +1,4 @@
-import type { WorkspaceAction } from "@cocurdex/shared";
+import type { WorkspaceAction } from "@windilo/shared";
 import { Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { CodeTextarea } from "@/components/code-textarea";

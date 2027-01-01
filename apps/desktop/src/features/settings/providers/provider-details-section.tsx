@@ -1,4 +1,4 @@
-import type { ProviderConfigRecord } from "@cocurdex/shared";
+import type { ProviderConfigRecord } from "@windilo/shared";
 import { Check, KeyRound } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,20 +1,20 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { buildHostPairingLink } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import {
+  type ElectronApplication,
+  _electron as electron,
+} from "@playwright/test";
+import { requestDaemon } from "@windilo/daemon/client";
+import { buildHostPairingLink } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   type DaemonProcess,
   repoRoot,
   sleep,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
-import {
-  type ElectronApplication,
-  _electron as electron,
-} from "@playwright/test";
+} from "@windilo/test-harness/helpers/daemon-process";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 import { runProcess } from "../helpers/go-service";
 import {
@@ -37,7 +37,7 @@ const unreachableCopy = (
 ).webHostUnreachable;
 const packageWebScript = path.join(
   path.dirname(
-    createRequire(import.meta.url).resolve("@cocurdex/web/package.json"),
+    createRequire(import.meta.url).resolve("@windilo/web/package.json"),
   ),
   "scripts",
   "package.mjs",
@@ -142,7 +142,7 @@ describe("web client through the relay", () => {
       if (value !== undefined) env[key] = value;
     }
     delete env.ELECTRON_RUN_AS_NODE;
-    env.COCURDEX_WEB_BROWSER_PROFILE = tempDirs.createSync("web-profile-");
+    env.WINDILO_WEB_BROWSER_PROFILE = tempDirs.createSync("web-profile-");
     browser = await electron.launch({
       executablePath: electronExecutable(),
       args: ["--no-sandbox", "--lang=en-US", browserMain, `${site.url}/`],

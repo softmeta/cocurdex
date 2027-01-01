@@ -1,4 +1,4 @@
-import { discoverClaudeCliCapabilities } from "@cocurdex/agent-adapters/internal/claude-cli/claude-cli-capabilities";
+import { discoverClaudeCliCapabilities } from "@windilo/agent-adapters/internal/claude-cli/claude-cli-capabilities";
 import { describe, expect, it, vi } from "vitest";
 
 describe("discoverClaudeCliCapabilities", () => {

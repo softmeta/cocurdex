@@ -12,20 +12,20 @@ import {
   pairHost,
   type SavedHost,
   savedHostEndpoint,
-} from "@cocurdex/client-runtime";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { createDaemonRpcClient } from "@cocurdex/rpc/client";
+} from "@windilo/client-runtime";
+import { requestDaemon } from "@windilo/daemon/client";
+import { createDaemonRpcClient } from "@windilo/rpc/client";
 import {
   buildHostPairingLink,
   type HostRemoteAccessStatus,
   type HostTrafficReport,
   parseHostPairingLink,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { approveDevice } from "./helpers/approve-device";
 import { runCli } from "./helpers/cli";

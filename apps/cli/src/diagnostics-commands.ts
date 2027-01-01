@@ -1,5 +1,5 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { DaemonDiagnosticsLogLevel, DaemonHealth } from "@cocurdex/rpc";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { DaemonDiagnosticsLogLevel, DaemonHealth } from "@windilo/rpc";
 import { withDaemon } from "./daemon-command";
 import { type ParsedArgs, printResult } from "./parse-args";
 
@@ -7,10 +7,10 @@ const BYTES_PER_MEBIBYTE = 1024 * 1024;
 
 export function diagnosticsUsageLines() {
   return [
-    "  cocurdex daemon status [--json]",
-    "  cocurdex daemon health [--json]",
-    "  cocurdex diagnostics export [--json]",
-    "  cocurdex diagnostics level debug|info [--json]",
+    "  windilo daemon status [--json]",
+    "  windilo daemon health [--json]",
+    "  windilo diagnostics export [--json]",
+    "  windilo diagnostics level debug|info [--json]",
   ];
 }
 
@@ -40,7 +40,7 @@ function parseLogLevel(value: string | undefined): DaemonDiagnosticsLogLevel {
   if (value === "debug" || value === "info") {
     return value;
   }
-  throw new Error("Usage: cocurdex diagnostics level debug|info");
+  throw new Error("Usage: windilo diagnostics level debug|info");
 }
 
 export async function handleDaemonHealthCommand(parsed: ParsedArgs) {

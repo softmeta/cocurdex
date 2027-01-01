@@ -1,4 +1,4 @@
-import type { IssueFieldOption } from "@cocurdex/shared";
+import type { IssueFieldOption } from "@windilo/shared";
 
 export function defaultIssueStatus(options: readonly IssueFieldOption[]) {
   return (

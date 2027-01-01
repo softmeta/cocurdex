@@ -1,4 +1,4 @@
-import type { DaemonBackgroundStatus } from "@cocurdex/rpc";
+import type { DaemonBackgroundStatus } from "@windilo/rpc";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

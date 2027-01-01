@@ -2,7 +2,7 @@ import type {
   InstalledSkill,
   SkillSourceSkill,
   SkillSourceSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import { FolderOpen } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";

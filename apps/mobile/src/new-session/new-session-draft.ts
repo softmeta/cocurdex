@@ -6,7 +6,7 @@ import {
   type SessionRecord,
   type SessionRuntimeSelection,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface ModelChoice {
   providerId: string;

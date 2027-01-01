@@ -3,7 +3,7 @@ import type {
   ProviderAuthLoginUpdate,
   ProviderAuthMethod,
   ProviderAuthPrompt,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface ProviderLoginClient {
   start(

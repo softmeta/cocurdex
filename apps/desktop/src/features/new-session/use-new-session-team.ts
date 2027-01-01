@@ -2,7 +2,7 @@ import type {
   AgentId,
   AgentRoleRecord,
   TeamTemplateRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { AdapterStatusKind } from "@/features/sessions";

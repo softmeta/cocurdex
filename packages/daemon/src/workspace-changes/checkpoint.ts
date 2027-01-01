@@ -2,7 +2,7 @@ import type {
   HostCheckpointKind,
   TurnFileChange,
   UndoFileResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type { HostCheckpointKind };
 

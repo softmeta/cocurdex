@@ -1,11 +1,11 @@
 import {
   type DiscoveredAgentCapabilities,
   runCommand,
-} from "@cocurdex/agent-core";
+} from "@windilo/agent-core";
 import type {
   AgentPermissionModeOption,
   AgentPermissionModeRisk,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type RunClaudeCliCommand = (
   executablePath: string,

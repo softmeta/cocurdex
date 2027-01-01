@@ -1,4 +1,4 @@
-import type { SkillManifestIssue } from "@cocurdex/shared";
+import type { SkillManifestIssue } from "@windilo/shared";
 import { parse } from "yaml";
 
 export const SKILL_FILE_NAME = "SKILL.md";

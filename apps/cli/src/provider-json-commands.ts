@@ -1,19 +1,19 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { ProviderImportWarning } from "@cocurdex/shared";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { ProviderImportWarning } from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import { type ParsedArgs, printResult, stringFlag } from "./parse-args";
 import { readStdin } from "./read-stdin";
 
 const warningMessages: Record<ProviderImportWarning["code"], string> = {
   envApiKey:
-    "API key references an environment variable; run `cocurdex provider key set` to store a key.",
+    "API key references an environment variable; run `windilo provider key set` to store a key.",
   commandApiKey:
-    "API key is a shell command; run `cocurdex provider key set` to store a key.",
+    "API key is a shell command; run `windilo provider key set` to store a key.",
   oauthIgnored:
-    "OAuth settings are not imported; run `cocurdex provider login` instead.",
+    "OAuth settings are not imported; run `windilo provider login` instead.",
   authHeaderNoKey:
-    "authHeader is set without an API key; run `cocurdex provider key set`.",
+    "authHeader is set without an API key; run `windilo provider key set`.",
 };
 
 export async function handleProviderImport(
@@ -21,7 +21,7 @@ export async function handleProviderImport(
   parsed: ParsedArgs,
 ) {
   if (!source) {
-    throw new Error("Usage: cocurdex provider import <file|->");
+    throw new Error("Usage: windilo provider import <file|->");
   }
   const json =
     source === "-" ? await readStdin() : await readFile(source, "utf8");

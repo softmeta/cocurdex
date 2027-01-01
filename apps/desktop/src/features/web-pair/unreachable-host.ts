@@ -1,4 +1,4 @@
-import { type SavedHost, savedHostSafetyCode } from "@cocurdex/client-runtime";
+import { type SavedHost, savedHostSafetyCode } from "@windilo/client-runtime";
 import { removePairedHost } from "@/lib";
 import type { UnreachableHost } from "./web-host-unreachable-screen";
 

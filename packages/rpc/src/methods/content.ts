@@ -62,7 +62,7 @@ import type {
   ViewColumnRecord,
   ViewFull,
   ViewSummary,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type ContentRequests = {
   "note.list": undefined;

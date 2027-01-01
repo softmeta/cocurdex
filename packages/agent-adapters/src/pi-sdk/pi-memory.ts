@@ -1,7 +1,7 @@
 import type {
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { generatePiText } from "./pi-title";
 
 const MEMORY_DIGEST_MAX_TOKENS = 1_200;

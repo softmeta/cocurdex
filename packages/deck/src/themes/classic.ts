@@ -1,4 +1,4 @@
-import type { DeckColor } from "@cocurdex/shared";
+import type { DeckColor } from "@windilo/shared";
 import type { DeckTheme } from "../theme";
 import { contentLayouts, defineTheme, pageNumber, rect } from "./parts";
 

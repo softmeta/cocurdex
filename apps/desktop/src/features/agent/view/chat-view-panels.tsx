@@ -12,7 +12,7 @@ import type {
   AgentThinkingLevel,
   MessageAttachment,
   ThinkingLevelOption,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Pencil } from "lucide-react";
 import type { ReactNode, Ref } from "react";
