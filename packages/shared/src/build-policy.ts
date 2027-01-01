@@ -12,12 +12,12 @@ export const DEFAULT_BUILD_POLICY: BuildPolicy = {
   updates: true,
 };
 
-declare const __COCURDEX_BUILD_POLICY__: BuildPolicy | undefined;
+declare const __WINDILO_BUILD_POLICY__: BuildPolicy | undefined;
 
 export const buildPolicy: BuildPolicy =
-  typeof __COCURDEX_BUILD_POLICY__ === "undefined"
+  typeof __WINDILO_BUILD_POLICY__ === "undefined"
     ? DEFAULT_BUILD_POLICY
-    : __COCURDEX_BUILD_POLICY__;
+    : __WINDILO_BUILD_POLICY__;
 
 function isProductFeature(value: string): value is ProductFeature {
   return (PRODUCT_FEATURES as readonly string[]).includes(value);

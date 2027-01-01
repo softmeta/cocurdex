@@ -2,7 +2,7 @@ import {
   type AgentId,
   type AgentSessionMode,
   getAcpRegistryId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 
 export function useSessionModeLabels() {

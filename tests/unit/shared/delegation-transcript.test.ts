@@ -1,9 +1,9 @@
-import type { MessageRecord } from "@cocurdex/shared/internal/contracts";
+import type { MessageRecord } from "@windilo/shared/internal/contracts";
 import {
   delegationReportOutcome,
   renderDelegatedWorkReport,
-} from "@cocurdex/shared/internal/delegated-work";
-import { foldDelegationReports } from "@cocurdex/shared/internal/delegation-transcript";
+} from "@windilo/shared/internal/delegated-work";
+import { foldDelegationReports } from "@windilo/shared/internal/delegation-transcript";
 import { describe, expect, it } from "vitest";
 
 function message(overrides: Partial<MessageRecord>): MessageRecord {

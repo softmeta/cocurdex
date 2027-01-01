@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { withDangerousMod, withXcodeProject } = require("expo/config-plugins");
 
-const TARGET_NAME = "CocurdexNotificationService";
+const TARGET_NAME = "WindiloNotificationService";
 const APP_GROUPS_KEY = "com.apple.security.application-groups";
 const SOURCE_FILES = ["NotificationService.swift", "SealedMessage.swift"];
 const INFO_PLIST = "Info.plist";
@@ -84,7 +84,7 @@ function extensionBuildSettings(config, main) {
     CODE_SIGN_ENTITLEMENTS: `${TARGET_NAME}/${ENTITLEMENTS}`,
     CODE_SIGN_STYLE: "Automatic",
     PRODUCT_BUNDLE_IDENTIFIER: `"${config.ios.bundleIdentifier}.NotificationService"`,
-    COCURDEX_KEYCHAIN_GROUP: `"${appGroup(config)}"`,
+    WINDILO_KEYCHAIN_GROUP: `"${appGroup(config)}"`,
     SWIFT_VERSION: "5.0",
     IPHONEOS_DEPLOYMENT_TARGET: main.IPHONEOS_DEPLOYMENT_TARGET ?? "16.0",
     TARGETED_DEVICE_FAMILY: main.TARGETED_DEVICE_FAMILY ?? '"1"',

@@ -4,7 +4,7 @@ import {
   NEW_CHAT_THINKING_LEVEL,
   resolveChatThinkingLevel,
   type SavedHost,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import {
   type AgentProviderSnapshot,
   type AgentThinkingLevel,
@@ -14,7 +14,7 @@ import {
   type ImageAttachment,
   isChatSession,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

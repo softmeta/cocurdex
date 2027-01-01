@@ -2,17 +2,17 @@ import { execFile } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import type { DaemonState } from "@cocurdex/daemon/internal/state";
-import type { AgentRuntimeProviderConfig } from "@cocurdex/shared";
+import type { DaemonState } from "@windilo/daemon/internal/state";
+import type { AgentRuntimeProviderConfig } from "@windilo/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const generate = vi.hoisted(() => vi.fn());
-vi.mock("@cocurdex/agent-adapters", () => ({
+vi.mock("@windilo/agent-adapters", () => ({
   generateAgentCommitMessage: generate,
 }));
 
-import { DaemonCommitMessageService } from "@cocurdex/daemon/internal/commit-message/service";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { DaemonCommitMessageService } from "@windilo/daemon/internal/commit-message/service";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 
 const tempDirs = createTempDirs();
 
@@ -33,7 +33,7 @@ async function git(rootPath: string, ...args: string[]) {
 }
 
 async function repository() {
-  const rootPath = await tempDirs.create("cocurdex-commit-daemon-");
+  const rootPath = await tempDirs.create("windilo-commit-daemon-");
   await git(rootPath, "init");
   await git(rootPath, "config", "user.name", "Tests");
   await git(rootPath, "config", "user.email", "tests@localhost");

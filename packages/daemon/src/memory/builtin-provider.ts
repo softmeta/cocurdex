@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
-import type { MemoryEntriesRepository, StoredMemoryEntry } from "@cocurdex/db";
+import type { MemoryEntriesRepository, StoredMemoryEntry } from "@windilo/db";
 import {
   type MemoryEntry,
   type MemoryHistoryEntry,
@@ -11,7 +11,7 @@ import {
   type MemoryRememberResult,
   type MemoryUpdateInput,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { isRecallHit, matchRecallTerms, recallTerms } from "./builtin-recall";
 import type {
   MemoryProvider,
@@ -30,7 +30,7 @@ const DUPLICATE_TITLE_OVERLAP = 0.6;
 const HISTORY_EXCERPT_LENGTH = 240;
 
 const POLICY = [
-  "Cocurdex keeps long-term memory in its own store on this machine.",
+  "Windilo keeps long-term memory in its own store on this machine.",
   "Memory holds what the environment cannot give back: the user's preferences, decisions and their reasons, lessons, agreements, and repeatable procedures. Leave out what code, git history, notes, issues, or the conversation record already hold.",
   "Recall before relying on earlier decisions or preferences: search with concrete keywords, try another wording when nothing comes back, and read an entry in full before using it.",
   "Before saving, look at the candidates a write returns: update or merge an entry that says the same thing, supersede one that is now wrong, and only then create a new one. One matter per entry, with a title that states its subject and outcome.",

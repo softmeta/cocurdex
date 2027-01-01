@@ -2,12 +2,12 @@ import {
   getActivityState,
   resolveJumpButton,
   responseStreamKey,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type {
   AgentQuestionRequestRecord,
   ContextItemAttachment,
   MessageAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { type RefObject, useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

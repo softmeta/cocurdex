@@ -1,4 +1,4 @@
-import type { RoutineReport } from "@cocurdex/shared";
+import type { RoutineReport } from "@windilo/shared";
 
 export interface RecordedWorkReport {
   runId: string | null;

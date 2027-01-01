@@ -2,12 +2,12 @@ import {
   type IssuePlace,
   isSameIssuePlace,
   workspacesWithIssues,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type {
   IssueActivityLookup,
   IssueRecord,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Bot, Folder, Hand, Inbox, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

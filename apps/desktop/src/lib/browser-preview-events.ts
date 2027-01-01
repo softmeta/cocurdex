@@ -1,4 +1,4 @@
-const OPEN_HTML_PREVIEW_EVENT = "cocurdex:open-html-preview";
+const OPEN_HTML_PREVIEW_EVENT = "windilo:open-html-preview";
 
 export async function htmlPreviewSourceId(code: string) {
   const digest = await crypto.subtle.digest(

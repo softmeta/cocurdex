@@ -2,7 +2,7 @@ import {
   type AgentId,
   isAgentId,
   supportsInSessionRuntimeAxis,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export function usesAgentAxisForCollaboration(agentType: unknown) {
   return (

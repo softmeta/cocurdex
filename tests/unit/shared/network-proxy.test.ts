@@ -14,7 +14,7 @@ import {
   resolveProxyEnvAssignments,
   serializeNetworkProxySettings,
   withoutNodeEnvProxyFlag,
-} from "@cocurdex/shared/internal/network-proxy";
+} from "@windilo/shared/internal/network-proxy";
 import { describe, expect, it } from "vitest";
 
 describe("network-proxy", () => {

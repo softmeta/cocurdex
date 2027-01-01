@@ -2,7 +2,7 @@ import {
   createDaemonRpcClient,
   type DaemonTransport,
   type DaemonTransportHandlers,
-} from "@cocurdex/rpc/internal/client";
+} from "@windilo/rpc/internal/client";
 import { describe, expect, it, vi } from "vitest";
 
 function memoryTransport(

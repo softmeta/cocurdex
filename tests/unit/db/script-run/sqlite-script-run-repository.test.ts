@@ -1,9 +1,9 @@
 import { DatabaseSync } from "node:sqlite";
-import { createSqliteSessionRepository } from "@cocurdex/db/internal/repositories/sqlite-session-repository";
-import { createSqliteWorkspaceRepository } from "@cocurdex/db/internal/repositories/sqlite-workspace-repository";
-import { createSchemaSql } from "@cocurdex/db/internal/schema";
-import { createSqliteScriptRunRepository } from "@cocurdex/db/internal/script-run/sqlite-script-run-repository";
-import type { ScriptRunAgentRecord, ScriptRunRecord } from "@cocurdex/shared";
+import { createSqliteSessionRepository } from "@windilo/db/internal/repositories/sqlite-session-repository";
+import { createSqliteWorkspaceRepository } from "@windilo/db/internal/repositories/sqlite-workspace-repository";
+import { createSchemaSql } from "@windilo/db/internal/schema";
+import { createSqliteScriptRunRepository } from "@windilo/db/internal/script-run/sqlite-script-run-repository";
+import type { ScriptRunAgentRecord, ScriptRunRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const now = "2026-09-16T00:00:00.000Z";

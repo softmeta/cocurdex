@@ -2,7 +2,7 @@ import {
   createRateLimitsRecord,
   createRateLimitWindow,
   inferRateLimitWindowKind,
-} from "@cocurdex/agent-adapters/internal/shared/rate-limits";
+} from "@windilo/agent-adapters/internal/shared/rate-limits";
 import { describe, expect, it } from "vitest";
 
 describe("rate limit normalization", () => {

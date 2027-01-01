@@ -1,8 +1,8 @@
 import {
   createNativeSessionRecoveryError,
   requiresNativeSessionRecovery,
-} from "@cocurdex/agent-adapters/internal/shared/session-recovery";
-import type { MessageRecord } from "@cocurdex/shared";
+} from "@windilo/agent-adapters/internal/shared/session-recovery";
+import type { MessageRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function message(role: MessageRecord["role"]): MessageRecord {
@@ -37,7 +37,7 @@ describe("native session recovery", () => {
 
   it("explains that no fallback prompt was sent", () => {
     expect(createNativeSessionRecoveryError("Codex").message).toBe(
-      "Codex could not restore its native session. Cocurdex stopped before sending the prompt to avoid replaying history and consuming unexpected tokens.",
+      "Codex could not restore its native session. Windilo stopped before sending the prompt to avoid replaying history and consuming unexpected tokens.",
     );
   });
 });

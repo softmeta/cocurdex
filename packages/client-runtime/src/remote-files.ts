@@ -2,14 +2,14 @@ import {
   type MuxStream,
   type NoiseCrypto,
   readStreamHead,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import type {
   DocumentAttachment,
   ImageAttachment,
   RemoteFileFailure,
   RemoteFileHead,
   RemoteFileRequest,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { connectPairedHost } from "./host-access";
 import type { PairedHostEndpoint } from "./platform";
 import type { OpenSecureSocket } from "./secure-socket";

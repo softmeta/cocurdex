@@ -5,7 +5,7 @@ import {
   type McpServerConfig,
   type McpServerScope,
   type McpServerStatus,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { useRef, useState } from "react";
 import { activeWorkspaceIdAtom, workspacesAtom } from "@/features/workspaces";

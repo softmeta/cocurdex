@@ -6,10 +6,10 @@ import {
   type SavedHost,
   savedHostOrigins,
   uniqueOrigins,
-} from "@cocurdex/client-runtime";
-import type { NoiseCrypto } from "@cocurdex/secure-channel";
-import type { HostAccessScope } from "@cocurdex/shared";
-import { parseHostPairingLink } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import type { NoiseCrypto } from "@windilo/secure-channel";
+import type { HostAccessScope } from "@windilo/shared";
+import { parseHostPairingLink } from "@windilo/shared";
 
 function sameMembers<T>(left: readonly T[], right: readonly T[]) {
   return (

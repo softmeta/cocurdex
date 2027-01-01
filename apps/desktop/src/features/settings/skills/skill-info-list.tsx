@@ -1,4 +1,4 @@
-import type { InstalledSkill } from "@cocurdex/shared";
+import type { InstalledSkill } from "@windilo/shared";
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

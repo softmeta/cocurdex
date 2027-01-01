@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   type AgentMcpUnsupportedReason,
   isManagedApplicationServer,
@@ -11,7 +11,7 @@ import {
   mcpServerAgents,
   PI_MCP_AGENT_ID,
   parseMcpServersJson,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   buildMcpServerConfig,
@@ -28,18 +28,18 @@ import { resolveWorkspaceId } from "./workspace-lookup";
 
 export function mcpUsageLines() {
   return [
-    "  cocurdex mcp list [--workspace <id|path>] [--json]",
-    "  cocurdex mcp show [<name>]",
-    "  cocurdex mcp add <name> [--env KEY=VALUE]... [--cwd <dir>] [--description <text>] [--disabled] [--agent <id>]... -- <command> [args...]",
-    "  cocurdex mcp add <name> --url <url> [--header KEY=VALUE]... [--bearer-token-env-var <NAME>] [--description <text>] [--disabled] [--agent <id>]...",
-    "  cocurdex mcp remove <name>",
-    "  cocurdex mcp enable|disable <name>",
-    "  cocurdex mcp agents <name> [<agent>...|--none] [--json]",
-    "  cocurdex mcp test <name> [--workspace <id|path>] [--json]",
-    "  cocurdex mcp login <name> [--workspace <id|path>]",
-    "  cocurdex mcp logout <name> [--workspace <id|path>]",
-    "  cocurdex mcp import <file|-> [--overwrite]",
-    `  cocurdex mcp import --from ${MCP_IMPORT_SOURCES.join("|")} [--name <name>]... [--overwrite] [--workspace <id|path>]`,
+    "  windilo mcp list [--workspace <id|path>] [--json]",
+    "  windilo mcp show [<name>]",
+    "  windilo mcp add <name> [--env KEY=VALUE]... [--cwd <dir>] [--description <text>] [--disabled] [--agent <id>]... -- <command> [args...]",
+    "  windilo mcp add <name> --url <url> [--header KEY=VALUE]... [--bearer-token-env-var <NAME>] [--description <text>] [--disabled] [--agent <id>]...",
+    "  windilo mcp remove <name>",
+    "  windilo mcp enable|disable <name>",
+    "  windilo mcp agents <name> [<agent>...|--none] [--json]",
+    "  windilo mcp test <name> [--workspace <id|path>] [--json]",
+    "  windilo mcp login <name> [--workspace <id|path>]",
+    "  windilo mcp logout <name> [--workspace <id|path>]",
+    "  windilo mcp import <file|-> [--overwrite]",
+    `  windilo mcp import --from ${MCP_IMPORT_SOURCES.join("|")} [--name <name>]... [--overwrite] [--workspace <id|path>]`,
   ];
 }
 
@@ -93,7 +93,7 @@ function printStatus(
         );
       }
       if (server.state === "needs-auth") {
-        console.log(`  sign in with: cocurdex mcp login ${server.name}`);
+        console.log(`  sign in with: windilo mcp login ${server.name}`);
       }
       if (server.error) {
         console.log(`  ${server.error.split("\n").join("\n  ")}`);
@@ -127,13 +127,13 @@ async function serverAgents(args: McpArgs) {
   const none = args.values.has("none");
   if (!name || (none && requested.length > 0)) {
     throw new Error(
-      "Usage: cocurdex mcp agents <name> [<agent>...|--none] [--json]",
+      "Usage: windilo mcp agents <name> [<agent>...|--none] [--json]",
     );
   }
   const { servers } = await readServers();
   if (!servers[name]) throw new Error(`No MCP server named "${name}"`);
   if (isManagedApplicationServer(servers[name]))
-    throw new Error("Manage assistant access with cocurdex apps update.");
+    throw new Error("Manage assistant access with windilo apps update.");
   const updating = none || requested.length > 0;
   const agents = updating
     ? parseAgentIds(requested)
@@ -267,7 +267,7 @@ async function importServers(args: McpArgs) {
   const [file] = args.positional;
   if (Boolean(from) === Boolean(file)) {
     throw new Error(
-      "Usage: cocurdex mcp import <file|-> | --from <agent> [--name <name>]...",
+      "Usage: windilo mcp import <file|-> | --from <agent> [--name <name>]...",
     );
   }
   if (from && !isImportSource(from)) {
@@ -313,7 +313,7 @@ export async function handleMcpCommand(rawArgs: string[]) {
         requestDaemon("mcp.server.save", { name, config }),
       );
       console.log(`Saved MCP server "${name}" in ${saved.path}`);
-      console.log(`Check it with: cocurdex mcp test ${name}`);
+      console.log(`Check it with: windilo mcp test ${name}`);
       return true;
     }
     case "agents":
@@ -322,7 +322,7 @@ export async function handleMcpCommand(rawArgs: string[]) {
     case "remove": {
       const name = requireName(
         parseMcpArgs(rest, {}),
-        "cocurdex mcp remove <name>",
+        "windilo mcp remove <name>",
       );
       await withDaemon(() => requestDaemon("mcp.server.remove", { name }));
       console.log(`Removed MCP server "${name}"`);
@@ -332,7 +332,7 @@ export async function handleMcpCommand(rawArgs: string[]) {
     case "disable": {
       const name = requireName(
         parseMcpArgs(rest, {}),
-        `cocurdex mcp ${action} <name>`,
+        `windilo mcp ${action} <name>`,
       );
       const enabled = action === "enable";
       await withDaemon(() =>
@@ -343,7 +343,7 @@ export async function handleMcpCommand(rawArgs: string[]) {
     }
     case "test": {
       const args = parseMcpArgs(rest, { ...WORKSPACE_OPTION, json: "flag" });
-      const name = requireName(args, "cocurdex mcp test <name>");
+      const name = requireName(args, "windilo mcp test <name>");
       const workspaceId = await workspaceOption(args);
       const report = await withDaemon(() =>
         requestDaemon("mcp.status", { workspaceId, names: [name] }),
@@ -357,13 +357,13 @@ export async function handleMcpCommand(rawArgs: string[]) {
     }
     case "login": {
       const args = parseMcpArgs(rest, WORKSPACE_OPTION);
-      const name = requireName(args, "cocurdex mcp login <name>");
+      const name = requireName(args, "windilo mcp login <name>");
       await login(name, await workspaceOption(args));
       return true;
     }
     case "logout": {
       const args = parseMcpArgs(rest, WORKSPACE_OPTION);
-      const name = requireName(args, "cocurdex mcp logout <name>");
+      const name = requireName(args, "windilo mcp logout <name>");
       const workspaceId = await workspaceOption(args);
       const result = await withDaemon(() =>
         requestDaemon("mcp.logout", { name, workspaceId }),

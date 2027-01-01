@@ -1,4 +1,4 @@
-import type { AgentDescriptor, SessionRecord } from "@cocurdex/shared";
+import type { AgentDescriptor, SessionRecord } from "@windilo/shared";
 import { createStore } from "jotai";
 import { describe, expect, it } from "vitest";
 import { applyRuntimeSessionModesAtom } from "@/features/sessions/agent-session-modes-sync";

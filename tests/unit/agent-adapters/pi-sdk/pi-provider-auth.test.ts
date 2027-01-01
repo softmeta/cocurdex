@@ -1,12 +1,12 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { getPiAgentDir } from "@cocurdex/agent-adapters/internal/pi-sdk/pi-paths";
+import { getPiAgentDir } from "@windilo/agent-adapters/internal/pi-sdk/pi-paths";
 import {
   loginPiProvider,
   logoutPiProvider,
   readPiProviderAuthState,
-} from "@cocurdex/agent-adapters/internal/pi-sdk/pi-provider-auth";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/agent-adapters/internal/pi-sdk/pi-provider-auth";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -18,7 +18,7 @@ afterEach(async () => {
 
 describe("Pi provider auth", () => {
   it("uses one Pi credential store for API key login, state, and logout", async () => {
-    const userDataPath = tempDirs.createSync("cocurdex-pi-auth-");
+    const userDataPath = tempDirs.createSync("windilo-pi-auth-");
     vi.stubEnv("PI_OFFLINE", "1");
 
     await loginPiProvider(userDataPath, "openai", "api_key", {
@@ -50,7 +50,7 @@ describe("Pi provider auth", () => {
   });
 
   it("reports an environment API key as an ambient source", async () => {
-    const userDataPath = tempDirs.createSync("cocurdex-pi-auth-");
+    const userDataPath = tempDirs.createSync("windilo-pi-auth-");
     vi.stubEnv("OPENAI_API_KEY", "sk-env");
 
     try {

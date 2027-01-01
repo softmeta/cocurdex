@@ -1,8 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
-import { initializeDatabase } from "@cocurdex/db/internal/migrations";
-import { createSqliteMessageRepository } from "@cocurdex/db/internal/repositories/sqlite-message-repository";
-import { createSqliteRunRepository } from "@cocurdex/db/internal/repositories/sqlite-run-repository";
-import { createSqliteToolCallRepository } from "@cocurdex/db/internal/repositories/sqlite-tool-call-repository";
+import { initializeDatabase } from "@windilo/db/internal/migrations";
+import { createSqliteMessageRepository } from "@windilo/db/internal/repositories/sqlite-message-repository";
+import { createSqliteRunRepository } from "@windilo/db/internal/repositories/sqlite-run-repository";
+import { createSqliteToolCallRepository } from "@windilo/db/internal/repositories/sqlite-tool-call-repository";
 import { describe, expect, it } from "vitest";
 
 const now = "2026-10-11T00:00:00.000Z";

@@ -1,8 +1,8 @@
-import { createRuntimeStateStore } from "@cocurdex/mobile/internal/session-config/runtime-state-store";
+import { createRuntimeStateStore } from "@windilo/mobile/internal/session-config/runtime-state-store";
 import {
   type AgentSessionRuntimeState,
   EMPTY_AGENT_SESSION_RUNTIME_STATE,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { calls, fakeConnection } from "./fake-connection";
 

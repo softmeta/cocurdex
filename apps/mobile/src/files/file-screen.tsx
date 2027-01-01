@@ -1,5 +1,5 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
-import { pathBaseName, workspaceImageMimeType } from "@cocurdex/shared";
+import type { SavedHost } from "@windilo/client-runtime";
+import { pathBaseName, workspaceImageMimeType } from "@windilo/shared";
 import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

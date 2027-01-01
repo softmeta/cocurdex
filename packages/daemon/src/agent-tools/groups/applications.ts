@@ -1,4 +1,4 @@
-import type { ApplicationPrincipal } from "@cocurdex/shared";
+import type { ApplicationPrincipal } from "@windilo/shared";
 import type { ApplicationService } from "../../application-service";
 import type { AgentToolRegistry } from "../tool-registry";
 

@@ -3,7 +3,7 @@ import {
   type DaemonRequestPayloadByMethod,
   type DaemonResultByMethod,
   isUnknownDaemonMethodError,
-} from "@cocurdex/rpc";
+} from "@windilo/rpc";
 import {
   createDaemonRpcClient,
   createSharedTransport,
@@ -14,8 +14,8 @@ import {
   type DaemonTransport,
   type DaemonTransportConnection,
   daemonWebSocketProtocols,
-} from "@cocurdex/rpc/client";
-import type { CocurdexDaemonEvent, DaemonEventMeta } from "@cocurdex/shared";
+} from "@windilo/rpc/client";
+import type { DaemonEventMeta, WindiloDaemonEvent } from "@windilo/shared";
 import type { HostEndpoint, HostPlatform } from "./platform";
 import {
   type ConnectionState,
@@ -24,7 +24,7 @@ import {
 } from "./supervisor";
 
 export type HostEventListener = (
-  event: CocurdexDaemonEvent,
+  event: WindiloDaemonEvent,
   meta: DaemonEventMeta,
 ) => void;
 

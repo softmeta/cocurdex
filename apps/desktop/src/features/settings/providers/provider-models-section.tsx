@@ -3,7 +3,7 @@ import {
   type ProviderConfigRecord,
   type ProviderModelRecord,
   preferredProviderModelApi,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -2,7 +2,7 @@ import {
   deriveSessionAttention,
   rollupSessionAttention,
   SESSION_PRIMARY_STATE_PRIORITY,
-} from "@cocurdex/shared/internal/session-attention";
+} from "@windilo/shared/internal/session-attention";
 import { describe, expect, it } from "vitest";
 
 describe("deriveSessionAttention", () => {

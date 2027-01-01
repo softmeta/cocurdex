@@ -35,7 +35,7 @@ export function createChatWindow(
       Math.min(sourceBounds.y + 32, area.y + area.height - height),
     ),
     show: false,
-    title: "Cocurdex Chat",
+    title: "Windilo Chat",
     backgroundColor,
     ...titleBarChromeOptions(process.platform, backgroundColor),
     webPreferences: {

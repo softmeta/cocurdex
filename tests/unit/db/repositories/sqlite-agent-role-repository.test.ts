@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
-import { createSqliteAgentRoleRepository } from "@cocurdex/db/internal/repositories/sqlite-agent-role-repository";
-import { createSchemaSql } from "@cocurdex/db/internal/schema";
+import { createSqliteAgentRoleRepository } from "@windilo/db/internal/repositories/sqlite-agent-role-repository";
+import { createSchemaSql } from "@windilo/db/internal/schema";
 import { describe, expect, it } from "vitest";
 
 function createDatabase() {

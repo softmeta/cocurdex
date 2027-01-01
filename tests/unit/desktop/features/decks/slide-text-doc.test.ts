@@ -1,4 +1,4 @@
-import type { TextParagraph } from "@cocurdex/shared";
+import type { TextParagraph } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   docToParagraphs,

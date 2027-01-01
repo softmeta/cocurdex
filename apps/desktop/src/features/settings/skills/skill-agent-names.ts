@@ -1,4 +1,4 @@
-import type { SkillLinkAgent } from "@cocurdex/shared";
+import type { SkillLinkAgent } from "@windilo/shared";
 
 export const SKILL_AGENT_NAMES: Record<SkillLinkAgent, string> = {
   "claude-code": "Claude Code",

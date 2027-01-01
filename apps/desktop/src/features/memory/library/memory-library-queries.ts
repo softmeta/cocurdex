@@ -1,4 +1,4 @@
-import type { MemoryPartition } from "@cocurdex/shared";
+import type { MemoryPartition } from "@windilo/shared";
 import useSWR, { mutate, preload } from "swr";
 import { desktopApi } from "@/lib";
 import { MEMORY_STATUS_KEY } from "../memory-queries";

@@ -11,7 +11,7 @@ import {
   type RoutineRunStatus,
   type RoutineRunTrigger,
   type RoutineSchedule,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type { RoutineRepository } from "./routine-repository";
 

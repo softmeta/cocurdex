@@ -1,11 +1,11 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { PersonalAgentRecord } from "@cocurdex/shared";
-import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
-import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { PersonalAgentRecord } from "@windilo/shared";
+import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
+import { spawnDaemon } from "@windilo/test-harness/helpers/daemon-process";
 import {
   type StubLlmRequest,
   startStubLlmServer,
-} from "@cocurdex/test-harness/helpers/llm-stub";
+} from "@windilo/test-harness/helpers/llm-stub";
 import { describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 

@@ -114,7 +114,7 @@ const EXECUTORS = {
     assertCheckedOut(step.commit);
     inherit("pnpm", [
       "--filter",
-      "@cocurdex/mobile-e2e",
+      "@windilo/mobile-e2e",
       "flows",
       "--",
       "--platform",

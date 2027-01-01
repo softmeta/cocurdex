@@ -84,11 +84,11 @@ export async function generateOssLicensesFile(options) {
   const seen = new Set();
   const items = [
     {
-      homepage: "https://cocurdex.com",
-      id: uniqueId("app:cocurdex", seen),
+      homepage: "https://windilo.com",
+      id: uniqueId("app:windilo", seen),
       kind: "app",
       license: "FSL-1.1-ALv2",
-      name: "Cocurdex",
+      name: "Windilo",
       text: appText,
       version: appVersion,
     },

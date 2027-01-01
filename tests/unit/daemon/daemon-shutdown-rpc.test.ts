@@ -1,6 +1,6 @@
-import { requestDaemon } from "@cocurdex/daemon/internal/client";
-import { startDaemonServer } from "@cocurdex/daemon/internal/wire";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { requestDaemon } from "@windilo/daemon/internal/client";
+import { startDaemonServer } from "@windilo/daemon/internal/wire";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();

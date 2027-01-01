@@ -2,7 +2,7 @@ import {
   type AgentId,
   getAcpAgentProfile,
   getAgentTraits,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export function usesAdapterOwnedModelCatalog(agentId: AgentId) {
   return getAgentTraits(agentId).modelCatalog !== "app-providers";

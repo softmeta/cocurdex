@@ -450,7 +450,7 @@
     "editManageLabel": "Manage",
     "editNameLabel": "Workspace name",
     "editPrimary": "Primary",
-    "editRemoveDescription": "{{name}} and all of its agent sessions are removed from Cocurdex. Files in its folders are not touched.",
+    "editRemoveDescription": "{{name}} and all of its agent sessions are removed from Windilo. Files in its folders are not touched.",
     "editRemoveFolder": "Remove folder",
     "editRemoveTitle": "Remove {{name}}?",
     "editRemoveWorkspace": "Remove",

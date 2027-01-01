@@ -1,4 +1,4 @@
-import { savedHostSafetyCode } from "@cocurdex/client-runtime";
+import { savedHostSafetyCode } from "@windilo/client-runtime";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

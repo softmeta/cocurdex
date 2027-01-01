@@ -6,7 +6,7 @@ import {
   type NetworkProxyMode,
   type NetworkProxySettings,
   type NetworkProxyTestResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useRef, useState } from "react";

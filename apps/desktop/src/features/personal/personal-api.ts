@@ -3,7 +3,7 @@ import {
   type DuplicatePersonalAgentPayload,
   isSupportedLocale,
   type UpdatePersonalAgentPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import i18n from "i18next";
 import { requestDaemon } from "@/lib";
 

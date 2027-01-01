@@ -3,7 +3,7 @@ import type {
   AgentQuestionRequestRecord,
   AgentToolCallRecord,
   MessageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   type ConversationGroup,
   createConversationGroups,

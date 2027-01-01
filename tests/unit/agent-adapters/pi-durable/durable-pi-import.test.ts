@@ -1,20 +1,20 @@
 import { copyFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { closeDurableHosts } from "@cocurdex/agent-adapters";
-import { readDurableConversation } from "@cocurdex/agent-adapters/internal/pi-durable/durable-conversations";
-import { createDurablePiSession } from "@cocurdex/agent-adapters/internal/pi-durable/durable-session";
-import { DURABLE_DATABASE_FILENAME } from "@cocurdex/db";
-import type { AgentProviderSessionRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
 import { SessionManager } from "@earendil-works/pi-coding-agent";
+import { closeDurableHosts } from "@windilo/agent-adapters";
+import { readDurableConversation } from "@windilo/agent-adapters/internal/pi-durable/durable-conversations";
+import { createDurablePiSession } from "@windilo/agent-adapters/internal/pi-durable/durable-session";
+import { DURABLE_DATABASE_FILENAME } from "@windilo/db";
+import type { AgentProviderSessionRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   chatSession,
   closeDatabases,
   stubSnapshot,
-  useCocurdexDatabase,
+  useWindiloDatabase,
 } from "./durable-fixtures";
 
 const tempDirs = createTempDirs();
@@ -37,12 +37,12 @@ const DURABLE_TABLES = [
 ];
 
 /**
- * Turns the cocurdex.sqlite in `after` into a schema 54 one: pi-durable's tables from `before`,
+ * Turns the windilo.sqlite in `after` into a schema 54 one: pi-durable's tables from `before`,
  * copied in under the pi_durable_ prefix they carried then.
  */
 function seedSharedDurableTables(before: string, after: string) {
-  const target = path.join(after, "cocurdex.sqlite");
-  copyFileSync(path.join(before, "cocurdex.sqlite"), target);
+  const target = path.join(after, "windilo.sqlite");
+  copyFileSync(path.join(before, "windilo.sqlite"), target);
   const database = new DatabaseSync(target);
   database
     .prepare("ATTACH DATABASE ? AS source")
@@ -93,8 +93,8 @@ describe("chat sessions that ran on the pi coding agent", () => {
   it("carry their pi context into the durable conversation on first open", async () => {
     const stub = await startStubLlmServer();
     try {
-      const userDataPath = await tempDirs.create("cocurdex-durable-import-");
-      useCocurdexDatabase(userDataPath);
+      const userDataPath = await tempDirs.create("windilo-durable-import-");
+      useWindiloDatabase(userDataPath);
       const workspaceRootPath = path.join(userDataPath, "chat");
       const manager = SessionManager.create(
         workspaceRootPath,
@@ -152,12 +152,12 @@ describe("chat sessions that ran on the pi coding agent", () => {
   });
 });
 
-describe("durable conversations kept in cocurdex.sqlite", () => {
+describe("durable conversations kept in windilo.sqlite", () => {
   it("move into their own file and keep their context", async () => {
     const stub = await startStubLlmServer();
     try {
-      const before = await tempDirs.create("cocurdex-durable-legacy-a-");
-      const after = await tempDirs.create("cocurdex-durable-legacy-b-");
+      const before = await tempDirs.create("windilo-durable-legacy-a-");
+      const after = await tempDirs.create("windilo-durable-legacy-b-");
       const workspaceRootPath = path.join(before, "chat");
       const snapshot = stubSnapshot(stub.baseUrl);
       const providerConfig = { ...snapshot, apiKey: "stub-key" };
@@ -189,7 +189,7 @@ describe("durable conversations kept in cocurdex.sqlite", () => {
         return updates.at(-1) ?? providerSession;
       };
 
-      const first = useCocurdexDatabase(before);
+      const first = useWindiloDatabase(before);
       stub.plan = { kind: "stream", chunks: ["Noted"] };
       const providerSession = await turn(before, "My cat is called Miso", null);
       first.database.close();
@@ -197,7 +197,7 @@ describe("durable conversations kept in cocurdex.sqlite", () => {
       const stale = path.join(after, DURABLE_DATABASE_FILENAME);
       writeFileSync(stale, "left by an earlier build");
 
-      const second = useCocurdexDatabase(after);
+      const second = useWindiloDatabase(after);
       stub.plan = { kind: "stream", chunks: ["Miso"] };
       await turn(after, "What is my cat called?", providerSession);
 

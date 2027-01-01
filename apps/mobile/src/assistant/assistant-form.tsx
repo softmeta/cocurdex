@@ -1,7 +1,7 @@
 import {
   isUnknownDaemonMethodError,
   type SavedHost,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import {
   AGENT_ROLE_NAME_TAKEN,
   errorReason,
@@ -12,7 +12,7 @@ import {
   type PersonalAgentRecord,
   type PersonalAgentRolePayload,
   resolveAgentRoleAvatar,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

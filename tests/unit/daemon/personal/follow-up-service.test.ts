@@ -1,6 +1,6 @@
-import { FollowUpService } from "@cocurdex/daemon/internal/personal/follow-up-service";
-import type { FollowUpRepository } from "@cocurdex/db";
-import type { FollowUpRecord } from "@cocurdex/shared";
+import { FollowUpService } from "@windilo/daemon/internal/personal/follow-up-service";
+import type { FollowUpRepository } from "@windilo/db";
+import type { FollowUpRecord } from "@windilo/shared";
 import { afterEach, expect, it, vi } from "vitest";
 
 function memoryRepository(rows: FollowUpRecord[]): FollowUpRepository {

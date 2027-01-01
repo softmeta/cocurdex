@@ -4,8 +4,8 @@ import type {
   SDKMessage,
   SDKUserMessage,
 } from "@anthropic-ai/claude-agent-sdk";
-import { CLAUDE_USAGE_METHOD } from "@cocurdex/agent-adapters/internal/claude-cli/claude-plan-usage";
-import { readClaudePlanUsage } from "@cocurdex/agent-adapters/internal/claude-cli/claude-plan-usage-probe";
+import { CLAUDE_USAGE_METHOD } from "@windilo/agent-adapters/internal/claude-cli/claude-plan-usage";
+import { readClaudePlanUsage } from "@windilo/agent-adapters/internal/claude-cli/claude-plan-usage-probe";
 import { describe, expect, it, vi } from "vitest";
 
 function createFakeQuery(

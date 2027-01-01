@@ -1,4 +1,4 @@
-import type { TableData, TextParagraph } from "@cocurdex/shared";
+import type { TableData, TextParagraph } from "@windilo/shared";
 
 const WIDE_CHARACTER = /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/u;
 const NARROW_EM = 0.55;

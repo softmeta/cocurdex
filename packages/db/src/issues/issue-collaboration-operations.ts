@@ -6,7 +6,7 @@ import {
   type IssueRelationKind,
   type IssueRelationPayload,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { listIssueEvents, recordIssueEvent } from "./issue-events";
 import {
   deleteRelation,

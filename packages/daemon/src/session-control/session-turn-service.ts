@@ -11,7 +11,7 @@ import {
   type SessionRecord,
   validateSendSessionCommand,
   validateSessionId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentCatalog } from "../agents";
 import type { DaemonDataService } from "../data-service";
 import { logDaemonDiagnostic } from "../diagnostics";

@@ -1,13 +1,13 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import { selectLintInput } from "@desktop/scripts/lint-i18n-selection.mjs";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
 
 async function createDesktopRoot() {
-  const tempDir = await tempDirs.create("cocurdex-i18n-selection-repo");
+  const tempDir = await tempDirs.create("windilo-i18n-selection-repo");
   return join(tempDir, "apps/desktop");
 }
 

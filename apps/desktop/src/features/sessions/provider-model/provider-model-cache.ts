@@ -2,8 +2,8 @@ import type {
   AgentId,
   AgentProviderSelection,
   CompatibleProviderModel,
-} from "@cocurdex/shared";
-import { isAgentId } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { isAgentId } from "@windilo/shared";
 import { desktopApi } from "@/lib";
 import {
   usesAdapterOwnedModelCatalog,
@@ -13,7 +13,7 @@ import {
 const PROVIDER_MODEL_CACHE_STALE_MS = 60_000;
 const PROVIDER_MODEL_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const PROVIDER_MODEL_CACHE_STORAGE_KEY =
-  "cocurdex:new-session-provider-model-cache:v2";
+  "windilo:new-session-provider-model-cache:v2";
 const PROVIDER_MODEL_VALUE_SEPARATOR = "::";
 export interface ProviderModelCacheResult {
   defaultSelection: AgentProviderSelection | null;

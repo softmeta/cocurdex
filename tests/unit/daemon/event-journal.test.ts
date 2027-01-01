@@ -1,12 +1,12 @@
-import { createDaemonEventJournal } from "@cocurdex/daemon/internal/event-journal";
-import type { CocurdexDaemonEvent } from "@cocurdex/shared";
+import { createDaemonEventJournal } from "@windilo/daemon/internal/event-journal";
+import type { WindiloDaemonEvent } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
-function event(name: string): CocurdexDaemonEvent {
+function event(name: string): WindiloDaemonEvent {
   return {
     type: "data.changed",
     scope: name,
-  } as unknown as CocurdexDaemonEvent;
+  } as unknown as WindiloDaemonEvent;
 }
 
 describe("createDaemonEventJournal", () => {

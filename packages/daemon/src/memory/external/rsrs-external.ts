@@ -17,7 +17,7 @@ import {
   type RsrsCliAsset,
   rsrsCliAsset,
   rsrsVersionMeetsMinimum,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../../diagnostics";
 import {
   installBlocked,
@@ -72,7 +72,7 @@ export const NO_USER_LIBRARY: MemoryUserLibraryStatus = {
   reachable: false,
 };
 const HOST_RSRS_NOTE =
-  "Your global instructions may also tell you to run the `rsrs` command (rsrs recall, rsrs remember). Inside Cocurdex, the memory tools above are the long-term memory: use them for every recall and store, and do not run the `rsrs` command.";
+  "Your global instructions may also tell you to run the `rsrs` command (rsrs recall, rsrs remember). Inside Windilo, the memory tools above are the long-term memory: use them for every recall and store, and do not run the `rsrs` command.";
 
 /** The rsrs-specific part of `MemoryStatus`, without what the service adds. */
 export type RsrsStatusFields = Omit<
@@ -146,7 +146,7 @@ function rsrsDataDirFromEnv() {
 }
 
 function globalHomeWithoutCliMessage(dataDir: string) {
-  return `${dataDir} already holds rsrs data, but its CLI is missing from ${path.join(dataDir, "bin")}. Cocurdex does not change an rsrs it did not install: run \`rsrs runtime start\` with your rsrs to restore it, or move the folder aside to let Cocurdex set up a new one.`;
+  return `${dataDir} already holds rsrs data, but its CLI is missing from ${path.join(dataDir, "bin")}. Windilo does not change an rsrs it did not install: run \`rsrs runtime start\` with your rsrs to restore it, or move the folder aside to let Windilo set up a new one.`;
 }
 
 export function idleRsrsStatusFields(
@@ -280,7 +280,7 @@ export class RsrsExternal implements ExternalMemory {
     return this.homePromise;
   }
 
-  // The user's own rsrs home, unless it is the store Cocurdex manages.
+  // The user's own rsrs home, unless it is the store Windilo manages.
   private async userLibraryDir() {
     const dataDir = globalRsrsDataDir(this.options.homeDir());
     const own = await this.home().catch(() => null);
@@ -789,7 +789,7 @@ export class RsrsExternal implements ExternalMemory {
 
   // The user's own rsrs setup can write an rsrs block into this agent's
   // global instructions; that block drives the `rsrs` command against the
-  // user's own store, not the one Cocurdex keeps.
+  // user's own store, not the one Windilo keeps.
   async hostNote(agentType: string) {
     if (!(await this.library.available().catch(() => false))) return null;
     const injected = await this.library

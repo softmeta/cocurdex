@@ -1,14 +1,14 @@
-import { MERMAID_LANGUAGE } from "@cocurdex/note-doc";
-import {
-  hasEditingDecoration,
-  renderedLanguage,
-} from "@cocurdex/note-doc/preview";
 import {
   NodeViewContent,
   type NodeViewProps,
   NodeViewWrapper,
   useEditorState,
 } from "@tiptap/react";
+import { MERMAID_LANGUAGE } from "@windilo/note-doc";
+import {
+  hasEditingDecoration,
+  renderedLanguage,
+} from "@windilo/note-doc/preview";
 import { Check, Code, Copy, Eye } from "lucide-react";
 import { type MouseEvent, useState } from "react";
 import { useTranslation } from "react-i18next";

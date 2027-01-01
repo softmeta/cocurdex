@@ -13,4 +13,4 @@ export {
   resolveShellEnv,
   resolveShellEnvAsync,
   SHELL_ENV_TIMEOUT_MS,
-} from "@cocurdex/shared/node";
+} from "@windilo/shared/node";

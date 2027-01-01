@@ -2,7 +2,7 @@ import type {
   MessageRecord,
   SendSessionCommand,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface SessionExecutionContext {
   session: SessionRecord;

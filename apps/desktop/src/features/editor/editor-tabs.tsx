@@ -1,4 +1,4 @@
-import { pathBaseName } from "@cocurdex/shared";
+import { pathBaseName } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useTranslation } from "react-i18next";
 import { AppPanelTab, FileTypeIcon } from "@/components";

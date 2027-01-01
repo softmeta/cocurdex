@@ -3,8 +3,8 @@ import {
   buildChildProcessEnv,
   killProcessTree,
   spawnCommand,
-} from "@cocurdex/agent-adapters";
-import { ReasonError } from "@cocurdex/shared";
+} from "@windilo/agent-adapters";
+import { ReasonError } from "@windilo/shared";
 
 export const GITHUB_CLIENT_ID = "Ov23liI4ixzGGvD0emDA";
 export const GITHUB_SCOPES = "repo read:org notifications";

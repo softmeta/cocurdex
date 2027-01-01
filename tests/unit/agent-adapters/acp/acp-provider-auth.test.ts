@@ -1,17 +1,17 @@
 import type {
   AcpConnection,
   AcpConnectionFactory,
-} from "@cocurdex/agent-adapters/internal/acp/acp-connection";
+} from "@windilo/agent-adapters/internal/acp/acp-connection";
 import {
   listAcpProviderModels,
   resetAcpProviderModelsCache,
-} from "@cocurdex/agent-adapters/internal/acp/acp-model-catalog";
+} from "@windilo/agent-adapters/internal/acp/acp-model-catalog";
 import {
   cancelAcpProviderLogin,
   loginAcpProvider,
   logoutAcpProvider,
   readAcpProviderAuth,
-} from "@cocurdex/agent-adapters/internal/acp/acp-provider-auth";
+} from "@windilo/agent-adapters/internal/acp/acp-provider-auth";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const spec = {

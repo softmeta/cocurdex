@@ -1,11 +1,11 @@
 import {
   resolveStartContext,
   type StartContextRun,
-} from "@cocurdex/shared/internal/context-transfer";
+} from "@windilo/shared/internal/context-transfer";
 import type {
   AgentId,
   MessageRecord,
-} from "@cocurdex/shared/internal/contracts";
+} from "@windilo/shared/internal/contracts";
 import { describe, expect, it } from "vitest";
 
 let clock = 0;

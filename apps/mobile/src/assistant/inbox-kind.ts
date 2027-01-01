@@ -1,4 +1,4 @@
-import type { InboxItemKind } from "@cocurdex/shared";
+import type { InboxItemKind } from "@windilo/shared";
 import type { TFunction } from "i18next";
 
 export function inboxKindLabel(t: TFunction<"assistant">, kind: InboxItemKind) {

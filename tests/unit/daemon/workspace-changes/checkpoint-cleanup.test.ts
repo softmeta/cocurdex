@@ -1,5 +1,5 @@
-import { applyCheckpointRetention } from "@cocurdex/daemon/internal/workspace-changes/checkpoint-cleanup";
-import type { TurnChangeSet } from "@cocurdex/shared";
+import { applyCheckpointRetention } from "@windilo/daemon/internal/workspace-changes/checkpoint-cleanup";
+import type { TurnChangeSet } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function changeSet(

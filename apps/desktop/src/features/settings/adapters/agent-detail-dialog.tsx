@@ -5,7 +5,7 @@ import {
   type AgentRateLimitsReadResult,
   canDisableAgent,
   isAcpRegistryAgentId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { TFunction } from "i18next";
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { type ReactNode, useState } from "react";

@@ -15,9 +15,9 @@ export type PersonalAgentToolProfile =
 
 /** Product skills that rely on work-session-only tools (`team_*`, `script_run_*`, `settings_*`). */
 export const WORK_SESSION_ONLY_SKILL_NAMES = [
-  "cocurdex-team",
-  "cocurdex-script-run",
-  "cocurdex-settings",
+  "windilo-team",
+  "windilo-script-run",
+  "windilo-settings",
 ] as const;
 
 const WORK_SESSION_ONLY_SKILL_SET: ReadonlySet<string> = new Set(

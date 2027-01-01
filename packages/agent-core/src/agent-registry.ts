@@ -6,7 +6,7 @@ import {
   getBuiltInAgentDescriptor,
   getFallbackAgentCapabilities,
   toAcpRegistryAgentId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentDescriptor } from "./agent-types";
 
 export type AgentRuntimeOwnership =

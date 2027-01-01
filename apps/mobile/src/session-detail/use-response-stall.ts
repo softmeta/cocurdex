@@ -1,4 +1,4 @@
-import { RESPONSE_STALL_MS } from "@cocurdex/client-runtime";
+import { RESPONSE_STALL_MS } from "@windilo/client-runtime";
 import { useEffect, useState } from "react";
 
 export function useResponseStall(streamKey: string | null) {

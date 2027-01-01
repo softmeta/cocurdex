@@ -10,12 +10,12 @@ import type {
   ViewGroupBy,
   ViewLayout,
   ViewSummary,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   DEFAULT_VIEW_ID,
   isIssueColumnField,
   isIssueConflictError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom, type Getter, type Setter } from "jotai";
 import { toast } from "sonner";
 import { i18n } from "@/i18n";

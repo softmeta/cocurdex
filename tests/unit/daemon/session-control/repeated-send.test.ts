@@ -1,8 +1,8 @@
 import {
   MessageIdConflictError,
   resolveRepeatedSend,
-} from "@cocurdex/daemon/internal/session-control/repeated-send";
-import type { MessageRecord } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/session-control/repeated-send";
+import type { MessageRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const stored: MessageRecord = {

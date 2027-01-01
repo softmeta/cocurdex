@@ -1,8 +1,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { DaemonMcpService } from "@cocurdex/daemon/internal/mcp-service";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { DaemonMcpService } from "@windilo/daemon/internal/mcp-service";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -13,7 +13,7 @@ const fixtureServer = createRequire(import.meta.url).resolve(
 afterAll(() => tempDirs.cleanup());
 
 async function createService(workspaceRoot: string | null = null) {
-  const userDataPath = await tempDirs.create("cocurdex-mcp-");
+  const userDataPath = await tempDirs.create("windilo-mcp-");
   return new DaemonMcpService(userDataPath, async (workspaceId) =>
     workspaceId === "ws-1" ? workspaceRoot : null,
   );
@@ -132,7 +132,7 @@ describe("DaemonMcpService", () => {
   });
 
   it("reads a workspace's project config and includes it in status", async () => {
-    const workspaceRoot = await tempDirs.create("cocurdex-mcp-ws-");
+    const workspaceRoot = await tempDirs.create("windilo-mcp-ws-");
     await mkdir(path.join(workspaceRoot, ".pi"));
     const projectContent = JSON.stringify({
       mcpServers: { project: fixtureConfig },
@@ -159,13 +159,13 @@ describe("DaemonMcpService", () => {
   });
 
   it("skips project MCP servers when a workspace is untrusted", async () => {
-    const workspaceRoot = await tempDirs.create("cocurdex-mcp-untrusted-");
+    const workspaceRoot = await tempDirs.create("windilo-mcp-untrusted-");
     await mkdir(path.join(workspaceRoot, ".pi"));
     await writeFile(
       path.join(workspaceRoot, ".pi", "mcp.json"),
       JSON.stringify({ mcpServers: { project: fixtureConfig } }),
     );
-    const userDataPath = await tempDirs.create("cocurdex-mcp-");
+    const userDataPath = await tempDirs.create("windilo-mcp-");
     const service = new DaemonMcpService(
       userDataPath,
       async (workspaceId) => (workspaceId === "ws-1" ? workspaceRoot : null),
@@ -196,7 +196,7 @@ describe("DaemonMcpService", () => {
 
 describe("DaemonMcpService agent targets", () => {
   async function createTargetService() {
-    const userDataPath = await tempDirs.create("cocurdex-mcp-");
+    const userDataPath = await tempDirs.create("windilo-mcp-");
     return new DaemonMcpService(userDataPath, async () => null, {
       DOCS_TOKEN: "secret",
     });
@@ -213,7 +213,7 @@ describe("DaemonMcpService agent targets", () => {
     await service.config.saveServer("off", {
       command: "b",
       enabled: false,
-      cocurdex: { agents: ["claude-agent"] },
+      windilo: { agents: ["claude-agent"] },
     });
 
     expect(await service.serversForAgent("claude-agent")).toEqual([
@@ -236,7 +236,7 @@ describe("DaemonMcpService agent targets", () => {
     expect((await service.config.readServers()).local).toEqual({
       command: "a",
       args: ["x"],
-      cocurdex: { agents: ["codex"] },
+      windilo: { agents: ["codex"] },
     });
     await expect(
       service.config.setServerAgents("missing", ["codex"]),

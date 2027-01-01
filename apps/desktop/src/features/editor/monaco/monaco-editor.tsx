@@ -1,5 +1,5 @@
-import type { MessageAttachment } from "@cocurdex/shared";
 import Editor, { type Monaco, type OnMount } from "@monaco-editor/react";
+import type { MessageAttachment } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { ArrowUpLeft, FileText } from "lucide-react";
 import type { editor as MonacoEditorNamespace } from "monaco-editor";

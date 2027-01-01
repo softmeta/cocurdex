@@ -1,13 +1,13 @@
 import path from "node:path";
-import { skillLocationEnvFromProcess } from "@cocurdex/agent-adapters";
-import { PRODUCT_SKILL_NAMES } from "@cocurdex/product-skills";
+import { skillLocationEnvFromProcess } from "@windilo/agent-adapters";
+import { PRODUCT_SKILL_NAMES } from "@windilo/product-skills";
 import {
   primaryWorkspaceRootPath,
   type SkillAddRequest,
   type SkillLinkAgent,
   type SkillRef,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { OFFICIAL_SKILL_SOURCES, SkillCatalog } from "./skill-catalog";
 import type { SettingsStore } from "./skill-context";
 import { SkillBackups } from "./skill-fs";

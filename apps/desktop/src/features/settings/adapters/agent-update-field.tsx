@@ -1,4 +1,4 @@
-import type { AcpRegistryAgentUpdate } from "@cocurdex/shared";
+import type { AcpRegistryAgentUpdate } from "@windilo/shared";
 import { Download } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

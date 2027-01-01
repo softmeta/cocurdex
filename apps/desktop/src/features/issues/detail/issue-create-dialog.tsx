@@ -1,4 +1,4 @@
-import type { IssueLabel } from "@cocurdex/shared";
+import type { IssueLabel } from "@windilo/shared";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Dialog, DialogContent, DialogTitle, Text } from "@/components/ui";

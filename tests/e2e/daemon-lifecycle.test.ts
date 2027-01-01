@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs";
-import { createSocketTransport, requestDaemon } from "@cocurdex/daemon/client";
-import { getDaemonMetadataPath } from "@cocurdex/daemon/paths";
-import { DAEMON_PROTOCOL_VERSION } from "@cocurdex/rpc";
-import { createDaemonRpcClient } from "@cocurdex/rpc/client";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
+import { createSocketTransport, requestDaemon } from "@windilo/daemon/client";
+import { getDaemonMetadataPath } from "@windilo/daemon/paths";
+import { DAEMON_PROTOCOL_VERSION } from "@windilo/rpc";
+import { createDaemonRpcClient } from "@windilo/rpc/client";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { spawnDaemon } from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -94,7 +94,7 @@ describe("daemon process lifecycle", () => {
   });
 
   it("persists data across restarts on the same user data path", async () => {
-    const userDataPath = tempDirs.createSync("cocurdex-e2e-restart-");
+    const userDataPath = tempDirs.createSync("windilo-e2e-restart-");
     const first = await spawnDaemon({ userDataPath });
     const note = await requestDaemon(
       "note.create",
@@ -118,7 +118,7 @@ describe("daemon process lifecycle", () => {
   });
 
   it("recovers from a SIGKILLed daemon, keeping data and replacing stale metadata", async () => {
-    const userDataPath = tempDirs.createSync("cocurdex-e2e-crash-");
+    const userDataPath = tempDirs.createSync("windilo-e2e-crash-");
     const first = await spawnDaemon({ userDataPath });
     const note = await requestDaemon(
       "note.create",

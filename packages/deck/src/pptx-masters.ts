@@ -3,7 +3,7 @@ import {
   SLIDE_SLOT_IDS,
   type SlideFrame,
   type SlideLayoutId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type PptxGenJS from "pptxgenjs";
 import { rasterizeGradient, rasterizePattern } from "./paint-raster";
 import { insetForLine } from "./pdf-paint";

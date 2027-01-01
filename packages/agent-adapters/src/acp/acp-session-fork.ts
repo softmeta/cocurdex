@@ -1,6 +1,6 @@
 import type { InitializeResponse } from "@agentclientprotocol/sdk/unstable";
-import type { ForkProviderSessionPayload } from "@cocurdex/agent-core";
-import type { AgentProviderSessionRecord } from "@cocurdex/shared";
+import type { ForkProviderSessionPayload } from "@windilo/agent-core";
+import type { AgentProviderSessionRecord } from "@windilo/shared";
 import { serializeProviderSessionState } from "../shared";
 import type { AcpConnection } from "./acp-connection";
 import { mapNegotiatedCapabilities } from "./acp-mappers";

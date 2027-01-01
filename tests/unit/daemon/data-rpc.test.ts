@@ -1,13 +1,13 @@
-import { handleDaemonRequest } from "@cocurdex/daemon/internal/handler";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
+import { handleDaemonRequest } from "@windilo/daemon/internal/handler";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
 import {
   applyMarkdownToNoteDoc,
   decodeNoteDocBytes,
   encodeNoteDocBytes,
   noteDocStateVector,
-} from "@cocurdex/note-doc";
-import type { DaemonRequest } from "@cocurdex/rpc";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/note-doc";
+import type { DaemonRequest } from "@windilo/rpc";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 import * as Y from "yjs";
 
@@ -17,9 +17,9 @@ afterAll(() => tempDirs.cleanup());
 
 describe("daemon data RPC", () => {
   it("rejects malformed note payloads before touching storage", async () => {
-    const service = new CocurdexDaemonService({
+    const service = new WindiloDaemonService({
       runtimeFingerprint: "test-runtime",
-      userDataPath: tempDirs.createSync("cocurdex-daemon-bad-"),
+      userDataPath: tempDirs.createSync("windilo-daemon-bad-"),
     });
     tempDirs.onCleanup(() => service.shutdown());
     const request = (params: unknown) =>
@@ -46,9 +46,9 @@ describe("daemon data RPC", () => {
   });
 
   it("owns note mutations and emits database change events", async () => {
-    const service = new CocurdexDaemonService({
+    const service = new WindiloDaemonService({
       runtimeFingerprint: "test-runtime",
-      userDataPath: tempDirs.createSync("cocurdex-daemon-data-"),
+      userDataPath: tempDirs.createSync("windilo-daemon-data-"),
     });
     tempDirs.onCleanup(() => service.shutdown());
     const events: unknown[] = [];
@@ -81,9 +81,9 @@ describe("daemon data RPC", () => {
   });
 
   it("syncs note docs over the wire and only signals real changes", async () => {
-    const service = new CocurdexDaemonService({
+    const service = new WindiloDaemonService({
       runtimeFingerprint: "test-runtime",
-      userDataPath: tempDirs.createSync("cocurdex-daemon-doc-"),
+      userDataPath: tempDirs.createSync("windilo-daemon-doc-"),
     });
     tempDirs.onCleanup(() => service.shutdown());
     const note = await handleDaemonRequest<"note.create">(service, {
@@ -126,9 +126,9 @@ describe("daemon data RPC", () => {
   });
 
   it("serves issue detail by identifier and ignores unknown attached issues", async () => {
-    const service = new CocurdexDaemonService({
+    const service = new WindiloDaemonService({
       runtimeFingerprint: "test-runtime",
-      userDataPath: tempDirs.createSync("cocurdex-daemon-issue-"),
+      userDataPath: tempDirs.createSync("windilo-daemon-issue-"),
     });
     tempDirs.onCleanup(() => service.shutdown());
     const events: unknown[] = [];

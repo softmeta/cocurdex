@@ -1,4 +1,4 @@
-import type { SessionRecord } from "@cocurdex/shared";
+import type { SessionRecord } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 import { resolveSessionMetaItems } from "@/app/layout/sidebar/session-sidebar-meta-items";
 

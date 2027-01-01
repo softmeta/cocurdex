@@ -1,10 +1,10 @@
 import {
   createHostConnection,
   type HostConnection,
-} from "@cocurdex/client-runtime/internal/host-connection";
-import type { HostPlatform } from "@cocurdex/client-runtime/internal/platform";
-import { createHostRegistry } from "@cocurdex/client-runtime/internal/registry";
-import type { DaemonTransport } from "@cocurdex/rpc/client";
+} from "@windilo/client-runtime/internal/host-connection";
+import type { HostPlatform } from "@windilo/client-runtime/internal/platform";
+import { createHostRegistry } from "@windilo/client-runtime/internal/registry";
+import type { DaemonTransport } from "@windilo/rpc/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 interface WireRequest {

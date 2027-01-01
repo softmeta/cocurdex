@@ -1,13 +1,13 @@
 import {
   BUILT_IN_AGENT_BRAND_ICONS,
   REGISTRY_AGENT_BRAND_ICONS,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import {
   ACP_REGISTRY_AGENT_ID_PREFIX,
   type AgentId,
   type BuiltInAgentId,
   isAcpRegistryAgentId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useThemeColors } from "@/theme";
 import { brandIconXml, fallbackIconXml, tintedIconXml } from "./agent-icon-xml";
 import { useRegistryIcon } from "./registry-icons";

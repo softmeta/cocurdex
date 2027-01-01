@@ -1,6 +1,6 @@
 import path from "node:path";
-import { parseDaemonRequest } from "@cocurdex/daemon/internal/payloads/index";
-import type { DaemonMethod, DaemonRequest } from "@cocurdex/rpc";
+import { parseDaemonRequest } from "@windilo/daemon/internal/payloads/index";
+import type { DaemonMethod, DaemonRequest } from "@windilo/rpc";
 import { describe, expect, it } from "vitest";
 
 const workspaceRoot = path.resolve("/workspace/repo");

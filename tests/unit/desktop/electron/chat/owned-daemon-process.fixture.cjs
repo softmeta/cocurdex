@@ -9,7 +9,7 @@ const grandchild = spawn(
 );
 
 writeFileSync(
-  path.join(process.env.COCURDEX_USER_DATA_PATH, "grandchild.pid"),
+  path.join(process.env.WINDILO_USER_DATA_PATH, "grandchild.pid"),
   String(grandchild.pid),
 );
 console.log("fixture output");

@@ -1,4 +1,4 @@
-import { isChatSession, type SessionRecord } from "@cocurdex/shared";
+import { isChatSession, type SessionRecord } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   Archive,

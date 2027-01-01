@@ -1,8 +1,8 @@
 import {
   type AgentAuthProvider,
   AgentAuthService,
-} from "@cocurdex/daemon/internal/acp-registry/agent-auth-service";
-import type { AcpRegistryInstalledAgent } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/acp-registry/agent-auth-service";
+import type { AcpRegistryInstalledAgent } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 const agentId = "acp:antigravity" as const;

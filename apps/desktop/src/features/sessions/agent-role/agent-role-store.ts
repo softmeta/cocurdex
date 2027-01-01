@@ -1,4 +1,4 @@
-import type { AgentRoleRecord, SaveAgentRolePayload } from "@cocurdex/shared";
+import type { AgentRoleRecord, SaveAgentRolePayload } from "@windilo/shared";
 import { desktopApi } from "@/lib";
 
 const listeners = new Set<() => void>();
@@ -57,7 +57,7 @@ export async function deleteAgentRoleRecord(id: string) {
   notify();
 }
 
-const LAST_SELECTED_AGENT_ROLE_STORAGE_KEY = "cocurdex.lastSelectedAgentRoleId";
+const LAST_SELECTED_AGENT_ROLE_STORAGE_KEY = "windilo.lastSelectedAgentRoleId";
 
 function getAgentRoleStorage(): Storage | null {
   if (typeof window === "undefined") {

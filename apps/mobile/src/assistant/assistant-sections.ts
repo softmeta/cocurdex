@@ -2,7 +2,7 @@ import type {
   Brief,
   BriefRoutineResult,
   PersonalAgentRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type AssistantRow =
   | { kind: "result"; key: string; result: BriefRoutineResult }

@@ -9,13 +9,13 @@ import {
 
 export { CHAT_DOCK_MIN_WIDTH } from "./chat-dock-sizing";
 
-const OPEN_STORAGE_KEY = "cocurdex.chatDock.open";
-const VISIBILITY_STORAGE_KEY = "cocurdex.chatDock.visibility";
-const HIDE_FAB_STORAGE_KEY = "cocurdex.chatDock.hideFabWhenClosed";
-const PINNED_STORAGE_KEY = "cocurdex.chatDock.pinned";
-const GEOMETRY_STORAGE_KEY = "cocurdex.chatDock.geometry";
-const FAB_POSITION_STORAGE_KEY = "cocurdex.chatDock.fabPosition";
-const SESSION_LIST_WIDTH_STORAGE_KEY = "cocurdex.chatDock.sessionListWidth";
+const OPEN_STORAGE_KEY = "windilo.chatDock.open";
+const VISIBILITY_STORAGE_KEY = "windilo.chatDock.visibility";
+const HIDE_FAB_STORAGE_KEY = "windilo.chatDock.hideFabWhenClosed";
+const PINNED_STORAGE_KEY = "windilo.chatDock.pinned";
+const GEOMETRY_STORAGE_KEY = "windilo.chatDock.geometry";
+const FAB_POSITION_STORAGE_KEY = "windilo.chatDock.fabPosition";
+const SESSION_LIST_WIDTH_STORAGE_KEY = "windilo.chatDock.sessionListWidth";
 
 export type ChatDockVisibility = "open" | "collapsed" | "hidden";
 

@@ -1,3 +1,8 @@
+import type { Api, Model, Provider } from "@earendil-works/pi-ai";
+import {
+  builtinProviders,
+  getBuiltinProviders,
+} from "@earendil-works/pi-ai/providers/all";
 import {
   type ProviderApi,
   type ProviderAuthMethodRecord,
@@ -5,12 +10,7 @@ import {
   type ProviderModelRecord,
   type ProviderTemplateRecord,
   providerApis,
-} from "@cocurdex/shared";
-import type { Api, Model, Provider } from "@earendil-works/pi-ai";
-import {
-  builtinProviders,
-  getBuiltinProviders,
-} from "@earendil-works/pi-ai/providers/all";
+} from "@windilo/shared";
 
 const providerBaseUrls: Record<string, string> = {
   "cloudflare-ai-gateway":
@@ -129,7 +129,7 @@ export function isPiBuiltInProviderId(providerId: string) {
   return listPiBuiltInProviderIds().includes(providerId);
 }
 
-const KEYLESS_PROVIDER_API_KEY = "cocurdex-keyless";
+const KEYLESS_PROVIDER_API_KEY = "windilo-keyless";
 
 export function piRequestApiKey(providerId: string, apiKey: string | null) {
   if (apiKey) return apiKey;

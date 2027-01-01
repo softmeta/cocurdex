@@ -1,7 +1,7 @@
-import { selectExpiredSnapshots } from "@cocurdex/db/internal/pre-migration-snapshots";
+import { selectExpiredSnapshots } from "@windilo/db/internal/pre-migration-snapshots";
 import { describe, expect, it } from "vitest";
 
-const database = "cocurdex.sqlite";
+const database = "windilo.sqlite";
 const now = new Date("2026-10-20T12:00:00.000Z");
 
 function snapshot(isoTime: string, id = "a1b2c3") {

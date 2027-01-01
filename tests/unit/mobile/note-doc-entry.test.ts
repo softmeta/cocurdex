@@ -1,9 +1,9 @@
 import {
   createNoteDocEntry,
   type NoteDocConnection,
-} from "@cocurdex/mobile/internal/notes/editor/note-doc-entry";
-import { encodeNoteDocBytes } from "@cocurdex/note-doc/bytes";
-import type { NoteRecord } from "@cocurdex/shared";
+} from "@windilo/mobile/internal/notes/editor/note-doc-entry";
+import { encodeNoteDocBytes } from "@windilo/note-doc/bytes";
+import type { NoteRecord } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 import * as Y from "yjs";
 

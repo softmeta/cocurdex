@@ -1,11 +1,11 @@
-import { generateLocalSessionTitle } from "@cocurdex/client-runtime";
+import { generateLocalSessionTitle } from "@windilo/client-runtime";
 import type {
   AgentThinkingLevel,
   MessageAttachment,
   MessageRecord,
   SessionRecord,
-} from "@cocurdex/shared";
-import { sessionConfiguration } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { sessionConfiguration } from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import { useTranslation } from "react-i18next";
 import { appendMessageAtom } from "@/features/agent";

@@ -1,4 +1,4 @@
-import type { IssueStatusCategory } from "@cocurdex/shared";
+import type { IssueStatusCategory } from "@windilo/shared";
 import { SymbolView } from "expo-symbols";
 import { type ThemeColors, useThemeColors } from "@/theme";
 

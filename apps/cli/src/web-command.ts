@@ -1,10 +1,10 @@
-import { readDaemonMetadata } from "@cocurdex/daemon/client";
-import { buildLocalWebClientUrl } from "@cocurdex/shared";
+import { readDaemonMetadata } from "@windilo/daemon/client";
+import { buildLocalWebClientUrl } from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import type { ParsedArgs } from "./parse-args";
 
 export const webUsageLines = () => [
-  "  cocurdex web [--json]                   Print the local web client URL",
+  "  windilo web [--json]                   Print the local web client URL",
 ];
 
 async function servesWebClient(url: string) {
@@ -21,7 +21,7 @@ export async function handleWebCommand(parsed: ParsedArgs) {
   const url = buildLocalWebClientUrl(metadata.webSocketUrl, metadata.token);
   if (!(await servesWebClient(url))) {
     throw new Error(
-      "The running daemon does not serve the web client. Start Cocurdex from the desktop app, then retry.",
+      "The running daemon does not serve the web client. Start Windilo from the desktop app, then retry.",
     );
   }
   if (parsed.flags.has("json")) {

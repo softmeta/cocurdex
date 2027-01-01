@@ -2,7 +2,7 @@ import {
   ROUTINE_REPORT_STATUSES,
   ROUTINE_REPORT_SUMMARY_MAX_LENGTH,
   type RoutineReport,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const reportStatusSchema = {
   type: "string",

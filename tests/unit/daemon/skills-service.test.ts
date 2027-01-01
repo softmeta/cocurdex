@@ -1,9 +1,9 @@
-import { DaemonSkillsService } from "@cocurdex/daemon/internal/skills-service";
+import { DaemonSkillsService } from "@windilo/daemon/internal/skills-service";
 import {
   getDefaultSkillsSourceRoot,
   PRODUCT_SKILL_NAMES,
-} from "@cocurdex/product-skills";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/product-skills";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -12,7 +12,7 @@ afterAll(() => tempDirs.cleanup());
 
 describe("DaemonSkillsService authorization", () => {
   it("rejects project-scoped operations on unregistered roots", async () => {
-    const sourceRoot = await tempDirs.create("cocurdex-skills-");
+    const sourceRoot = await tempDirs.create("windilo-skills-");
     const service = new DaemonSkillsService(sourceRoot, async () => false);
 
     await expect(
@@ -27,7 +27,7 @@ describe("DaemonSkillsService authorization", () => {
   });
 
   it("does not require a workspace root for global scope", async () => {
-    const sourceRoot = await tempDirs.create("cocurdex-skills-");
+    const sourceRoot = await tempDirs.create("windilo-skills-");
     const service = new DaemonSkillsService(sourceRoot, async () => false);
 
     await expect(
@@ -51,7 +51,7 @@ describe("DaemonSkillsService pack contents", () => {
   });
 
   it("reports a missing source instead of an empty pack", async () => {
-    const sourceRoot = await tempDirs.create("cocurdex-skills-");
+    const sourceRoot = await tempDirs.create("windilo-skills-");
     const service = new DaemonSkillsService(sourceRoot);
     const status = await service.getStatus({
       scope: "global",

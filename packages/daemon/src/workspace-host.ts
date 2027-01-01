@@ -3,11 +3,11 @@ import { mkdir, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import type {
-  CocurdexDaemonEvent,
   GitCommitResult,
+  WindiloDaemonEvent,
   WorkspaceRecord,
   WorkspaceWorktreeEnvironment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   emptyWorktreeEnvironment,
   type HostPrincipal,
@@ -17,8 +17,8 @@ import {
   principalHasScope,
   ReasonError,
   workspacePathsEqual,
-} from "@cocurdex/shared";
-import { resolveAuthorizedPdfReadPath } from "@cocurdex/shared/node";
+} from "@windilo/shared";
+import { resolveAuthorizedPdfReadPath } from "@windilo/shared/node";
 import type { DaemonAttachmentStore } from "./attachment-store";
 import type { DaemonCommitMessageService } from "./commit-message";
 import { listHostDirectories } from "./fs-browse";
@@ -40,7 +40,7 @@ export interface WorkspaceHostDeps {
   userDataPath: string;
   attachments: DaemonAttachmentStore;
   commitMessages: DaemonCommitMessageService;
-  emit: (event: CocurdexDaemonEvent) => void;
+  emit: (event: WindiloDaemonEvent) => void;
 }
 
 function isExistingDirectory(directoryPath: string) {

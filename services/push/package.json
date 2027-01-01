@@ -1,9 +1,9 @@
 {
-  "name": "@cocurdex/push",
+  "name": "@windilo/push",
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "go build -o dist/cocurdex-push ./cmd/cocurdex-push",
+    "build": "go build -o dist/windilo-push ./cmd/windilo-push",
     "typecheck": "go vet ./...",
     "test": "go test ./..."
   }

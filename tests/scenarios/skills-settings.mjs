@@ -27,7 +27,7 @@ const BROKEN_SKILL = "scenario-broken";
 const PRODUCT_SKILLS_ROOT = path.dirname(
   path.dirname(
     createRequire(import.meta.url).resolve(
-      "../../packages/product-skills/skills/cocurdex-issue/SKILL.md",
+      "../../packages/product-skills/skills/windilo-issue/SKILL.md",
     ),
   ),
 );
@@ -169,14 +169,14 @@ runScenario("skills-settings", {
   },
   steps: [
     [
-      "the page opens on the Cocurdex pack",
+      "the page opens on the Windilo pack",
       async ({ session, t }) => {
         await waitForRole(
           session,
           { role: "tab", name: await t("skills.tabs.discover") },
           UI_TIMEOUT_MS,
         );
-        await waitForDetail(session, "cocurdex");
+        await waitForDetail(session, "windilo");
         const scopes = await session.run(() =>
           [...document.querySelectorAll("[data-skill-pack-scope]")].map(
             (row) => row.dataset.skillPackScope,
@@ -188,7 +188,7 @@ runScenario("skills-settings", {
           .waitUntil(
             (count) =>
               document.querySelectorAll(
-                '[data-skill-detail="cocurdex"] [data-item-path]',
+                '[data-skill-detail="windilo"] [data-item-path]',
               ).length === count,
             expectedCount,
             UI_TIMEOUT_MS,
@@ -208,11 +208,11 @@ runScenario("skills-settings", {
     [
       "a bundled skill opens with a rendered document and reopens from cache",
       async ({ session, t }) => {
-        const name = "cocurdex-issue";
+        const name = "windilo-issue";
         const section = `[data-skill-pack-skill="${name}"]`;
         await clickDataRow(
           session,
-          `[data-skill-detail="cocurdex"] [data-item-path="${name}"]`,
+          `[data-skill-detail="windilo"] [data-item-path="${name}"]`,
         );
         await session.waitUntil(
           (value) =>
@@ -230,7 +230,7 @@ runScenario("skills-settings", {
           );
           return {
             headings: node.querySelectorAll("h1, h2, h3").length,
-            showsFrontmatter: node.textContent.includes(`name: cocurdex-`),
+            showsFrontmatter: node.textContent.includes(`name: windilo-`),
           };
         }, section);
         check(preview.headings > 0, "preview renders headings", preview);
@@ -250,7 +250,7 @@ runScenario("skills-settings", {
         check(source, "source view shows raw SKILL.md", source);
 
         await clickDataRow(session, "[data-skill-pack]");
-        await waitForDetail(session, "cocurdex");
+        await waitForDetail(session, "windilo");
         await session.run((value) => {
           window.__skillDocMissingFrame = false;
           const observer = new MutationObserver(() => {
@@ -264,7 +264,7 @@ runScenario("skills-settings", {
         }, section);
         await clickDataRow(
           session,
-          `[data-skill-detail="cocurdex"] [data-item-path="${name}"]`,
+          `[data-skill-detail="windilo"] [data-item-path="${name}"]`,
         );
         await session.waitUntil(
           (value) =>
@@ -278,7 +278,7 @@ runScenario("skills-settings", {
         });
         check(!missingFrame, "reopened skill renders from cache", missingFrame);
         await clickDataRow(session, "[data-skill-pack]");
-        await waitForDetail(session, "cocurdex");
+        await waitForDetail(session, "windilo");
         return { preview, missingFrame };
       },
     ],

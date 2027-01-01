@@ -1,14 +1,14 @@
 import path from "node:path";
-import { closeDurableHosts } from "@cocurdex/agent-adapters";
-import { createDurablePiSession } from "@cocurdex/agent-adapters/internal/pi-durable/durable-session";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
+import { closeDurableHosts } from "@windilo/agent-adapters";
+import { createDurablePiSession } from "@windilo/agent-adapters/internal/pi-durable/durable-session";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   chatSession,
   closeDatabases,
   stubSnapshot,
-  useCocurdexDatabase,
+  useWindiloDatabase,
 } from "./durable-fixtures";
 
 const tempDirs = createTempDirs();
@@ -22,10 +22,8 @@ describe("a turn stopped before its prompt reaches the harness", () => {
   it("ends without sending the prompt, as when Stop lands during a cold compaction", async () => {
     const stub = await startStubLlmServer();
     try {
-      const userDataPath = await tempDirs.create(
-        "cocurdex-durable-early-stop-",
-      );
-      useCocurdexDatabase(userDataPath);
+      const userDataPath = await tempDirs.create("windilo-durable-early-stop-");
+      useWindiloDatabase(userDataPath);
       const snapshot = stubSnapshot(stub.baseUrl);
       const providerConfig = { ...snapshot, apiKey: "stub-key" };
       const session = createDurablePiSession(

@@ -2,7 +2,7 @@ import type {
   IssueDisplayProperty,
   IssueRecord,
   ViewGroupBy,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import {
   CalendarClock,

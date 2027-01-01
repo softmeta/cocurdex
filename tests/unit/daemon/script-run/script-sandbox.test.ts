@@ -2,7 +2,7 @@ import {
   runScript as runScriptEffect,
   type ScriptHost,
   ScriptRejectedError,
-} from "@cocurdex/daemon/internal/script-run/script-sandbox";
+} from "@windilo/daemon/internal/script-run/script-sandbox";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 

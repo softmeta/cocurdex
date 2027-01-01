@@ -7,7 +7,7 @@ import {
   isContextItemAttachment,
   type MessageRecord,
   pathBaseName,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   Brain,
   FileText,

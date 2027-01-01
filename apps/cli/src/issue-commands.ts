@@ -1,4 +1,4 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   DEFAULT_VIEW_ID,
   ISSUE_DISPLAY_PROPERTIES,
@@ -15,7 +15,7 @@ import {
   type UpdateViewPayload,
   VIEW_GROUP_BY_FIELDS,
   VIEW_LAYOUTS,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import type { ParsedArgs } from "./parse-args";
 import {
@@ -122,7 +122,7 @@ function booleanFlag(parsed: ParsedArgs, name: string): boolean | undefined {
 }
 
 const VIEW_UPDATE_USAGE =
-  "Usage: cocurdex issue view update <id> [--title <title>] [--group-by <field>] [--layout board|list] [--show-empty true|false] [--properties <a,b,...>] [--pinned true|false]";
+  "Usage: windilo issue view update <id> [--title <title>] [--group-by <field>] [--layout board|list] [--show-empty true|false] [--properties <a,b,...>] [--pinned true|false]";
 
 async function updateViewFromFlags(viewId: string, parsed: ParsedArgs) {
   const current = await withDaemon(() =>
@@ -167,7 +167,7 @@ async function updateViewFromFlags(viewId: string, parsed: ParsedArgs) {
 function requiredId(args: string[], usage: string) {
   const [id] = args;
   if (!id) {
-    throw new Error(`Usage: cocurdex issue ${usage}`);
+    throw new Error(`Usage: windilo issue ${usage}`);
   }
   return id;
 }
@@ -190,7 +190,7 @@ function parseRelation(args: string[], action: string) {
     !ISSUE_RELATION_KINDS.includes(kind as IssueRelationKind)
   ) {
     throw new Error(
-      `Usage: cocurdex issue ${action} <id> ${ISSUE_RELATION_KINDS.join("|")} <id>`,
+      `Usage: windilo issue ${action} <id> ${ISSUE_RELATION_KINDS.join("|")} <id>`,
     );
   }
   return {
@@ -202,7 +202,7 @@ function parseRelation(args: string[], action: string) {
 }
 
 const STATUS_USAGE =
-  "Usage: cocurdex issue status create --name <name> --category <category> [--color <color>] | status update <id|name> [--name <name>] [--category <category>] [--color <color>] | status move <id|name> --position <n> | status delete <id|name>";
+  "Usage: windilo issue status create --name <name> --category <category> [--color <color>] | status update <id|name> [--name <name>] [--category <category>] [--color <color>] | status move <id|name> --position <n> | status delete <id|name>";
 
 function categoryFlag(parsed: ParsedArgs): IssueStatusCategory | undefined {
   const value = stringFlag(parsed, "category");
@@ -414,7 +414,7 @@ const ISSUE_ACTIONS: Record<string, IssueAction> = {
     const [id, columnId] = args;
     if (!id || !columnId) {
       throw new Error(
-        "Usage: cocurdex issue move <id> <column> [--from <column>]",
+        "Usage: windilo issue move <id> <column> [--from <column>]",
       );
     }
     const current = await requireIssue(id, viewId);
@@ -447,7 +447,7 @@ const ISSUE_ACTIONS: Record<string, IssueAction> = {
     const body = await readIssueBody(parsed);
     if (!body) {
       throw new Error(
-        "Usage: cocurdex issue comment <id> --body <markdown>|--body-file <path>",
+        "Usage: windilo issue comment <id> --body <markdown>|--body-file <path>",
       );
     }
     const detail = await withDaemon(() =>
@@ -504,7 +504,7 @@ const ISSUE_ACTIONS: Record<string, IssueAction> = {
       return;
     }
     throw new Error(
-      "Usage: cocurdex issue label create --name <name> [--color <color>] | label update <id|name> [--name <name>] [--color <color>] | label delete <id|name>",
+      "Usage: windilo issue label create --name <name> [--color <color>] | label update <id|name> [--name <name>] [--color <color>] | label delete <id|name>",
     );
   },
   async statuses(_args, parsed) {

@@ -3,8 +3,8 @@ import type {
   CodexServiceTierOption,
   CompatibleProviderModel,
   ReasoningEffortOption,
-} from "@cocurdex/shared";
-import { isReasoningEffort } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { isReasoningEffort } from "@windilo/shared";
 import type { AcpConnection, AcpConnectionFactory } from "./acp-connection";
 import {
   type AcpProbeSpec,

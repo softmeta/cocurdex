@@ -43,7 +43,7 @@ function escapeXml(value: string) {
 }
 
 function launchAgent(target: LoginItemTarget): LoginItem {
-  const label = `dev.cocurdex.daemon.${profileId(target.userDataPath)}`;
+  const label = `com.windilo.daemon.${profileId(target.userDataPath)}`;
   const programArguments = backgroundLaunchArgs(target)
     .map((arg) => `    <string>${escapeXml(arg)}</string>`)
     .join("\n");
@@ -94,7 +94,7 @@ function autostartEntry(target: LoginItemTarget): LoginItem {
   const content = [
     "[Desktop Entry]",
     "Type=Application",
-    "Name=Cocurdex daemon",
+    "Name=Windilo daemon",
     `Exec=${exec}`,
     "Terminal=false",
     "NoDisplay=true",
@@ -106,7 +106,7 @@ function autostartEntry(target: LoginItemTarget): LoginItem {
     path: path.posix.join(
       configHome,
       "autostart",
-      `cocurdex-daemon-${profileId(target.userDataPath)}.desktop`,
+      `windilo-daemon-${profileId(target.userDataPath)}.desktop`,
     ),
     content,
   };
@@ -132,7 +132,7 @@ function runKeyEntry(target: LoginItemTarget): LoginItem {
   return {
     kind: "registry",
     key: WINDOWS_RUN_KEY,
-    name: `Cocurdex Daemon ${profileId(target.userDataPath)}`,
+    name: `Windilo Daemon ${profileId(target.userDataPath)}`,
     value: backgroundLaunchArgs(target).map(windowsArg).join(" "),
   };
 }
@@ -149,10 +149,10 @@ function systemdArg(arg: string) {
 function systemdUserUnit(target: LoginItemTarget): LoginItem {
   const configHome =
     target.xdgConfigHome || path.posix.join(target.homeDir, ".config");
-  const unit = `cocurdex-daemon-${profileId(target.userDataPath)}.service`;
+  const unit = `windilo-daemon-${profileId(target.userDataPath)}.service`;
   const content = [
     "[Unit]",
-    "Description=Cocurdex daemon",
+    "Description=Windilo daemon",
     "",
     "[Service]",
     "Type=simple",

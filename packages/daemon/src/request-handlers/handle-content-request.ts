@@ -2,9 +2,9 @@ import type {
   DaemonMethod,
   DaemonRequest,
   DaemonResultByMethod,
-} from "@cocurdex/rpc";
+} from "@windilo/rpc";
 import type { DaemonRequestContext } from "../host-access/request-context";
-import type { CocurdexDaemonService } from "../service";
+import type { WindiloDaemonService } from "../service";
 
 const CONTENT_PREFIXES = ["note.", "link.", "deck.", "issue."] as const;
 
@@ -20,7 +20,7 @@ export function isContentRequest(
 }
 
 export async function handleContentRequest(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   request: DaemonRequest<ContentMethod>,
   context: DaemonRequestContext,
 ): Promise<DaemonResultByMethod[ContentMethod]> {

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isGitStateMetadataPath } from "@cocurdex/daemon/internal/workspace-watch";
+import { isGitStateMetadataPath } from "@windilo/daemon/internal/workspace-watch";
 import { describe, expect, it } from "vitest";
 
 describe("isGitStateMetadataPath", () => {

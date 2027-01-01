@@ -1,5 +1,5 @@
-import { AcpEventMapper } from "@cocurdex/agent-adapters/internal/acp/acp-event-mapper";
-import type { AgentEvent } from "@cocurdex/shared";
+import { AcpEventMapper } from "@windilo/agent-adapters/internal/acp/acp-event-mapper";
+import type { AgentEvent } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 describe("AcpEventMapper", () => {

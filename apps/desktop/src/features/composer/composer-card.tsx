@@ -2,7 +2,7 @@ import {
   type ImageAttachment,
   isImageAttachment,
   type MessageAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { CornerDownLeft, Plus } from "lucide-react";
 import type { ClipboardEvent, ReactNode, RefObject } from "react";
 import { useState } from "react";

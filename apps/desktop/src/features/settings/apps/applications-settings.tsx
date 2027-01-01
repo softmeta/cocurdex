@@ -1,4 +1,4 @@
-import { APPLICATION_CATALOG, type ApplicationId } from "@cocurdex/shared";
+import { APPLICATION_CATALOG, type ApplicationId } from "@windilo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

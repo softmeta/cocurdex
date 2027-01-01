@@ -1,4 +1,4 @@
-import type { ContextFileAttachment } from "@cocurdex/shared";
+import type { ContextFileAttachment } from "@windilo/shared";
 
 const PDF_SELECTION_PLACEHOLDER_LINE = 1;
 

@@ -4,7 +4,7 @@ import {
   type AgentToolDescriptor,
   agentToolFullName,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { validateAgentToolInput } from "./tool-input";
 
 export type AgentToolErrorCode =

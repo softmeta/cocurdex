@@ -7,7 +7,7 @@ import type {
   ImportDeckImagePayload,
   ImportDeckPayload,
   UpdateDeckPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { requestDaemon } from "@/lib";
 
 export const decksApi = {

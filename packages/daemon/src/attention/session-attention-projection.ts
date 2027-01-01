@@ -2,14 +2,14 @@ import type {
   SessionAttentionRepository,
   SessionRepository,
   StoredSessionAttention,
-} from "@cocurdex/db";
+} from "@windilo/db";
 import type {
   AgentEvent,
   SessionAttentionSnapshot,
   SessionRecord,
   UpdateSessionAttentionPayload,
-} from "@cocurdex/shared";
-import { deriveSessionAttention } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { deriveSessionAttention } from "@windilo/shared";
 
 function createDefaultAttention(
   session: SessionRecord,

@@ -2,7 +2,7 @@ import type {
   AgentToolCallerContext,
   CreateScriptRunPayload,
   ScriptRunRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export interface ScriptRunToolDependencies {

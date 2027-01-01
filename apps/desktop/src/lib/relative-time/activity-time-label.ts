@@ -1,7 +1,7 @@
 import {
   type CompactRelativeUnit,
   getCompactRelativeTime,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 
 export interface ActivityTimeLabel {
   absolute: string;

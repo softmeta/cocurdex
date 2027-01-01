@@ -1,22 +1,28 @@
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   createSessionWorktreePath,
+  getConfiguredUserDataPath,
   getDaemonSocketPath,
+  getDatabasePath,
   getDefaultUserDataPath,
   isAppManagedWorktreePath,
-} from "@cocurdex/daemon/internal/paths";
-import { describe, expect, it } from "vitest";
+  LEGACY_DATABASE_FILENAME,
+  migrateLegacyUserDataDirectory,
+} from "@windilo/daemon/internal/paths";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { afterAll, describe, expect, it } from "vitest";
 
 describe("getDefaultUserDataPath", () => {
   it("matches the Electron userData directory named after productName", () => {
     expect(getDefaultUserDataPath("darwin", {}, "/Users/example")).toBe(
-      path.join("/Users/example", "Library", "Application Support", "Cocurdex"),
+      path.join("/Users/example", "Library", "Application Support", "Windilo"),
     );
     expect(getDefaultUserDataPath("win32", {}, "C:\\Users\\example")).toBe(
-      path.join("C:\\Users\\example", "AppData", "Roaming", "Cocurdex"),
+      path.join("C:\\Users\\example", "AppData", "Roaming", "Windilo"),
     );
     expect(getDefaultUserDataPath("linux", {}, "/home/example")).toBe(
-      path.join("/home/example", ".config", "Cocurdex"),
+      path.join("/home/example", ".config", "Windilo"),
     );
   });
 
@@ -27,24 +33,24 @@ describe("getDefaultUserDataPath", () => {
         { APPDATA: "D:\\Roaming" },
         "C:\\Users\\example",
       ),
-    ).toBe(path.join("D:\\Roaming", "Cocurdex"));
+    ).toBe(path.join("D:\\Roaming", "Windilo"));
     expect(
       getDefaultUserDataPath(
         "linux",
-        { XDG_CONFIG_HOME: "/etc/cocurdex" },
+        { XDG_CONFIG_HOME: "/etc/windilo" },
         "/home/example",
       ),
-    ).toBe(path.join("/etc/cocurdex", "Cocurdex"));
+    ).toBe(path.join("/etc/windilo", "Windilo"));
   });
 });
 
 describe("getDaemonSocketPath", () => {
   it("uses a filesystem socket on macOS and Linux", () => {
-    expect(getDaemonSocketPath("/tmp/cocurdex", "darwin")).toBe(
-      "/tmp/cocurdex/daemon.sock",
+    expect(getDaemonSocketPath("/tmp/windilo", "darwin")).toBe(
+      "/tmp/windilo/daemon.sock",
     );
-    expect(getDaemonSocketPath("/tmp/cocurdex", "linux")).toBe(
-      "/tmp/cocurdex/daemon.sock",
+    expect(getDaemonSocketPath("/tmp/windilo", "linux")).toBe(
+      "/tmp/windilo/daemon.sock",
     );
   });
 
@@ -60,15 +66,15 @@ describe("getDaemonSocketPath", () => {
   });
 
   it("uses a profile-specific named pipe on Windows", () => {
-    const first = getDaemonSocketPath("C:\\Users\\a\\Cocurdex", "win32");
-    const second = getDaemonSocketPath("C:\\Users\\b\\Cocurdex", "win32");
+    const first = getDaemonSocketPath("C:\\Users\\a\\Windilo", "win32");
+    const second = getDaemonSocketPath("C:\\Users\\b\\Windilo", "win32");
 
-    expect(first).toMatch(/^\\\\\.\\pipe\\cocurdex-daemon-[a-f0-9]{16}$/);
+    expect(first).toMatch(/^\\\\\.\\pipe\\windilo-daemon-[a-f0-9]{16}$/);
     expect(second).not.toBe(first);
   });
 });
 
-const userDataPath = path.resolve("/tmp/cocurdex-data");
+const userDataPath = path.resolve("/tmp/windilo-data");
 const customRootPath = path.resolve("/tmp/custom-worktrees");
 
 describe("session worktree paths", () => {
@@ -124,5 +130,52 @@ describe("session worktree paths", () => {
     expect(isAppManagedWorktreePath(legacy, userDataPath, customRootPath)).toBe(
       true,
     );
+  });
+});
+
+describe("legacy Cocurdex compatibility", () => {
+  const tempDirs = createTempDirs();
+  afterAll(async () => {
+    await tempDirs.cleanup();
+  });
+
+  it("falls back to COCURDEX_USER_DATA_PATH when WINDILO_USER_DATA_PATH is unset", () => {
+    expect(
+      getConfiguredUserDataPath({ COCURDEX_USER_DATA_PATH: "/tmp/legacy" }),
+    ).toBe("/tmp/legacy");
+    expect(
+      getConfiguredUserDataPath({
+        WINDILO_USER_DATA_PATH: "/tmp/windilo",
+        COCURDEX_USER_DATA_PATH: "/tmp/legacy",
+      }),
+    ).toBe("/tmp/windilo");
+  });
+
+  it("opens an existing cocurdex.sqlite when windilo.sqlite does not exist", () => {
+    const dir = tempDirs.createSync("windilo-legacy-db-");
+    const legacyDb = path.join(dir, LEGACY_DATABASE_FILENAME);
+    writeFileSync(legacyDb, "");
+    expect(getDatabasePath(dir)).toBe(legacyDb);
+  });
+
+  it("migrates the legacy default Cocurdex directory to Windilo on first run", () => {
+    const fakeHome = tempDirs.createSync("windilo-home-");
+    const legacyDir = path.join(
+      fakeHome,
+      "Library",
+      "Application Support",
+      "Cocurdex",
+    );
+    mkdirSync(legacyDir, { recursive: true });
+    writeFileSync(path.join(legacyDir, LEGACY_DATABASE_FILENAME), "db");
+
+    const targetDir = getDefaultUserDataPath("darwin", {}, fakeHome);
+    expect(
+      migrateLegacyUserDataDirectory(targetDir, "darwin", {}, fakeHome),
+    ).toBe(true);
+    expect(existsSync(path.join(targetDir, LEGACY_DATABASE_FILENAME))).toBe(
+      true,
+    );
+    expect(existsSync(legacyDir)).toBe(false);
   });
 });

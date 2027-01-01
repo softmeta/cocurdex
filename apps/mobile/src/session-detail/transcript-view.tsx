@@ -1,4 +1,4 @@
-import type { ImageAttachment } from "@cocurdex/shared";
+import type { ImageAttachment } from "@windilo/shared";
 import { SymbolView } from "expo-symbols";
 import type { TFunction } from "i18next";
 import { memo, type Ref, useCallback, useMemo, useRef, useState } from "react";

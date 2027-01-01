@@ -3,7 +3,7 @@ import type {
   TeamRecord,
   TeamSnapshot,
   TeamTaskRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface TeamRepository {
   getById(teamId: string): Promise<TeamSnapshot | null>;

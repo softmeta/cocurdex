@@ -1,4 +1,4 @@
-import { getNoteDocSchema, parseNoteMarkdown } from "@cocurdex/note-doc";
+import { getNoteDocSchema, parseNoteMarkdown } from "@windilo/note-doc";
 import { describe, expect, it } from "vitest";
 import { findTextMatches } from "@/components/markdown-body-editor/body-find";
 

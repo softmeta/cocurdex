@@ -1,0 +1,151 @@
+---
+name: windilo-persona
+description: Create, configure, and talk to Windilo personal agents (personas in the assistant form) through the CLI, and hand coding work from them to work sessions. Use when the user mentions their assistant, a persona, a personal agent, or wants to hand a message or a task to one.
+---
+
+# /windilo-persona — Personal agents
+
+The assistant form holds the user's personal agents. Each persona is an agent role (name, model, instructions, avatar) on the Pi engine plus a soul (standing personality and preferences) and one home thread, a long-lived session in the personal workspace. One persona is the default, listed first; the first persona created becomes the default. Deleting the default hands that role to the next persona in the list; when none is left, there is no persona until the user or an agent creates one. A home thread cannot be deleted or archived on its own, only with its persona.
+
+Manage personas through the `windilo` CLI. A `<persona>` argument accepts the persona id, a unique id prefix, or its name (case-insensitive).
+
+```bash
+windilo persona list --json
+windilo persona show <persona> --json
+windilo persona create --name <name> [--provider <id> --model <id>] \
+  [--description <text>] [--instructions <text>|--instructions-file <path>] \
+  [--soul <text>|--soul-file <path>] [--user-address <text>] --json
+windilo persona update <persona> [--name <name>] [--provider <id> --model <id>] \
+  [--description <text>] [--instructions <text>|--instructions-file <path>] \
+  [--soul <text>|--soul-file <path>] [--user-address <text>] [--pin|--unpin] [--mute|--unmute] --json
+windilo persona duplicate <persona> --name <name> --json
+windilo persona delete <persona> --json
+windilo persona send <persona> <message> [--wait] [--timeout <seconds>] --json
+windilo persona thread <persona> [--limit <n>] --json
+```
+
+- Personas always run on Pi; pick a model the user has configured (`windilo provider list`). Without `--provider`/`--model`, `create` uses the default persona's model, else the first compatible one.
+- A persona's name is unique among all personas and saved agent roles, ignoring case and surrounding spaces. `create` or a renaming `update` with a taken name fails (`An agent role or assistant named "…" already exists.`); pick another name. `duplicate` never fails on the name: a taken `--name` gets a number appended (`Coach copy 2`), so read the name back from its output.
+- A muted persona (`--mute`) never notifies the desktop or the phone; what needs the user from its threads still shows in the assistant overview and `windilo inbox`.
+- `send` posts to the persona's home thread and returns the message id. With `--wait` it returns the reply once the turn settles, and fails with the persona's error when the turn fails. Without `--wait`, read the reply later with `thread`.
+- `--user-address` is how this persona addresses the user (`userAddress` in the JSON output); each persona keeps its own, and an empty string clears it. `persona create` without the flag carries over the address the user most recently gave any persona, so a new persona does not ask again; pass `--user-address ""` to start without one. A persona without one asks the user in its first greeting and saves the answer itself with its `assistant_set_user_address` tool; every later turn, including routine runs and reports, uses it.
+- Instructions describe the job; the soul describes who the persona is to the user. Keep both short and specific, and pass long text with the `-file` flags.
+- Deleting a persona also deletes its role and home thread. Confirm with the user first.
+- `list` and `show` read back what you changed; verify after every write.
+
+## Memory
+
+Long-term memory is the user's own library, shared by every persona. It is split into partitions: `me` holds what the user said about themselves, and `agent:<persona-id>` holds what one persona learned while working. Read and maintain it through the CLI; agents in a turn also have the `memory` tool group.
+
+```bash
+windilo memory list [--partition me|agent:<persona-id>] [--since <date>] [--limit <n>] --json
+windilo memory show <id> [--deleted] --json
+windilo memory update <id> [--title <title>] [--content <text>|--file <path>] [--tags a,b] [--importance important|trivial] --json
+windilo memory forget <id> --json
+windilo memory restore <full-id> --json
+windilo memory history [<id>] [--deleted] [--limit <n>] --json
+windilo memory export <file> --json
+windilo memory import <file> --json
+```
+
+- Inside a persona's thread, each turn recalls that persona's partition plus `me`, never another persona's. `memory_remember` writes to the persona's partition; pass `about: "user"` for a fact every persona should share. The instructions and soul are part of the persona's system prompt on every turn, so an edit applies from the next message.
+- `forget` is reversible: `history` lists the deleted entry with its full id, and `restore` takes that full id.
+- Edit an entry in place with `update` instead of storing a near-duplicate; read it back with `show`.
+- `list` reports `error` when memory is off or not installed; relay the fix it names (see `/windilo-settings`) instead of retrying.
+- Export writes the whole library as plaintext JSON. Only export or import when the user asks, and tell them where the file is.
+
+## Routines
+
+A routine runs a persona on a schedule: an interval (`--every <minutes>`, at least 5) or a wall-clock time (`--at HH:MM`, optionally `--days mon,wed|weekdays|weekends`) in an IANA time zone (`--tz`, default the host's). Every run starts a fresh thread under the persona, with the persona's instructions, soul, and memory; the previous run's thread is archived. A `<routine>` argument accepts the id, a unique id prefix, or its name.
+
+```bash
+windilo routine list [--persona <persona>] --json
+windilo routine show <routine> --json
+windilo routine create --persona <persona> --name <name> --prompt <text>|--prompt-file <path> \
+  (--every <minutes>|--at <HH:MM> [--days <days>]) [--tz <zone>] \
+  [--access read-and-draft|full] [--deliver inbox|push|silent] --json
+windilo routine update <routine> [--name <name>] [--prompt <text>|--prompt-file <path>] \
+  [--every <minutes>|--at <HH:MM> [--days <days>]] [--tz <zone>] [--access ...] [--deliver ...] --json
+windilo routine pause|resume <routine> --json
+windilo routine run <routine> [--wait] [--timeout <seconds>] --json
+windilo routine runs [<routine>] [--limit <n>] --json
+windilo routine delete <routine> --json
+```
+
+- Write the prompt as a self-contained instruction; every run starts from it alone.
+- Runs are unattended: nobody can answer a question mid-run. `access`: `read-and-draft` (default) limits the run to reading files and memory plus the routine tools, and blocks every other tool; `full` allows every tool. Grant `full` only when the user asks for it explicitly.
+- Each run ends by calling `routine_report` with a `status`: `ready` (a result to read), `dropped` (nothing worth telling; recorded, never delivered), `needs_you` (with a `question` the user must answer), `blocked`, or `failed` (counts as a failure). A run that forgets is reminded once; if it still does not report, its final reply is used as a `ready` result. `routine runs` shows each run's `outcome`, `summary`, and `question`.
+- `deliver`: `inbox` (default) records results quietly and notifies on failure; `push` also notifies the phone on every result; `silent` only records. Unless the routine is `silent`, each delivered result is also posted into the persona's home thread, marked with the routine as its source, and the persona sees it on its next turn there. `needs_you` and `blocked` runs are posted and reach the inbox even when `silent`.
+- A run is stopped and failed after 20 minutes. A run cut off by a daemon restart is recorded as failed and is not replayed; the routine waits for its next slot. A run that was missed while the machine slept runs once on wake. Failures back off, three in a row pause the routine (`paused: failures`), and `resume` clears it. Each routine runs at most 24 times a day; extra runs are recorded as `skipped`.
+- Inside a persona's thread, the `routine` tool group (`routine_list`, `routine_create`, `routine_update`, `routine_run`, `routine_runs`, `routine_delete`) manages that persona's own routines; `routine_report` exists only inside a running routine. Tools cannot grant `full` access or change or run a `full` routine.
+- Deleting a routine deletes its run threads; deleting a persona deletes its routines and their threads.
+
+## Follow-ups
+
+A follow-up wakes a persona once, later, in its home thread: to check on something, remind the user, or continue a task that has to wait. Use a routine for anything that repeats. A `<persona>` argument accepts the id, a unique id prefix, or its name.
+
+```bash
+windilo persona follow-up list <persona> [--all] --json
+windilo persona follow-up set <persona> --note <text> (--at <ISO 8601 with offset>|--in <minutes>) --json
+windilo persona follow-up cancel <id> --json
+```
+
+- `list` shows pending follow-ups soonest first; `--all` adds fired and canceled ones. The note is at most 2000 characters, and the time is at most one year ahead.
+- At the due time the note is posted into the persona's home thread as a message marked as its follow-up (not written by the user), and the persona takes a turn with that thread's context. If the persona is busy, the follow-up waits behind the current run and is answered together with anything else that arrived meanwhile.
+- A follow-up that came due while the daemon was stopped fires once when it starts again. A failed delivery is retried a minute later.
+- Only pending follow-ups can be canceled. Deleting a persona deletes its follow-ups.
+- Inside a persona's thread, the `follow_up` tool group (`follow_up_set`, `follow_up_list`, `follow_up_cancel`) manages that persona's own follow-ups.
+
+## Delegated work
+
+A persona does not write code itself. It hands repository work to an ordinary work session in one of the user's workspaces, which runs on the user's coding agents and shows up in the work sidebar, where the user can follow and take it over. A `<session-id>` is the `sessionId` that `start` and `list` return.
+
+```bash
+windilo persona work catalog [--host <computer>] --json
+windilo persona work list <persona> --json
+windilo persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> \
+  [--title <title>] [--role <role>|--team <template>] [--worktree] [--issue <COC-12|id>] [--host <computer>] --json
+windilo persona work send <persona> <session-id> <message> --json
+windilo persona work stop <persona> <session-id> --json
+windilo persona work archive <persona> <session-id> --json
+```
+
+- `catalog` lists the workspaces (never the chat or personal ones), saved agent roles, and team templates that `start` accepts by id or exact name.
+- Without `--role` or `--team`, the session uses the workspace's most recent agent and model. `--role` runs it as that agent role; `--team` makes it lead that team template, with the template's first member as its role. Pass one or the other, not both. `--worktree` works in a new git worktree.
+- `--issue` ties the session to an issue: it is linked as working on the issue, an issue that has not started moves to the first started status, and each report is added to the issue as a comment from the session. It is refused with `--host`.
+- The task arrives in the session marked as coming from the persona. The session can end a turn with `work_report` (`status` `ready`, `dropped`, `needs_you` with a `question`, `blocked`, or `failed`, and a `summary`). When the turn ends, a report with `origin.kind` `delegation` and its `outcome` is posted into the persona's home thread and the persona takes a new turn; a `dropped` turn wakes no one. The report carries the summary and question when the session reported, otherwise its reply, shortened past 6000 characters.
+- The user never reads the report itself: the thread hides each report once the persona answers it and shows the work session as the reply's source. The persona states the result, what the user must decide, and how sure it is in its own words, links the session as `windilo://session/<id>`, and reads more of a local session with `history_read`, which may read the sessions it delegated.
+- The session runs with the workspace's usual permission mode; approvals and questions reach the user through the assistant overview and notifications, never the persona. A delegated session's finished or failed turn sends no notification and adds no unread inbox item of its own: the persona's answer does.
+- `send` delivers a follow-up into the session's current turn when its agent supports it, otherwise after it. A persona can only see, message, stop, and archive the sessions it delegated.
+- `list` returns `userTookOver: true` once the user wrote in a session themselves; from then on it is theirs, so the persona leaves it alone unless the user asks.
+- `archive` takes a finished session out of the work sidebar once its result is handled. It is refused with `work_busy` while the session runs or waits for the user, and with `work_taken_over` once the user took it over. The session's worktree and branch stay; removing them is the user's call.
+- Inside a persona's thread, the `work` tool group (`work_catalog`, `work_start`, `work_list`, `work_send`, `work_stop`, `work_archive`) does the same; `work_report` exists only inside a delegated session. A routine can delegate only with `full` access.
+
+### Work on another computer
+
+A persona can also hand work to another computer the user paired with this one (`windilo host remotes list`, see `/windilo-settings`). `--host <computer>` takes the paired computer's id or exact name.
+
+- `catalog --host <computer>` lists that computer's workspaces and agent roles (no team templates); `catalog` without it also returns `hosts`, the paired computers with whether each is reachable. Always pick the workspace from that computer's catalog: a remote start never falls back to a workspace of this computer.
+- `start --host` runs the session on that computer, with its agents, files, and permission mode. `--team` is refused there. The task arrives marked as coming from this computer and the persona.
+- `list` shows remote work with `host` (`id`, `name`, `reachable`) and `waitingFor` (`permission`, `question`, `plan`, or `null`). Approvals and questions are answered on that computer, never here: tell the user "it is waiting for you on <computer>". This computer checks remote sessions about every 15 seconds; when one finishes a turn, its report is posted into the persona's home thread with that computer's `hostName`. A `work_report` reaches here only while that computer has not restarted since the start; otherwise the reply is used.
+- `send` and `stop` reach the remote session the same way. When the computer is offline, `start`, `send`, and `stop` fail with `host_unreachable`; `list` keeps the last known state with `reachable: false`.
+- The other computer must grant this one `read`, `interact`, and `execute`. Removing the computer (`windilo host remotes remove`) stops tracking its work here.
+
+## Inbox and brief
+
+The inbox gathers what needs the user from personas: pending approvals, questions, and plans and failed sessions from persona threads and the work sessions personas delegated, unread finished persona threads (never ordinary work or chat sessions), open requests those threads filed for the user (kind `request`, with its `requestId`), and routine results, runs that need the user, failures, and auto-pauses. Items are ordered by what needs the user, then failures, then results. The brief is today's summary built from the same data without a model: what needs the user, each routine's latest result today, and failures; it is `null` when there is nothing to report.
+
+```bash
+windilo inbox [list] --json
+windilo inbox read <item-id> --json
+windilo inbox brief [--tz <zone>] --json
+windilo inbox brief post [--tz <zone>] [--locale en-US|zh-CN] --json
+windilo inbox requests [--session <session-id>] --json
+windilo inbox resolve <request-id> --done|--decline [--note <text>] --json
+```
+
+- An agent that needs the user to do something it cannot (sign in, add a provider, install a tool) files a request with its `request_file` tool and keeps working; any session can, and a work session's requests show above its composer instead of in the inbox. `requests` lists the open ones (all of a session's with `--session`). `resolve` closes one as done or declined, once, and the asking session then receives the outcome and the note as a message; resolve only when the user did it or said no, never on their behalf.
+
+- `read` marks the item's thread visited, which clears it; do it only after the user has seen or handled the item.
+- Use the brief to answer "what happened today" or "what needs me" instead of reading every thread.
+- `brief post` writes today's brief into the default assistant's home thread, in the given locale (the last one used otherwise), and returns the message; it returns `null` when there is no brief or nothing changed since the last post. The apps post it when the user comes back after being away.

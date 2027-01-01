@@ -353,7 +353,7 @@ export interface ContextHandoffTextInput {
 function retrievalLine(input: ContextHandoffTextInput) {
   const example = JSON.stringify({ sessionId: input.sessionId, limit: 20 });
   const lines = [
-    `Read omitted items or full text with the Cocurdex tool ${HISTORY_READ_TOOL_NAME}, for example ${example}. Page with afterPosition or beforePosition, and read one item in full with itemId and textOffset. Find an earlier detail by keywords with ${HISTORY_SEARCH_TOOL_NAME} instead of paging for it.`,
+    `Read omitted items or full text with the Windilo tool ${HISTORY_READ_TOOL_NAME}, for example ${example}. Page with afterPosition or beforePosition, and read one item in full with itemId and textOffset. Find an earlier detail by keywords with ${HISTORY_SEARCH_TOOL_NAME} instead of paging for it.`,
   ];
   if (input.sourceSessionId && input.sourceSessionId !== input.sessionId) {
     lines.push(
@@ -390,11 +390,11 @@ function preambleFor(input: ContextHandoffTextInput, coverage: string) {
 
 function frame(input: ContextHandoffTextInput, preamble: string, body: string) {
   return [
-    `<cocurdex_context_handoff kind="${input.transferKind}" strategy="${input.strategy}">`,
+    `<windilo_context_handoff kind="${input.transferKind}" strategy="${input.strategy}">`,
     preamble,
     "",
     body,
-    "</cocurdex_context_handoff>",
+    "</windilo_context_handoff>",
   ].join("\n");
 }
 

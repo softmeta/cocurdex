@@ -1,4 +1,4 @@
-import type { HostAccessScope } from "@cocurdex/shared";
+import type { HostAccessScope } from "@windilo/shared";
 import type { DaemonMethod } from "./index.ts";
 
 export const DAEMON_METHOD_SCOPES: Record<DaemonMethod, HostAccessScope> = {

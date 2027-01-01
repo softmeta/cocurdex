@@ -8,7 +8,7 @@ import { openNote, showPanelView } from "./lib/navigate.mjs";
 const UI_TIMEOUT_MS = 30_000;
 const NOTE_TITLE = "Checkout screenshots";
 const BODY = ".md-body-prose";
-const DOC_IMAGE = /!\[[^\]]*\]\(cocurdex:\/\/image\/[A-Za-z0-9-]+\.png\)/g;
+const DOC_IMAGE = /!\[[^\]]*\]\(windilo:\/\/image\/[A-Za-z0-9-]+\.png\)/g;
 
 const args = readScenarioArgs();
 
@@ -95,7 +95,7 @@ runScenario("note-body-image", {
         const deadline = Date.now() + UI_TIMEOUT_MS;
         let markdown = await noteBody(session, noteId);
         while (
-          !markdown.includes("cocurdex://image/") &&
+          !markdown.includes("windilo://image/") &&
           Date.now() < deadline
         ) {
           await new Promise((resolve) => setTimeout(resolve, 100));

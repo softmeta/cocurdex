@@ -4,7 +4,7 @@ import {
   type MemoryRememberResult,
   memoryPartitionProject,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { MemoryProvider } from "./provider";
 
 export const PARTITION_UNAVAILABLE =

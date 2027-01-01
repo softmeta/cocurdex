@@ -1,4 +1,4 @@
-import { buildGrokPermissionParams } from "@cocurdex/agent-adapters/internal/grok-build/grok-build-permission-mode";
+import { buildGrokPermissionParams } from "@windilo/agent-adapters/internal/grok-build/grok-build-permission-mode";
 import { describe, expect, it } from "vitest";
 
 describe("buildGrokPermissionParams", () => {

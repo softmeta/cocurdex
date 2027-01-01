@@ -4,8 +4,8 @@ import {
   fileExists,
   listWorkspaceDirectory,
   listWorkspaceFiles,
-} from "@cocurdex/daemon/internal/workspace-service";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/workspace-service";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   afterAll,
   afterEach,

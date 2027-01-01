@@ -4,7 +4,7 @@ import {
   isPersonalSession,
   type SessionRecord,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useMemo } from "react";
 import {

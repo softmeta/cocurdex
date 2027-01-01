@@ -1,4 +1,4 @@
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
 import type { CodexAppServerRequest } from "./codex-app-server-client";
 import { isRecord } from "./codex-app-server-events";
 

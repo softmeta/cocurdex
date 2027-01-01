@@ -15,7 +15,7 @@ import {
   type SessionConfiguration,
   type SessionRecord,
   type SessionRuntimeSelection,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface NewSessionContext {
   agents: readonly AgentDescriptor[];

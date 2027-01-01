@@ -3,7 +3,7 @@ import type {
   AgentPermissionMode,
   AgentPermissionModeOption,
   AgentProviderSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { useTranslation } from "react-i18next";
 import { RuntimeAxisSubmenu } from "./provider-model";

@@ -47,12 +47,12 @@ jobs:
           for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
             os="${target%/*}"
             arch="${target#*/}"
-            name="cocurdex-push-${version}-${os}-${arch}"
-            binary="cocurdex-push"
-            if [ "$os" = windows ]; then binary="cocurdex-push.exe"; fi
+            name="windilo-push-${version}-${os}-${arch}"
+            binary="windilo-push"
+            if [ "$os" = windows ]; then binary="windilo-push.exe"; fi
             mkdir -p "build/${name}"
             CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags="-s -w" \
-              -o "build/${name}/${binary}" ./cmd/cocurdex-push
+              -o "build/${name}/${binary}" ./cmd/windilo-push
             if [ "$os" = windows ]; then
               (cd build && zip -qr "../dist/${name}.zip" "${name}")
             else
@@ -68,7 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           version="${VERSION#push-v}"
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cocurdex-push"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/windilo-push"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker buildx create --use --name push-builder
           docker buildx build --platform linux/amd64,linux/arm64 \
@@ -84,5 +84,5 @@ jobs:
           set -euo pipefail
           gh release create "$VERSION" dist/* \
             --title "Push gateway ${VERSION#push-}" \
-            --notes "Push gateway for Cocurdex notifications. Image: ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cocurdex-push:${VERSION#push-v}" \
+            --notes "Push gateway for Windilo notifications. Image: ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/windilo-push:${VERSION#push-v}" \
             --latest=false

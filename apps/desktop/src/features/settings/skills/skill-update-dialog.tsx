@@ -2,7 +2,7 @@ import type {
   InstalledSkill,
   SkillFileChange,
   SkillUpdatePreview,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,7 +1,7 @@
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { spawnCommand } from "@cocurdex/agent-adapters";
+import { spawnCommand } from "@windilo/agent-adapters";
 
 export type FileManagerAction = "open" | "reveal";
 

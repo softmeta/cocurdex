@@ -1,5 +1,5 @@
-import { RemoteFileError, type SavedHost } from "@cocurdex/client-runtime";
-import { workspaceImageMimeType } from "@cocurdex/shared";
+import { RemoteFileError, type SavedHost } from "@windilo/client-runtime";
+import { workspaceImageMimeType } from "@windilo/shared";
 import useSWR, { preload } from "swr";
 import { readRemoteRange } from "@/connection";
 import { hosts } from "@/hosts";

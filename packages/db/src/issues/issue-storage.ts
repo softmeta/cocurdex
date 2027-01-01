@@ -17,7 +17,7 @@ import {
   type ViewGroupBy,
   type ViewLayout,
   type ViewSummary,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import {
   IssueNotFoundError,

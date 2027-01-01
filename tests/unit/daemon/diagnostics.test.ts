@@ -1,5 +1,5 @@
-import { logDaemonDiagnostic } from "@cocurdex/daemon/internal/diagnostics";
-import { installLogSink, type LogRecord } from "@cocurdex/shared/node";
+import { logDaemonDiagnostic } from "@windilo/daemon/internal/diagnostics";
+import { installLogSink, type LogRecord } from "@windilo/shared/node";
 import { describe, expect, it } from "vitest";
 
 function captureRecords(minimum: "debug" | "info") {

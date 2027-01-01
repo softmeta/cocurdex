@@ -1,6 +1,6 @@
 import http from "node:http";
 import net from "node:net";
-import { createRemoteAccessListener } from "@cocurdex/daemon/internal/host-access/remote-listener";
+import { createRemoteAccessListener } from "@windilo/daemon/internal/host-access/remote-listener";
 import { afterEach, describe, expect, it } from "vitest";
 
 function freePort() {

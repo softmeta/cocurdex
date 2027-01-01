@@ -1,4 +1,4 @@
-import type { AgentRoleRecord, ContextItemAttachment } from "@cocurdex/shared";
+import type { AgentRoleRecord, ContextItemAttachment } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { createContext, useContext } from "react";
 import { chatDisplaySettingsAtom } from "./chat-display-store";

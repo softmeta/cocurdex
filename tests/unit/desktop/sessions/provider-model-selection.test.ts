@@ -3,7 +3,7 @@ import type {
   CompatibleProviderModel,
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   createProviderSnapshotForModel,

@@ -4,7 +4,7 @@ import {
   listPiBuiltInProviderIds,
   listPiProviderTemplates,
   probeAcpRegistryProviderModelAxes,
-} from "@cocurdex/agent-adapters";
+} from "@windilo/agent-adapters";
 import type {
   AgentId,
   AgentProviderModelAxes,
@@ -16,7 +16,7 @@ import type {
   ProviderTemplateRecord,
   TitleModelProbeResult,
   TitleModelSelection,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   applyProviderModelOverride,
   DISABLED_AGENTS_SETTING_KEY,
@@ -27,7 +27,7 @@ import {
   isAcpRegistryAgentId,
   parseDisabledAgentIds,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { ProviderCredentials } from "../provider-credentials/service";
 import type { DaemonState } from "../state";

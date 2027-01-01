@@ -1,4 +1,4 @@
-import type { BrowserAnnotation, BrowserTabsSnapshot } from "@cocurdex/shared";
+import type { BrowserAnnotation, BrowserTabsSnapshot } from "@windilo/shared";
 import { atom } from "jotai";
 
 export const browserTabsAtom = atom<BrowserTabsSnapshot>({

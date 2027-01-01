@@ -1,5 +1,5 @@
-import type { ApplicationTool, McpServerConfig } from "@cocurdex/shared";
 import { McpOAuthCredentialStore } from "@earendil-works/pi-coding-agent/mcp-runtime";
+import type { ApplicationTool, McpServerConfig } from "@windilo/shared";
 import { applicationToolResult } from "./application-result";
 import { createConnection, findEntry, type PiMcpLocation } from "./pi-mcp";
 

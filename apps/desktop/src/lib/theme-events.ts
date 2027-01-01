@@ -1,4 +1,4 @@
-const THEME_CHANGED_EVENT = "cocurdex:theme-changed";
+const THEME_CHANGED_EVENT = "windilo:theme-changed";
 
 export function emitThemeChanged() {
   if (typeof window === "undefined") {

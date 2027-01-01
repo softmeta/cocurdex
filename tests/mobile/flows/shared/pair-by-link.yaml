@@ -1,4 +1,4 @@
-appId: dev.cocurdex.mobile
+appId: com.windilo.mobile
 ---
 - launchApp:
     permissions:

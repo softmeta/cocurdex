@@ -1,10 +1,10 @@
-import { type IssuePlace, matchesIssuePlace } from "@cocurdex/client-runtime";
+import { type IssuePlace, matchesIssuePlace } from "@windilo/client-runtime";
 import type {
   IssueActivityLookup,
   IssueFieldOption,
   IssueRecord,
   IssueStatusCategory,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { type IssueFilters, issueMatchesFilters } from "./issue-filters";
 
 export interface IssueSection {

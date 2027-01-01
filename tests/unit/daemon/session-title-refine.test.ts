@@ -1,19 +1,19 @@
-import { createAgentRegistry } from "@cocurdex/agent-core";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import { sessionConfiguration } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createAgentRegistry } from "@windilo/agent-core";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import { sessionConfiguration } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
 
 const generateProviderSessionTitleMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@cocurdex/daemon/internal/provider/session-title", () => ({
+vi.mock("@windilo/daemon/internal/provider/session-title", () => ({
   generateProviderSessionTitle: generateProviderSessionTitleMock,
 }));
 
 const now = "2026-08-02T00:00:00.000Z";
-const services: CocurdexDaemonService[] = [];
+const services: WindiloDaemonService[] = [];
 
 afterEach(async () => {
   vi.clearAllMocks();
@@ -22,8 +22,8 @@ afterEach(async () => {
 });
 
 async function createService() {
-  const userDataPath = await tempDirs.create("cocurdex-title-");
-  const service = new CocurdexDaemonService({
+  const userDataPath = await tempDirs.create("windilo-title-");
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "test",
     userDataPath,
   });

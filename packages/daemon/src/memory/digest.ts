@@ -3,7 +3,7 @@ import {
   type MemoryRecallItem,
   type MessageRecord,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const DEFAULT_MAX_TURNS = 20;
 const DEFAULT_MAX_CHARS = 4_000;
@@ -84,7 +84,7 @@ export function buildSessionDigestFallback(input: {
       ? "未知时长"
       : `${Math.round(input.durationSeconds / 60)} 分钟`;
   return [
-    `【前因】${input.endedAt.slice(0, 10)} 在 ${input.device} 的 Cocurdex chat 会话「${compactText(input.session.title, 60)}」中，用户的目标是「${compactText(firstUser, 160)}」。`,
+    `【前因】${input.endedAt.slice(0, 10)} 在 ${input.device} 的 Windilo chat 会话「${compactText(input.session.title, 60)}」中，用户的目标是「${compactText(firstUser, 160)}」。`,
     `【行为】共 ${input.turns} 轮、${duration}；会话 ${input.session.id}。`,
     `【后果】${compactText(
       input.outcome ?? lastAssistant ?? "会话已结束，未生成结论。",
@@ -96,7 +96,7 @@ export function buildSessionDigestFallback(input: {
 const USER_LIBRARY_LABEL = " (user's own rsrs, reference only)";
 
 export const USER_LIBRARY_RULE =
-  "Entries marked as the user's own rsrs come from a separate store the user keeps outside Cocurdex. They are reference only and read-only: the Cocurdex entries are the source of truth. When the two disagree, follow the Cocurdex entry and tell the user in one line which entries differ, so they can correct whichever is out of date.";
+  "Entries marked as the user's own rsrs come from a separate store the user keeps outside Windilo. They are reference only and read-only: the Windilo entries are the source of truth. When the two disagree, follow the Windilo entry and tell the user in one line which entries differ, so they can correct whichever is out of date.";
 
 export function buildMemoryBrief(
   items: readonly MemoryRecallItem[],
@@ -140,13 +140,13 @@ export function buildAgentMemoryPolicy(hasTools: boolean) {
     "Never store passwords, API tokens, private keys, or other secrets. Memory is an aid, not part of the task: keep it out of your replies unless the user asks.";
   if (!hasTools) {
     return [
-      "Cocurdex memory: the user's long-term memory is available.",
+      "Windilo memory: the user's long-term memory is available.",
       "No memory tools are available in this session; the runtime handles recall and capture.",
       safety,
     ].join("\n");
   }
   return [
-    "Cocurdex memory: the user's long-term memory is available. The runtime recalls relevant entries before a turn, so recall never needs a step of its own.",
+    "Windilo memory: the user's long-term memory is available. The runtime recalls relevant entries before a turn, so recall never needs a step of its own.",
     "- A <memory-context> block holds this turn's recall. Without one, call memory_recall when the request may depend on earlier decisions, preferences, or past work, using the project name plus concrete keywords; read an entry with memory_show before relying on it.",
     "- Call memory_remember for a reusable decision, lesson, or repeatable procedure, with parentId when you know its cause. It saves in the background and returns at once: call it in the same message as your reply, never as a step before it.",
     safety,

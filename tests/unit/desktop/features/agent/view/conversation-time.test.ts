@@ -1,5 +1,5 @@
-import { formatSeparatorTime } from "@cocurdex/client-runtime";
-import type { MessageRecord } from "@cocurdex/shared";
+import { formatSeparatorTime } from "@windilo/client-runtime";
+import type { MessageRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import type { ConversationGroup } from "@/features/agent/view/chat-timeline";
 import { separatorTimeBefore } from "@/features/agent/view/conversation-time";

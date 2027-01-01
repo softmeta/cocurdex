@@ -1,10 +1,10 @@
-import { RunCapacity } from "@cocurdex/daemon/internal/session-control/run-capacity";
+import { RunCapacity } from "@windilo/daemon/internal/session-control/run-capacity";
 import type {
   AgentId,
   AgentRunLimits,
   RunRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 function session(

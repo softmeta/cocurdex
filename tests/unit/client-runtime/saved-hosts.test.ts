@@ -1,7 +1,7 @@
 import {
   createSavedHostStore,
   type SavedHost,
-} from "@cocurdex/client-runtime/internal/saved-hosts";
+} from "@windilo/client-runtime/internal/saved-hosts";
 import { describe, expect, it } from "vitest";
 
 function memoryStorage(initial?: string) {

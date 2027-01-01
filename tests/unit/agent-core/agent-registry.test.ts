@@ -1,9 +1,9 @@
-import { detectAgentInstallations } from "@cocurdex/agent-core/internal/agent-installation";
+import { detectAgentInstallations } from "@windilo/agent-core/internal/agent-installation";
 import {
   createAgentRegistry,
   getAgentDescriptor,
   setInstalledAcpRegistryAgents,
-} from "@cocurdex/agent-core/internal/agent-registry";
+} from "@windilo/agent-core/internal/agent-registry";
 import { describe, expect, it } from "vitest";
 
 describe("createAgentRegistry", () => {

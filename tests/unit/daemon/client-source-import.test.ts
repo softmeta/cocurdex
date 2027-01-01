@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 describe("daemon client source export", () => {
   it("loads directly in Node ESM with type stripping", () => {
     const clientUrl = pathToFileURL(
-      createRequire(import.meta.url).resolve("@cocurdex/daemon/client"),
+      createRequire(import.meta.url).resolve("@windilo/daemon/client"),
     ).href;
     const result = spawnSync(
       process.execPath,

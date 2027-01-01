@@ -2,8 +2,8 @@ import {
   preflightTurnUndo,
   preflightTurnUndoSequence,
   undoHasConflicts,
-} from "@cocurdex/daemon/internal/workspace-changes/preflight-undo";
-import type { TurnFileChange } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/workspace-changes/preflight-undo";
+import type { TurnFileChange } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function file(

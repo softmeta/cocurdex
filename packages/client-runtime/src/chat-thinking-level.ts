@@ -4,7 +4,7 @@ import {
   CHAT_AGENT_ID,
   getThinkingLevelOptions,
   type ThinkingLevelOption,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const NEW_CHAT_THINKING_LEVEL: AgentThinkingLevel = "medium";
 

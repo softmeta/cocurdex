@@ -3,7 +3,7 @@ import {
   type IssueAgentActivity,
   type IssueRecord,
   isIssueAgentActivity,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type IssuePlace =
   | { kind: "all" }

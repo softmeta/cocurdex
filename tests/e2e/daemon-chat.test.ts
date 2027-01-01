@@ -1,18 +1,18 @@
-import { requestDaemon, subscribeDaemonEvents } from "@cocurdex/daemon/client";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
 import {
   CHAT_WORKSPACE_ID,
-  type CocurdexDaemonEvent,
   type MessageRecord,
-} from "@cocurdex/shared";
-import { startChatSession } from "@cocurdex/test-harness/helpers/chat-session";
+  type WindiloDaemonEvent,
+} from "@windilo/shared";
+import { startChatSession } from "@windilo/test-harness/helpers/chat-session";
 import {
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
-import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
+} from "@windilo/test-harness/helpers/daemon-process";
+import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
 import { describe, expect, it } from "vitest";
 
-function completedResponses(events: CocurdexDaemonEvent[]): MessageRecord[] {
+function completedResponses(events: WindiloDaemonEvent[]): MessageRecord[] {
   return events.flatMap((event) =>
     event.type === "message.completed" &&
     event.message.role === "assistant" &&
@@ -23,7 +23,7 @@ function completedResponses(events: CocurdexDaemonEvent[]): MessageRecord[] {
 }
 
 function hasStatus(
-  events: CocurdexDaemonEvent[],
+  events: WindiloDaemonEvent[],
   sessionId: string,
   status: string,
 ) {
@@ -40,7 +40,7 @@ describe("chat sessions over a stubbed OpenAI-compatible provider", () => {
     const stub = await startStubLlmServer();
     const daemon = await spawnDaemon();
     try {
-      const events: CocurdexDaemonEvent[] = [];
+      const events: WindiloDaemonEvent[] = [];
       const subscription = await subscribeDaemonEvents(
         (event) => events.push(event),
         daemon.options,
@@ -86,7 +86,7 @@ describe("chat sessions over a stubbed OpenAI-compatible provider", () => {
     const stub = await startStubLlmServer();
     const daemon = await spawnDaemon();
     try {
-      const events: CocurdexDaemonEvent[] = [];
+      const events: WindiloDaemonEvent[] = [];
       const subscription = await subscribeDaemonEvents(
         (event) => events.push(event),
         daemon.options,

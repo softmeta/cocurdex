@@ -1,4 +1,4 @@
-import { renderPiWorkspaceRootsPrompt } from "@cocurdex/agent-adapters/internal/pi-sdk/pi-workspace-roots";
+import { renderPiWorkspaceRootsPrompt } from "@windilo/agent-adapters/internal/pi-sdk/pi-workspace-roots";
 import { describe, expect, it } from "vitest";
 
 describe("renderPiWorkspaceRootsPrompt", () => {

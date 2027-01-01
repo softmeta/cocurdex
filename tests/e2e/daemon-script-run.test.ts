@@ -1,20 +1,20 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import type {
   ScriptRunRecord,
   SessionConfiguration,
   WorkspaceRecord,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import {
   type StubLlmServer,
   startStubLlmServer,
-} from "@cocurdex/test-harness/helpers/llm-stub";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -40,7 +40,7 @@ async function configureRequester(daemon: DaemonProcess) {
   const agents = await requestDaemon("agent.list", daemon.options);
   const agent = agents.find((item) => item.availability === "available");
   if (!agent) return false;
-  const rootPath = tempDirs.createSync("cocurdex-e2e-script-");
+  const rootPath = tempDirs.createSync("windilo-e2e-script-");
   await requestDaemon(
     "workspace.save",
     { workspace: workspaceRecord(rootPath) },
@@ -63,7 +63,7 @@ async function configurePiRequester(
   daemon: DaemonProcess,
   stub: StubLlmServer,
 ) {
-  const rootPath = tempDirs.createSync("cocurdex-e2e-script-");
+  const rootPath = tempDirs.createSync("windilo-e2e-script-");
   await requestDaemon(
     "workspace.save",
     { workspace: workspaceRecord(rootPath) },

@@ -8,7 +8,7 @@ import type {
   PendingSettingsChangeRecord,
   SyncPullInput,
   SyncPullResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type {
   DaemonBackgroundStatus,
   DaemonDiagnosticsLogLevel,

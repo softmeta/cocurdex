@@ -1,4 +1,4 @@
-import type { SessionRecord } from "@cocurdex/shared";
+import type { SessionRecord } from "@windilo/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SidebarMenuItem } from "@/components/ui";

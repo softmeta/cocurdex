@@ -1,10 +1,9 @@
-import { AgentToolBridge } from "@cocurdex/daemon/internal/agent-tools/agent-tool-bridge";
-import { registerMemoryTools } from "@cocurdex/daemon/internal/agent-tools/groups/memory";
-import type { MemoryProvider } from "@cocurdex/daemon/internal/memory/provider";
-import { MemoryService } from "@cocurdex/daemon/internal/memory/service";
-import { parseMemoryCaptures } from "@cocurdex/daemon/internal/memory/settings";
+import { AgentToolBridge } from "@windilo/daemon/internal/agent-tools/agent-tool-bridge";
+import { registerMemoryTools } from "@windilo/daemon/internal/agent-tools/groups/memory";
+import type { MemoryProvider } from "@windilo/daemon/internal/memory/provider";
+import { MemoryService } from "@windilo/daemon/internal/memory/service";
+import { parseMemoryCaptures } from "@windilo/daemon/internal/memory/settings";
 import {
-  type CocurdexDaemonEvent,
   type MemoryEntry,
   type MemoryHistoryEntry,
   type MemoryRecallItem,
@@ -15,7 +14,8 @@ import {
   memoryPartitionProject,
   normalizeMemorySettings,
   type SessionRecord,
-} from "@cocurdex/shared";
+  type WindiloDaemonEvent,
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const ENABLED = normalizeMemorySettings({
@@ -181,7 +181,7 @@ function agentSession(): SessionRecord {
 
 function createService(settings: MemorySettings = ENABLED) {
   const provider = new InMemoryProvider();
-  const events: CocurdexDaemonEvent[] = [];
+  const events: WindiloDaemonEvent[] = [];
   const values = new Map<string, string>([
     ["memory", JSON.stringify(settings)],
   ]);
@@ -234,7 +234,7 @@ describe("MemoryService over a MemoryProvider", () => {
 
   it("refuses reading or merging a memory outside the writable partition", async () => {
     const { service, provider } = createService();
-    provider.live.set("foreign", entry("foreign", "cocurdex/agent/other"));
+    provider.live.set("foreign", entry("foreign", "windilo/agent/other"));
     await expect(
       service.showIn("foreign", [{ kind: "me" }]),
     ).rejects.toMatchObject({ reason: "memory.outsidePartition" });
@@ -254,7 +254,7 @@ describe("MemoryService over a MemoryProvider", () => {
 
   it("stores a partition write whose only similar memories live in other partitions", async () => {
     const { service, provider } = createService();
-    provider.live.set("foreign", entry("foreign", "cocurdex/agent/other"));
+    provider.live.set("foreign", entry("foreign", "windilo/agent/other"));
     const store = provider.remember.bind(provider);
     provider.remember = async (input: MemoryRememberInput) =>
       input.force

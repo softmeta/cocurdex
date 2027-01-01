@@ -1,4 +1,4 @@
-import type { AcpRegistryAgentId, AgentAuthState } from "@cocurdex/shared";
+import type { AcpRegistryAgentId, AgentAuthState } from "@windilo/shared";
 import { LogIn, LogOut, RotateCw, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

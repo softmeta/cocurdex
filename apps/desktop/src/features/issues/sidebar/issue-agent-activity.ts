@@ -4,7 +4,7 @@ import {
   type IssueAgentActivity,
   issueAgentActivity,
   type SessionPrimaryState,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom, useAtomValue } from "jotai";
 import {
   permissionsBySessionAtom,

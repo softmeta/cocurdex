@@ -2,7 +2,7 @@ import {
   parseProviderJson,
   resolveImportApiKey,
   stripJsonComments,
-} from "@cocurdex/shared/internal/provider-json/parse";
+} from "@windilo/shared/internal/provider-json/parse";
 import { describe, expect, it } from "vitest";
 
 const NOW = "2026-01-15T00:00:00.000Z";

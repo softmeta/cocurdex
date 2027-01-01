@@ -4,8 +4,8 @@ import type {
   RunRecord,
   RunStatus,
   SessionStatus,
-} from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import type { SessionTurnOutcome } from "./execution-types";
 import { decideRunOutcome, type RunSettlement } from "./run-decisions";
 

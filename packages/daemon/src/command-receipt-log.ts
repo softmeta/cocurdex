@@ -1,4 +1,4 @@
-import type { CommandReceiptRepository } from "@cocurdex/db";
+import type { CommandReceiptRepository } from "@windilo/db";
 import type { DaemonReceiptOutcome, DurableReceiptLog } from "./rpc-receipts";
 
 export const COMMAND_RECEIPT_TTL_MS = 24 * 60 * 60 * 1000;

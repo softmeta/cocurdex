@@ -1,9 +1,9 @@
-import { formatDurationMs, unwrapShellCommand } from "@cocurdex/client-runtime";
+import { formatDurationMs, unwrapShellCommand } from "@windilo/client-runtime";
 import {
   type AgentToolCallResult,
   type ExecutionToolCallSummary,
   formatToolCallOutput,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { getToolCallSummary } from "../tool-call/tool-call-utils";
 
 export const OUTPUT_TAIL_LINES = 20;

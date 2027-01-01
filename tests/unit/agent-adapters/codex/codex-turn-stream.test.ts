@@ -1,10 +1,10 @@
-import { createToolCallRecord } from "@cocurdex/agent-adapters/internal/codex/codex-app-server-events";
-import { createCodexTurnStream } from "@cocurdex/agent-adapters/internal/codex/codex-turn-stream";
+import { createToolCallRecord } from "@windilo/agent-adapters/internal/codex/codex-app-server-events";
+import { createCodexTurnStream } from "@windilo/agent-adapters/internal/codex/codex-turn-stream";
 import {
   type AgentEvent,
   CONTEXT_COMPACTION_TOOL_KIND,
   readContextCompactionDetails,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function setup() {

@@ -135,7 +135,7 @@
     "paused": "Paused",
     "pausedFailures": "Paused after failures",
     "pickAssistant": "Select an assistant to see its work",
-    "remoteWindowUnavailable": "Open Cocurdex on this computer's desktop app to see work on {{host}}.",
+    "remoteWindowUnavailable": "Open Windilo on this computer's desktop app to see work on {{host}}.",
     "resources": "Context and resources",
     "results": "Recent results",
     "retryAssistant": "Assistant could not load. Retry",

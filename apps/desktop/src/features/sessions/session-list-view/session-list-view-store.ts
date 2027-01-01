@@ -1,13 +1,13 @@
 import {
   normalizeSessionListView,
   type SessionListView,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-const SESSION_LIST_VIEW_STORAGE_KEY = "cocurdex.sidebar.session-list-view";
+const SESSION_LIST_VIEW_STORAGE_KEY = "windilo.sidebar.session-list-view";
 const COLLAPSED_SESSION_GROUPS_STORAGE_KEY =
-  "cocurdex.sidebar.collapsed-session-groups";
+  "windilo.sidebar.collapsed-session-groups";
 
 const storedSessionListViewAtom = atomWithStorage<unknown>(
   SESSION_LIST_VIEW_STORAGE_KEY,

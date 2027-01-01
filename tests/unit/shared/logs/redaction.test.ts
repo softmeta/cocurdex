@@ -3,7 +3,7 @@ import {
   formatReadableLogLine,
   redactSensitiveText,
   sanitizeLogDetails,
-} from "@cocurdex/shared/node";
+} from "@windilo/shared/node";
 import { describe, expect, it } from "vitest";
 
 describe("logger sanitization", () => {

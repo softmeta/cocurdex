@@ -184,7 +184,7 @@ export function renderDelegatedWorkReport(input: {
   reply: string | null;
   readMore: string | null;
 }) {
-  const header = `[Work session "${input.title}" you delegated ${OUTCOME_HEADERS[input.outcome]}. The user does not see this message. Tell them in your own words what came out of it, what they must review or decide, and how sure the result is; do not retell how the work was done or repeat an outcome you already told them. Link the session as cocurdex://session/${input.sessionId}.]`;
+  const header = `[Work session "${input.title}" you delegated ${OUTCOME_HEADERS[input.outcome]}. The user does not see this message. Tell them in your own words what came out of it, what they must review or decide, and how sure the result is; do not retell how the work was done or repeat an outcome you already told them. Link the session as windilo://session/${input.sessionId}.]`;
   const report = input.report;
   const body = [
     input.error ? `Error: ${input.error}` : "",

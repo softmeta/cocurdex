@@ -19,7 +19,7 @@ import {
   supportsInSessionRuntimeAxis,
   type ThinkingLevelOption,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import type { ReactNode, Ref } from "react";
 import {

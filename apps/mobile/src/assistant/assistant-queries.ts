@@ -1,4 +1,4 @@
-import { isSupportedLocale } from "@cocurdex/shared";
+import { isSupportedLocale } from "@windilo/shared";
 import i18n from "i18next";
 import { useState } from "react";
 import useSWR, { mutate } from "swr";

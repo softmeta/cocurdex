@@ -1,10 +1,7 @@
 import type { Dirent } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import {
-  linkAgentRoot,
-  type SkillRootLocation,
-} from "@cocurdex/agent-adapters";
+import { linkAgentRoot, type SkillRootLocation } from "@windilo/agent-adapters";
 import type {
   InstalledSkill,
   SkillAgentVisibility,
@@ -13,8 +10,8 @@ import type {
   SkillLinkAgent,
   SkillProblem,
   SkillRootId,
-} from "@cocurdex/shared";
-import { skillLinkAgentsForScope } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { skillLinkAgentsForScope } from "@windilo/shared";
 import {
   computeSkillContentHash,
   countScripts,

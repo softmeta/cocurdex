@@ -1,5 +1,5 @@
-import { resolveForkPoint } from "@cocurdex/daemon/internal/session-control/fork-point";
-import type { MessageRecord } from "@cocurdex/shared";
+import { resolveForkPoint } from "@windilo/daemon/internal/session-control/fork-point";
+import type { MessageRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function message(id: string, role: MessageRecord["role"]): MessageRecord {

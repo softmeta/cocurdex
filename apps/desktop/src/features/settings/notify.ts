@@ -1,4 +1,4 @@
-import type { PushNotificationKind } from "@cocurdex/shared";
+import type { PushNotificationKind } from "@windilo/shared";
 import type { TFunction } from "i18next";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";

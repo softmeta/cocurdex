@@ -7,7 +7,7 @@ import {
   type AgentRoleAvatarFace,
   normalizeAgentRoleAvatar,
   resolveAgentRoleAvatar,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";

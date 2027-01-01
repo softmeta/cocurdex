@@ -1,4 +1,4 @@
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 import type { OssLicenseEntry } from "@/lib/types";
 
 export const OSS_LICENSES_FILE_VERSION = 1;

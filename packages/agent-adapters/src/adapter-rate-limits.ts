@@ -2,7 +2,7 @@ import type {
   AgentId,
   AgentRateLimitsReadResult,
   AgentRateLimitsRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { AdapterRateLimitsProbeError } from "./adapter-rate-limits-error";
 import { findAgentPlugin } from "./agent-native";
 

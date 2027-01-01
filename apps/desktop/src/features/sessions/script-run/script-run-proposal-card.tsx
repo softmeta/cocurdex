@@ -2,7 +2,7 @@ import {
   clampScriptRunMaxAgents,
   SCRIPT_RUN_HARD_MAX_AGENTS,
   type ScriptRunRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ChevronRight, Workflow } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

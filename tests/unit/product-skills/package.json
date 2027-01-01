@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/unit-product-skills",
+  "name": "@windilo/unit-product-skills",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,11 +7,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/product-skills": "workspace:*",
-    "@cocurdex/shared": "workspace:*"
+    "@windilo/product-skills": "workspace:*",
+    "@windilo/shared": "workspace:*"
   },
   "devDependencies": {
-    "@cocurdex/test-fixtures": "workspace:*",
+    "@windilo/test-fixtures": "workspace:*",
     "@types/node": "^24.19.2",
     "vitest": "^5.1.0"
   }

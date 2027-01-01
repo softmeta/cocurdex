@@ -1,8 +1,8 @@
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createCocurdexDatabase } from "@cocurdex/db/internal/sqlite";
-import { DEFAULT_VIEW_ID } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createWindiloDatabase } from "@windilo/db/internal/sqlite";
+import { DEFAULT_VIEW_ID } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -10,8 +10,8 @@ const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 function createTestDatabase() {
-  return createCocurdexDatabase(
-    path.join(tempDirs.createSync("cocurdex-issue-ops-"), "cocurdex.sqlite"),
+  return createWindiloDatabase(
+    path.join(tempDirs.createSync("windilo-issue-ops-"), "windilo.sqlite"),
   );
 }
 

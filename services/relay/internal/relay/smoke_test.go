@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/softmeta/cocurdex/services/relay/internal/relay"
+	"github.com/softmeta/windilo/services/relay/internal/relay"
 )
 
 func httpBase(socketBase string) string {

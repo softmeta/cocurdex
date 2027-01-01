@@ -1,5 +1,5 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
-import { buildAgentRoleDraft, getSessionRuntimeAxes } from "@cocurdex/shared";
+import type { SavedHost } from "@windilo/client-runtime";
+import { buildAgentRoleDraft, getSessionRuntimeAxes } from "@windilo/shared";
 import {
   useAgentRoles,
   useAgents,

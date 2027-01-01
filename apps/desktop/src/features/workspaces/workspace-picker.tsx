@@ -1,7 +1,7 @@
 import {
   primaryWorkspaceRootPath,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Folder, FolderOpen, FolderX } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { useMemo } from "react";

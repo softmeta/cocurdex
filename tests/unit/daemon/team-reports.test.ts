@@ -1,5 +1,5 @@
-import type { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import { teammateReportMessageId } from "@cocurdex/shared";
+import type { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import { teammateReportMessageId } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
   assistantMessage,
@@ -7,7 +7,7 @@ import {
   scriptRuntime,
 } from "./team-test-harness";
 
-async function spawnTeammate(service: CocurdexDaemonService) {
+async function spawnTeammate(service: WindiloDaemonService) {
   const member = await service.team.spawn("lead", {
     name: "alpha",
     prompt: "Review the auth module",

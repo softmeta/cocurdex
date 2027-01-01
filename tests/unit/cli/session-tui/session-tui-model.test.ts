@@ -1,13 +1,13 @@
 import {
   applySessionEvent,
   createSessionTuiState,
-} from "@cocurdex/cli/internal/session-tui/session-tui-model";
+} from "@windilo/cli/internal/session-tui/session-tui-model";
 import type {
   AgentEvent,
   MessageRecord,
   SessionObservationSnapshot,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const createdAt = "2026-08-09T00:00:00.000Z";

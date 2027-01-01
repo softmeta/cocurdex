@@ -4,7 +4,7 @@ import type {
   HostTrafficMessages,
   HostTrafficReport,
   HostTrafficTransport,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const RELAY_ADDRESS_PREFIX = "relay:";
 const UNKNOWN_CATEGORY = "other";

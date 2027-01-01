@@ -1,4 +1,4 @@
-import { readClaudeNativeSessionTitle } from "@cocurdex/agent-adapters/internal/claude-cli/claude-session-title";
+import { readClaudeNativeSessionTitle } from "@windilo/agent-adapters/internal/claude-cli/claude-session-title";
 import { describe, expect, it } from "vitest";
 
 describe("readClaudeNativeSessionTitle", () => {

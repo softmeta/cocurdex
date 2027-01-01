@@ -6,8 +6,8 @@ import {
   createSessionLogWriter,
   installLogSink,
   type LogRecord,
-} from "@cocurdex/shared/node";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared/node";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();

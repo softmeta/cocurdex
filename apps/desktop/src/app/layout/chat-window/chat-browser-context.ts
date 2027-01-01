@@ -1,4 +1,4 @@
-import type { BrowserAnnotation } from "@cocurdex/shared";
+import type { BrowserAnnotation } from "@windilo/shared";
 import { atom, useStore } from "jotai";
 import { useEffectEvent } from "react";
 import { toast } from "sonner";

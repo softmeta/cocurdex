@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { CocurdexMark } from "@/components/cocurdex-mark";
 import { Text } from "@/components/ui";
+import { WindiloMark } from "@/components/windilo-mark";
 import { useCompactAgeLabel, useListTimeLabel } from "@/lib/relative-time";
 
 export type SessionTimeFormat = "age" | "clock";
@@ -28,7 +28,7 @@ function SessionStatusIndicator({
         />
       ) : (
         <span aria-label={t("sidebar.running")} role="img">
-          <CocurdexMark className="size-4" motion="working" />
+          <WindiloMark className="size-4" motion="working" />
         </span>
       )}
     </span>

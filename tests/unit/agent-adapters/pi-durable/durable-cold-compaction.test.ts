@@ -1,6 +1,6 @@
-import { coldCompactionDue } from "@cocurdex/agent-adapters/internal/pi-durable/durable-cold-compaction";
 import type { Api, Model } from "@earendil-works/pi-ai";
 import type { ContextView, EntryRecord } from "@earendil-works/pi-durable";
+import { coldCompactionDue } from "@windilo/agent-adapters/internal/pi-durable/durable-cold-compaction";
 import { describe, expect, it } from "vitest";
 
 const MINUTE = 60_000;

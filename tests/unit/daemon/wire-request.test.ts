@@ -1,6 +1,6 @@
-import { authorizeDaemonRequest } from "@cocurdex/daemon/internal/wire-request";
-import { isUnknownDaemonMethodError } from "@cocurdex/rpc";
-import { DaemonClientError } from "@cocurdex/rpc/client";
+import { authorizeDaemonRequest } from "@windilo/daemon/internal/wire-request";
+import { isUnknownDaemonMethodError } from "@windilo/rpc";
+import { DaemonClientError } from "@windilo/rpc/client";
 import { describe, expect, it } from "vitest";
 
 const device = {

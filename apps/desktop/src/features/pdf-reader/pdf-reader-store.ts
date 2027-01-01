@@ -14,10 +14,10 @@ import {
   PDF_SIDE_PANEL_DEFAULT_WIDTH,
 } from "./pdf-side-panel-width";
 
-export const PDF_OPEN_PATHS_KEY = "cocurdex.pdf.openPaths";
-export const PDF_ACTIVE_PATH_KEY = "cocurdex.pdf.activePath";
-export const PDF_READING_POSITIONS_KEY = "cocurdex.pdf.readingPositions";
-export const PDF_SIDE_PANEL_WIDTH_KEY = "cocurdex.pdf.sidePanelWidth";
+export const PDF_OPEN_PATHS_KEY = "windilo.pdf.openPaths";
+export const PDF_ACTIVE_PATH_KEY = "windilo.pdf.activePath";
+export const PDF_READING_POSITIONS_KEY = "windilo.pdf.readingPositions";
+export const PDF_SIDE_PANEL_WIDTH_KEY = "windilo.pdf.sidePanelWidth";
 
 const storedOpenPdfsAtom = atomWithStorage<string[]>(
   PDF_OPEN_PATHS_KEY,

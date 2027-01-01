@@ -1,5 +1,5 @@
 import type http from "node:http";
-import { DAEMON_WEBSOCKET_PROTOCOL } from "@cocurdex/rpc";
+import { DAEMON_WEBSOCKET_PROTOCOL } from "@windilo/rpc";
 import { type WebSocket, WebSocketServer } from "ws";
 import { parseWebSocketProtocolHeader } from "./websocket-auth";
 

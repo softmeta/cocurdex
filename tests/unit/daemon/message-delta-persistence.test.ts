@@ -1,5 +1,5 @@
-import { mergeMessageDelta } from "@cocurdex/daemon/internal/message-delta-persistence";
-import type { AgentMessageDeltaEvent, MessageRecord } from "@cocurdex/shared";
+import { mergeMessageDelta } from "@windilo/daemon/internal/message-delta-persistence";
+import type { AgentMessageDeltaEvent, MessageRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function messageDelta(

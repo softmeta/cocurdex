@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync } from "node:fs";
 import { copyFile, cp, mkdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { DATABASE_FILENAME } from "@cocurdex/daemon/paths";
+import { DATABASE_FILENAME } from "@windilo/daemon/paths";
 import {
   buildFixtureDb,
   FIXTURE_DATA_DIRECTORIES,

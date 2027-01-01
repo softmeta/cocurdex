@@ -1,8 +1,8 @@
 import {
   decideDelivery,
   decideRunOutcome,
-} from "@cocurdex/daemon/internal/session-control/run-decisions";
-import type { MessageRecord } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/session-control/run-decisions";
+import type { MessageRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const reply: MessageRecord = {

@@ -1,8 +1,8 @@
-import { createConnectionSupervisor } from "@cocurdex/client-runtime";
+import { createConnectionSupervisor } from "@windilo/client-runtime";
 import {
   readDaemonMetadata,
   subscribeDaemonEvents,
-} from "@cocurdex/daemon/client";
+} from "@windilo/daemon/client";
 import { createDaemonRuntimeLifecycle } from "./daemon-runtime-lifecycle";
 import type {
   DaemonRuntimeClient,

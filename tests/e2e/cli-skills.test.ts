@@ -1,13 +1,13 @@
 import { existsSync, lstatSync, mkdirSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { requestDaemon } from "@windilo/daemon/client";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/test-harness/helpers/daemon-process";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
@@ -35,7 +35,7 @@ function isolatedHome(home: string): NodeJS.ProcessEnv {
   };
 }
 
-describe("cocurdex skills against a running daemon", () => {
+describe("windilo skills against a running daemon", () => {
   let daemon: DaemonProcess;
   let home: string;
   let workspace: string;
@@ -76,12 +76,12 @@ describe("cocurdex skills against a running daemon", () => {
       env: isolatedHome(home),
     });
 
-  it("manages the cocurdex pack through the daemon", async () => {
+  it("manages the windilo pack through the daemon", async () => {
     const listed = await cli(["skills", "pack", "list", "--json"]);
     expect(listed.code).toBe(0);
     const pack = JSON.parse(listed.stdout);
     expect(pack.sourceAvailable).toBe(true);
-    expect(pack.skills).toContain("cocurdex-skills");
+    expect(pack.skills).toContain("windilo-skills");
     expect(
       pack.packSkills.every(
         (skill: { description: string | null }) => skill.description,
@@ -101,7 +101,7 @@ describe("cocurdex skills against a running daemon", () => {
       workspace,
       ".agents",
       "skills",
-      "cocurdex-skills",
+      "windilo-skills",
       "SKILL.md",
     );
     writeFileSync(skillFile, "edited\n");

@@ -10,12 +10,12 @@ import {
   draftWorkspaceId,
   EMPTY_DRAFT,
   workspaceChoices,
-} from "@cocurdex/mobile/internal/new-session/new-session-draft";
+} from "@windilo/mobile/internal/new-session/new-session-draft";
 import {
   CHAT_WORKSPACE_ID,
   type SessionRecord,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const now = "2026-10-25T00:00:00.000Z";

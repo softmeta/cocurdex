@@ -1,7 +1,7 @@
-import { handleDaemonRequest } from "@cocurdex/daemon/internal/handler";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { DaemonRequest } from "@cocurdex/rpc";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { handleDaemonRequest } from "@windilo/daemon/internal/handler";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { DaemonRequest } from "@windilo/rpc";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -10,7 +10,7 @@ afterAll(() => tempDirs.cleanup());
 
 it("reads tool results through the named RPC and rejects invalid IDs", async () => {
   const userDataPath = tempDirs.createSync("tool-result-rpc-");
-  const service = new CocurdexDaemonService({
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "test",
     userDataPath,
   });
@@ -76,7 +76,7 @@ it("reads tool results through the named RPC and rejects invalid IDs", async () 
 
 it("serves externalized results through the RPC and keeps them out of snapshots", async () => {
   const userDataPath = tempDirs.createSync("tool-result-ext-");
-  const service = new CocurdexDaemonService({
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "test",
     userDataPath,
   });

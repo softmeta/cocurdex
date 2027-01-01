@@ -5,7 +5,7 @@ import {
   type SkillRef,
   type SkillSourceInfo,
   skillLinkAgentsForScope,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type SkillSelection =
   | { kind: "pack" }

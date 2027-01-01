@@ -2,7 +2,7 @@ import type {
   DelegationMessageOrigin,
   DelegationReportOutcome,
   DelegationSource,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ArrowUpRight } from "lucide-react";
 import { use } from "react";
 import { useTranslation } from "react-i18next";

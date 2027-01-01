@@ -2,9 +2,9 @@ import { createServer } from "node:http";
 import {
   createPiApplicationClient,
   startPiMcpSignIn,
-} from "@cocurdex/agent-adapters/pi-mcp";
-import { DaemonMcpService } from "@cocurdex/daemon/internal/mcp-service";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/agent-adapters/pi-mcp";
+import { DaemonMcpService } from "@windilo/daemon/internal/mcp-service";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const dirs = createTempDirs();
@@ -134,7 +134,7 @@ async function setup() {
   dirs.onCleanup(() => mcp.dispose());
   await mcp.config.saveServer("synthetic", {
     url: `${baseUrl}/mcp`,
-    oauth: { clientName: "Cocurdex" },
+    oauth: { clientName: "Windilo" },
   });
   return {
     mcp,

@@ -1,4 +1,4 @@
-import type { LinkableEntityKind } from "@cocurdex/shared";
+import type { LinkableEntityKind } from "@windilo/shared";
 import {
   Bot,
   CircleDot,

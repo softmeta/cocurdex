@@ -1,4 +1,4 @@
-import type { BrowserAnnotation } from "@cocurdex/shared";
+import type { BrowserAnnotation } from "@windilo/shared";
 
 function describeTarget(annotation: BrowserAnnotation): string {
   const { x, y, width, height } = annotation.boundingBox;

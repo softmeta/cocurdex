@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 
-const PAGES = "/api/v1/workspaces/cocurdex/projects/memory/pages";
+const PAGES = "/api/v1/workspaces/windilo/projects/memory/pages";
 
 export interface FakeAiMemoryPage {
   path: string;
@@ -26,7 +26,7 @@ async function readBody(request: IncomingMessage) {
 }
 
 /**
- * The slice of ai-memory 3.6's HTTP surface Cocurdex uses: bearer auth,
+ * The slice of ai-memory 3.6's HTTP surface Windilo uses: bearer auth,
  * `/identity`, the project's page REST routes, and the MCP page tools.
  */
 export function startFakeAiMemory(

@@ -5,7 +5,7 @@ import type {
   SkillUpdateCandidate,
   SkillUpdateCheckResult,
   SkillUpdatePreview,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   readScopeLock,
   refIn,

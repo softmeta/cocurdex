@@ -9,7 +9,7 @@ import {
   type LocateDocImagePayload,
   parseDocImageUri,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DaemonAttachmentStore } from "./attachment-store";
 
 type DocImageStore = Pick<DaemonAttachmentStore, "importImage" | "locateImage">;
@@ -44,7 +44,7 @@ export async function locateDocImage(
   if (!fileName) {
     throw new ReasonError(
       "docImage.invalidReference",
-      `Not a Cocurdex image reference: ${payload.uri} (expected cocurdex://image/<file>)`,
+      `Not a Windilo image reference: ${payload.uri} (expected windilo://image/<file>)`,
     );
   }
   const located = await store.locateImage(fileName);

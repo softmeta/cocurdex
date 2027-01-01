@@ -1,13 +1,13 @@
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createCocurdexDatabase } from "@cocurdex/db/internal/sqlite";
+import { createWindiloDatabase } from "@windilo/db/internal/sqlite";
 import {
   applyMarkdownToNoteDoc,
   noteDocStateVector,
   noteDocToMarkdown,
-} from "@cocurdex/note-doc";
-import { compareNoteSiblings } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/note-doc";
+import { compareNoteSiblings } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 import * as Y from "yjs";
 
@@ -21,14 +21,14 @@ function editorUpdate(state: Uint8Array, markdown: string): Uint8Array {
 }
 
 function createTestDatabase() {
-  const database = createCocurdexDatabase(
-    path.join(tempDirs.createSync("cocurdex-notes-"), "cocurdex.sqlite"),
+  const database = createWindiloDatabase(
+    path.join(tempDirs.createSync("windilo-notes-"), "windilo.sqlite"),
   );
   tempDirs.onCleanup(() => database.close());
   return database;
 }
 
-describe("CocurdexDatabase.notes title heading", () => {
+describe("WindiloDatabase.notes title heading", () => {
   it("drops a leading H1 that repeats the title on create and update", async () => {
     const database = createTestDatabase();
     const note = await database.notes.create({
@@ -72,7 +72,7 @@ describe("CocurdexDatabase.notes title heading", () => {
   });
 });
 
-describe("CocurdexDatabase.notes", () => {
+describe("WindiloDatabase.notes", () => {
   it("lists each note with a plain excerpt of its body", async () => {
     const database = createTestDatabase();
     const note = await database.notes.create({

@@ -2,7 +2,7 @@ import type {
   TurnChangeSet,
   TurnFileChange,
   UndoFileResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export function preflightTurnUndo(
   files: TurnFileChange[],

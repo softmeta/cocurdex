@@ -16,7 +16,7 @@ import {
   removeBookmarkFromDocument,
   removeHighlightFromDocument,
   setDocumentAnnotations,
-} from "@cocurdex/shared/internal/pdf-annotations";
+} from "@windilo/shared/internal/pdf-annotations";
 import { describe, expect, it } from "vitest";
 
 const sampleQuad = { x1: 0.1, y1: 0.2, x2: 0.5, y2: 0.3 };

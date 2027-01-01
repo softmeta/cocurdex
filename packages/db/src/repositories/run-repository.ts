@@ -1,4 +1,4 @@
-import type { RunRecord, RunStatus } from "@cocurdex/shared";
+import type { RunRecord, RunStatus } from "@windilo/shared";
 
 export type TerminalRunStatus = Exclude<RunStatus, "running">;
 

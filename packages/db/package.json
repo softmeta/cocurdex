@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/db",
+  "name": "@windilo/db",
   "private": true,
   "type": "module",
   "exports": {
@@ -11,8 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/note-doc": "workspace:*",
-    "@cocurdex/shared": "workspace:*"
+    "@windilo/note-doc": "workspace:*",
+    "@windilo/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.19.2"

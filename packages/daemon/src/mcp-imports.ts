@@ -5,7 +5,7 @@ import {
   type McpImportSource,
   type McpServerConfig,
   sameMcpServerConfig,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   type McpImportFormat,
   readImportedMcpServers,

@@ -1,5 +1,5 @@
-import { parseDeckContent } from "@cocurdex/deck";
-import { compileDeckMarkdown } from "@cocurdex/deck/markdown";
+import { parseDeckContent } from "@windilo/deck";
+import { compileDeckMarkdown } from "@windilo/deck/markdown";
 import { describe, expect, it } from "vitest";
 
 function sequentialIds() {

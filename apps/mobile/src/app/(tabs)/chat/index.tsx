@@ -1,4 +1,4 @@
-import type { AgentId } from "@cocurdex/shared";
+import type { AgentId } from "@windilo/shared";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,7 +1,7 @@
 import {
   type AgentToolCallRecord,
   readContextCompactionDetails,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Minimize2 } from "lucide-react";
 import { Text } from "@/components/ui";
 import { cn } from "@/lib";

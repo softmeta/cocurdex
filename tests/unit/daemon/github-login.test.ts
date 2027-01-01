@@ -1,7 +1,7 @@
 import {
   type GitHubDeviceCode,
   pollGitHubDeviceToken,
-} from "@cocurdex/daemon/internal/github-login";
+} from "@windilo/daemon/internal/github-login";
 import { describe, expect, it, vi } from "vitest";
 
 const code: GitHubDeviceCode = {

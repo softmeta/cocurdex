@@ -1,4 +1,4 @@
-import type { AgentToolCallRecord } from "@cocurdex/shared";
+import type { AgentToolCallRecord } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { sessionsAtom } from "@/features/sessions";
 import { workspacesAtom } from "@/features/workspaces";

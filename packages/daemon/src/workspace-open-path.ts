@@ -1,6 +1,6 @@
 import { realpath, stat } from "node:fs/promises";
 import path from "node:path";
-import { stripTrailingPathSeparators } from "@cocurdex/shared";
+import { stripTrailingPathSeparators } from "@windilo/shared";
 
 function normalizeForCompare(rootPath: string): string {
   const trimmed = stripTrailingPathSeparators(rootPath) || rootPath;

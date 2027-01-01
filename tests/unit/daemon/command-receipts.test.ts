@@ -1,8 +1,8 @@
 import path from "node:path";
-import { createCommandReceiptLog } from "@cocurdex/daemon/internal/command-receipt-log";
-import { createDaemonReceiptStore } from "@cocurdex/daemon/internal/rpc-receipts";
-import { createCocurdexDatabase } from "@cocurdex/db";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createCommandReceiptLog } from "@windilo/daemon/internal/command-receipt-log";
+import { createDaemonReceiptStore } from "@windilo/daemon/internal/rpc-receipts";
+import { createWindiloDatabase } from "@windilo/db";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -12,13 +12,13 @@ afterAll(() => tempDirs.cleanup());
 function openReceipts() {
   const databasePath = path.join(
     tempDirs.createSync("receipts-"),
-    "cocurdex.sqlite",
+    "windilo.sqlite",
   );
-  const database = createCocurdexDatabase(databasePath);
+  const database = createWindiloDatabase(databasePath);
   return { database, databasePath };
 }
 
-function storeFor(database: ReturnType<typeof createCocurdexDatabase>) {
+function storeFor(database: ReturnType<typeof createWindiloDatabase>) {
   const log = createCommandReceiptLog(async () => database.commandReceipts);
   return createDaemonReceiptStore({ durableLog: () => log });
 }
@@ -35,7 +35,7 @@ describe("durable command receipts", () => {
     });
     database.close();
 
-    const reopened = createCocurdexDatabase(databasePath);
+    const reopened = createWindiloDatabase(databasePath);
     const replay = await storeFor(reopened).execute(
       "local:note.create:k1",
       run,

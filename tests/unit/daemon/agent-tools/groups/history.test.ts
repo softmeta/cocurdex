@@ -1,5 +1,5 @@
-import { pageSessionActivity } from "@cocurdex/daemon/internal/agent-tools/groups/history";
-import type { HandoffItem } from "@cocurdex/shared";
+import { pageSessionActivity } from "@windilo/daemon/internal/agent-tools/groups/history";
+import type { HandoffItem } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function item(position: number, text = `item ${position}`): HandoffItem {

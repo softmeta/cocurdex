@@ -3,7 +3,10 @@
 import { execFileSync } from "node:child_process";
 
 // biome-ignore lint/suspicious/noUndeclaredEnvVars: pre-commit hook variable, not a Turborepo task
-const allowValue = process.env.COCURDEX_ALLOW_LOCKFILE_CHANGE?.toLowerCase();
+const windiloAllow = process.env.WINDILO_ALLOW_LOCKFILE_CHANGE;
+// biome-ignore lint/suspicious/noUndeclaredEnvVars: legacy pre-commit hook variable, not a Turborepo task
+const legacyAllow = process.env.COCURDEX_ALLOW_LOCKFILE_CHANGE;
+const allowValue = (windiloAllow ?? legacyAllow)?.toLowerCase();
 const allowed =
   allowValue === "1" || allowValue === "true" || allowValue === "yes";
 
@@ -93,7 +96,7 @@ function main() {
 
   if (allowed) {
     console.error(
-      "pnpm-lock.yaml is staged; COCURDEX_ALLOW_LOCKFILE_CHANGE is set, allowing commit.",
+      "pnpm-lock.yaml is staged; WINDILO_ALLOW_LOCKFILE_CHANGE is set, allowing commit.",
     );
     return;
   }
@@ -124,7 +127,7 @@ function main() {
 
   console.error("");
   console.error("If this lockfile change is intentional, commit with:");
-  console.error("  COCURDEX_ALLOW_LOCKFILE_CHANGE=1 git commit ...");
+  console.error("  WINDILO_ALLOW_LOCKFILE_CHANGE=1 git commit ...");
   process.exitCode = 1;
 }
 

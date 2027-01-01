@@ -3,7 +3,7 @@ import {
   EMPTY_AGENT_SESSION_RUNTIME_STATE,
   isSessionRuntimeEvent,
   seedSessionRuntimeState,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 describe("applySessionRuntimeEvent", () => {

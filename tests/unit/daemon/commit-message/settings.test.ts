@@ -1,4 +1,4 @@
-import { parseCommitMessageModelSetting } from "@cocurdex/daemon/internal/commit-message/settings";
+import { parseCommitMessageModelSetting } from "@windilo/daemon/internal/commit-message/settings";
 import { describe, expect, it } from "vitest";
 
 describe("commit message model settings", () => {

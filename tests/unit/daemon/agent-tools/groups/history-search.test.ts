@@ -1,5 +1,5 @@
-import { searchSessionActivity } from "@cocurdex/daemon/internal/agent-tools/groups/history-search";
-import type { HandoffItem } from "@cocurdex/shared";
+import { searchSessionActivity } from "@windilo/daemon/internal/agent-tools/groups/history-search";
+import type { HandoffItem } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function item(position: number, text: string): HandoffItem {

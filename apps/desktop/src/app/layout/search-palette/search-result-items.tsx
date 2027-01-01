@@ -1,4 +1,4 @@
-import type { SearchDocumentResult, SessionRecord } from "@cocurdex/shared";
+import type { SearchDocumentResult, SessionRecord } from "@windilo/shared";
 import { FileText, ListTodo } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FileTypeIcon } from "@/components";

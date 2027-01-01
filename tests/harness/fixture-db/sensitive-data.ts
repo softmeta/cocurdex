@@ -11,7 +11,7 @@ export interface SensitiveFinding {
 const ALLOWED_EMAIL_DOMAINS = [
   "example.invalid",
   "example.com",
-  "cocurdex.local",
+  "windilo.local",
 ];
 
 const RULES: { name: string; pattern: RegExp }[] = [

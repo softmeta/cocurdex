@@ -1,7 +1,7 @@
 import path from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { createCocurdexDatabase } from "@cocurdex/db/internal/sqlite";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createWindiloDatabase } from "@windilo/db/internal/sqlite";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -22,10 +22,10 @@ function explain(
 describe("SQLite hot query plans", () => {
   it("uses declared indexes without temporary B-trees on core queries", () => {
     const target = path.join(
-      tempDirs.createSync("cocurdex-query-plans-"),
-      "cocurdex.sqlite",
+      tempDirs.createSync("windilo-query-plans-"),
+      "windilo.sqlite",
     );
-    const db = createCocurdexDatabase(target);
+    const db = createWindiloDatabase(target);
     db.close();
 
     const inspector = new DatabaseSync(target, { readOnly: true });

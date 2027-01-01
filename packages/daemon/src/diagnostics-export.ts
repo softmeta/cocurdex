@@ -5,19 +5,19 @@ import type {
   DaemonHealth,
   DaemonStatus,
   DiagnosticsExportInput,
-} from "@cocurdex/rpc";
-import type { DiagnosticsExportResult } from "@cocurdex/shared";
+} from "@windilo/rpc";
+import type { DiagnosticsExportResult } from "@windilo/shared";
 import {
   copyLogDirectory,
   redactFilesInPlace,
   sanitizeLogDetails,
   sanitizeTimestamp,
   summarizeLogFiles,
-} from "@cocurdex/shared/node";
+} from "@windilo/shared/node";
 import { logDaemonDiagnostic } from "./diagnostics";
 import { getDiagnosticsDirectory } from "./paths";
 
-const BUNDLE_PREFIX = "cocurdex-diagnostics-";
+const BUNDLE_PREFIX = "windilo-diagnostics-";
 const KEPT_BUNDLES = 10;
 const DAEMON_SECTION = "daemon";
 const SECTION_MAX_BYTES = 32 * 1024 * 1024;

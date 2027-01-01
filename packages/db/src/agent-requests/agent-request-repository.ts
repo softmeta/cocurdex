@@ -1,4 +1,4 @@
-import type { AgentRequestRecord, AgentRequestStatus } from "@cocurdex/shared";
+import type { AgentRequestRecord, AgentRequestStatus } from "@windilo/shared";
 
 export interface AgentRequestRepository {
   getById(id: string): AgentRequestRecord | null;

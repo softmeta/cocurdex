@@ -3,9 +3,9 @@ import path from "node:path";
 import {
   DaemonPdfAnnotationsService,
   pdfAnnotationsStorageKey,
-} from "@cocurdex/daemon/internal/pdf-annotations";
-import { resolveAuthorizedPdfReadPath } from "@cocurdex/shared/node";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/pdf-annotations";
+import { resolveAuthorizedPdfReadPath } from "@windilo/shared/node";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -20,8 +20,8 @@ function createService(userDataPath: string, workspaceRootPath: string) {
 
 describe("pdf annotations storage", () => {
   it("round-trips bookmarks and highlights under userData", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-pdf-annotations-");
-    const workspaceRootPath = await tempDirs.create("cocurdex-pdf-workspace-");
+    const userDataPath = await tempDirs.create("windilo-pdf-annotations-");
+    const workspaceRootPath = await tempDirs.create("windilo-pdf-workspace-");
     const service = createService(userDataPath, workspaceRootPath);
 
     const filePath = path.join(workspaceRootPath, "papers", "paper.pdf");
@@ -69,8 +69,8 @@ describe("pdf annotations storage", () => {
   });
 
   it("returns empty annotations when no file exists", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-pdf-annotations-");
-    const workspaceRootPath = await tempDirs.create("cocurdex-pdf-workspace-");
+    const userDataPath = await tempDirs.create("windilo-pdf-annotations-");
+    const workspaceRootPath = await tempDirs.create("windilo-pdf-workspace-");
     const service = createService(userDataPath, workspaceRootPath);
 
     await expect(
@@ -79,8 +79,8 @@ describe("pdf annotations storage", () => {
   });
 
   it("deletes the storage file when annotations become empty", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-pdf-annotations-");
-    const workspaceRootPath = await tempDirs.create("cocurdex-pdf-workspace-");
+    const userDataPath = await tempDirs.create("windilo-pdf-annotations-");
+    const workspaceRootPath = await tempDirs.create("windilo-pdf-workspace-");
     const service = createService(userDataPath, workspaceRootPath);
 
     const filePath = path.join(workspaceRootPath, "doc.pdf");
@@ -110,8 +110,8 @@ describe("pdf annotations storage", () => {
   });
 
   it("rejects files outside registered workspace roots", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-pdf-annotations-");
-    const workspaceRootPath = await tempDirs.create("cocurdex-pdf-workspace-");
+    const userDataPath = await tempDirs.create("windilo-pdf-annotations-");
+    const workspaceRootPath = await tempDirs.create("windilo-pdf-workspace-");
     const service = createService(userDataPath, workspaceRootPath);
 
     await expect(
@@ -120,8 +120,8 @@ describe("pdf annotations storage", () => {
   });
 
   it("rejects non-PDF files", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-pdf-annotations-");
-    const workspaceRootPath = await tempDirs.create("cocurdex-pdf-workspace-");
+    const userDataPath = await tempDirs.create("windilo-pdf-annotations-");
+    const workspaceRootPath = await tempDirs.create("windilo-pdf-workspace-");
     const service = createService(userDataPath, workspaceRootPath);
 
     await expect(
@@ -130,8 +130,8 @@ describe("pdf annotations storage", () => {
   });
 
   it("keeps every concurrent mutation instead of the last snapshot", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-pdf-annotations-");
-    const workspaceRootPath = await tempDirs.create("cocurdex-pdf-workspace-");
+    const userDataPath = await tempDirs.create("windilo-pdf-annotations-");
+    const workspaceRootPath = await tempDirs.create("windilo-pdf-workspace-");
     const service = createService(userDataPath, workspaceRootPath);
     const filePath = path.join(workspaceRootPath, "doc.pdf");
     const highlight = (id: string) => ({
@@ -169,9 +169,9 @@ describe("pdf annotations storage", () => {
   });
 
   it("rejects a PDF that reaches outside the workspace via symlink", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-pdf-annotations-");
-    const workspaceRootPath = await tempDirs.create("cocurdex-pdf-workspace-");
-    const outsideDir = await tempDirs.create("cocurdex-outside-");
+    const userDataPath = await tempDirs.create("windilo-pdf-annotations-");
+    const workspaceRootPath = await tempDirs.create("windilo-pdf-workspace-");
+    const outsideDir = await tempDirs.create("windilo-outside-");
     await writeFile(path.join(outsideDir, "secret.pdf"), "%PDF-1.4\n", "utf8");
     await symlink(outsideDir, path.join(workspaceRootPath, "linked"), "dir");
     const service = createService(userDataPath, workspaceRootPath);
@@ -184,10 +184,10 @@ describe("pdf annotations storage", () => {
   });
 
   it("accepts a file when the workspace root itself is a symlink", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-pdf-annotations-");
-    const realRoot = await tempDirs.create("cocurdex-pdf-workspace-");
+    const userDataPath = await tempDirs.create("windilo-pdf-annotations-");
+    const realRoot = await tempDirs.create("windilo-pdf-workspace-");
     const linkedRoot = path.join(
-      await tempDirs.create("cocurdex-link-"),
+      await tempDirs.create("windilo-link-"),
       "root",
     );
     await symlink(realRoot, linkedRoot, "dir");

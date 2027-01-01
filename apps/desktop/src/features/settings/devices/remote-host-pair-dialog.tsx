@@ -1,4 +1,4 @@
-import type { RemoteHostPairing } from "@cocurdex/shared";
+import type { RemoteHostPairing } from "@windilo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

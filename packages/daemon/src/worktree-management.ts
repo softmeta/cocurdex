@@ -1,4 +1,4 @@
-import type { WorkspaceRecord } from "@cocurdex/shared";
+import type { WorkspaceRecord } from "@windilo/shared";
 import {
   type GitWorktreeInfo,
   type ManagedWorktree,
@@ -11,7 +11,7 @@ import {
   type WorktreeSettings,
   type WorktreeSettingsSnapshot,
   workspacePathsEqual,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { addGitWorktree, listGitWorktrees } from "./git-worktree";
 import { removeAppManagedWorktree } from "./orchestration-workspace";
 import { getWorktreeBasePath, isAppManagedWorktreePath } from "./paths";
@@ -158,7 +158,7 @@ export async function removeManagedWorktree(input: {
       settings.rootPath,
     )
   ) {
-    throw new Error("Only Cocurdex-managed worktrees can be removed.");
+    throw new Error("Only Windilo-managed worktrees can be removed.");
   }
 
   const [sessions, archivedSessions] = await Promise.all([

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { validatePiMcpConfigText } from "@cocurdex/agent-adapters/pi-mcp";
+import { validatePiMcpConfigText } from "@windilo/agent-adapters/pi-mcp";
 import {
   type AgentId,
   isManagedApplicationServer,
@@ -13,7 +13,7 @@ import {
   ReasonError,
   withMcpServerAgents,
   withMcpServerPersonas,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const DEFAULT_MCP_CONFIG = '{\n  "mcpServers": {}\n}\n';
 
@@ -147,8 +147,8 @@ export class DaemonMcpConfigService {
       const renamed = previousName !== undefined && previousName !== name;
       const previous = current.mcpServers[previousName ?? name];
       const next =
-        config.cocurdex === undefined && isRecord(previous?.cocurdex)
-          ? { ...config, cocurdex: previous.cocurdex }
+        config.windilo === undefined && isRecord(previous?.windilo)
+          ? { ...config, windilo: previous.windilo }
           : config;
       if (renamed) {
         requireServer(current, previousName);
@@ -216,7 +216,7 @@ export class DaemonMcpConfigService {
       if (isManagedApplicationServer(server))
         throw new ReasonError(
           "application.managed",
-          "Manage assistant access in Applications, or use cocurdex apps update.",
+          "Manage assistant access in Applications, or use windilo apps update.",
         );
       return withMcpServerAgents(server, agents);
     });
@@ -230,7 +230,7 @@ export class DaemonMcpConfigService {
       if (isManagedApplicationServer(server))
         throw new ReasonError(
           "application.managed",
-          "Manage assistant access in Applications, or use cocurdex apps update.",
+          "Manage assistant access in Applications, or use windilo apps update.",
         );
       return withMcpServerPersonas(server, access);
     });

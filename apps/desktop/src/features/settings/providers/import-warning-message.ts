@@ -1,4 +1,4 @@
-import type { ProviderImportWarning } from "@cocurdex/shared";
+import type { ProviderImportWarning } from "@windilo/shared";
 import type { TFunction } from "i18next";
 
 export function providerImportWarningMessage(

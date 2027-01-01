@@ -2,11 +2,11 @@ import {
   keepOlderPages,
   mergeOlderBoundary,
   prependTranscriptPage,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type {
   MessageRecord,
   SessionObservationSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function message(id: string, seq: number): MessageRecord {

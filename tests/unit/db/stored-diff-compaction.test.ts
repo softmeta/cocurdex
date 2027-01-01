@@ -2,8 +2,8 @@ import { DatabaseSync } from "node:sqlite";
 import {
   CURRENT_SCHEMA_VERSION,
   initializeDatabase,
-} from "@cocurdex/db/internal/migrations";
-import { seedHistoricalDatabase } from "@cocurdex/test-fixtures/database";
+} from "@windilo/db/internal/migrations";
+import { seedHistoricalDatabase } from "@windilo/test-fixtures/database";
 import { describe, expect, it } from "vitest";
 
 const now = "2026-10-01T00:00:00.000Z";

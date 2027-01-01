@@ -2,7 +2,7 @@ import {
   isManualProxyIncomplete,
   type NetworkProxySettings,
   type NetworkProxyTestResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useSyncExternalStore } from "react";
 import { desktopApi } from "@/lib";
 

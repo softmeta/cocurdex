@@ -1,16 +1,16 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import {
   SESSION_ENVIRONMENTS,
   SESSION_GROUPINGS,
   SESSION_ROOT_LIMITS,
   SESSION_STATUS_BUCKETS,
   type SessionListView,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import {
   defaultOrderDirection,
   SESSION_ORDER_DIRECTIONS,
   SESSION_ORDERINGS,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Stack, useRouter } from "expo-router";
 import type { ReactElement, ReactNode } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,9 +1,9 @@
-import { createAgentRegistry } from "@cocurdex/agent-core";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { SessionRuntimeMessage } from "@cocurdex/daemon/internal/session-control/index";
-import type { MessageRecord } from "@cocurdex/shared";
-import { sessionConfiguration } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createAgentRegistry } from "@windilo/agent-core";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { SessionRuntimeMessage } from "@windilo/daemon/internal/session-control/index";
+import type { MessageRecord } from "@windilo/shared";
+import { sessionConfiguration } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, vi } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -16,8 +16,8 @@ afterEach(async () => {
 });
 
 export async function createService(userDataPath?: string) {
-  const root = userDataPath ?? (await tempDirs.create("cocurdex-team-"));
-  const service = new CocurdexDaemonService({
+  const root = userDataPath ?? (await tempDirs.create("windilo-team-"));
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "test",
     userDataPath: root,
   });
@@ -83,7 +83,7 @@ export interface Turn {
   finish(content: string): void;
 }
 
-export function scriptRuntime(service: CocurdexDaemonService) {
+export function scriptRuntime(service: WindiloDaemonService) {
   const turns: Turn[] = [];
   vi.spyOn(service.runtime, "sendSessionMessage").mockImplementation(
     async (payload) => {

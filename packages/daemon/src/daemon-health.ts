@@ -4,9 +4,9 @@ import {
   monitorEventLoopDelay,
   performance,
 } from "node:perf_hooks";
-import { CURRENT_SCHEMA_VERSION } from "@cocurdex/db";
-import type { DaemonActiveWork, DaemonHealth } from "@cocurdex/rpc";
-import type { LogLevel } from "@cocurdex/shared";
+import { CURRENT_SCHEMA_VERSION } from "@windilo/db";
+import type { DaemonActiveWork, DaemonHealth } from "@windilo/rpc";
+import type { LogLevel } from "@windilo/shared";
 import { logDaemonDiagnostic } from "./diagnostics";
 
 const EVENT_LOOP_RESOLUTION_MS = 20;

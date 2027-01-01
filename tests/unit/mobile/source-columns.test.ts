@@ -1,7 +1,7 @@
 import {
   expandTabs,
   sourceColumns,
-} from "@cocurdex/mobile/internal/files/source-columns";
+} from "@windilo/mobile/internal/files/source-columns";
 import { describe, expect, it } from "vitest";
 
 describe("source columns", () => {

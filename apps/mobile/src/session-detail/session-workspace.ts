@@ -1,7 +1,7 @@
 import type {
   SessionObservationSnapshot,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export function sessionWorkspace(
   observation: SessionObservationSnapshot | null,

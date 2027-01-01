@@ -3,7 +3,7 @@ import {
   type IssueStatusCategory,
   sortIssueColumns,
   type ViewColumnRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtom } from "jotai";
 import { Plus } from "lucide-react";
 import { useState } from "react";

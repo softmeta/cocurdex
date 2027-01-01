@@ -1,4 +1,4 @@
-import { validateSendSessionCommand } from "@cocurdex/shared/internal/task-control/validation";
+import { validateSendSessionCommand } from "@windilo/shared/internal/task-control/validation";
 import { describe, expect, it } from "vitest";
 
 describe("task message command validation", () => {

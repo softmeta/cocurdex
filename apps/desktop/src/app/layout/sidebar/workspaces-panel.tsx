@@ -1,4 +1,3 @@
-import type { SessionRecord, WorkspaceRecord } from "@cocurdex/shared";
 import {
   DndContext,
   type DragEndEvent,
@@ -18,6 +17,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import type { SessionRecord, WorkspaceRecord } from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import { Folder } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";

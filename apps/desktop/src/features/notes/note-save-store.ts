@@ -1,5 +1,5 @@
-import type { NoteRecord, NoteSummary } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+import type { NoteRecord, NoteSummary } from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import { atom, type Getter, type Setter } from "jotai";
 import { flushNoteDoc } from "./note-doc-registry";
 import { notesApi } from "./notes-api";

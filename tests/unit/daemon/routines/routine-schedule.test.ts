@@ -4,7 +4,7 @@ import {
   routineDecision,
   routineNextRunAt,
   zonedDayStart,
-} from "@cocurdex/daemon/internal/routines/routine-schedule";
+} from "@windilo/daemon/internal/routines/routine-schedule";
 import { describe, expect, it } from "vitest";
 
 const MINUTE = 60_000;

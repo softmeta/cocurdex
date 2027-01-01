@@ -18,11 +18,11 @@ const require = createRequire(
 );
 const { tsImport } = await import(require.resolve("tsx/esm/api"));
 const { startStubLlmServer } = await tsImport(
-  require.resolve("@cocurdex/test-harness/helpers/llm-stub"),
+  require.resolve("@windilo/test-harness/helpers/llm-stub"),
   import.meta.url,
 );
 const { createProviderSnapshotForModel } = await tsImport(
-  require.resolve("@cocurdex/shared"),
+  require.resolve("@windilo/shared"),
   import.meta.url,
 );
 const args = readScenarioArgs();
@@ -336,7 +336,7 @@ runScenario("chat-streaming", {
             "stream accumulated too many active fade fragments",
             { maxFading },
           );
-          const artifacts = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+          const artifacts = process.env.WINDILO_TEST_ARTIFACTS_DIR;
           if (artifacts) {
             await mkdir(artifacts, { recursive: true });
             const shot = await session.send("Page.captureScreenshot", {
@@ -531,7 +531,7 @@ runScenario("chat-streaming", {
             "hovering the streaming jump control must reveal the arrow",
             hovered,
           );
-          const ringArtifacts = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+          const ringArtifacts = process.env.WINDILO_TEST_ARTIFACTS_DIR;
           if (ringArtifacts) {
             const shot = await session.send("Page.captureScreenshot", {
               format: "png",
@@ -612,7 +612,7 @@ runScenario("chat-streaming", {
               stopped,
             },
           );
-          const artifacts = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+          const artifacts = process.env.WINDILO_TEST_ARTIFACTS_DIR;
           if (artifacts) {
             const shot = await session.send("Page.captureScreenshot", {
               format: "png",

@@ -1,4 +1,4 @@
-import type { AgentQuestionRequestRecord } from "@cocurdex/shared";
+import type { AgentQuestionRequestRecord } from "@windilo/shared";
 import { Check, CircleHelp, CornerDownLeft } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

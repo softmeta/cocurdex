@@ -2,7 +2,7 @@ import type {
   AgentId,
   AgentRoleDraft,
   AgentThinkingLevel,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   getCachedProviderModelEntry,
   providerModelCache,

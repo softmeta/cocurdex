@@ -1,5 +1,5 @@
-import type { ActivityState } from "@cocurdex/client-runtime";
 import { act, renderHook } from "@testing-library/react";
+import type { ActivityState } from "@windilo/client-runtime";
 import { describe, expect, it } from "vitest";
 import { useActivityMotion } from "@/features/agent/view/use-activity-motion";
 

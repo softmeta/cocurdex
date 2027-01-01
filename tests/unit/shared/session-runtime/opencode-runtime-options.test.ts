@@ -1,12 +1,12 @@
 import type {
   AgentProviderSnapshot,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   getDefaultOpenCodeAgent,
   getOpenCodeRuntimeOptions,
   resolveOpenCodeRuntimeValue,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function createModel(compatJson: string | null): ProviderModelRecord {

@@ -1,6 +1,6 @@
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { SessionRecord, WorkspaceRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { SessionRecord, WorkspaceRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -12,8 +12,8 @@ afterEach(async () => {
 });
 
 async function createService() {
-  const userDataPath = await tempDirs.create("cocurdex-subagent-persist-");
-  const service = new CocurdexDaemonService({
+  const userDataPath = await tempDirs.create("windilo-subagent-persist-");
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "subagent-persist-test",
     userDataPath,
   });

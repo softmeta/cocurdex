@@ -4,25 +4,25 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PRODUCT_SKILL_NAMES = [
-  "cocurdex-deck",
-  "cocurdex-decide",
-  "cocurdex-issue",
-  "cocurdex-note",
-  "cocurdex-persona",
-  "cocurdex-script-run",
-  "cocurdex-settings",
-  "cocurdex-skills",
-  "cocurdex-team",
+  "windilo-deck",
+  "windilo-decide",
+  "windilo-issue",
+  "windilo-note",
+  "windilo-persona",
+  "windilo-script-run",
+  "windilo-settings",
+  "windilo-skills",
+  "windilo-team",
 ] as const;
 
 export type ProductSkillName = (typeof PRODUCT_SKILL_NAMES)[number];
 
-export const MANAGED_MARKER_FILENAME = ".cocurdex-skills.json";
+export const MANAGED_MARKER_FILENAME = ".windilo-skills.json";
 
 export type SkillScope = "project" | "global";
 
 export type ManagedSkillsMarker = {
-  managedBy: "cocurdex";
+  managedBy: "windilo";
   packVersion: string;
   contentHash?: string;
   skills: string[];

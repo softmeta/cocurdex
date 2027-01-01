@@ -1,13 +1,13 @@
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { killProcessTree, spawnCommand } from "@cocurdex/agent-adapters";
+import { killProcessTree, spawnCommand } from "@windilo/agent-adapters";
 import { androidApkPath, androidSdk } from "./android-build";
 import { FatalWaitError, runCommand, waitUntil } from "./command";
 import type { MobileTarget } from "./target";
 
 export const EMULATOR_HOST_ALIAS = "10.0.2.2";
-const APP_ID = "dev.cocurdex.mobile";
+const APP_ID = "com.windilo.mobile";
 const BOOT_TIMEOUT_MS = 240_000;
 const FIRST_CONSOLE_PORT = 5554;
 const LAST_CONSOLE_PORT = 5682;

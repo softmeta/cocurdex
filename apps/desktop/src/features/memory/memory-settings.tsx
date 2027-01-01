@@ -1,4 +1,4 @@
-import { DEFAULT_MEMORY_SETTINGS, type MemorySettings } from "@cocurdex/shared";
+import { DEFAULT_MEMORY_SETTINGS, type MemorySettings } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { SettingRow, SettingsGroup } from "@/components/app";

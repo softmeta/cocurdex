@@ -2,11 +2,11 @@ import {
   createSavedHostStore,
   type KeyValueStorage,
   type SavedHost,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import {
   createHostsStore,
   forgetHostsFromPreviousInstall,
-} from "@cocurdex/mobile/internal/hosts/hosts-store";
+} from "@windilo/mobile/internal/hosts/hosts-store";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const HOST_KEY = `CQ${"A".repeat(41)}`;

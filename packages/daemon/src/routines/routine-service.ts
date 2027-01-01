@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { RoutineRepository } from "@cocurdex/db";
+import type { RoutineRepository } from "@windilo/db";
 import {
   type CreateRoutinePayload,
   type MessageRecord,
@@ -13,7 +13,7 @@ import {
   routineReportNeedsUser,
   routineScheduleError,
   type UpdateRoutinePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { SessionTurnOutcome } from "../session-control/execution-types";
 import {

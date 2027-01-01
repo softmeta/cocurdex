@@ -1,11 +1,11 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { buildAcpPrompt } from "@cocurdex/agent-adapters/internal/acp/acp-mappers";
-import { buildClaudeUserContent } from "@cocurdex/agent-adapters/internal/claude-shared/claude-user-content";
-import { buildInput } from "@cocurdex/agent-adapters/internal/codex/codex-app-server-events";
-import { buildPromptInput } from "@cocurdex/agent-adapters/internal/opencode/opencode-events";
-import type { DocumentAttachment } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { buildAcpPrompt } from "@windilo/agent-adapters/internal/acp/acp-mappers";
+import { buildClaudeUserContent } from "@windilo/agent-adapters/internal/claude-shared/claude-user-content";
+import { buildInput } from "@windilo/agent-adapters/internal/codex/codex-app-server-events";
+import { buildPromptInput } from "@windilo/agent-adapters/internal/opencode/opencode-events";
+import type { DocumentAttachment } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -13,7 +13,7 @@ const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 function createDocumentAttachment(): DocumentAttachment {
-  const directory = tempDirs.createSync("cocurdex-test-documents-");
+  const directory = tempDirs.createSync("windilo-test-documents-");
   const filePath = path.join(directory, "sample.pdf");
   writeFileSync(filePath, Buffer.from("%PDF-1.7\ntest-document"));
 

@@ -1,16 +1,16 @@
 import { copyFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { handleDaemonRequest } from "@cocurdex/daemon/internal/handler";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import { authorizeDaemonRequest } from "@cocurdex/daemon/internal/wire-request";
+import { handleDaemonRequest } from "@windilo/daemon/internal/handler";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import { authorizeDaemonRequest } from "@windilo/daemon/internal/wire-request";
 import type {
   DaemonMethod,
   DaemonRequest,
   DaemonRequestPayloadByMethod,
-} from "@cocurdex/rpc";
-import { findDocImages, type HostPrincipal } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/rpc";
+import { findDocImages, type HostPrincipal } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -30,7 +30,7 @@ async function setup() {
   const userDataPath = tempDirs.createSync("doc-image-");
   const workspace = tempDirs.createSync("doc-image-ws-");
   const outside = tempDirs.createSync("doc-image-out-");
-  const service = new CocurdexDaemonService({
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "doc-image-test",
     userDataPath,
   });
@@ -79,7 +79,7 @@ describe("doc image RPC", () => {
     });
 
     expect(image).toMatchObject({ width: 3, height: 2, mimeType: "image/png" });
-    expect(image.uri).toBe(`cocurdex://image/${image.fileName}`);
+    expect(image.uri).toBe(`windilo://image/${image.fileName}`);
     expect(findDocImages(`Before ${image.markdown} after`)).toEqual([
       expect.objectContaining({
         alt: "Checkout [old] flow",
@@ -100,11 +100,11 @@ describe("doc image RPC", () => {
 
     await expect(
       call("image.locate", {
-        uri: "cocurdex://image/00000000-0000-0000-0000-000000000000.png",
+        uri: "windilo://image/00000000-0000-0000-0000-000000000000.png",
       }),
     ).resolves.toBeNull();
     await expect(
-      call("image.locate", { uri: "cocurdex://image/../cocurdex.sqlite" }),
+      call("image.locate", { uri: "windilo://image/../windilo.sqlite" }),
     ).rejects.toMatchObject({ reason: "docImage.invalidReference" });
   });
 

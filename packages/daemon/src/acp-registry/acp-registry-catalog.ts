@@ -2,7 +2,7 @@ import {
   type AcpRegistryCatalogAgent,
   type AcpRegistryDistributionKind,
   findBuiltInAgentForAcpRegistryId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { proxiedFetch } from "../verified-download";
 
 export const ACP_REGISTRY_URL =

@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { FOLLOW_UP_STATUSES, type FollowUpRecord } from "@cocurdex/shared";
+import { FOLLOW_UP_STATUSES, type FollowUpRecord } from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type { FollowUpRepository } from "./follow-up-repository";
 

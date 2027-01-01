@@ -1,4 +1,4 @@
-import type { AgentToolCallRecord } from "@cocurdex/shared";
+import type { AgentToolCallRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { summarizeActivity } from "@/features/agent/view/activity-summary";
 import type { TimelineGroup } from "@/features/agent/view/chat-timeline";

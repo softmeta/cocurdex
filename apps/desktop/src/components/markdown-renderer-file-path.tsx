@@ -1,4 +1,4 @@
-import type { FilePathCandidate } from "@cocurdex/client-runtime";
+import type { FilePathCandidate } from "@windilo/client-runtime";
 import {
   isValidElement,
   type KeyboardEvent,

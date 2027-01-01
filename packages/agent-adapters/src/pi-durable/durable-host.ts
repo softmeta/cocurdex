@@ -1,5 +1,3 @@
-import type { RuntimeProviderConfig } from "@cocurdex/agent-core";
-import { errorKindForLog } from "@cocurdex/shared";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import type { Api, Model, Models } from "@earendil-works/pi-ai";
 import { CodemodeSandbox } from "@earendil-works/pi-codemode";
@@ -15,6 +13,8 @@ import { createCodemodeExtension } from "@earendil-works/pi-durable/codemode";
 import { NodeExecutionEnv } from "@earendil-works/pi-durable/env/node";
 import { createToolSearchExtension } from "@earendil-works/pi-durable/tool-search";
 import { createCodingTools } from "@earendil-works/pi-durable/tools";
+import type { RuntimeProviderConfig } from "@windilo/agent-core";
+import { errorKindForLog } from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import {
   createPiModelRuntime,
@@ -22,7 +22,7 @@ import {
 } from "../pi-sdk/pi-model-runtime";
 import { getPiAgentDir } from "../pi-sdk/pi-paths";
 import { DurableAgentTools } from "./durable-agent-tools";
-import { CocurdexRunDoc } from "./durable-docs";
+import { WindiloRunDoc } from "./durable-docs";
 import {
   ChatExtension,
   createAssistantExtension,
@@ -82,7 +82,7 @@ export interface DurableExtensions {
 
 /**
  * One durable Harness per user data directory, shared by every assistant and chat session. Its
- * conversations, runs, and tool calls live in cocurdex.sqlite, owned by the daemon process;
+ * conversations, runs, and tool calls live in windilo.sqlite, owned by the daemon process;
  * a run the daemon was stopped in resumes when the daemon opens it again.
  */
 export class DurableHost {
@@ -151,7 +151,7 @@ export class DurableHost {
     };
   }
 
-  /** The Cocurdex tool extensions bound for `conversationId`. */
+  /** The Windilo tool extensions bound for `conversationId`. */
   agentToolExtensionsFor(
     conversationId: Parameters<DurableAgentTools["extensionNamesFor"]>[0],
   ) {
@@ -178,7 +178,7 @@ export class DurableHost {
       BACKGROUND_CONTEXT,
     );
     await conversation?.commit(async (tx) => {
-      const run = await tx.doc(CocurdexRunDoc, pending.conversationId);
+      const run = await tx.doc(WindiloRunDoc, pending.conversationId);
       const kinds = new Set(run.approvedKinds ?? []);
       kinds.add(pending.approval);
       run.approvedKinds = [...kinds];

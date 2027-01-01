@@ -36,7 +36,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function mcpServerAgents(config: McpServerConfig): AgentId[] {
   if (isManagedApplicationServer(config)) return [];
-  const extension = config.cocurdex;
+  const extension = config.windilo;
   if (!isRecord(extension) || !Array.isArray(extension.agents)) {
     return [PI_MCP_AGENT_ID];
   }
@@ -49,10 +49,10 @@ export function withMcpServerAgents(
   config: McpServerConfig,
   agents: readonly AgentId[],
 ): McpServerConfig {
-  const extension = isRecord(config.cocurdex) ? config.cocurdex : {};
+  const extension = isRecord(config.windilo) ? config.windilo : {};
   return {
     ...config,
-    cocurdex: { ...extension, agents: [...new Set(agents)] },
+    windilo: { ...extension, agents: [...new Set(agents)] },
   };
 }
 
@@ -64,7 +64,7 @@ export interface McpServerPersonaAccess {
 export function mcpServerPersonas(
   config: McpServerConfig,
 ): McpServerPersonaAccess {
-  const extension = config.cocurdex;
+  const extension = config.windilo;
   if (!isRecord(extension) || !isRecord(extension.personas)) {
     return { allPersonas: true, personaIds: [] };
   }
@@ -88,10 +88,10 @@ export function withMcpServerPersonas(
   config: McpServerConfig,
   access: McpServerPersonaAccess,
 ): McpServerConfig {
-  const extension = isRecord(config.cocurdex) ? config.cocurdex : {};
+  const extension = isRecord(config.windilo) ? config.windilo : {};
   return {
     ...config,
-    cocurdex: {
+    windilo: {
       ...extension,
       personas: {
         allPersonas: access.allPersonas,

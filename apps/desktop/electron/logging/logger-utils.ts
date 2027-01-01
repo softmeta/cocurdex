@@ -2,8 +2,8 @@ import {
   LOG_LEVELS,
   type LogLevel,
   type RendererLogPayload,
-} from "@cocurdex/shared";
-import { sanitizeLogDetails, truncateLogString } from "@cocurdex/shared/node";
+} from "@windilo/shared";
+import { sanitizeLogDetails, truncateLogString } from "@windilo/shared/node";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);

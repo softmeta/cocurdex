@@ -1,8 +1,8 @@
 import {
   nativeRewindCoversTransition,
   tryNativeRewind,
-} from "@cocurdex/daemon/internal/workspace-changes/native-rewind";
-import type { TurnChangeSet, TurnFileChange } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/workspace-changes/native-rewind";
+import type { TurnChangeSet, TurnFileChange } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function changeSet(files: TurnFileChange[]): TurnChangeSet {

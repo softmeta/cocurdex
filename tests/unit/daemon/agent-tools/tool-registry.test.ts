@@ -1,9 +1,9 @@
-import { AgentToolInputError } from "@cocurdex/daemon/internal/agent-tools/tool-input";
+import { AgentToolInputError } from "@windilo/daemon/internal/agent-tools/tool-input";
 import {
   type AgentToolHandler,
   AgentToolRegistry,
-} from "@cocurdex/daemon/internal/agent-tools/tool-registry";
-import type { AgentToolCallerContext } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/agent-tools/tool-registry";
+import type { AgentToolCallerContext } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const mainCaller: AgentToolCallerContext = {

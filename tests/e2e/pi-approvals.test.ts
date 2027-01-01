@@ -1,23 +1,23 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { killProcessTree } from "@cocurdex/agent-adapters";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { killProcessTree } from "@windilo/agent-adapters";
+import { requestDaemon } from "@windilo/daemon/client";
 import type {
   AgentPermissionMode,
   MessageRecord,
   SessionObservationSnapshot,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import {
   type StubLlmServer,
   startStubLlmServer,
-} from "@cocurdex/test-harness/helpers/llm-stub";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -84,7 +84,7 @@ async function startPiSession(
       agentType: "pi",
       writeMode: "read-only",
       sessionModeId: null,
-      permissionMode,
+      permissionMode: permissionMode ?? undefined,
       providerSnapshot,
     },
     daemon.options,

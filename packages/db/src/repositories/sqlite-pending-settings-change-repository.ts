@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { PendingSettingsChangeRecord } from "@cocurdex/shared";
+import type { PendingSettingsChangeRecord } from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type { PendingSettingsChangeRepository } from "./pending-settings-change-repository";
 

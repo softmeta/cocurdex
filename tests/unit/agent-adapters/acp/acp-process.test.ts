@@ -1,12 +1,12 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { AcpAgentAdapter } from "@cocurdex/agent-adapters/internal/acp/acp-agent-adapter";
-import { ACP_TRACE_DIR_ENV } from "@cocurdex/agent-adapters/internal/acp/acp-trace";
-import { grokBuildPlanApprovalRequest } from "@cocurdex/agent-adapters/internal/grok-build/grok-build-plan-approval";
-import type { AgentSession } from "@cocurdex/agent-core";
-import type { AgentDescriptor, AgentEvent } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { AcpAgentAdapter } from "@windilo/agent-adapters/internal/acp/acp-agent-adapter";
+import { ACP_TRACE_DIR_ENV } from "@windilo/agent-adapters/internal/acp/acp-trace";
+import { grokBuildPlanApprovalRequest } from "@windilo/agent-adapters/internal/grok-build/grok-build-plan-approval";
+import type { AgentSession } from "@windilo/agent-core";
+import type { AgentDescriptor, AgentEvent } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -166,7 +166,7 @@ describe("AcpAgentAdapter over a real agent process", () => {
   });
 
   it("records both directions of the wire when tracing is enabled", async () => {
-    const traceDir = await tempDirs.create("cocurdex-acp-trace-");
+    const traceDir = await tempDirs.create("windilo-acp-trace-");
     vi.stubEnv(ACP_TRACE_DIR_ENV, traceDir);
     const { send } = startSession();
 

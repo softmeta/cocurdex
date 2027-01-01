@@ -2,7 +2,7 @@ import {
   isChatSession,
   type MessageRecord,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentRuntimeManager, RuntimePersistence } from "../runtime";
 import type { DaemonState } from "../state";
 import type { WorkspaceChangeCoordinator } from "../workspace-changes";

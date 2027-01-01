@@ -1,10 +1,10 @@
-import type { IssuePlace } from "@cocurdex/client-runtime";
+import type { IssuePlace } from "@windilo/client-runtime";
 import {
   type IssueRecord,
   type IssueStatusCategory,
   issueMatchesFilters,
   type ViewColumnRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   type IssueNavPreset,

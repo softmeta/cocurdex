@@ -1,9 +1,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createAgentAdapter } from "@cocurdex/agent-adapters/internal/agent-adapter-factory";
-import { setInstalledAcpRegistryAgents } from "@cocurdex/agent-core";
-import { toAcpRegistryAgentId } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createAgentAdapter } from "@windilo/agent-adapters/internal/agent-adapter-factory";
+import { setInstalledAcpRegistryAgents } from "@windilo/agent-core";
+import { toAcpRegistryAgentId } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -41,7 +41,7 @@ describe("createAgentAdapter", () => {
       "opencode",
       "pi",
     ] as const;
-    const rootPath = await tempDirs.create("cocurdex-adapters-");
+    const rootPath = await tempDirs.create("windilo-adapters-");
     const workspaceRootPath = path.join(rootPath, "workspace");
     const skillPath = path.join(
       workspaceRootPath,

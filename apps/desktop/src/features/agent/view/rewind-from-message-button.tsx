@@ -1,5 +1,5 @@
-import type { MessageRecord, RewindSessionResult } from "@cocurdex/shared";
-import { supportsRewind } from "@cocurdex/shared";
+import type { MessageRecord, RewindSessionResult } from "@windilo/shared";
+import { supportsRewind } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { selectAtom } from "jotai/utils";
 import { Undo2 } from "lucide-react";

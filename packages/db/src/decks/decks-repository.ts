@@ -1,5 +1,5 @@
-import type { DeckContent, DeckRecord, DeckSummary } from "@cocurdex/shared";
-import { DECK_CONFLICT_MESSAGE } from "@cocurdex/shared";
+import type { DeckContent, DeckRecord, DeckSummary } from "@windilo/shared";
+import { DECK_CONFLICT_MESSAGE } from "@windilo/shared";
 
 export interface CreateDeckRecordInput {
   title: string;

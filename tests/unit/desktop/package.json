@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/unit-desktop",
+  "name": "@windilo/unit-desktop",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,16 +7,16 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/client-runtime": "workspace:*",
-    "@cocurdex/daemon": "workspace:*",
-    "@cocurdex/deck": "workspace:*",
-    "@cocurdex/desktop": "workspace:*",
-    "@cocurdex/note-doc": "workspace:*",
-    "@cocurdex/rpc": "workspace:*",
-    "@cocurdex/shared": "workspace:*"
+    "@windilo/client-runtime": "workspace:*",
+    "@windilo/daemon": "workspace:*",
+    "@windilo/deck": "workspace:*",
+    "@windilo/desktop": "workspace:*",
+    "@windilo/note-doc": "workspace:*",
+    "@windilo/rpc": "workspace:*",
+    "@windilo/shared": "workspace:*"
   },
   "devDependencies": {
-    "@cocurdex/test-fixtures": "workspace:*",
+    "@windilo/test-fixtures": "workspace:*",
     "@monaco-editor/react": "^4.7.0",
     "@pierre/diffs": "^1.6.4",
     "@shikijs/monaco": "^4.6.0",

@@ -1,7 +1,7 @@
 import {
   type AgentToolCallRecord,
   readContextCompactionDetails,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { formatTokenCount } from "@/features/composer";
 import { i18n } from "@/i18n";
 

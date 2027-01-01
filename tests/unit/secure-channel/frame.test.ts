@@ -5,7 +5,7 @@ import {
   FrameError,
   FrameType,
   MAX_FRAME_PAYLOAD_LENGTH,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import { describe, expect, it } from "vitest";
 
 describe("frame codec", () => {

@@ -4,7 +4,7 @@ import type {
   MemoryImportResult,
   MemoryProviderCapabilities,
   MemoryUpdateInput,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   asRecord,
   numberValue,

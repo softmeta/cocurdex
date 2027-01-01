@@ -1,7 +1,7 @@
 import {
   type McpServerConfig,
   normalizeImportedMcpServer,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { parse as parseJsonc } from "jsonc-parser";
 import { parse as parseToml } from "smol-toml";
 

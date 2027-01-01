@@ -5,7 +5,7 @@ import {
   isContextCompactionToolCall,
   type MessageRecord,
   WORKTREE_SETUP_TOOL_KIND,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { ActivityDisplayMode } from "../chat-display/chat-display-types";
 import {
   isAssistantEchoOfPrompt,

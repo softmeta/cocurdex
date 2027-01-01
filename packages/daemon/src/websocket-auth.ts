@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { readDaemonWebSocketToken } from "@cocurdex/rpc";
+import { readDaemonWebSocketToken } from "@windilo/rpc";
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const APP_ORIGIN_PROTOCOLS = new Set(["file:", "app:"]);

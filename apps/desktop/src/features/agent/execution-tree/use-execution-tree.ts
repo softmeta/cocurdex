@@ -1,4 +1,4 @@
-import type { AgentEvent, SessionExecutionTree } from "@cocurdex/shared";
+import type { AgentEvent, SessionExecutionTree } from "@windilo/shared";
 import { useState } from "react";
 import { desktopApi, taskApi, useMountEffect } from "@/lib";
 

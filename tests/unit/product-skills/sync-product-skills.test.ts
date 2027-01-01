@@ -1,26 +1,26 @@
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { PRODUCT_SKILL_NAMES } from "@cocurdex/product-skills/internal/manifest";
+import { PRODUCT_SKILL_NAMES } from "@windilo/product-skills/internal/manifest";
 import {
   getProductSkillsStatus,
   installProductSkills,
   removeProductSkills,
-} from "@cocurdex/product-skills/internal/sync-product-skills";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/product-skills/internal/sync-product-skills";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
 
 const sourceRoot = path.resolve(
   path.dirname(
-    createRequire(import.meta.url).resolve("@cocurdex/product-skills"),
+    createRequire(import.meta.url).resolve("@windilo/product-skills"),
   ),
   "../skills",
 );
 
 async function makeTempRoot(): Promise<string> {
-  const dir = await tempDirs.create("cocurdex-skills-");
+  const dir = await tempDirs.create("windilo-skills-");
   return dir;
 }
 
@@ -169,14 +169,14 @@ describe("product skills install", () => {
       preferClaudeCopy: true,
     });
     for (const dir of [agentsDir, claudeDir]) {
-      await mkdir(path.join(dir, "cocurdex-retired"), { recursive: true });
+      await mkdir(path.join(dir, "windilo-retired"), { recursive: true });
     }
     await writeFile(
-      path.join(agentsDir, ".cocurdex-skills.json"),
+      path.join(agentsDir, ".windilo-skills.json"),
       JSON.stringify({
-        managedBy: "cocurdex",
+        managedBy: "windilo",
         packVersion: "0.1.0",
-        skills: [...PRODUCT_SKILL_NAMES, "cocurdex-retired"],
+        skills: [...PRODUCT_SKILL_NAMES, "windilo-retired"],
         scope: "project",
         installedAt: new Date().toISOString(),
       }),
@@ -190,23 +190,16 @@ describe("product skills install", () => {
       preferClaudeCopy: true,
     });
 
-    expect(updated.skills).not.toContain("cocurdex-retired");
+    expect(updated.skills).not.toContain("windilo-retired");
     for (const dir of [agentsDir, claudeDir]) {
-      await expect(
-        access(path.join(dir, "cocurdex-retired")),
-      ).rejects.toThrow();
+      await expect(access(path.join(dir, "windilo-retired"))).rejects.toThrow();
     }
   });
 
   it("reports conflict and does not overwrite unmanaged skills", async () => {
     const home = await makeTempRoot();
     const workspace = await makeTempRoot();
-    const unmanaged = path.join(
-      workspace,
-      ".agents",
-      "skills",
-      "cocurdex-note",
-    );
+    const unmanaged = path.join(workspace, ".agents", "skills", "windilo-note");
     await mkdir(unmanaged, { recursive: true });
     await writeFile(path.join(unmanaged, "SKILL.md"), "# hand-made\n", "utf8");
 
@@ -219,7 +212,7 @@ describe("product skills install", () => {
 
     expect(result.action).toBe("conflict");
     expect(result.conflict).toBe(true);
-    expect(result.conflictSkills).toContain("cocurdex-note");
+    expect(result.conflictSkills).toContain("windilo-note");
   });
 
   it("removes managed skills", async () => {

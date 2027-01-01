@@ -1,4 +1,4 @@
-import { resolveAgentRoleAvatar } from "@cocurdex/shared";
+import { resolveAgentRoleAvatar } from "@windilo/shared";
 import { useMemo } from "react";
 import { useThemeColors, useThemeName } from "@/theme";
 import { AVATAR_COLOR } from "./avatar-hue";

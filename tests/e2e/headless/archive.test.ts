@@ -1,28 +1,28 @@
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { spawnCommand } from "@cocurdex/agent-adapters";
-import { readDaemonMetadata, requestDaemon } from "@cocurdex/daemon/client";
-import { PRODUCT_SKILL_NAMES } from "@cocurdex/product-skills";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { spawnCommand } from "@windilo/agent-adapters";
+import { readDaemonMetadata, requestDaemon } from "@windilo/daemon/client";
+import { PRODUCT_SKILL_NAMES } from "@windilo/product-skills";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   repoRoot,
   requestDaemonShutdown,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/test-harness/helpers/daemon-process";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const target = `${process.platform}-${process.arch}`;
 const archiveRoot = path.join(
   repoRoot,
   "apps/desktop/release/headless",
-  `cocurdex-headless-${target}`,
+  `windilo-headless-${target}`,
 );
 const launcher = path.join(
   archiveRoot,
   "bin",
-  process.platform === "win32" ? "cocurdex.cmd" : "cocurdex",
+  process.platform === "win32" ? "windilo.cmd" : "windilo",
 );
 const tempDirs = createTempDirs();
 const userDataPath = tempDirs.createSync("cocu-hl-");
@@ -37,8 +37,8 @@ function cli(args: string[]) {
         SystemRoot: process.env.SystemRoot,
         HOME: userDataPath,
         USERPROFILE: userDataPath,
-        COCURDEX_USER_DATA_PATH: userDataPath,
-        COCURDEX_DISABLE_MEMORY_AUTO_START: "1",
+        WINDILO_USER_DATA_PATH: userDataPath,
+        WINDILO_DISABLE_MEMORY_AUTO_START: "1",
         NO_COLOR: "1",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -56,7 +56,7 @@ function cli(args: string[]) {
       code === 0
         ? resolve(stdout)
         : reject(
-            new Error(`cocurdex ${args.join(" ")} exited ${code}: ${stderr}`),
+            new Error(`windilo ${args.join(" ")} exited ${code}: ${stderr}`),
           ),
     );
   });
@@ -65,7 +65,7 @@ function cli(args: string[]) {
 beforeAll(() => {
   if (!existsSync(launcher)) {
     throw new Error(
-      `Missing ${archiveRoot}; run \`pnpm exec turbo run build:headless --filter @cocurdex/desktop\` first`,
+      `Missing ${archiveRoot}; run \`pnpm exec turbo run build:headless --filter @windilo/desktop\` first`,
     );
   }
 });

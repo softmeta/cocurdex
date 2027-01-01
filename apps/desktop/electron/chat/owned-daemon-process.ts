@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { withoutNodeEnvProxyFlag } from "@cocurdex/shared";
+import { withoutNodeEnvProxyFlag } from "@windilo/shared";
 import { terminateProcessTree } from "../process";
 
 const SHUTDOWN_TIMEOUT_MS = 12_000;
@@ -61,16 +61,16 @@ function waitForExit(child: ChildProcess, timeoutMs: number) {
 export function spawnOwnedDaemonProcess(
   options: SpawnOwnedDaemonProcessOptions,
 ): OwnedDaemonProcess {
-  const ownerEnv = options.detached ? {} : { COCURDEX_DAEMON_OWNER_FD: "3" };
+  const ownerEnv = options.detached ? {} : { WINDILO_DAEMON_OWNER_FD: "3" };
   const child = spawn(process.execPath, [options.daemonEntryPath], {
     detached: true,
     env: {
       ...withoutNodeEnvProxyFlag(process.env),
       ...ownerEnv,
-      COCURDEX_APP_LAUNCH_COMMAND: JSON.stringify(options.appLaunchCommand),
-      COCURDEX_DAEMON_RUNTIME_FINGERPRINT: options.runtimeFingerprint,
-      COCURDEX_USER_DATA_PATH: options.userDataPath,
-      COCURDEX_WEB_ROOT: options.webRoot ?? "",
+      WINDILO_APP_LAUNCH_COMMAND: JSON.stringify(options.appLaunchCommand),
+      WINDILO_DAEMON_RUNTIME_FINGERPRINT: options.runtimeFingerprint,
+      WINDILO_USER_DATA_PATH: options.userDataPath,
+      WINDILO_WEB_ROOT: options.webRoot ?? "",
       ELECTRON_RUN_AS_NODE: "1",
     },
     stdio: options.detached ? "ignore" : ["ignore", "pipe", "pipe", "pipe"],

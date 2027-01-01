@@ -1,10 +1,10 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   CHAT_WORKSPACE_ID,
   createProviderSnapshotForModel,
   type ProviderConfigRecord,
   type ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DaemonProcess } from "./daemon-process";
 import type { StubLlmServer } from "./llm-stub";
 

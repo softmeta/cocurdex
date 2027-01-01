@@ -1,12 +1,12 @@
 import nodeCrypto from "node:crypto";
-import { SECURE_CHANNEL_WEBSOCKET_PROTOCOL } from "@cocurdex/secure-channel";
-import type { HostRelayError, HostRelayState } from "@cocurdex/shared";
-import { jsonEqual } from "@cocurdex/shared";
+import { SECURE_CHANNEL_WEBSOCKET_PROTOCOL } from "@windilo/secure-channel";
+import type { HostRelayError, HostRelayState } from "@windilo/shared";
+import { jsonEqual } from "@windilo/shared";
 import { Effect, Fiber } from "effect";
 import WebSocket, { type RawData } from "ws";
 import { daemonNoiseCrypto, type HostKeys } from "./host-key-store";
 
-const RELAY_PROTOCOL_LABEL = "cocurdex-relay/2";
+const RELAY_PROTOCOL_LABEL = "windilo-relay/2";
 const RELAY_WIRE_PROTOCOL = 2;
 const ROUTE_ID_BYTES = 16;
 const NONCE_BYTES = 32;

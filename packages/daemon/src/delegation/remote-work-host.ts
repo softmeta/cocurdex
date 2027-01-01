@@ -13,8 +13,8 @@ import type {
   RunRecord,
   SessionRecord,
   WorkspaceRecord,
-} from "@cocurdex/shared";
-import { renderDelegatedWorkBriefing } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { renderDelegatedWorkBriefing } from "@windilo/shared";
 import type { WorkReports } from "./work-reports";
 import {
   archiveWorkSession,

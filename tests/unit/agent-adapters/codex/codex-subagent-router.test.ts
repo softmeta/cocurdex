@@ -1,10 +1,10 @@
-import type { CodexAppServerNotification } from "@cocurdex/agent-adapters/internal/codex/codex-app-server-client";
-import { CodexSubagentRouter } from "@cocurdex/agent-adapters/internal/codex/codex-subagent-router";
+import type { CodexAppServerNotification } from "@windilo/agent-adapters/internal/codex/codex-app-server-client";
+import { CodexSubagentRouter } from "@windilo/agent-adapters/internal/codex/codex-subagent-router";
 import type {
   AgentEvent,
   AgentToolCallRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function spawnToolCall(): AgentToolCallRecord {

@@ -1,4 +1,4 @@
-import type { PendingSettingsChangeRecord } from "@cocurdex/shared";
+import type { PendingSettingsChangeRecord } from "@windilo/shared";
 import { getDefaultStore } from "jotai";
 import type { RefObject } from "react";
 import {

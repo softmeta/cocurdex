@@ -2,7 +2,7 @@ import {
   resolveScrollDirection,
   type ScrollDirection,
   scrollDirectionOfDelta,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import { type RefObject, useCallback, useRef, useState } from "react";
 import {
   getTranscriptContentHeight,

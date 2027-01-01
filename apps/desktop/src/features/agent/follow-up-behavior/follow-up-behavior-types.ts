@@ -1,4 +1,4 @@
-import type { AgentInputDelivery } from "@cocurdex/shared";
+import type { AgentInputDelivery } from "@windilo/shared";
 
 export const followUpBehaviors = ["queue", "steer"] as const;
 export type FollowUpBehavior = (typeof followUpBehaviors)[number];

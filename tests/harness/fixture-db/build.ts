@@ -10,14 +10,14 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { requestDaemon, subscribeDaemonEvents } from "@cocurdex/daemon/client";
-import { DATABASE_FILENAME } from "@cocurdex/daemon/paths";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
+import { DATABASE_FILENAME } from "@windilo/daemon/paths";
 import {
   CHAT_WORKSPACE_ID,
-  type CocurdexDaemonEvent,
   isAcpRegistryAgentId,
+  type WindiloDaemonEvent,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { saveStubProvider } from "../helpers/chat-session";
 import {
   type DaemonProcess,
@@ -78,7 +78,7 @@ function workspaceRecord(
   };
 }
 
-function finishedRuns(events: CocurdexDaemonEvent[], sessionId: string) {
+function finishedRuns(events: WindiloDaemonEvent[], sessionId: string) {
   return events.filter(
     (event) =>
       event.type === "run.updated" &&
@@ -116,7 +116,7 @@ async function seedRoles(daemon: DaemonProcess) {
 async function seedSession(
   daemon: DaemonProcess,
   stub: StubLlmServer,
-  events: CocurdexDaemonEvent[],
+  events: WindiloDaemonEvent[],
   fixture: FixtureSession,
 ): Promise<string[]> {
   const providerSnapshot = await saveStubProvider(daemon, stub);
@@ -182,7 +182,7 @@ async function seedSession(
 async function runTurn(
   daemon: DaemonProcess,
   stub: StubLlmServer,
-  events: CocurdexDaemonEvent[],
+  events: WindiloDaemonEvent[],
   sessionId: string,
   turn: FixtureTurn,
 ) {
@@ -199,7 +199,7 @@ async function runTurn(
 async function spawnTeammate(
   daemon: DaemonProcess,
   stub: StubLlmServer,
-  events: CocurdexDaemonEvent[],
+  events: WindiloDaemonEvent[],
   leadSessionId: string,
   teammate: FixtureTeammate,
 ) {
@@ -225,7 +225,7 @@ async function spawnTeammate(
 async function leaveTurnRunning(
   daemon: DaemonProcess,
   stub: StubLlmServer,
-  events: CocurdexDaemonEvent[],
+  events: WindiloDaemonEvent[],
   sessionId: string,
   turn: FixtureInterruptedTurn,
 ) {
@@ -453,7 +453,7 @@ export async function buildFixtureDb(outDir: string): Promise<FixtureManifest> {
     userDataPath,
     env: { HOME: home, USERPROFILE: home },
   });
-  const events: CocurdexDaemonEvent[] = [];
+  const events: WindiloDaemonEvent[] = [];
   const subscription = await subscribeDaemonEvents(
     (event) => events.push(event),
     daemon.options,

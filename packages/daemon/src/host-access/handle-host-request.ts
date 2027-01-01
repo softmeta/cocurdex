@@ -2,7 +2,7 @@ import type {
   DaemonMethod,
   DaemonRequest,
   DaemonResultByMethod,
-} from "@cocurdex/rpc";
+} from "@windilo/rpc";
 import type { DelegationModule } from "../delegation";
 import type { PushService } from "../push";
 import type { RemoteHosts } from "../remote-hosts";

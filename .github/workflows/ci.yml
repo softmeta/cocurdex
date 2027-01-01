@@ -77,7 +77,7 @@ jobs:
         with:
           node-version: 24
       - name: Install workspace tools
-        run: pnpm install --frozen-lockfile --filter @cocurdex/workspace
+        run: pnpm install --frozen-lockfile --filter @windilo/workspace
       - name: Detect affected tasks
         id: scope
         env:
@@ -111,7 +111,7 @@ jobs:
           run_mobile=true
           if [[ "${comparable}" == "true" ]]; then
             run_mobile="$(pnpm exec turbo ls --affected --output=json |
-              jq '[.packages.items[].name] | index("@cocurdex/mobile-e2e") != null')"
+              jq '[.packages.items[].name] | index("@windilo/mobile-e2e") != null')"
           fi
           echo "native=${run_native} linux=${run_linux} mobile=${run_mobile} affected=${affected:-all}"
 
@@ -167,40 +167,40 @@ jobs:
           key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}-${{ github.run_attempt }}
           restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
       - name: Typecheck and test
-        run: pnpm exec turbo run typecheck test --filter "!@cocurdex/e2e" ${AFFECTED:+--affected} --concurrency 4 --continue
+        run: pnpm exec turbo run typecheck test --filter "!@windilo/e2e" ${AFFECTED:+--affected} --concurrency 4 --continue
       - name: Test e2e
         if: ${{ !cancelled() }}
-        run: pnpm exec turbo run test --filter @cocurdex/e2e ${AFFECTED:+--affected}
+        run: pnpm exec turbo run test --filter @windilo/e2e ${AFFECTED:+--affected}
       - name: Check design tokens
         run: pnpm lint:design-tokens
       - name: Check theme parity
         run: pnpm lint:theme-parity
       - name: Check mobile theme colors are up to date
-        run: pnpm --filter @cocurdex/mobile check:theme-colors
+        run: pnpm --filter @windilo/mobile check:theme-colors
       - name: Check mobile mermaid runtime is up to date
-        run: pnpm --filter @cocurdex/mobile check:mermaid-runtime
+        run: pnpm --filter @windilo/mobile check:mermaid-runtime
       - name: Check mobile note editor runtime is up to date
-        run: pnpm --filter @cocurdex/mobile check:note-editor-runtime
+        run: pnpm --filter @windilo/mobile check:note-editor-runtime
       - name: Check desktop translations
-        run: pnpm --filter @cocurdex/desktop i18n:lint
+        run: pnpm --filter @windilo/desktop i18n:lint
       - name: Check mobile translations
-        run: pnpm --filter @cocurdex/mobile i18n:lint
+        run: pnpm --filter @windilo/mobile i18n:lint
       - name: Check i18n generated files are up to date
         run: |
           for app in desktop mobile; do
-            pnpm --filter "@cocurdex/${app}" i18n:extract
-            pnpm --filter "@cocurdex/${app}" i18n:types
+            pnpm --filter "@windilo/${app}" i18n:extract
+            pnpm --filter "@windilo/${app}" i18n:types
           done
           paths=(apps/desktop/src/locales apps/desktop/src/i18n apps/mobile/src/locales apps/mobile/src/i18n)
           pnpm exec biome check --write "${paths[@]}"
           if [[ -n "$(git status --porcelain -- "${paths[@]}")" ]]; then
             git status --short -- "${paths[@]}"
             git diff -- "${paths[@]}" | head -200
-            echo "::error::i18n generated files are stale. Run 'pnpm --filter @cocurdex/<app> i18n:extract' and 'i18n:types' for desktop and mobile, then 'pnpm exec biome check --write' on their src/locales and src/i18n, and commit the result."
+            echo "::error::i18n generated files are stale. Run 'pnpm --filter @windilo/<app> i18n:extract' and 'i18n:types' for desktop and mobile, then 'pnpm exec biome check --write' on their src/locales and src/i18n, and commit the result."
             exit 1
           fi
       - name: Check desktop dependency cycles
-        run: pnpm --filter @cocurdex/desktop lint:cycles
+        run: pnpm --filter @windilo/desktop lint:cycles
       - name: Lint renderer structure rules
         run: pnpm exec biome lint --only=style/noRestrictedImports --only=performance/noReExportAll --only=plugin apps/desktop/src
       - name: Prune turbo cache
@@ -280,18 +280,18 @@ jobs:
           restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
       - name: Test packages
         if: env.RUN == 'true' && runner.os != 'Linux'
-        run: pnpm exec turbo run test --filter "!@cocurdex/e2e" ${AFFECTED:+--affected} --concurrency 4 --continue
+        run: pnpm exec turbo run test --filter "!@windilo/e2e" ${AFFECTED:+--affected} --concurrency 4 --continue
       - name: Test e2e
         if: ${{ !cancelled() && env.RUN == 'true' && runner.os != 'Linux' }}
-        run: pnpm exec turbo run test --filter @cocurdex/e2e ${AFFECTED:+--affected}
+        run: pnpm exec turbo run test --filter @windilo/e2e ${AFFECTED:+--affected}
         env:
-          COCURDEX_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/desktop-tests
+          WINDILO_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/desktop-tests
       - name: Test built desktop
         if: ${{ !cancelled() && env.RUN == 'true' && runner.os != 'Linux' }}
         run: pnpm exec turbo run test:desktop test:headless ${AFFECTED:+--affected}
         env:
           GH_TOKEN: ${{ github.token }}
-          COCURDEX_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/desktop-tests
+          WINDILO_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/desktop-tests
       - name: Configure Electron sandbox
         if: env.RUN == 'true' && runner.os == 'Linux'
         working-directory: apps/desktop
@@ -304,8 +304,8 @@ jobs:
         run: xvfb-run -a pnpm exec turbo run test:desktop test:headless test:ui check:startup-bundle ${AFFECTED:+--affected} --concurrency 1 --continue
         env:
           GH_TOKEN: ${{ github.token }}
-          COCURDEX_SCENARIO_RENDERER: built
-          COCURDEX_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/desktop-tests
+          WINDILO_SCENARIO_RENDERER: built
+          WINDILO_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/desktop-tests
       - name: Upload desktop test artifacts
         if: ${{ !cancelled() && env.RUN == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -384,7 +384,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pnpm --filter @cocurdex/mobile-e2e app -- build --platform android \
+          pnpm --filter @windilo/mobile-e2e app -- build --platform android \
             --out "${PWD}/.mobile-native/android"
       - name: Save native app
         if: steps.native.outputs.cache-hit != 'true' && matrix.platform == 'android' && github.event_name != 'merge_group'
@@ -399,7 +399,7 @@ jobs:
         run: |
           mkdir -p "${RUNNER_TEMP}/mobile-upload"
           (
-            pnpm --filter @cocurdex/desktop prepare:cli
+            pnpm --filter @windilo/desktop prepare:cli
             tar -czf "${RUNNER_TEMP}/mobile-upload/mobile-cli.tgz" -C apps/desktop/resources cli skills
             (cd tests/harness && node --import tsx fixture-db/cli.ts --out "${RUNNER_TEMP}/fixture-db")
             tar -czf "${RUNNER_TEMP}/mobile-upload/fixture-db.tgz" -C "${RUNNER_TEMP}/fixture-db" .
@@ -408,7 +408,7 @@ jobs:
           if [[ "${READY}" == "true" ]]; then
             native="${PWD}/.mobile-native/${{ matrix.platform }}"
             out="${RUNNER_TEMP}/mobile-app"
-            pnpm --filter @cocurdex/mobile-e2e app -- repack --platform ${{ matrix.platform }} \
+            pnpm --filter @windilo/mobile-e2e app -- repack --platform ${{ matrix.platform }} \
               --source "${native}/$(ls "${native}")" --out "${out}"
             tar -czf "${RUNNER_TEMP}/mobile-upload/mobile-app.tgz" -C "${out}" .
           fi
@@ -490,7 +490,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pnpm --filter @cocurdex/mobile-e2e app -- build --platform ${{ matrix.platform }} \
+          pnpm --filter @windilo/mobile-e2e app -- build --platform ${{ matrix.platform }} \
             --out "${PWD}/.mobile-native/${{ matrix.platform }}"
           echo "APP_DIR=${PWD}/.mobile-native/${{ matrix.platform }}" >> "${GITHUB_ENV}"
       - name: Save native app
@@ -527,17 +527,17 @@ jobs:
           echo "ANDROID_AVD_HOME=${ANDROID_AVD_HOME}" >> "${GITHUB_ENV}"
           yes | "${tools}/sdkmanager" --licenses > /dev/null
           "${tools}/sdkmanager" emulator platform-tools "${ANDROID_SYSTEM_IMAGE}"
-          echo no | "${tools}/avdmanager" create avd --force --name cocurdex-ci --package "${ANDROID_SYSTEM_IMAGE}" --device pixel_6
+          echo no | "${tools}/avdmanager" create avd --force --name windilo-ci --package "${ANDROID_SYSTEM_IMAGE}" --device pixel_6
       - name: Run mobile flows
         env:
-          COCURDEX_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/mobile-tests
+          WINDILO_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/mobile-tests
         run: |
           args=(--platform ${{ matrix.platform }} --app "${APP_DIR}/$(ls "${APP_DIR}")")
           IFS=- read -ra flows <<< "${{ matrix.shard }}"
           for flow in "${flows[@]}"; do args+=(--flow "${flow}"); done
           args+=(--fixture-db "${RUNNER_TEMP}/fixture-db")
-          args+=(--avd cocurdex-ci)
-          pnpm --filter @cocurdex/mobile-e2e flows -- "${args[@]}"
+          args+=(--avd windilo-ci)
+          pnpm --filter @windilo/mobile-e2e flows -- "${args[@]}"
       - name: Upload mobile test artifacts
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

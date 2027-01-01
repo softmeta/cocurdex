@@ -1,4 +1,4 @@
-import type { CreateSessionPayload } from "@cocurdex/shared";
+import type { CreateSessionPayload } from "@windilo/shared";
 import useSWR from "swr";
 import { hostConnection } from "@/connection";
 import type { NewSessionDraft } from "./new-session-draft";

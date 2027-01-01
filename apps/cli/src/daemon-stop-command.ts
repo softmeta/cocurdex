@@ -1,11 +1,11 @@
-import { readDaemonMetadata, requestDaemon } from "@cocurdex/daemon/client";
-import type { DaemonShutdownResult } from "@cocurdex/rpc";
+import { readDaemonMetadata, requestDaemon } from "@windilo/daemon/client";
+import type { DaemonShutdownResult } from "@windilo/rpc";
 import { type ParsedArgs, printResult } from "./parse-args";
 
 const STOP_TIMEOUT_MS = 20_000;
 
 export function daemonStopUsageLines() {
-  return ["  cocurdex daemon stop [--json]"];
+  return ["  windilo daemon stop [--json]"];
 }
 
 function isRunning(pid: number) {

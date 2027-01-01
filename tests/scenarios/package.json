@@ -1,13 +1,13 @@
 {
-  "name": "@cocurdex/scenarios",
+  "name": "@windilo/scenarios",
   "private": true,
   "type": "module",
   "scripts": {
     "test:ui": "node run.mjs"
   },
   "dependencies": {
-    "@cocurdex/desktop": "workspace:*",
-    "@cocurdex/shared": "workspace:*",
-    "@cocurdex/test-harness": "workspace:*"
+    "@windilo/desktop": "workspace:*",
+    "@windilo/shared": "workspace:*",
+    "@windilo/test-harness": "workspace:*"
   }
 }

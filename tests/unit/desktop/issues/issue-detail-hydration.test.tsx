@@ -1,4 +1,3 @@
-import type { IssueDetail, IssueRecord } from "@cocurdex/shared";
 import {
   act,
   fireEvent,
@@ -6,6 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import type { IssueDetail, IssueRecord } from "@windilo/shared";
 import { createStore, Provider, useAtomValue } from "jotai";
 import { expect, it, vi } from "vitest";
 

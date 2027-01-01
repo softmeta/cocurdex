@@ -1,4 +1,4 @@
-import { parseGrokBuildContextUsage } from "@cocurdex/agent-adapters/internal/grok-build/grok-build-session-info";
+import { parseGrokBuildContextUsage } from "@windilo/agent-adapters/internal/grok-build/grok-build-session-info";
 import { describe, expect, it } from "vitest";
 
 describe("parseGrokBuildContextUsage", () => {

@@ -2,7 +2,7 @@ import type {
   AgentEvent,
   AgentPlanStep,
   AgentPlanUpdatedEvent,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 
 export type SessionPlan = AgentPlanUpdatedEvent["plan"];

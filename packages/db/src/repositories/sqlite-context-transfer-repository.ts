@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { AgentId, ContextTransferRecord } from "@cocurdex/shared";
+import type { AgentId, ContextTransferRecord } from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type { ContextTransferRepository } from "./context-transfer-repository";
 

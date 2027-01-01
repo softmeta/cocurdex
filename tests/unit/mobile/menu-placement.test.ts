@@ -1,4 +1,4 @@
-import { menuTop } from "@cocurdex/mobile/internal/ui/menu-placement";
+import { menuTop } from "@windilo/mobile/internal/ui/menu-placement";
 import { describe, expect, it } from "vitest";
 
 const bounds = { top: 60, bottom: 800 };

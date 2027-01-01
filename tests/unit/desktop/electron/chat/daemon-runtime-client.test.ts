@@ -1,16 +1,16 @@
 import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { requestDaemon, subscribeDaemonEvents } from "@cocurdex/daemon/client";
-import { DAEMON_PROTOCOL_VERSION } from "@cocurdex/rpc";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import { createDaemonRuntimeClient } from "@desktop/electron/chat/daemon-runtime-client";
 import { spawnOwnedDaemonProcess } from "@desktop/electron/chat/owned-daemon-process";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
+import { DAEMON_PROTOCOL_VERSION } from "@windilo/rpc";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
 
-vi.mock("@cocurdex/daemon/client", () => ({
+vi.mock("@windilo/daemon/client", () => ({
   requestDaemon: vi.fn(),
   subscribeDaemonEvents: vi.fn(),
 }));
@@ -91,7 +91,7 @@ async function fixture() {
     return { pid: current.pid, release, shutdown };
   });
   const client = createDaemonRuntimeClient({
-    appLaunchCommand: ["/Applications/Cocurdex.app/Contents/MacOS/Cocurdex"],
+    appLaunchCommand: ["/Applications/Windilo.app/Contents/MacOS/Windilo"],
     daemonEntryPath,
     userDataPath: directory,
     logger,

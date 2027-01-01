@@ -1,4 +1,4 @@
-import type { MessageAttachment } from "@cocurdex/shared";
+import type { MessageAttachment } from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import {
   discardQueuedInputAtom,

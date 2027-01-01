@@ -3,7 +3,7 @@ import {
   createPiApplicationClient,
   readPiMcpAccessToken,
   savePiMcpAccessToken,
-} from "@cocurdex/agent-adapters/pi-mcp";
+} from "@windilo/agent-adapters/pi-mcp";
 import {
   type AddApplicationPayload,
   APPLICATION_CATALOG,
@@ -20,7 +20,7 @@ import {
   readApplicationMetadata,
   type UpdateApplicationPayload,
   withApplicationMetadata,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   createGitHubLoginClient,
   type GitHubLoginClient,
@@ -30,7 +30,7 @@ import type { DaemonMcpService } from "./mcp-service";
 type ApplicationClient = ReturnType<typeof createPiApplicationClient>;
 
 function connectionRevision(config: McpServerConfig) {
-  const { cocurdex: _metadata, enabled, ...connection } = config;
+  const { windilo: _metadata, enabled, ...connection } = config;
   return JSON.stringify({ ...connection, enabled: enabled !== false });
 }
 
@@ -118,11 +118,11 @@ export class ApplicationService {
           "Custom application requires either a url or a command",
         );
       }
-      const { cocurdex: _ignored, ...cleanConfig } = serverConfig;
+      const { windilo: _ignored, ...cleanConfig } = serverConfig;
       id = `app-${CUSTOM_APPLICATION_ID}-${randomUUID()}`;
       baseConfig = {
         ...cleanConfig,
-        cocurdex: { agents: [] },
+        windilo: { agents: [] },
       };
       defaultName = "Custom MCP";
     } else {
@@ -134,8 +134,8 @@ export class ApplicationService {
       id = `app-${app.id}-${randomUUID()}`;
       baseConfig = {
         url: app.url,
-        oauth: { clientName: "Cocurdex" },
-        cocurdex: { agents: [] },
+        oauth: { clientName: "Windilo" },
+        windilo: { agents: [] },
       };
       defaultName = app.name;
     }

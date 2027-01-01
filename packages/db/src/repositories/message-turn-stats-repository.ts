@@ -1,4 +1,4 @@
-import type { AgentTurnCompletedEvent } from "@cocurdex/shared";
+import type { AgentTurnCompletedEvent } from "@windilo/shared";
 import type { TimelineSeqRange } from "./timeline-repository";
 
 export interface MessageTurnStatsRepository {

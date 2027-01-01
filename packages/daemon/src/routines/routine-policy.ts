@@ -1,4 +1,4 @@
-import type { PushNotificationKind, RoutineDeliver } from "@cocurdex/shared";
+import type { PushNotificationKind, RoutineDeliver } from "@windilo/shared";
 
 const NEEDS_ANSWER: readonly PushNotificationKind[] = [
   "approval",

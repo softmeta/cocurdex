@@ -3,14 +3,14 @@ import {
   type DurableInFlightInput,
   listDurableInFlightInputs,
   prepareDurableHostForRecovery,
-} from "@cocurdex/agent-adapters";
+} from "@windilo/agent-adapters";
 import {
   type AgentRuntimeProviderConfig,
   type AgentToolDescriptor,
   type MessageRecord,
   resumesDurablePiTurn,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentCatalog } from "../agents";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { ProviderCredentials } from "../provider-credentials";

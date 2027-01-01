@@ -6,15 +6,15 @@ import {
   isChatSession,
   isFormWorkspaceId,
   type SupportedLocale,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   FIXTURE_ISSUES,
   FIXTURE_NOTES,
   FIXTURE_ROLES,
   FIXTURE_SESSIONS,
   FIXTURE_WORKSPACE_NAME,
-} from "@cocurdex/test-harness/fixture-db/recipe";
+} from "@windilo/test-harness/fixture-db/recipe";
 import { startAndroidTarget } from "./lib/android";
 import { androidSdk, buildAndroidApp } from "./lib/android-build";
 import { runCommand } from "./lib/command";
@@ -324,7 +324,7 @@ async function runFlow(
 }
 
 function flowOutputRoot(tempDirs: ReturnType<typeof createTempDirs>) {
-  const artifactsDir = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+  const artifactsDir = process.env.WINDILO_TEST_ARTIFACTS_DIR;
   if (!artifactsDir) return tempDirs.createSync("cocu-mobile-");
   const outputRoot = path.join(artifactsDir, `mobile-${platform}`);
   mkdirSync(outputRoot, { recursive: true });
@@ -365,7 +365,7 @@ async function main() {
     throw new Error("Maestro CLI is missing; install it and Java 17+");
   });
   if (values.build) {
-    await runCommand("pnpm", ["--filter", "@cocurdex/desktop", "prepare:cli"], {
+    await runCommand("pnpm", ["--filter", "@windilo/desktop", "prepare:cli"], {
       cwd: repoRoot,
       inherit: true,
     });

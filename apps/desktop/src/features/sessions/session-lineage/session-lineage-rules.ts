@@ -2,7 +2,7 @@ import {
   isChatSession,
   isPersonalSession,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export function canSwitchSessionAgent(
   session: SessionRecord,

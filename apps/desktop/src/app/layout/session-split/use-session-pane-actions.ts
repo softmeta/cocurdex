@@ -1,4 +1,4 @@
-import type { WorkspaceAction } from "@cocurdex/shared";
+import type { WorkspaceAction } from "@windilo/shared";
 import { useStore } from "jotai";
 import { useState } from "react";
 import { toast } from "sonner";

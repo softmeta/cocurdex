@@ -1,4 +1,4 @@
-import type { ProviderConfigRecord } from "@cocurdex/shared";
+import type { ProviderConfigRecord } from "@windilo/shared";
 
 export interface ProviderConfigRepository {
   list(): Promise<ProviderConfigRecord[]>;

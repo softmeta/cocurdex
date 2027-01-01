@@ -4,7 +4,7 @@ import type {
   NoteRecord,
   NoteSummary,
   UpdateNotePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export interface NoteToolDependencies {
@@ -18,7 +18,7 @@ const isNotSubagent = (caller: AgentToolCallerContext) =>
   caller.sessionKind !== "subagent";
 
 function noteUri(id: string) {
-  return `cocurdex://note/${id}`;
+  return `windilo://note/${id}`;
 }
 
 function summarize(note: NoteSummary) {
@@ -52,7 +52,7 @@ export function registerNoteTools(
       readOnly: true,
       deferred: true,
       description:
-        "List Cocurdex notes and folders. Returns compact summaries with cocurdex://note/<id> URIs; use notes_read to inspect a note's Markdown body.",
+        "List Windilo notes and folders. Returns compact summaries with windilo://note/<id> URIs; use notes_read to inspect a note's Markdown body.",
       inputSchema: {
         type: "object",
         properties: {
@@ -104,7 +104,7 @@ export function registerNoteTools(
       name: "read",
       readOnly: true,
       deferred: true,
-      description: "Read a Cocurdex note's title, metadata, and Markdown body.",
+      description: "Read a Windilo note's title, metadata, and Markdown body.",
       inputSchema: {
         type: "object",
         properties: {
@@ -130,7 +130,7 @@ export function registerNoteTools(
       name: "create",
       deferred: true,
       description:
-        "Create a new Cocurdex note with Markdown content. Use this to store detailed findings, plans, briefs, or drafts and link the returned cocurdex://note/<id> URI in chat.",
+        "Create a new Windilo note with Markdown content. Use this to store detailed findings, plans, briefs, or drafts and link the returned windilo://note/<id> URI in chat.",
       inputSchema: {
         type: "object",
         properties: {
@@ -175,7 +175,7 @@ export function registerNoteTools(
       name: "update",
       deferred: true,
       description:
-        "Update an existing Cocurdex note's title and/or Markdown body.",
+        "Update an existing Windilo note's title and/or Markdown body.",
       inputSchema: {
         type: "object",
         properties: {

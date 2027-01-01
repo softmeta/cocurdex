@@ -89,8 +89,8 @@ struct PushStrings {
 }
 
 enum PushKeys {
-  static let prologue = Data("cocurdex-push/1".utf8)
-  static let servicePrefix = "dev.cocurdex.push"
+  static let prologue = Data("windilo-push/1".utf8)
+  static let servicePrefix = "com.windilo.push"
 
   static func open(_ message: Data) -> Data? {
     for secretKey in secretKeys() {
@@ -102,7 +102,7 @@ enum PushKeys {
   }
 
   private static func secretKeys() -> [Data] {
-    guard let group = Bundle.main.object(forInfoDictionaryKey: "CocurdexKeychainGroup") as? String else {
+    guard let group = Bundle.main.object(forInfoDictionaryKey: "WindiloKeychainGroup") as? String else {
       return []
     }
     let query: [String: Any] = [

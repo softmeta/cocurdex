@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   isMemoryProviderId,
   MEMORY_SYNC_MANAGED_BY_RSRS,
@@ -8,7 +8,7 @@ import {
   ReasonError,
   withMemoryProvider,
   withMemoryProviderSettings,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   handleMemoryLibraryCommand,
@@ -91,12 +91,12 @@ async function handleRsrsCommand(args: string[], parsed: ParsedArgs) {
     return;
   }
   throw new Error(
-    "Usage: cocurdex memory rsrs [status] | on | off | sync [--dry-run]",
+    "Usage: windilo memory rsrs [status] | on | off | sync [--dry-run]",
   );
 }
 
 const PROVIDER_USAGE =
-  "Usage: cocurdex memory provider [status] | use <none|rsrs|ai-memory> [--server-url <url>] [--install] | install | defer-install | sync [--dry-run]";
+  "Usage: windilo memory provider [status] | use <none|rsrs|ai-memory> [--server-url <url>] [--install] | install | defer-install | sync [--dry-run]";
 
 const PROVIDER_SETTLE_ATTEMPTS = 20;
 const PROVIDER_SETTLE_MS = 500;
@@ -171,7 +171,7 @@ async function handleProviderCommand(args: string[], parsed: ParsedArgs) {
     if (installed && !installed.installed) process.exitCode = 1;
     if (install && !installed && !parsed.flags.has("json")) {
       console.error(
-        `${provider} ${install.version} is not installed. Nothing is downloaded until you run: cocurdex memory provider install`,
+        `${provider} ${install.version} is not installed. Nothing is downloaded until you run: windilo memory provider install`,
       );
     }
     return;
@@ -212,23 +212,23 @@ async function handleProviderCommand(args: string[], parsed: ParsedArgs) {
 
 export function memoryUsageLines() {
   return [
-    "  cocurdex memory status [--refresh] [--json]",
-    "  cocurdex memory on|off [--json]",
-    "  cocurdex memory recall <query> [--limit <n>] [--project <name>] [--json]",
-    "  cocurdex memory show <id> [--deleted] [--json]",
-    "  cocurdex memory remember --title <title> [--content <text> | --file <path> | <text>] [--importance important|trivial] [--parent <id>] [--tags a,b] [--force] [--json]",
+    "  windilo memory status [--refresh] [--json]",
+    "  windilo memory on|off [--json]",
+    "  windilo memory recall <query> [--limit <n>] [--project <name>] [--json]",
+    "  windilo memory show <id> [--deleted] [--json]",
+    "  windilo memory remember --title <title> [--content <text> | --file <path> | <text>] [--importance important|trivial] [--parent <id>] [--tags a,b] [--force] [--json]",
     ...memoryLibraryUsageLines(),
-    "  cocurdex memory save-session <session-id> [--force] [--importance important|trivial] [--json]",
-    "  cocurdex memory provider [status] [--refresh] [--json]",
-    "  cocurdex memory provider use <none|rsrs|ai-memory> [--server-url <url>] [--install] [--json]",
-    "  cocurdex memory provider install [--json]",
-    "  cocurdex memory provider defer-install [--json]",
-    "  cocurdex memory provider sync [--dry-run] [--json]",
-    "  cocurdex memory rsrs [status] | on | off [--json]",
-    "  cocurdex memory rsrs sync [--dry-run] [--json]",
-    "  cocurdex memory install [--force] [--json]",
-    "  cocurdex memory doctor [--remote] [--check-update] [--json]",
-    "  cocurdex memory policy",
+    "  windilo memory save-session <session-id> [--force] [--importance important|trivial] [--json]",
+    "  windilo memory provider [status] [--refresh] [--json]",
+    "  windilo memory provider use <none|rsrs|ai-memory> [--server-url <url>] [--install] [--json]",
+    "  windilo memory provider install [--json]",
+    "  windilo memory provider defer-install [--json]",
+    "  windilo memory provider sync [--dry-run] [--json]",
+    "  windilo memory rsrs [status] | on | off [--json]",
+    "  windilo memory rsrs sync [--dry-run] [--json]",
+    "  windilo memory install [--force] [--json]",
+    "  windilo memory doctor [--remote] [--check-update] [--json]",
+    "  windilo memory policy",
     "  Multi-device sync is managed by rsrs: rsrs login, then rsrs web or the rsrs app.",
   ];
 }
@@ -261,7 +261,7 @@ export async function handleMemoryCommand(
 
   if (action === "recall") {
     const query = args.join(" ").trim() || stringFlag(parsed, "query");
-    if (!query) throw new Error("Usage: cocurdex memory recall <query>");
+    if (!query) throw new Error("Usage: windilo memory recall <query>");
     const limit = Number(stringFlag(parsed, "limit") ?? "8");
     const result = await withDaemon(() =>
       requestDaemon("memory.recall", {
@@ -281,7 +281,7 @@ export async function handleMemoryCommand(
 
   if (action === "show") {
     const id = args[0] ?? stringFlag(parsed, "id");
-    if (!id) throw new Error("Usage: cocurdex memory show <id>");
+    if (!id) throw new Error("Usage: windilo memory show <id>");
     printResult(
       await withDaemon(() =>
         requestDaemon("memory.show", {
@@ -297,7 +297,7 @@ export async function handleMemoryCommand(
   if (action === "remember") {
     const title = stringFlag(parsed, "title");
     if (!title)
-      throw new Error("Usage: cocurdex memory remember --title <title>");
+      throw new Error("Usage: windilo memory remember --title <title>");
     const content = await readContent(args, parsed);
     const result = await withDaemon(() =>
       requestDaemon("memory.remember", {
@@ -318,7 +318,7 @@ export async function handleMemoryCommand(
   if (action === "save-session") {
     const sessionId = args[0] ?? stringFlag(parsed, "session");
     if (!sessionId) {
-      throw new Error("Usage: cocurdex memory save-session <session-id>");
+      throw new Error("Usage: windilo memory save-session <session-id>");
     }
     const result = await withDaemon(() =>
       requestDaemon("memory.session.save", {

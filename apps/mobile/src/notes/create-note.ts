@@ -1,4 +1,4 @@
-import type { CreateNotePayload } from "@cocurdex/shared";
+import type { CreateNotePayload } from "@windilo/shared";
 import { mutate } from "swr";
 import { hostConnection } from "@/connection";
 import { discardNoteWhenBlank } from "./editor/note-doc-sessions";

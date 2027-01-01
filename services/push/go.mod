@@ -1,4 +1,4 @@
-module github.com/softmeta/cocurdex/services/push
+module github.com/softmeta/windilo/services/push
 
 go 1.27.3
 

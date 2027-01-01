@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { PdfFontSet, PdfFontSource } from "@cocurdex/deck/pdf";
+import type { PdfFontSet, PdfFontSource } from "@windilo/deck/pdf";
 
 export interface PdfFontCandidates {
   regular: PdfFontSource[];

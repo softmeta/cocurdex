@@ -1,4 +1,4 @@
-import type { ViewSummary } from "@cocurdex/shared";
+import type { ViewSummary } from "@windilo/shared";
 import { Layers, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

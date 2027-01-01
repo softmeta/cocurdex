@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/shared",
+  "name": "@windilo/shared",
   "private": true,
   "type": "module",
   "exports": {

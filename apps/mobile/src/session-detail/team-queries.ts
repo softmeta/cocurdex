@@ -1,8 +1,8 @@
-import type { CocurdexDaemonEvent } from "@cocurdex/shared";
+import type { WindiloDaemonEvent } from "@windilo/shared";
 import useSWRSubscription from "swr/subscription";
 import { hostConnection } from "@/connection";
 
-function changesTeam(event: CocurdexDaemonEvent, leadSessionId: string) {
+function changesTeam(event: WindiloDaemonEvent, leadSessionId: string) {
   if (event.type === "team.changed") {
     return event.leadSessionId === leadSessionId;
   }

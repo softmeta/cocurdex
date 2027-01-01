@@ -1,7 +1,7 @@
 import {
   foregroundWakeup,
   SUSPENDED_RECONNECT_AFTER_MS,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import { describe, expect, it } from "vitest";
 
 describe("foregroundWakeup", () => {

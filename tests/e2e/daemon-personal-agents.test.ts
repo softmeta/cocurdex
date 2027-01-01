@@ -1,19 +1,19 @@
-import { requestDaemon, subscribeDaemonEvents } from "@cocurdex/daemon/client";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
 import {
-  type CocurdexDaemonEvent,
   PERSONAL_WORKSPACE_ID,
   personalAgentRoleDraft,
-} from "@cocurdex/shared";
-import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
+  type WindiloDaemonEvent,
+} from "@windilo/shared";
+import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
 import {
   type DaemonProcess,
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import {
   type StubLlmServer,
   startStubLlmServer,
-} from "@cocurdex/test-harness/helpers/llm-stub";
+} from "@windilo/test-harness/helpers/llm-stub";
 import { describe, expect, it } from "vitest";
 
 function lastUserText(body: Record<string, unknown>) {
@@ -48,7 +48,7 @@ async function saveAgentModel(
   );
 }
 
-function personalChanges(events: CocurdexDaemonEvent[]) {
+function personalChanges(events: WindiloDaemonEvent[]) {
   return events.filter(
     (event) =>
       event.type === "data.changed" && event.areas.includes("personal"),
@@ -59,7 +59,7 @@ describe("personal agents over the daemon socket", () => {
   it("keeps each agent's role and home thread in the personal workspace", async () => {
     const daemon = await spawnDaemon();
     try {
-      const events: CocurdexDaemonEvent[] = [];
+      const events: WindiloDaemonEvent[] = [];
       const subscription = await subscribeDaemonEvents(
         (event) => events.push(event),
         daemon.options,
@@ -241,7 +241,7 @@ describe("personal agents over the daemon socket", () => {
         daemon.options,
       );
       const sessionId = assistant.homeSessionId;
-      const events: CocurdexDaemonEvent[] = [];
+      const events: WindiloDaemonEvent[] = [];
       const subscription = await subscribeDaemonEvents(
         (event) => events.push(event),
         daemon.options,
@@ -309,7 +309,7 @@ describe("personal agents over the daemon socket", () => {
         },
         daemon.options,
       );
-      const events: CocurdexDaemonEvent[] = [];
+      const events: WindiloDaemonEvent[] = [];
       const subscription = await subscribeDaemonEvents(
         (event) => events.push(event),
         daemon.options,

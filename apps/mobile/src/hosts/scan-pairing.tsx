@@ -86,7 +86,7 @@ export function ScanPairing({
     setPairing(true);
     setFailure(null);
     const result = await hosts
-      .pair(data, Constants.deviceName ?? "Cocurdex Mobile")
+      .pair(data, Constants.deviceName ?? "Windilo Mobile")
       .catch(() => ({ failure: "unreachable" as const }));
     setPairing(false);
     gate.finish(data, "failure" in result ? result.failure : null, Date.now());

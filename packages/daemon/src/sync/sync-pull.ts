@@ -1,4 +1,4 @@
-import type { SyncClock, SyncTombstone } from "@cocurdex/db";
+import type { SyncClock, SyncTombstone } from "@windilo/db";
 import type {
   AgentSessionPlan,
   AgentToolCallRecord,
@@ -11,7 +11,7 @@ import type {
   StoredSyncPullResult,
   SyncPullInput,
   TurnChangeSet,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { formatSyncCursor, resolveSyncCursor } from "./sync-cursor";
 
 export type SyncLiveState = Pick<

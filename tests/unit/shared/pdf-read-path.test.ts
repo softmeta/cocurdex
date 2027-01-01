@@ -1,5 +1,5 @@
 import path from "node:path";
-import { resolvePdfReadPath } from "@cocurdex/shared/internal/node";
+import { resolvePdfReadPath } from "@windilo/shared/internal/node";
 import { describe, expect, it } from "vitest";
 
 const WORKSPACE_ROOT = path.resolve("/workspace/project");

@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { applyDeckOps } from "@cocurdex/deck/edit";
-import { compileDeckMarkdown } from "@cocurdex/deck/markdown";
-import { exportDeckToPptx } from "@cocurdex/deck/pptx";
+import { applyDeckOps } from "@windilo/deck/edit";
+import { compileDeckMarkdown } from "@windilo/deck/markdown";
+import { exportDeckToPptx } from "@windilo/deck/pptx";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 

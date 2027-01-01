@@ -63,7 +63,7 @@ export const createSdkAcpConnection: AcpConnectionFactory = async ({
     command,
   );
   const stream = ndJsonStream(traced.input, traced.output);
-  const app = client({ name: "cocurdex" })
+  const app = client({ name: "windilo" })
     .onRequest(methods.client.session.requestPermission, ({ params }) =>
       handlers.requestPermission(params),
     )

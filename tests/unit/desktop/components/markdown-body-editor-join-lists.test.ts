@@ -1,5 +1,5 @@
-import { buildNoteDocExtensions } from "@cocurdex/note-doc";
 import { Editor } from "@tiptap/react";
+import { buildNoteDocExtensions } from "@windilo/note-doc";
 import { afterEach, describe, expect, it } from "vitest";
 
 const SPLIT_LIST =

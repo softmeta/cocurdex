@@ -1,4 +1,4 @@
-import type { IssuePlace } from "@cocurdex/client-runtime";
+import type { IssuePlace } from "@windilo/client-runtime";
 import { File, Paths } from "expo-file-system";
 import { useSyncExternalStore } from "react";
 import {

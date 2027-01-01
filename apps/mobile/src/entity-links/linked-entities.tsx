@@ -3,7 +3,7 @@ import {
   type EntityLinkRelation,
   type EntityRef,
   groupEntityLinks,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { entityLinkHref } from "@/markdown";

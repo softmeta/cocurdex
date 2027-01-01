@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { chmod, mkdir, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
-import { buildChildProcessEnv, spawnCommand } from "@cocurdex/agent-adapters";
+import { buildChildProcessEnv, spawnCommand } from "@windilo/agent-adapters";
 import {
   type AcpRegistryInstalledAgent,
   type AcpRegistryInstallPlan,
   type AcpRegistryLaunchCommand,
   ReasonError,
   toAcpRegistryAgentId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { extractArchive, getArchiveFormat } from "../archive-extract";
 import { downloadVerified } from "../verified-download";
 import type {

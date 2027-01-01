@@ -2,8 +2,8 @@ import type {
   AgentId,
   AgentProviderSelection,
   CompatibleProviderModel,
-} from "@cocurdex/shared";
-import { getAgentTraits } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { getAgentTraits } from "@windilo/shared";
 import { getProviderModelValue } from "./provider-model-cache";
 
 function getItemValue(item: CompatibleProviderModel | undefined) {

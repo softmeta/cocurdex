@@ -1,4 +1,4 @@
-import type { PersonalAgentRecord, SessionRecord } from "@cocurdex/shared";
+import type { PersonalAgentRecord, SessionRecord } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   BellOff,

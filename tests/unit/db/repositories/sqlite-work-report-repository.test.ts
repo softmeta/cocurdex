@@ -1,6 +1,6 @@
 import path from "node:path";
-import { createCocurdexDatabase } from "@cocurdex/db/internal/sqlite";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createWindiloDatabase } from "@windilo/db/internal/sqlite";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -15,11 +15,11 @@ const REPORT = {
 };
 
 async function openWithWorkSession(databasePath: string) {
-  const database = createCocurdexDatabase(databasePath);
+  const database = createWindiloDatabase(databasePath);
   await database.workspaces.upsert({
     id: "w",
     name: "workspace",
-    rootPaths: [tempDirs.createSync("cocurdex-ws-")],
+    rootPaths: [tempDirs.createSync("windilo-ws-")],
     createdAt: NOW,
     updatedAt: NOW,
     lastOpenedAt: NOW,
@@ -43,7 +43,7 @@ async function openWithWorkSession(databasePath: string) {
 }
 
 function databasePath() {
-  return path.join(tempDirs.createSync("cocurdex-db-"), "cocurdex.sqlite");
+  return path.join(tempDirs.createSync("windilo-db-"), "windilo.sqlite");
 }
 
 describe("work reports", () => {
@@ -54,7 +54,7 @@ describe("work reports", () => {
     first.workReports.record("work", "run-1", REPORT, NOW);
     first.close();
 
-    const reopened = createCocurdexDatabase(file);
+    const reopened = createWindiloDatabase(file);
     tempDirs.onCleanup(() => reopened.close());
     expect(reopened.workReports.isEnrolled("work")).toBe(true);
     expect(reopened.workReports.latest("work")).toEqual({

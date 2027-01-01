@@ -1,4 +1,4 @@
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 
 // Releases up to v0.1.104-beta.18 kept a per-assistant "already told the

@@ -2,7 +2,7 @@ import {
   DEFAULT_VIEW_DISPLAY,
   type ViewFilter,
   type ViewFull,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { buildComposeDraft } from "@/features/issues/compose-draft";
 

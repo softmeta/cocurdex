@@ -3,8 +3,8 @@ import {
   isSameIssuePlace,
   matchesIssuePlace,
   type SavedHost,
-} from "@cocurdex/client-runtime";
-import type { IssueStatusCategory } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import type { IssueStatusCategory } from "@windilo/shared";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

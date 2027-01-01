@@ -1,4 +1,4 @@
-import type { RemoteHostRecord } from "@cocurdex/shared";
+import type { RemoteHostRecord } from "@windilo/shared";
 import { getHostBridge, overrideHostBridge } from "./host-bridge";
 import { offlineHostApi } from "./offline-api";
 import type { HostCapabilities } from "./types";

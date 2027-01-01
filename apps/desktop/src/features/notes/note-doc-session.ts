@@ -1,8 +1,8 @@
 import {
   decodeNoteDocBytes,
   encodeNoteDocBytes,
-} from "@cocurdex/note-doc/bytes";
-import type { NoteRecord } from "@cocurdex/shared";
+} from "@windilo/note-doc/bytes";
+import type { NoteRecord } from "@windilo/shared";
 import * as Y from "yjs";
 import { registerNoteDocSession } from "./note-doc-registry";
 import { notesApi } from "./notes-api";

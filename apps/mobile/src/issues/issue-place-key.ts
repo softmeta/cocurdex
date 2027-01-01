@@ -1,4 +1,4 @@
-import type { IssuePlace } from "@cocurdex/client-runtime";
+import type { IssuePlace } from "@windilo/client-runtime";
 
 export function issuePlaceKey(place: IssuePlace) {
   switch (place.kind) {

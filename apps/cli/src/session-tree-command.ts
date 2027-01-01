@@ -1,16 +1,16 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import type {
   ExecutionInteraction,
   ExecutionRunNode,
   ExecutionSessionNode,
   ExecutionToolCallNode,
   SessionExecutionTree,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import { type ParsedArgs, printResult, stringFlag } from "./parse-args";
 
 export function sessionTreeUsageLines() {
-  return ["  cocurdex session tree <session-id> [--depth <n>] [--json]"];
+  return ["  windilo session tree <session-id> [--depth <n>] [--json]"];
 }
 
 function indent(depth: number) {
@@ -98,7 +98,7 @@ export async function handleSessionTreeCommand(
   parsed: ParsedArgs,
 ) {
   if (!sessionId) {
-    throw new Error("Usage: cocurdex session tree <session-id>");
+    throw new Error("Usage: windilo session tree <session-id>");
   }
   const tree = await withDaemon(() =>
     requestDaemon("session.executionTree", {

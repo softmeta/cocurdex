@@ -1,4 +1,4 @@
-import { deckContentSchema, deckOpsSchema } from "@cocurdex/deck";
+import { deckContentSchema, deckOpsSchema } from "@windilo/deck";
 import {
   type CheckDeckPayload,
   type CreateDeckDownloadPayload,
@@ -12,7 +12,7 @@ import {
   type ImportDeckPayload,
   type ReadPptxPayload,
   type UpdateDeckPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { z } from "zod";
 import type { PayloadSchemas } from "./primitives";
 

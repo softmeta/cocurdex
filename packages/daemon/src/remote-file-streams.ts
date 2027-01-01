@@ -1,6 +1,6 @@
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
-import { type MuxStream, writeStreamHead } from "@cocurdex/secure-channel";
+import { type MuxStream, writeStreamHead } from "@windilo/secure-channel";
 import {
   type HostAccessScope,
   type HostPrincipal,
@@ -10,7 +10,7 @@ import {
   type RemoteFileHead,
   type RemoteFileRequest,
   workspaceFileContentType,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   AttachmentImportError,
   type AttachmentImportFailure,

@@ -3,7 +3,7 @@ import {
   type AgentUsageRecord,
   getContextUsageTokens,
   mergeUsageRecords,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 
 export const sessionUsageAtom = atom<Record<string, AgentUsageRecord>>({});

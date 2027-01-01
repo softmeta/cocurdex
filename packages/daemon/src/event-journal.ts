@@ -1,7 +1,7 @@
-import type { CocurdexDaemonEvent } from "@cocurdex/shared";
+import type { WindiloDaemonEvent } from "@windilo/shared";
 
 export interface DaemonEventJournalEntry {
-  event: CocurdexDaemonEvent;
+  event: WindiloDaemonEvent;
   seq: number;
 }
 
@@ -11,7 +11,7 @@ export interface DaemonEventJournalReplay {
 }
 
 export interface DaemonEventJournal {
-  record(event: CocurdexDaemonEvent): DaemonEventJournalEntry;
+  record(event: WindiloDaemonEvent): DaemonEventJournalEntry;
   entriesAfter(afterSeq: number | undefined): DaemonEventJournalReplay;
   currentSeq(): number;
 }

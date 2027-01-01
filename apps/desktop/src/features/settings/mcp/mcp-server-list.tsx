@@ -1,4 +1,4 @@
-import type { McpServerConfig, McpServerScope } from "@cocurdex/shared";
+import type { McpServerConfig, McpServerScope } from "@windilo/shared";
 import { Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppSearchInput } from "@/components";

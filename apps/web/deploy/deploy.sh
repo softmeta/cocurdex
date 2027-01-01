@@ -1,18 +1,18 @@
 #!/bin/sh
 set -eu
 
-CONFIG=/etc/default/cocurdex-web
+CONFIG=/etc/default/windilo-web
 # shellcheck disable=SC1090
 [ -f "$CONFIG" ] && . "$CONFIG"
 
-ROOT=${COCURDEX_WEB_ROOT_DIR:-/opt/cocurdex-web}
-CHECK_URL=${COCURDEX_WEB_CHECK_URL:-}
-RELEASES_URL=${COCURDEX_WEB_RELEASES_URL:-https://github.com/softmeta/cocurdex/releases/download}
-INSTALL_PATH=/usr/local/sbin/deploy-cocurdex-web
+ROOT=${WINDILO_WEB_ROOT_DIR:-/opt/windilo-web}
+CHECK_URL=${WINDILO_WEB_CHECK_URL:-}
+RELEASES_URL=${WINDILO_WEB_RELEASES_URL:-https://github.com/softmeta/windilo/releases/download}
+INSTALL_PATH=/usr/local/sbin/deploy-windilo-web
 KEEP_RELEASES=3
 
 fail() {
-  echo "deploy-cocurdex-web: $*" >&2
+  echo "deploy-windilo-web: $*" >&2
   exit 1
 }
 
@@ -37,7 +37,7 @@ switch_to() {
     if [ -n "$previous" ] && [ "$previous" != "$target" ]; then
       ln -sfn "$previous" "$ROOT/previous"
     fi
-    echo "cocurdex-web serves $target"
+    echo "windilo-web serves $target"
     return 0
   fi
   if [ -n "$previous" ]; then
@@ -78,7 +78,7 @@ deploy() {
     fail "$version is already served"
   fi
   mkdir -p "$ROOT"
-  package_name="cocurdex-web-$version"
+  package_name="windilo-web-$version"
   incoming=$(mktemp -d "$ROOT/.incoming.XXXXXX")
   trap 'rm -rf -- "$incoming"' EXIT
   download "$tag/$package_name.tar.gz" "$incoming/$package_name.tar.gz"
@@ -102,7 +102,7 @@ setup() {
   command -v sha256sum >/dev/null || fail "sha256sum is required"
   install -m 0755 -o root -g root "$0" "$INSTALL_PATH"
   mkdir -p "$ROOT"
-  echo "serve $ROOT/current as the web root; set COCURDEX_WEB_CHECK_URL in $CONFIG to verify each deploy; deploy with: sudo deploy-cocurdex-web deploy <web-vX.Y.Z>"
+  echo "serve $ROOT/current as the web root; set WINDILO_WEB_CHECK_URL in $CONFIG to verify each deploy; deploy with: sudo deploy-windilo-web deploy <web-vX.Y.Z>"
 }
 
 rollback() {

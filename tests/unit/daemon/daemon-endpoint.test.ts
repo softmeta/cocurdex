@@ -1,5 +1,5 @@
 import net from "node:net";
-import { probeDaemonEndpoint } from "@cocurdex/daemon/internal/daemon-endpoint";
+import { probeDaemonEndpoint } from "@windilo/daemon/internal/daemon-endpoint";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 afterEach(() => {

@@ -1,4 +1,4 @@
-import type { AgentDescriptor } from "@cocurdex/shared";
+import type { AgentDescriptor } from "@windilo/shared";
 import { atom } from "jotai";
 import { desktopApi } from "@/lib";
 import { bootstrapAgentsAtom } from "./session-agent-state";

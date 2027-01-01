@@ -1,4 +1,4 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import { SaveRoleForm } from "@/agents";
 import { useSavedHosts } from "@/hosts";
 import { chooseRole } from "./new-session-draft";

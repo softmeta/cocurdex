@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   createMacManifest,
   macUpdateChannelFileName,
@@ -25,7 +25,7 @@ test("publishes both architectures with hashes of the actual artifacts", async (
     for (const arch of ["arm64", "x64"]) {
       for (const ext of ["zip", "dmg"]) {
         await writeFile(
-          path.join(directory, `Cocurdex-mac-${arch}.${ext}`),
+          path.join(directory, `Windilo-mac-${arch}.${ext}`),
           `${arch}-${ext}`,
         );
       }

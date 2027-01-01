@@ -1,5 +1,5 @@
-import { captureWorkspaceFile } from "@cocurdex/daemon/internal/workspace-changes/capture-file";
-import { hashBuffer } from "@cocurdex/daemon/internal/workspace-changes/hash";
+import { captureWorkspaceFile } from "@windilo/daemon/internal/workspace-changes/capture-file";
+import { hashBuffer } from "@windilo/daemon/internal/workspace-changes/hash";
 import { describe, expect, it } from "vitest";
 
 describe("captureWorkspaceFile", () => {

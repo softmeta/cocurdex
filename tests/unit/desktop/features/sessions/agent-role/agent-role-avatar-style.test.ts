@@ -1,4 +1,4 @@
-import { normalizeAgentRoleAvatar } from "@cocurdex/shared";
+import { normalizeAgentRoleAvatar } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { AGENT_ROLE_AVATAR_EMOJI_GROUPS } from "@/features/sessions/agent-role/agent-role-avatar-style";
 

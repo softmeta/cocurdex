@@ -1,4 +1,4 @@
-import type { TurnChangeSet } from "@cocurdex/shared";
+import type { TurnChangeSet } from "@windilo/shared";
 
 export function turnListTitle(turn: TurnChangeSet, prompt: string): string {
   const text = prompt.replace(/\s+/g, " ").trim();

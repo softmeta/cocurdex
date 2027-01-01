@@ -1,5 +1,5 @@
-import type { DaemonEventEnvelope } from "@cocurdex/rpc";
-import type { AgentMessageDeltaEvent } from "@cocurdex/shared";
+import type { DaemonEventEnvelope } from "@windilo/rpc";
+import type { AgentMessageDeltaEvent } from "@windilo/shared";
 
 export const REMOTE_DELTA_DELAY_MS = 100;
 export const REMOTE_DELTA_MAX_CHARS = 16 * 1024;

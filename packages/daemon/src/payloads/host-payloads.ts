@@ -2,7 +2,7 @@ import {
   HOST_ACCESS_SCOPES,
   PUSH_ENVIRONMENTS,
   PUSH_PLATFORMS,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { z } from "zod";
 import { idSchema, type PayloadSchemas } from "./primitives";
 

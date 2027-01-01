@@ -35,7 +35,7 @@ function stable(value) {
   return value;
 }
 
-const cwd = mkdtempSync(path.join(tmpdir(), "cocurdex-acp-probe-"));
+const cwd = mkdtempSync(path.join(tmpdir(), "windilo-acp-probe-"));
 const child = spawn(command, args, { cwd, stdio: ["pipe", "pipe", "ignore"] });
 const finish = (code, output) => {
   child.kill("SIGKILL");
@@ -86,7 +86,7 @@ child.stdin.write(
         fs: { readTextFile: false, writeTextFile: false },
         terminal: false,
       },
-      clientInfo: { name: "cocurdex-acp-probe", version: "0" },
+      clientInfo: { name: "windilo-acp-probe", version: "0" },
     },
   })}\n`,
 );

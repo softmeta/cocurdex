@@ -1,4 +1,4 @@
-import { parseNoteMarkdown } from "@cocurdex/note-doc";
+import { parseNoteMarkdown } from "@windilo/note-doc";
 import {
   DECK_CONTENT_VERSION,
   DEFAULT_SLIDE_SIZE,
@@ -13,7 +13,7 @@ import {
   type TableData,
   type TextParagraph,
   type TextRun,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { SLIDE_LAYOUTS } from "./layouts";
 
 interface MarkdownNode {
@@ -261,7 +261,7 @@ function contentDraft(
   const body = parts.body.filter((node) => {
     if (node.type !== "image") return true;
     warn(
-      `Markdown images are dropped ("${String(node.attrs?.src ?? "")}"); add them with \`cocurdex deck image\``,
+      `Markdown images are dropped ("${String(node.attrs?.src ?? "")}"); add them with \`windilo deck image\``,
     );
     return false;
   });

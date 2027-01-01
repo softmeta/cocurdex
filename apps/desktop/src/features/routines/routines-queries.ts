@@ -1,4 +1,4 @@
-import type { RoutineRecord, RoutineRunRecord } from "@cocurdex/shared";
+import type { RoutineRecord, RoutineRunRecord } from "@windilo/shared";
 import useSWR, { mutate } from "swr";
 import { desktopApi, useMountEffect } from "@/lib";
 import { routinesApi } from "./routines-api";

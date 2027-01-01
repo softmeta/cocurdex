@@ -1,9 +1,9 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { DEFAULT_VIEW_ID } from "@cocurdex/shared";
+import { requestDaemon } from "@windilo/daemon/client";
+import { DEFAULT_VIEW_ID } from "@windilo/shared";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 describe("daemon data RPCs over the wire", () => {

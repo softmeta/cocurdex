@@ -5,7 +5,7 @@ import {
   type WorkspaceAction,
   type WorkspaceRecord,
   type WorkspaceWorktreeEnvironment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 import { useSetAtom } from "jotai";
 import { Sparkles, TriangleAlert } from "lucide-react";

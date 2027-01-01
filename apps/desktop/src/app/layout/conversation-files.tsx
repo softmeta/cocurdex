@@ -4,7 +4,7 @@ import {
   isDocumentAttachment,
   isImageAttachment,
   pathBaseName,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { FileText, Image } from "lucide-react";
 import { useState } from "react";

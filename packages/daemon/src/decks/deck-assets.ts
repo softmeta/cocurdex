@@ -1,8 +1,8 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { readImageInfo } from "@cocurdex/deck/image-info";
-import type { DeckImage } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+import { readImageInfo } from "@windilo/deck/image-info";
+import type { DeckImage } from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import {
   type ContentAddressedStore,
   createContentAddressedStore,

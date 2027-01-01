@@ -1,4 +1,4 @@
-import { deckOpsSchema } from "@cocurdex/deck";
+import { deckOpsSchema } from "@windilo/deck";
 import { describe, expect, it } from "vitest";
 
 describe("deckOpsSchema", () => {

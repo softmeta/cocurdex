@@ -1,8 +1,8 @@
-import { prepareCodexTurnContent } from "@cocurdex/agent-adapters/internal/codex/codex-context-handoff";
+import { prepareCodexTurnContent } from "@windilo/agent-adapters/internal/codex/codex-context-handoff";
 import { describe, expect, it, vi } from "vitest";
 
 const handoff = {
-  text: "<cocurdex_context_handoff>…</cocurdex_context_handoff>",
+  text: "<windilo_context_handoff>…</windilo_context_handoff>",
   preamble: "Other agents worked on this session before you joined.",
   entries: [
     { role: "user" as const, text: "[#1 User · item=u1]\nfix it" },

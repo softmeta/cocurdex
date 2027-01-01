@@ -1,4 +1,4 @@
-import type { SessionRecord } from "@cocurdex/shared";
+import type { SessionRecord } from "@windilo/shared";
 import { atom } from "jotai";
 import { requestChatDockVisibility } from "@/app/layout/chat-dock-geometry";
 import { selectSessionAtom, upsertSessionAtom } from "@/features/sessions";

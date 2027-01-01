@@ -8,7 +8,7 @@ import { PassThrough } from "node:stream";
 import {
   listClaudeCliProviderModels,
   resetClaudeCliProviderModelsCache,
-} from "@cocurdex/agent-adapters/internal/claude-cli/claude-cli-models";
+} from "@windilo/agent-adapters/internal/claude-cli/claude-cli-models";
 import spawn from "cross-spawn";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

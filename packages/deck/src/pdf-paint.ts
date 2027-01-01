@@ -1,4 +1,4 @@
-import type { SlideFrame } from "@cocurdex/shared";
+import type { SlideFrame } from "@windilo/shared";
 import type PDFDocument from "pdfkit";
 import {
   type DeckPaint,

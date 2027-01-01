@@ -1,12 +1,12 @@
 import type {
   AcpConnection,
   AcpConnectionFactory,
-} from "@cocurdex/agent-adapters/internal/acp/acp-connection";
+} from "@windilo/agent-adapters/internal/acp/acp-connection";
 import {
   listAcpProviderModels,
   probeAcpProviderModelAxes,
   resetAcpProviderModelsCache,
-} from "@cocurdex/agent-adapters/internal/acp/acp-model-catalog";
+} from "@windilo/agent-adapters/internal/acp/acp-model-catalog";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const composer = {

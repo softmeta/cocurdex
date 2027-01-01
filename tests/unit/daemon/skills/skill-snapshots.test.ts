@@ -1,8 +1,8 @@
 import path from "node:path";
 import { Readable } from "node:stream";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { GithubSnapshotStore } from "@cocurdex/daemon/internal/skills/skill-snapshots";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { GithubSnapshotStore } from "@windilo/daemon/internal/skills/skill-snapshots";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 import { SkillTestRepo, skillMarkdown } from "./skill-test-repo";
 

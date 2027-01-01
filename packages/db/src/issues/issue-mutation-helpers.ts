@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { IssueColumnField } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+import type { IssueColumnField } from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import { type ColumnRow, listColumns } from "./issue-storage";
 
 export function assertRevision(

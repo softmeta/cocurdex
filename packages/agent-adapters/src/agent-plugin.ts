@@ -1,8 +1,8 @@
-import type { AgentAdapter } from "@cocurdex/agent-core";
+import type { AgentAdapter } from "@windilo/agent-core";
 import type {
   AgentRateLimitsRecord,
   CompatibleProviderModel,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface AgentModelListOptions {
   forceRefresh?: boolean;

@@ -5,8 +5,8 @@ import {
   normalizeIssueFilters,
   normalizeIssueListState,
   toggledIssueFilter,
-} from "@cocurdex/mobile/internal/issues/issue-filters";
-import type { IssueRecord } from "@cocurdex/shared";
+} from "@windilo/mobile/internal/issues/issue-filters";
+import type { IssueRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function issue(extra: Partial<IssueRecord>): IssueRecord {

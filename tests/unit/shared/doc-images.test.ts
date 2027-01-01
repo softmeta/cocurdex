@@ -2,24 +2,37 @@ import {
   docImageMarkdown,
   findDocImages,
   parseDocImageUri,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const file = "3f1c2a9e-4b7d-4e2a-9c1f-0a1b2c3d4e5f.png";
 
 describe("doc image references", () => {
   it("accepts only stored image file names", () => {
+    expect(parseDocImageUri(`windilo://image/${file}`)).toBe(file);
     expect(parseDocImageUri(`cocurdex://image/${file}`)).toBe(file);
-    expect(parseDocImageUri("cocurdex://image/../cocurdex.sqlite")).toBeNull();
-    expect(parseDocImageUri("cocurdex://image/a.svg")).toBeNull();
-    expect(parseDocImageUri("cocurdex://note/n1")).toBeNull();
+    expect(parseDocImageUri("windilo://image/../windilo.sqlite")).toBeNull();
+    expect(parseDocImageUri("windilo://image/a.svg")).toBeNull();
+    expect(parseDocImageUri("windilo://note/n1")).toBeNull();
     expect(parseDocImageUri("https://example.invalid/a.png")).toBeNull();
+  });
+
+  it("finds legacy cocurdex://image references in markdown", () => {
+    const legacy = `![Legacy](cocurdex://image/${file})`;
+    expect(findDocImages(legacy)).toEqual([
+      {
+        index: 0,
+        length: legacy.length,
+        alt: "Legacy",
+        fileName: file,
+      },
+    ]);
   });
 
   it("round-trips alt text with brackets through markdown", () => {
     const markdown = docImageMarkdown(file, "Cart [v2]\nscreenshot");
     expect(markdown).toBe(
-      `![Cart \\[v2\\] screenshot](cocurdex://image/${file})`,
+      `![Cart \\[v2\\] screenshot](windilo://image/${file})`,
     );
     expect(findDocImages(`See ${markdown}.`)).toEqual([
       {
@@ -34,7 +47,7 @@ describe("doc image references", () => {
   it("ignores ordinary images and invalid references", () => {
     expect(
       findDocImages(
-        "![a](https://example.invalid/a.png) ![b](cocurdex://image/x.svg)",
+        "![a](https://example.invalid/a.png) ![b](windilo://image/x.svg)",
       ),
     ).toEqual([]);
   });

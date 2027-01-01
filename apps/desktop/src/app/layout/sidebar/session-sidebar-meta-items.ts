@@ -1,4 +1,4 @@
-import type { AgentId, SessionRecord } from "@cocurdex/shared";
+import type { AgentId, SessionRecord } from "@windilo/shared";
 import {
   type AgentRoleAvatarSource,
   getAgentDisplayLabel,

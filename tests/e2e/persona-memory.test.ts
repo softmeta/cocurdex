@@ -1,15 +1,15 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { PersonalAgentRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { writeFakeRsrs } from "@cocurdex/test-harness/fixtures/fake-rsrs/index.mjs";
-import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
-import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { PersonalAgentRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { writeFakeRsrs } from "@windilo/test-harness/fixtures/fake-rsrs/index.mjs";
+import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
+import { spawnDaemon } from "@windilo/test-harness/helpers/daemon-process";
 import {
   type StubLlmRequest,
   startStubLlmServer,
-} from "@cocurdex/test-harness/helpers/llm-stub";
+} from "@windilo/test-harness/helpers/llm-stub";
 import { afterAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
@@ -40,13 +40,13 @@ const SEED: FakeState = {
       id: "m-me",
       title: "Allergic to peanuts",
       content: "The user is allergic to peanuts",
-      project: "cocurdex/me",
+      project: "windilo/me",
     },
     {
       id: "m-other",
       title: "Peanut sauce recipe",
       content: "Another assistant keeps peanut recipes",
-      project: "cocurdex/agent/other",
+      project: "windilo/agent/other",
     },
     {
       id: "m-loose",
@@ -155,7 +155,7 @@ describe("personal assistant memory", () => {
         "--soul",
         "Answer like a drill sergeant",
       ])) as PersonalAgentRecord;
-      const own = `cocurdex/agent/${coach.id}`;
+      const own = `windilo/agent/${coach.id}`;
 
       stub.plan = {
         kind: "script",
@@ -209,16 +209,16 @@ describe("personal assistant memory", () => {
       const afterFirst = await readState();
       expect(
         afterFirst.recalls
-          ?.filter((recall) => recall.query !== "Cocurdex memory readiness")
+          ?.filter((recall) => recall.query !== "Windilo memory readiness")
           .map((recall) => recall.project)
           .sort(),
-      ).toEqual(["cocurdex/me", own].sort());
+      ).toEqual(["windilo/me", own].sort());
       expect(afterFirst.live).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ title: "Runs on Tuesdays", project: own }),
           expect.objectContaining({
             title: "Lives in Lisbon",
-            project: "cocurdex/me",
+            project: "windilo/me",
           }),
         ]),
       );
@@ -262,10 +262,10 @@ describe("personal assistant memory", () => {
       );
       expect(
         (await readState()).recalls
-          ?.filter((recall) => recall.query !== "Cocurdex memory readiness")
+          ?.filter((recall) => recall.query !== "Windilo memory readiness")
           .map((recall) => recall.project)
           .sort(),
-      ).toEqual(["cocurdex/me", own].sort());
+      ).toEqual(["windilo/me", own].sort());
       const liveBeforeDeniedTools = (await readState()).live;
       const beforeDeniedTools = stub.requests.length;
       stub.plan = {

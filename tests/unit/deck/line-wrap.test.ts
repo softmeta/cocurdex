@@ -1,4 +1,4 @@
-import { lineWidth, wrapPieces } from "@cocurdex/deck/internal/line-wrap";
+import { lineWidth, wrapPieces } from "@windilo/deck/internal/line-wrap";
 import { describe, expect, it } from "vitest";
 
 interface Piece {

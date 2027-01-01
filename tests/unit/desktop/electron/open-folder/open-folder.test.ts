@@ -19,7 +19,7 @@ describe("extractOpenFolderFromArgv", () => {
 
   it("resolves the path after the flag", () => {
     const result = extractOpenFolderFromArgv([
-      "/app/Cocurdex",
+      "/app/Windilo",
       OPEN_FOLDER_FLAG,
       "/tmp/project",
     ]);
@@ -28,7 +28,7 @@ describe("extractOpenFolderFromArgv", () => {
 
   it("resolves --open-folder=path form used by packaged CLI", () => {
     const result = extractOpenFolderFromArgv([
-      "/Applications/Cocurdex.app/Contents/MacOS/Cocurdex",
+      "/Applications/Windilo.app/Contents/MacOS/Windilo",
       `${OPEN_FOLDER_FLAG}=/tmp/project`,
     ]);
     expect(result).toBe(path.resolve("/tmp/project"));

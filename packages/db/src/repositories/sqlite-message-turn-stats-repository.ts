@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type {
   AgentTurnCompletedEvent,
   AgentUsageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { parseJson, type SqliteRow } from "../sqlite-types";
 import type { MessageTurnStatsRepository } from "./message-turn-stats-repository";
 import { seqRangeClause } from "./timeline-seq-range";

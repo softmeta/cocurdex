@@ -2,7 +2,7 @@ import type {
   AgentId,
   CommitMessageModelSelection,
   ReasoningEffort,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   DEFAULT_AGENT_ID,
   getAgentTraits,
@@ -13,7 +13,7 @@ import {
   resolveOpenCodeRuntimeValue,
   resolveThinkingLevel,
   supportsInSessionRuntimeAxis,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,12 +1,12 @@
 import path from "node:path";
-import type { DaemonMethod, DaemonRequestPayloadByMethod } from "@cocurdex/rpc";
+import type { DaemonMethod, DaemonRequestPayloadByMethod } from "@windilo/rpc";
 import {
   type AcpRegistryAgentId,
   type AgentId,
   isAcpRegistryAgentId,
   isAgentId,
   isToolCallId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { z } from "zod";
 
 export type Payload<M extends DaemonMethod> = DaemonRequestPayloadByMethod[M];

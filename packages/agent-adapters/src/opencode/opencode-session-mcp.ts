@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
 import { loadInjectedMcpServers } from "../shared/injected-mcp";
 import {
   type OpenCodePermissionRule,

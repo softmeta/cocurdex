@@ -1,4 +1,4 @@
-import type { AgentId, CompatibleProviderModel } from "@cocurdex/shared";
+import type { AgentId, CompatibleProviderModel } from "@windilo/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getDefaultProviderModelValue } from "@/features/sessions/provider-model/default-provider-model";
 import {

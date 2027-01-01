@@ -2,7 +2,7 @@ import {
   type AgentMcpServerRuntime,
   getMcpStatusKind,
   type McpStatusKind,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { FormRow, FormSection, FormSupportingText } from "@/ui";
 

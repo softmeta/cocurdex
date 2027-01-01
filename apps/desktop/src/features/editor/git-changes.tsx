@@ -1,4 +1,4 @@
-import type { TurnChangeSet } from "@cocurdex/shared";
+import type { TurnChangeSet } from "@windilo/shared";
 import { useAtom, useAtomValue } from "jotai";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,7 +1,7 @@
 import path from "node:path";
-import { forkPiProviderSession } from "@cocurdex/agent-adapters/internal/pi-sdk/pi-session-fork";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import { SessionManager } from "@earendil-works/pi-coding-agent";
+import { forkPiProviderSession } from "@windilo/agent-adapters/internal/pi-sdk/pi-session-fork";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -28,7 +28,7 @@ function assistant(text: string) {
 }
 
 async function sourceSession() {
-  const userDataPath = await tempDirs.create("cocurdex-pi-fork-");
+  const userDataPath = await tempDirs.create("windilo-pi-fork-");
   const workspaceRootPath = path.join(userDataPath, "workspace");
   const sessionDir = path.join(userDataPath, "pi-agent", "sessions");
   const manager = SessionManager.create(workspaceRootPath, sessionDir);

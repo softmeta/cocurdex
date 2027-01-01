@@ -2,7 +2,7 @@ import {
   formatContextFileChipLabel,
   getContextUsageTokens,
   mergeUsageRecords,
-} from "@cocurdex/shared/internal/contracts";
+} from "@windilo/shared/internal/contracts";
 import { describe, expect, it } from "vitest";
 
 describe("getContextUsageTokens", () => {

@@ -1,4 +1,4 @@
-import { type ImageAttachment, storedImageFileName } from "@cocurdex/shared";
+import { type ImageAttachment, storedImageFileName } from "@windilo/shared";
 import { createDaemonBlobUrlStore } from "@/lib";
 
 const useImageAttachmentBlobUrl = createDaemonBlobUrlStore({

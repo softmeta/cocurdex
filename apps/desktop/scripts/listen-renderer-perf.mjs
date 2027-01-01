@@ -3,7 +3,7 @@
 const DEFAULT_PORT = 9222;
 const RECONNECT_DELAY_MS = 1000;
 
-const port = Number(process.env.COCURDEX_REMOTE_DEBUGGING_PORT ?? DEFAULT_PORT);
+const port = Number(process.env.WINDILO_REMOTE_DEBUGGING_PORT ?? DEFAULT_PORT);
 const includeAllConsole = process.argv.includes("--all");
 
 if (!Number.isInteger(port) || port <= 0 || port > 65535) {

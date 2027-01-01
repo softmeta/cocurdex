@@ -1,4 +1,4 @@
-import type { BrowserAnnotation } from "@cocurdex/shared";
+import type { BrowserAnnotation } from "@windilo/shared";
 import type { createStore } from "jotai";
 import { toast } from "sonner";
 import { desktopApi } from "@/lib";

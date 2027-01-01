@@ -1,7 +1,7 @@
 import type {
   AgentPermissionOption,
   AgentPermissionOptionKind,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const optionLabels: Record<AgentPermissionOptionKind, string> = {
   allow_always: "Always allow",

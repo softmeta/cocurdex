@@ -1,4 +1,4 @@
-import type { ApplicationConnection } from "@cocurdex/shared";
+import type { ApplicationConnection } from "@windilo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import useSWR from "swr";

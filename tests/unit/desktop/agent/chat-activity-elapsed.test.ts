@@ -1,5 +1,5 @@
-import { formatElapsed, getActivityState } from "@cocurdex/client-runtime";
-import type { AgentToolCallRecord, MessageRecord } from "@cocurdex/shared";
+import { formatElapsed, getActivityState } from "@windilo/client-runtime";
+import type { AgentToolCallRecord, MessageRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { isActivityHeaderBusy } from "@/features/agent/view/chat-activity-state";
 

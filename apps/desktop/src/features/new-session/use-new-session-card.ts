@@ -18,7 +18,7 @@ import {
   resolveOpenCodeRuntimeValue,
   resolveThinkingLevel,
   supportsInSessionRuntimeAxis,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

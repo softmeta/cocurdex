@@ -1,13 +1,13 @@
-import { createAgentAdapter } from "@cocurdex/agent-adapters";
-import type { AgentAdapter } from "@cocurdex/agent-core";
-import type { AgentCapabilityCacheRepository } from "@cocurdex/db";
+import { createAgentAdapter } from "@windilo/agent-adapters";
+import type { AgentAdapter } from "@windilo/agent-core";
+import type { AgentCapabilityCacheRepository } from "@windilo/db";
 import {
   type AgentCapabilities,
   type AgentDescriptor,
   type AgentId,
   type AgentSessionMode,
   parseAgentVersion,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const AGENT_CAPABILITY_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 

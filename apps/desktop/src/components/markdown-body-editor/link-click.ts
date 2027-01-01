@@ -1,10 +1,10 @@
+import { Extension } from "@tiptap/core";
+import { Plugin, PluginKey } from "@tiptap/pm/state";
 import {
   ENTITY_URI_PREFIX,
   type EntityRef,
   parseEntityRef,
-} from "@cocurdex/shared";
-import { Extension } from "@tiptap/core";
-import { Plugin, PluginKey } from "@tiptap/pm/state";
+} from "@windilo/shared";
 import { desktopApi } from "@/lib";
 import { openEntity } from "@/lib/entity-events";
 

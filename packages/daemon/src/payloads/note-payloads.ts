@@ -6,7 +6,7 @@ import type {
   GetNotePayload,
   MoveNotePayload,
   UpdateNotePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { z } from "zod";
 import type { PayloadSchemas } from "./primitives";
 

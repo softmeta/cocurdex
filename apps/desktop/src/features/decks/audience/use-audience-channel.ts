@@ -1,4 +1,4 @@
-import type { DeckContent } from "@cocurdex/shared";
+import type { DeckContent } from "@windilo/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type AudienceMessage,

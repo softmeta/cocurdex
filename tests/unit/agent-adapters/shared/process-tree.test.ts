@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import {
   collectDescendantPids,
   shutdownChildProcess,
-} from "@cocurdex/agent-adapters/internal/shared/process-tree";
+} from "@windilo/agent-adapters/internal/shared/process-tree";
 import { describe, expect, it } from "vitest";
 
 describe("collectDescendantPids", () => {

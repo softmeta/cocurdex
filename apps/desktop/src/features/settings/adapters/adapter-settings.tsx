@@ -4,7 +4,7 @@ import {
   type AgentId,
   type AgentRateLimitsReadResult,
   supportsPlanUsage,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { PackageSearch, RotateCw } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";

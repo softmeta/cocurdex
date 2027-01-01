@@ -2,7 +2,7 @@ import {
   errorKindForLog,
   hashLogValue,
   hostForLog,
-} from "@cocurdex/shared/internal/logging";
+} from "@windilo/shared/internal/logging";
 import { describe, expect, it } from "vitest";
 
 describe("hashLogValue", () => {

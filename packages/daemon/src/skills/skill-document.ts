@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { SkillDocument } from "@cocurdex/shared";
+import type { SkillDocument } from "@windilo/shared";
 import { parseSkillManifest, SKILL_FILE_NAME } from "./skill-manifest";
 
 const MAX_DOCUMENT_BYTES = 256 * 1024;

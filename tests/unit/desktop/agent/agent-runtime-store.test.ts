@@ -1,7 +1,4 @@
-import type {
-  AgentEvent,
-  AgentProviderRuntimeSnapshot,
-} from "@cocurdex/shared";
+import type { AgentEvent, AgentProviderRuntimeSnapshot } from "@windilo/shared";
 import { createStore } from "jotai";
 import { describe, expect, it } from "vitest";
 import {

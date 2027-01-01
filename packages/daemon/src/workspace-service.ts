@@ -8,7 +8,7 @@ import {
   isBroadFilesystemScanRoot,
   type WorkspaceEntry,
   type WorkspaceFileRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const MAX_WORKSPACE_FILE_RESULTS = 5000;
 const FD_TIMEOUT_MS = 5000;

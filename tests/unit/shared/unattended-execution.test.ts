@@ -1,13 +1,13 @@
 import type {
   AgentPermissionModeOption,
   AgentSessionConfigOption,
-} from "@cocurdex/shared";
-import { EMPTY_AGENT_SESSION_RUNTIME_STATE } from "@cocurdex/shared/internal/session-runtime/session-runtime-state";
+} from "@windilo/shared";
+import { EMPTY_AGENT_SESSION_RUNTIME_STATE } from "@windilo/shared/internal/session-runtime/session-runtime-state";
 import {
   isAttendedConfigChange,
   sessionRunsUnattended,
   type UnattendedSessionFacts,
-} from "@cocurdex/shared/internal/unattended-execution";
+} from "@windilo/shared/internal/unattended-execution";
 import { describe, expect, it } from "vitest";
 
 const CLAUDE_MODES: AgentPermissionModeOption[] = [

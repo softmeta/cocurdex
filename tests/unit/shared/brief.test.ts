@@ -3,7 +3,7 @@ import {
   type Brief,
   briefDue,
   briefEntryAfterAway,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const brief = { updatedAt: "2026-11-05T09:00:00.000Z" } as Brief;

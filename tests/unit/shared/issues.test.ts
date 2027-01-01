@@ -5,7 +5,7 @@ import {
   parseIssueNumber,
   sortIssueColumns,
   sortOrderForColumnPosition,
-} from "@cocurdex/shared/internal/issues";
+} from "@windilo/shared/internal/issues";
 import { describe, expect, it } from "vitest";
 
 describe("parseIssueNumber", () => {

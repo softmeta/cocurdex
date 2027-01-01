@@ -29,7 +29,7 @@ export function isLogLevelAtLeast(level: LogLevel, minimum: LogLevel) {
 export function diagnosticsLogLevel(
   env: NodeJS.ProcessEnv = process.env,
 ): LogLevel {
-  return env.COCURDEX_DIAGNOSTICS === "1" ? "debug" : "info";
+  return env.WINDILO_DIAGNOSTICS === "1" ? "debug" : "info";
 }
 
 export function serializeLogRecord(record: LogRecord) {

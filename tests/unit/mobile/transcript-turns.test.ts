@@ -1,5 +1,5 @@
-import type { CondensedItem } from "@cocurdex/mobile/internal/session-detail/transcript-activity";
-import { transcriptTurns } from "@cocurdex/mobile/internal/session-detail/transcript-turns";
+import type { CondensedItem } from "@windilo/mobile/internal/session-detail/transcript-activity";
+import { transcriptTurns } from "@windilo/mobile/internal/session-detail/transcript-turns";
 import { expect, it } from "vitest";
 
 const user = (id: string): CondensedItem => ({

@@ -1,6 +1,6 @@
 import { File, Paths } from "expo-file-system";
 
-const marker = new File(Paths.document, "cocurdex-installed");
+const marker = new File(Paths.document, "windilo-installed");
 
 export const installMarker = {
   exists: () => marker.exists,

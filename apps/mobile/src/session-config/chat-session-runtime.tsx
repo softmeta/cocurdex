@@ -2,13 +2,13 @@ import {
   getChatThinkingLevelOptions,
   resolveChatThinkingLevel,
   type SavedHost,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import {
   type AgentThinkingLevel,
   createProviderSnapshotForModel,
   type SessionRecord,
   sessionConfigurationOf,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { hostConnection } from "@/connection";
 import { type ChatModel, useChatModels } from "./chat-models";
 import { ChatRuntimeControls } from "./chat-runtime-controls";

@@ -1,4 +1,4 @@
-import type { WorkspaceRecord } from "@cocurdex/shared";
+import type { WorkspaceRecord } from "@windilo/shared";
 import { Folder, FolderOpen, Folders } from "lucide-react";
 import { FoldersOpen } from "./folders-open-icon";
 

@@ -1,4 +1,4 @@
-import { createRemoteDeltaBatcher } from "@cocurdex/daemon/internal/remote-delta-batcher";
+import { createRemoteDeltaBatcher } from "@windilo/daemon/internal/remote-delta-batcher";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 function delta(seq: number, text: string, messageId = "m1") {

@@ -3,7 +3,7 @@ import {
   type BuiltInAgentId,
   type CompatibleProviderModel,
   isAcpRegistryAgentId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { createAcpRegistryPlugin } from "./acp-registry/plugin";
 import type {
   AgentConversationTitleInput,

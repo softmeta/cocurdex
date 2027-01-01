@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   lookupExecutable,
   setInstalledAcpRegistryAgents,
-} from "@cocurdex/agent-core";
+} from "@windilo/agent-core";
 import {
   type AcpRegistryAgentId,
   type AcpRegistryAgentUpdate,
@@ -15,7 +15,7 @@ import {
   jsonEqual,
   ReasonError,
   toAcpRegistryAgentId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DaemonState } from "../state";
 import {
   type AcpRegistryEntry,
@@ -417,7 +417,7 @@ export class AcpRegistryService {
     if (agent.distribution === "local") {
       throw new ReasonError(
         "acpRegistry.externalCommand",
-        `${agent.name} uses a command installed outside Cocurdex; update it with its own installer`,
+        `${agent.name} uses a command installed outside Windilo; update it with its own installer`,
       );
     }
     return this.save(agent.registryId, async () => {

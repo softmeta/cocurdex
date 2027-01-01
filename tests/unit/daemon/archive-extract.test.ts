@@ -1,4 +1,4 @@
-import { listExtractCommands } from "@cocurdex/daemon/internal/archive-extract";
+import { listExtractCommands } from "@windilo/daemon/internal/archive-extract";
 import { describe, expect, it } from "vitest";
 
 describe("listExtractCommands", () => {

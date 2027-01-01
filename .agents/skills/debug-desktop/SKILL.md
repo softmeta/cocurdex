@@ -1,11 +1,11 @@
 ---
 name: debug-desktop
-description: Attach to the running Cocurdex Electron desktop app over Chrome DevTools Protocol (CDP) to read renderer console, evaluate JS, inspect the DOM, screenshot, and record frame-by-frame screencasts. Use when verifying a desktop change, reproducing a renderer bug, chasing a flicker or content jump, reading runtime errors/logs, or driving the UI for inspection. Triggers on "debug the desktop app", "check the renderer console", "attach CDP", "screenshot the app", "record the screen", "录屏", "it flickers/jumps", "why does X throw at runtime".
+description: Attach to the running Windilo Electron desktop app over Chrome DevTools Protocol (CDP) to read renderer console, evaluate JS, inspect the DOM, screenshot, and record frame-by-frame screencasts. Use when verifying a desktop change, reproducing a renderer bug, chasing a flicker or content jump, reading runtime errors/logs, or driving the UI for inspection. Triggers on "debug the desktop app", "check the renderer console", "attach CDP", "screenshot the app", "record the screen", "录屏", "it flickers/jumps", "why does X throw at runtime".
 ---
 
-# Debug Cocurdex desktop (CDP)
+# Debug Windilo desktop (CDP)
 
-The user authorizes read-only testing against real sessions in both Cocurdex and Cocurdex-dev, including pairing test devices, browsing, recording, and measurement. Do not require isolated data or ask again merely because the data is real. Identify which host owns the reported session before pairing or reproducing it. This authorization does not include sending messages or modifying session content. Restore temporary UI changes afterward and revoke temporary test pairings. Use isolated fixtures for automated checks that reset or repeatedly mutate data.
+The user authorizes read-only testing against real sessions in both Windilo and Windilo-dev, including pairing test devices, browsing, recording, and measurement. Do not require isolated data or ask again merely because the data is real. Identify which host owns the reported session before pairing or reproducing it. This authorization does not include sending messages or modifying session content. Restore temporary UI changes afterward and revoke temporary test pairings. Use isolated fixtures for automated checks that reset or repeatedly mutate data.
 
 All renderer inspection goes through raw CDP via the bundled zero-dependency helper
 `scripts/cdp.mjs` (Node built-in `fetch` + `WebSocket`). No Playwright, no project
@@ -33,7 +33,7 @@ and the daemon reports a matching running runtime, not that all code is current.
 
 `dev:inspect` enables CDP; it does not
 by itself prove that main/preload watch mode is enabled. Per AGENTS.md, start
-or restart `pnpm --filter @cocurdex/desktop dev:inspect` yourself whenever
+or restart `pnpm --filter @windilo/desktop dev:inspect` yourself whenever
 verification needs it, instead of asking the user:
 
 1. Find the running dev tree with `ps -axo pid,ppid,command` (the `pnpm ...
@@ -41,7 +41,7 @@ verification needs it, instead of asking the user:
    instance if an agent run in that app is in progress.
 2. Stop that tree by PID, children first, then confirm the CDP port is closed.
 3. Relaunch detached so it outlives your shell:
-   `nohup pnpm --filter @cocurdex/desktop dev:inspect > <scratchpad>/dev.log 2>&1 &`.
+   `nohup pnpm --filter @windilo/desktop dev:inspect > <scratchpad>/dev.log 2>&1 &`.
 4. Wait for `http://127.0.0.1:9222/json/list` in a background loop, then
    check `getDaemonStatus().matchesRuntime` and the fingerprint.
 5. Tell the user the app restarted and where the log is.
@@ -62,7 +62,7 @@ that the app is stopped. Use the normal escalation mechanism for the read-only
 probe. A refused connection means the selected port is not listening.
 
 ### How CDP is enabled
-Every build, dev or packaged, opens CDP only when `COCURDEX_REMOTE_DEBUGGING_PORT`
+Every build, dev or packaged, opens CDP only when `WINDILO_REMOTE_DEBUGGING_PORT`
 is set at launch (`configureRemoteDebugging` in `electron/main.ts`); without it
 CDP is off. `dev:inspect` sets it to 9222.
 
@@ -77,11 +77,11 @@ launching the installed app with the variable, on a port other than 9222:
 
 ```bash
 # macOS
-COCURDEX_REMOTE_DEBUGGING_PORT=9333 /Applications/Cocurdex.app/Contents/MacOS/Cocurdex
+WINDILO_REMOTE_DEBUGGING_PORT=9333 /Applications/Windilo.app/Contents/MacOS/Windilo
 # Linux
-COCURDEX_REMOTE_DEBUGGING_PORT=9333 ./Cocurdex-linux-x64.AppImage
+WINDILO_REMOTE_DEBUGGING_PORT=9333 ./Windilo-linux-x64.AppImage
 # Windows (PowerShell, per-user install)
-$env:COCURDEX_REMOTE_DEBUGGING_PORT=9333; & "$env:LOCALAPPDATA\Programs\Cocurdex\Cocurdex.exe"
+$env:WINDILO_REMOTE_DEBUGGING_PORT=9333; & "$env:LOCALAPPDATA\Programs\Windilo\Windilo.exe"
 ```
 
 Then pass `--port 9333` to `cdp.mjs`.
@@ -89,7 +89,7 @@ Then pass `--port 9333` to `cdp.mjs`.
 - Quit the running packaged app first. The single-instance lock makes a second
   launch exit at once, and no CDP port opens.
 - It uses the user's real profile (no `-dev` suffix). Keep checks read-only and
-  restore what you change, or set a short `COCURDEX_USER_DATA_PATH` to isolate it.
+  restore what you change, or set a short `WINDILO_USER_DATA_PATH` to isolate it.
 
 ## 1. Renderer: eval / screenshot / target list
 
@@ -97,12 +97,12 @@ Then pass `--port 9333` to `cdp.mjs`.
 rtk node .agents/skills/debug-desktop/scripts/cdp.mjs targets
 rtk node .agents/skills/debug-desktop/scripts/cdp.mjs eval "document.title" --url http://localhost:5173/
 rtk node .agents/skills/debug-desktop/scripts/cdp.mjs wait "document.readyState === 'complete'" --target TARGET_ID --timeout 5000
-rtk node .agents/skills/debug-desktop/scripts/cdp.mjs shot /tmp/cocurdex.png --target TARGET_ID
+rtk node .agents/skills/debug-desktop/scripts/cdp.mjs shot /tmp/windilo.png --target TARGET_ID
 ```
 
 `targets` returns JSON with IDs. `--target` selects an exact ID; `--url` selects an
 exact URL. Multiple matching pages cause an error rather than selecting the
-first window. `--port` overrides `COCURDEX_REMOTE_DEBUGGING_PORT`.
+first window. `--port` overrides `WINDILO_REMOTE_DEBUGGING_PORT`.
 
 `eval` returns a JSON envelope containing `targetId` and `result`, awaits promises,
 and includes exception details and stack traces on failure. Use `eval ACTION
@@ -120,12 +120,12 @@ every composited frame with CDP `Page.startScreencast`:
 
 ```bash
 rtk node .agents/skills/debug-desktop/scripts/cdp.mjs cast <dir> --url http://localhost:5173/ --action "<click or navigate expression>" --duration 2000
-COCURDEX_SCENARIO_RECORD_DIR=<dir> rtk node tests/scenarios/<name>.mjs
+WINDILO_SCENARIO_RECORD_DIR=<dir> rtk node tests/scenarios/<name>.mjs
 ```
 
 `cast` starts recording, runs `--action` once, records for `--duration` ms,
 and writes `NNNN-<ms>ms.jpg` (ms since recording started) plus `frames.json`.
-With `COCURDEX_SCENARIO_RECORD_DIR`, `runScenario` records the whole run,
+With `WINDILO_SCENARIO_RECORD_DIR`, `runScenario` records the whole run,
 reloads included, into `<dir>/<scenario>/` and reports the frame count; in a
 script, `recordScreencast(session, dir)` from `tests/scenarios/lib/app-session.mjs`
 returns `{ stop() }`. Both use `scripts/cdp-screencast.mjs`.
@@ -170,8 +170,8 @@ map and the window surface color. In dev builds, preview a theme without
 touching the stored setting, then restore it:
 
 ```bash
-rtk node .agents/skills/debug-desktop/scripts/cdp.mjs eval "window.__cocurdexDebug.previewTheme('dark')" --url http://localhost:5173/
-rtk node .agents/skills/debug-desktop/scripts/cdp.mjs eval "window.__cocurdexDebug.restoreTheme()" --url http://localhost:5173/
+rtk node .agents/skills/debug-desktop/scripts/cdp.mjs eval "window.__windiloDebug.previewTheme('dark')" --url http://localhost:5173/
+rtk node .agents/skills/debug-desktop/scripts/cdp.mjs eval "window.__windiloDebug.restoreTheme()" --url http://localhost:5173/
 ```
 
 The hook is installed at startup, so a renderer loaded before it existed needs a
@@ -231,7 +231,7 @@ Lessons from building it:
 
 - Keep the profile path short. On macOS a socket path over 103 bytes makes the
   daemon refuse to start, and the desktop app only reports "Timed out waiting
-  for the Cocurdex daemon"; a scratchpad-based profile path is too long.
+  for the Windilo daemon"; a scratchpad-based profile path is too long.
 - Do not borrow another instance's renderer URL (`cdp.mjs launch` copies it
   from `--from-port`): across worktrees that runs another checkout's code.
 - Find instance processes by PID tree, not by grepping the profile path. The
@@ -244,7 +244,7 @@ Lessons from building it:
   `openPdfReaderAtom` does not open a closed right panel.
 
 `cdp.mjs launch` remains for a quick second Electron against an already built
-`out/main/main.js` in the same checkout. A distinct `COCURDEX_USER_DATA_PATH`
+`out/main/main.js` in the same checkout. A distinct `WINDILO_USER_DATA_PATH`
 is mandatory either way: the single-instance lock and `daemon.sock` live under
 the userData profile.
 
@@ -302,8 +302,8 @@ them. Do not install a second TypeScript version to run this helper.
 For a live console stream (not one-shot eval), reuse the existing listener:
 
 ```bash
-pnpm --filter @cocurdex/desktop perf:listen          # filtered
-pnpm --filter @cocurdex/desktop perf:listen -- --all # full console
+pnpm --filter @windilo/desktop perf:listen          # filtered
+pnpm --filter @windilo/desktop perf:listen -- --all # full console
 ```
 
 `scripts/listen-renderer-perf.mjs` — long-running; start in background, read output.
@@ -311,16 +311,16 @@ pnpm --filter @cocurdex/desktop perf:listen -- --all # full console
 ## 3. Main-process logs (NOT reachable over CDP)
 
 `configureLogging` (main.ts ~775) writes via `electron-log` to `app.getPath("logs")`.
-macOS (productName `Cocurdex`):
+macOS (productName `Windilo`):
 
 ```bash
-tail -f ~/Library/Logs/Cocurdex/*.log
+tail -f ~/Library/Logs/Windilo/*.log
 ```
 
 Diagnostics dumps: `<userData>/diagnostics/`. Use these for crashes, IPC, agent/
 session backend errors — none of which surface in the renderer console.
 
 ## Troubleshooting
-- `No CDP at http://127.0.0.1:9222` → app not started with `dev:inspect`, or a packaged app launched without `COCURDEX_REMOTE_DEBUGGING_PORT` (or already running before the relaunch).
+- `No CDP at http://127.0.0.1:9222` → app not started with `dev:inspect`, or a packaged app launched without `WINDILO_REMOTE_DEBUGGING_PORT` (or already running before the relaunch).
 - Empty/refused target list → used `localhost` instead of `127.0.0.1`, or app down.
 - DevTools (`devtools://`) targets are filtered out by the helper automatically.

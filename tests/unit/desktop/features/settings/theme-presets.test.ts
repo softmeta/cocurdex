@@ -12,9 +12,9 @@ import {
 } from "@/features/settings/theme-presets";
 
 describe("theme presets", () => {
-  it("defaults to cocurdex", () => {
-    expect(DEFAULT_THEME_PRESET_ID).toBe("cocurdex");
-    expect(defaultAppearanceSettings.themePreset).toBe("cocurdex");
+  it("defaults to windilo", () => {
+    expect(DEFAULT_THEME_PRESET_ID).toBe("windilo");
+    expect(defaultAppearanceSettings.themePreset).toBe("windilo");
   });
 
   it("lists every registered preset id", () => {
@@ -23,7 +23,7 @@ describe("theme presets", () => {
   });
 
   it("validates preset ids", () => {
-    expect(isThemePresetId("cocurdex")).toBe(true);
+    expect(isThemePresetId("windilo")).toBe(true);
     expect(isThemePresetId("catppuccin")).toBe(true);
     expect(isThemePresetId("not-a-theme")).toBe(false);
     expect(isThemePresetId(null)).toBe(false);
@@ -37,7 +37,7 @@ describe("theme presets", () => {
     }
   });
 
-  it("falls back to cocurdex when stored appearance lacks themePreset", () => {
+  it("falls back to windilo when stored appearance lacks themePreset", () => {
     const previous = window.localStorage.getItem(
       "agents.desktop.appearance-settings",
     );
@@ -51,7 +51,7 @@ describe("theme presets", () => {
       }),
     );
     try {
-      expect(getStoredAppearanceSettings().themePreset).toBe("cocurdex");
+      expect(getStoredAppearanceSettings().themePreset).toBe("windilo");
     } finally {
       if (previous === null) {
         window.localStorage.removeItem("agents.desktop.appearance-settings");

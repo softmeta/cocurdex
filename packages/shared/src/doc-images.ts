@@ -1,10 +1,11 @@
-import { ENTITY_URI_PREFIX } from "./entity-links";
+import { ENTITY_URI_PREFIX, LEGACY_ENTITY_URI_PREFIX } from "./entity-links";
 
 export const DOC_IMAGE_URI_PREFIX = `${ENTITY_URI_PREFIX}image/`;
+export const LEGACY_DOC_IMAGE_URI_PREFIX = `${LEGACY_ENTITY_URI_PREFIX}image/`;
 
 const STORED_IMAGE_FILE_NAME = /^[A-Za-z0-9-]+\.(gif|jpg|png|webp)$/;
 const DOC_IMAGE_MARKDOWN =
-  /!\[((?:[^[\]\\\n]|\\.)*)\]\((cocurdex:\/\/image\/[A-Za-z0-9.-]+)\)/g;
+  /!\[((?:[^[\]\\\n]|\\.)*)\]\(((?:windilo|cocurdex):\/\/image\/[A-Za-z0-9.-]+)\)/g;
 
 export interface DocImageFile {
   uri: string;
@@ -55,8 +56,12 @@ export function docImageUri(fileName: string): string {
 
 export function parseDocImageUri(value: string): string | null {
   const trimmed = value.trim();
-  if (!trimmed.startsWith(DOC_IMAGE_URI_PREFIX)) return null;
-  const fileName = trimmed.slice(DOC_IMAGE_URI_PREFIX.length);
+  const fileName = trimmed.startsWith(DOC_IMAGE_URI_PREFIX)
+    ? trimmed.slice(DOC_IMAGE_URI_PREFIX.length)
+    : trimmed.startsWith(LEGACY_DOC_IMAGE_URI_PREFIX)
+      ? trimmed.slice(LEGACY_DOC_IMAGE_URI_PREFIX.length)
+      : null;
+  if (fileName === null) return null;
   return isStoredImageFileName(fileName) ? fileName : null;
 }
 

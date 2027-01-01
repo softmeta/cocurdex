@@ -2,7 +2,7 @@ import {
   type IssueRecord,
   UNGROUPED_COLUMN_ID,
   type ViewFull,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { IssueComposeDraft } from "./detail";
 
 function defaultWorkspaceId(

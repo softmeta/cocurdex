@@ -1,7 +1,7 @@
 import {
   buildGrokMcpListParams,
   parseGrokBuildMcpServers,
-} from "@cocurdex/agent-adapters/internal/grok-build/grok-build-mcp";
+} from "@windilo/agent-adapters/internal/grok-build/grok-build-mcp";
 import { describe, expect, it } from "vitest";
 
 describe("parseGrokBuildMcpServers", () => {

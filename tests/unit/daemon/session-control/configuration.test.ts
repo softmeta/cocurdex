@@ -1,6 +1,6 @@
-import { applySessionConfiguration } from "@cocurdex/daemon/internal/session-control/configuration";
-import type { SessionConfiguration, SessionRecord } from "@cocurdex/shared";
-import { CHAT_WORKSPACE_ID, PERSONAL_WORKSPACE_ID } from "@cocurdex/shared";
+import { applySessionConfiguration } from "@windilo/daemon/internal/session-control/configuration";
+import type { SessionConfiguration, SessionRecord } from "@windilo/shared";
+import { CHAT_WORKSPACE_ID, PERSONAL_WORKSPACE_ID } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const input: SessionConfiguration = {

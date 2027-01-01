@@ -1,12 +1,12 @@
-import type { HostConnection } from "@cocurdex/client-runtime";
-import { generateLocalSessionTitle } from "@cocurdex/client-runtime";
+import type { HostConnection } from "@windilo/client-runtime";
+import { generateLocalSessionTitle } from "@windilo/client-runtime";
 import type {
   CreateSessionPayload,
   ImageAttachment,
   NewSessionDefaults,
   SessionRecord,
   SessionRuntimeSelection,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type StartConnection = Pick<HostConnection, "request" | "command">;
 

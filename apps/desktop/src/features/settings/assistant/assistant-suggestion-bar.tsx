@@ -1,4 +1,4 @@
-import { isAssistantSessionId } from "@cocurdex/shared";
+import { isAssistantSessionId } from "@windilo/shared";
 
 import { useAtomValue, useSetAtom } from "jotai";
 import { Plus } from "lucide-react";

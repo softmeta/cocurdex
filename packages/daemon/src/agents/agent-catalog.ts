@@ -1,22 +1,22 @@
 import {
   readAdapterRateLimits as probeAdapterRateLimits,
   resetAcpProviderModelsCache,
-} from "@cocurdex/agent-adapters";
+} from "@windilo/agent-adapters";
 import {
   createAgentRegistry,
   getAgentRuntimeOwnership,
-} from "@cocurdex/agent-core";
+} from "@windilo/agent-core";
 import {
   type AcpRegistryAgentId,
   type AgentDescriptor,
   type AgentId,
-  type CocurdexDaemonEvent,
   canDisableAgent,
   DISABLED_AGENTS_SETTING_KEY,
   isAcpRegistryAgentId,
   parseDisabledAgentIds,
   type SessionRecord,
-} from "@cocurdex/shared";
+  type WindiloDaemonEvent,
+} from "@windilo/shared";
 import type { AcpRegistryService } from "../acp-registry";
 import type { DaemonState } from "../state";
 import {
@@ -37,7 +37,7 @@ export interface AgentCatalogDeps {
   cancelLogin(agentId: AgentId): void;
   liveSessionIds(agentId: AgentId): string[];
   disposeSession(sessionId: string): Promise<void>;
-  emit(event: CocurdexDaemonEvent): void;
+  emit(event: WindiloDaemonEvent): void;
 }
 
 export class AgentCatalog {

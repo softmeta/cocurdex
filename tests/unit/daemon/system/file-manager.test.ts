@@ -1,4 +1,4 @@
-import { fileManagerCommands } from "@cocurdex/daemon/internal/system/file-manager";
+import { fileManagerCommands } from "@windilo/daemon/internal/system/file-manager";
 import { describe, expect, it } from "vitest";
 
 describe("fileManagerCommands", () => {

@@ -1,5 +1,5 @@
-import type { DelegationRow } from "@cocurdex/db";
-import type { RemoteWorkStatus } from "@cocurdex/shared";
+import type { DelegationRow } from "@windilo/db";
+import type { RemoteWorkStatus } from "@windilo/shared";
 import { Effect, Fiber, Schedule } from "effect";
 
 export interface RemoteWorkWatcherDependencies {

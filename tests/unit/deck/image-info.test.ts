@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { readImageInfo } from "@cocurdex/deck/image-info";
+import { readImageInfo } from "@windilo/deck/image-info";
 import { describe, expect, it } from "vitest";
 
 const fixturesDir = path.dirname(

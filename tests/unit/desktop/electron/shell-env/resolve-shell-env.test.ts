@@ -8,7 +8,7 @@ import {
 } from "@desktop/electron/shell-env/resolve-shell-env";
 import { describe, expect, it, vi } from "vitest";
 
-const MARKER = "__COCURDEX_ENV__";
+const MARKER = "__WINDILO_ENV__";
 
 describe("parseShellEnv", () => {
   it("extracts key/value pairs between markers, ignoring login-shell noise", () => {
@@ -49,7 +49,7 @@ describe("parseShellEnv", () => {
 describe("isAgentEnvKey", () => {
   it("accepts provider prefixes, proxy names, and secret suffixes", () => {
     expect(isAgentEnvKey("ANTHROPIC_API_KEY")).toBe(true);
-    expect(isAgentEnvKey("COCURDEX_OPENCODE_DEBUG")).toBe(true);
+    expect(isAgentEnvKey("WINDILO_OPENCODE_DEBUG")).toBe(true);
     expect(isAgentEnvKey("OPENCODE_CONFIG")).toBe(true);
     expect(isAgentEnvKey("HTTPS_PROXY")).toBe(true);
     expect(isAgentEnvKey("DEEPSEEK_TOKEN")).toBe(true);

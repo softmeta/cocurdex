@@ -1,8 +1,8 @@
-import { getAgentDescriptor } from "@cocurdex/agent-core";
+import { getAgentDescriptor } from "@windilo/agent-core";
 import {
   createAgentInstallationProbes,
   createProcessShellEnvRefresher,
-} from "@cocurdex/daemon/internal/agents/agent-installation-probes";
+} from "@windilo/daemon/internal/agents/agent-installation-probes";
 import { describe, expect, it, vi } from "vitest";
 
 describe("agent installation probes", () => {

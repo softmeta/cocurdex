@@ -4,7 +4,7 @@ import type {
   ProviderTemplateRecord,
   TitleModelProbeResult,
   TitleModelSelection,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import { RefreshCw } from "lucide-react";
 import { useCallback, useState } from "react";
@@ -56,7 +56,7 @@ interface ProviderSettingsSnapshot {
 }
 
 const PROVIDER_SETTINGS_SNAPSHOT_STORAGE_KEY =
-  "cocurdex:provider-settings-snapshot:v2";
+  "windilo:provider-settings-snapshot:v2";
 
 function getProviderSettingsSnapshotStorage() {
   if (typeof window === "undefined") {

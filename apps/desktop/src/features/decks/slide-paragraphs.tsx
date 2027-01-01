@@ -4,8 +4,8 @@ import {
   listMarkers,
   PARAGRAPH_GAP_EM,
   paragraphIndentEm,
-} from "@cocurdex/deck";
-import type { TextParagraph, TextRun } from "@cocurdex/shared";
+} from "@windilo/deck";
+import type { TextParagraph, TextRun } from "@windilo/shared";
 import type { CSSProperties } from "react";
 import { fontStack, themeColor } from "./slide-geometry";
 

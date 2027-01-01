@@ -1,9 +1,9 @@
 import {
   livePhase,
   withTurnEnds,
-} from "@cocurdex/mobile/internal/session-detail/live-run";
-import type { CondensedItem } from "@cocurdex/mobile/internal/session-detail/transcript-activity";
-import type { AgentTurnCompletedEvent } from "@cocurdex/shared";
+} from "@windilo/mobile/internal/session-detail/live-run";
+import type { CondensedItem } from "@windilo/mobile/internal/session-detail/transcript-activity";
+import type { AgentTurnCompletedEvent } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 describe("livePhase", () => {

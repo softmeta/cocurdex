@@ -3,7 +3,7 @@ import {
   DAEMON_FILE_HTTP_PATH,
   DAEMON_FILE_PATH_QUERY,
   workspaceFileContentType,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   createRangeFileHttpHandler,
   type RangeFileHttpHandlerOptions,

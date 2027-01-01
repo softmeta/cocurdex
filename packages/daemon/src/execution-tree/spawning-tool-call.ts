@@ -1,4 +1,4 @@
-import type { AgentToolCallRecord, SessionRecord } from "@cocurdex/shared";
+import type { AgentToolCallRecord, SessionRecord } from "@windilo/shared";
 
 const SPAWN_TOOL_PATTERN = /spawn_teammate$/;
 

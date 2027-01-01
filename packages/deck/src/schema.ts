@@ -7,7 +7,7 @@ import {
   type DeckOp,
   SLIDE_LAYOUT_IDS,
   SLIDE_SLOT_IDS,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { z } from "zod";
 
 export const DECK_LIMITS = {

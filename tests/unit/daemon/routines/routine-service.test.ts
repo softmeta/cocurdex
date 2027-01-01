@@ -1,9 +1,9 @@
 import { DatabaseSync } from "node:sqlite";
-import { RoutineService } from "@cocurdex/daemon/internal/routines/routine-service";
-import type { SessionTurnOutcome } from "@cocurdex/daemon/internal/session-control/execution-types";
-import { createSqliteRoutineRepository } from "@cocurdex/db";
-import { initializeDatabase } from "@cocurdex/db/internal/migrations";
-import type { MessageRecord, RoutineReport } from "@cocurdex/shared";
+import { RoutineService } from "@windilo/daemon/internal/routines/routine-service";
+import type { SessionTurnOutcome } from "@windilo/daemon/internal/session-control/execution-types";
+import { createSqliteRoutineRepository } from "@windilo/db";
+import { initializeDatabase } from "@windilo/db/internal/migrations";
+import type { MessageRecord, RoutineReport } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const MINUTE = 60_000;

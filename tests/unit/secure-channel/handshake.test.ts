@@ -9,14 +9,14 @@ import {
   type NoiseCrypto,
   nobleCrypto,
   type SecureTransport,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import { describe, expect, it } from "vitest";
 import vectors from "./fixtures/noise-ik-vectors.json" with { type: "json" };
 
 const hex = (value: string) => Uint8Array.from(Buffer.from(value, "hex"));
 const toHex = (value: Uint8Array) => Buffer.from(value).toString("hex");
 const text = (value: string) => new TextEncoder().encode(value);
-const prologue = text("cocurdex-remote/1");
+const prologue = text("windilo-remote/1");
 const nodeBackend = createNodeStyleCrypto<Buffer>(nodeCrypto, (bytes) =>
   Buffer.from(bytes),
 );
@@ -155,7 +155,7 @@ describe.each(backends)("%s backend", (_name, crypto) => {
       const responder = createIkResponder({
         crypto,
         staticKeyPair: host,
-        prologue: text("cocurdex-remote/0"),
+        prologue: text("windilo-remote/0"),
       });
       expect(() =>
         responder.readMessage1(initiator.writeMessage1(text("x"))),

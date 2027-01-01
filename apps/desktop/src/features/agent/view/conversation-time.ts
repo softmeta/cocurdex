@@ -1,7 +1,7 @@
 import {
   conversationSeparatorTime,
   parseConversationTime,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type { ConversationGroup, TimelineGroup } from "./chat-timeline";
 
 function timelineGroupTime(group: TimelineGroup): string {

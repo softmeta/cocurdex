@@ -1,4 +1,4 @@
-import type { ContextFolderAttachment } from "@cocurdex/shared";
+import type { ContextFolderAttachment } from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import {
   Copy,

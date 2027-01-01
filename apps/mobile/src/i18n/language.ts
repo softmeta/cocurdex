@@ -1,4 +1,4 @@
-import { matchSupportedLocale } from "@cocurdex/shared";
+import { matchSupportedLocale } from "@windilo/shared";
 import { getLocales } from "expo-localization";
 
 export function getSystemLocale() {

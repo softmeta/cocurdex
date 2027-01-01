@@ -3,7 +3,7 @@ import {
   CONTEXT_COMPACTION_TOOL_KIND,
   type MessageRecord,
   WORKTREE_SETUP_TOOL_KIND,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   createTimelineGroups,

@@ -1,4 +1,4 @@
-import { hasSameMcpServerStatuses } from "@cocurdex/agent-adapters/internal/claude-cli/claude-runtime";
+import { hasSameMcpServerStatuses } from "@windilo/agent-adapters/internal/claude-cli/claude-runtime";
 import { describe, expect, it } from "vitest";
 
 describe("hasSameMcpServerStatuses", () => {

@@ -1,4 +1,4 @@
-import { listHostAddresses } from "@cocurdex/daemon/internal/host-access/network-addresses";
+import { listHostAddresses } from "@windilo/daemon/internal/host-access/network-addresses";
 import { describe, expect, it } from "vitest";
 
 describe("listHostAddresses", () => {

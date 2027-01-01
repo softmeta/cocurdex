@@ -1,7 +1,7 @@
-import type { ProviderAuthMethod, ProviderAuthState } from "@cocurdex/shared";
 import type { AuthInteraction } from "@earendil-works/pi-ai";
 import { registerBunOAuthFlows as registerBundledPiOAuthFlows } from "@earendil-works/pi-ai/bun-oauth";
 import { SettingsManager } from "@earendil-works/pi-coding-agent";
+import type { ProviderAuthMethod, ProviderAuthState } from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import { createPiModelRuntime } from "./pi-model-runtime";
 import { getPiAgentDir } from "./pi-paths";

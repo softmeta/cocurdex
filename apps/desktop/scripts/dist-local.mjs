@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { parseDisabledFeatures } from "@cocurdex/shared/build-policy";
+import { parseDisabledFeatures } from "@windilo/shared/build-policy";
 import { stagedLocalBuilderConfig } from "./local-builder-config.mjs";
 
 const desktopDir = fileURLToPath(new URL("../", import.meta.url));
@@ -37,7 +37,7 @@ if (!platformTargets) {
 
 const env = {
   ...process.env,
-  COCURDEX_BUILD_POLICY: JSON.stringify({ disabledFeatures, updates: false }),
+  WINDILO_BUILD_POLICY: JSON.stringify({ disabledFeatures, updates: false }),
   CSC_IDENTITY_AUTO_DISCOVERY: "false",
 };
 

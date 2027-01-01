@@ -1,4 +1,4 @@
-import { isIgnoredWorkspacePath } from "@cocurdex/daemon/internal/workspace-changes/ignore-policy";
+import { isIgnoredWorkspacePath } from "@windilo/daemon/internal/workspace-changes/ignore-policy";
 import { describe, expect, it } from "vitest";
 
 describe("isIgnoredWorkspacePath", () => {

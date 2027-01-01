@@ -12,7 +12,8 @@ export interface EntityRef {
   id: string;
 }
 
-export const ENTITY_URI_PREFIX = "cocurdex://";
+export const ENTITY_URI_PREFIX = "windilo://";
+export const LEGACY_ENTITY_URI_PREFIX = "cocurdex://";
 
 export type EntityLinkRelation =
   | "related"
@@ -82,7 +83,9 @@ export function parseEntityRef(value: string): EntityRef | null {
   const trimmed = value.trim();
   const body = trimmed.startsWith(ENTITY_URI_PREFIX)
     ? trimmed.slice(ENTITY_URI_PREFIX.length).replace("/", ":")
-    : trimmed;
+    : trimmed.startsWith(LEGACY_ENTITY_URI_PREFIX)
+      ? trimmed.slice(LEGACY_ENTITY_URI_PREFIX.length).replace("/", ":")
+      : trimmed;
   const separator = body.indexOf(":");
   if (separator <= 0) return null;
   const kind = body.slice(0, separator);

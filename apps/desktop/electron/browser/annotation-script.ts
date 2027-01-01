@@ -63,7 +63,7 @@ export function getAnnotationScript(): string {
 
   function mount() {
     if (host && host.isConnected) return;
-    host = document.createElement('cocurdex-annotations');
+    host = document.createElement('windilo-annotations');
     root = host.attachShadow({ mode: 'closed' });
     var style = document.createElement('style');
     style.textContent = STYLE;

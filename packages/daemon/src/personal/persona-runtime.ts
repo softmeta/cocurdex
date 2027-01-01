@@ -2,7 +2,7 @@ import type {
   AgentProviderSnapshot,
   AgentRoleRecord,
   SaveAgentRolePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 type RuntimeFields = Pick<
   AgentRoleRecord,

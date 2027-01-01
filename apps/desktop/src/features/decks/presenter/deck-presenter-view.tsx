@@ -1,4 +1,4 @@
-import type { DeckContent } from "@cocurdex/shared";
+import type { DeckContent } from "@windilo/shared";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useState } from "react";
 import { createPortal } from "react-dom";

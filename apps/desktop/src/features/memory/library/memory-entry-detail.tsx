@@ -2,7 +2,7 @@ import type {
   MemoryEntry,
   MemoryHistoryEntry,
   MemoryUpdateInput,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { RotateCcw } from "lucide-react";
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";

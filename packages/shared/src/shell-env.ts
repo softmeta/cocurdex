@@ -3,12 +3,12 @@ import { stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-export const ENV_MARKER = "__COCURDEX_ENV__";
+export const ENV_MARKER = "__WINDILO_ENV__";
 export const SHELL_ENV_TIMEOUT_MS = 15_000;
 const SHELL_ENV_MAX_BUFFER = 8 * 1024 * 1024;
 
 const AGENT_ENV_PREFIXES = [
-  "COCURDEX_",
+  "WINDILO_",
   "PI_",
   "GEMINI_",
   "AGY_",

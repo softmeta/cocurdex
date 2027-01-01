@@ -3,7 +3,7 @@ import { access, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { BACKGROUND_DAEMON_ARG } from "@cocurdex/daemon/background-launch";
+import { BACKGROUND_DAEMON_ARG } from "@windilo/daemon/background-launch";
 
 export const OPEN_FOLDER_FLAG = "--open-folder";
 
@@ -77,7 +77,7 @@ export async function launchBackgroundDaemon(): Promise<void> {
 function spawnDesktopApp(binary: string, args: string[]) {
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
-  delete env.COCURDEX_APPIMAGE;
+  delete env.WINDILO_APPIMAGE;
 
   const child = spawn(binary, args, {
     detached: true,
@@ -100,8 +100,8 @@ export async function resolveLaunch(folderPath?: string): Promise<{
     if (!appPath) {
       throw new Error(
         [
-          "Could not locate the Cocurdex desktop app.",
-          "Install Cocurdex and use Settings → CLI, or set COCURDEX_ELECTRON to the app binary.",
+          "Could not locate the Windilo desktop app.",
+          "Install Windilo and use Settings → CLI, or set WINDILO_ELECTRON to the app binary.",
         ].join(" "),
       );
     }
@@ -127,18 +127,18 @@ export function isPackagedAppBinary(execPath: string): boolean {
   }
 
   return (
-    base === "cocurdex" || base === "cocurdex.exe" || base.endsWith(".appimage")
+    base === "windilo" || base === "windilo.exe" || base.endsWith(".appimage")
   );
 }
 
 async function resolveElectronBinary(): Promise<string> {
-  const fromEnv = process.env.COCURDEX_ELECTRON;
+  const fromEnv = process.env.WINDILO_ELECTRON;
   if (fromEnv) {
     await access(fromEnv);
     return fromEnv;
   }
 
-  const appImage = process.env.COCURDEX_APPIMAGE;
+  const appImage = process.env.WINDILO_APPIMAGE;
   if (appImage) {
     await access(appImage);
     return appImage;
@@ -158,9 +158,9 @@ async function resolveElectronBinary(): Promise<string> {
 
   throw new Error(
     [
-      "Could not locate the Electron/Cocurdex binary.",
-      "Open the Cocurdex desktop app once (Settings → CLI installs the launcher),",
-      "or set COCURDEX_ELECTRON.",
+      "Could not locate the Electron/Windilo binary.",
+      "Open the Windilo desktop app once (Settings → CLI installs the launcher),",
+      "or set WINDILO_ELECTRON.",
     ].join(" "),
   );
 }
@@ -205,8 +205,8 @@ async function listElectronCandidates(): Promise<string[]> {
 
   if (process.platform === "darwin") {
     candidates.push(
-      "/Applications/Cocurdex.app/Contents/MacOS/Cocurdex",
-      path.join(homedir(), "Applications/Cocurdex.app/Contents/MacOS/Cocurdex"),
+      "/Applications/Windilo.app/Contents/MacOS/Windilo",
+      path.join(homedir(), "Applications/Windilo.app/Contents/MacOS/Windilo"),
     );
   }
 

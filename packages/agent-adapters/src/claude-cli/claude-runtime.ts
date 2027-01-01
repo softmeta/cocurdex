@@ -3,7 +3,7 @@ import type {
   AgentMcpServerRuntime,
   AgentProviderRuntimeSnapshot,
   AgentProviderSessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const CLAUDE_RUNTIME_FINGERPRINT_VERSION = 1;
 

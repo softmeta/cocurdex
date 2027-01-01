@@ -1,5 +1,5 @@
 export const themePresetIds = [
-  "cocurdex",
+  "windilo",
   "absolutely",
   "catppuccin",
   "everforest",
@@ -19,7 +19,7 @@ export const themePresetIds = [
 
 export type ThemePresetId = (typeof themePresetIds)[number];
 
-export const DEFAULT_THEME_PRESET_ID: ThemePresetId = "cocurdex";
+export const DEFAULT_THEME_PRESET_ID: ThemePresetId = "windilo";
 
 export const themeTokenKeys = [
   "background",
@@ -576,16 +576,16 @@ const proof = {
   }),
 } as const;
 
-const cocurdexSwatch = {
+const windiloSwatch = {
   light: "oklch(0.511 0.096 186.391)",
   dark: "oklch(0.437 0.078 188.216)",
 } as const;
 
 const themePresetDefinitions: ThemePresetDefinition[] = [
   {
-    id: "cocurdex",
-    label: "cocurdex",
-    swatch: cocurdexSwatch,
+    id: "windilo",
+    label: "windilo",
+    swatch: windiloSwatch,
   },
   {
     id: "absolutely",
@@ -696,7 +696,7 @@ function requireThemePreset(id: ThemePresetId): ThemePresetDefinition {
   }
   const fallback = themePresetById.get(DEFAULT_THEME_PRESET_ID);
   if (!fallback) {
-    throw new Error("Default theme preset 'cocurdex' is not registered");
+    throw new Error("Default theme preset 'windilo' is not registered");
   }
   return fallback;
 }
@@ -731,7 +731,7 @@ export function applyThemePreset(
 
   root.dataset.themePreset = preset.id;
 
-  if (preset.id === "cocurdex" || !preset.tokens) {
+  if (preset.id === "windilo" || !preset.tokens) {
     for (const key of themeTokenKeys) {
       root.style.removeProperty(`--${key}`);
     }

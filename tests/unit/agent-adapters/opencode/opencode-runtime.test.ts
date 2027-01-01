@@ -24,7 +24,7 @@ vi.mock("@opencode/client/service", () => ({
 
 async function loadRuntime() {
   vi.resetModules();
-  return import("@cocurdex/agent-adapters/internal/opencode/opencode-runtime");
+  return import("@windilo/agent-adapters/internal/opencode/opencode-runtime");
 }
 
 describe("connectOpenCode", () => {

@@ -1,4 +1,4 @@
-import type { AgentToolCallRecord, SessionRecord } from "@cocurdex/shared";
+import type { AgentToolCallRecord, SessionRecord } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useRef } from "react";
 import {

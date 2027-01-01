@@ -1,4 +1,4 @@
-import type { PairedDevice } from "@cocurdex/shared";
+import type { PairedDevice } from "@windilo/shared";
 import useSWR from "swr";
 import { desktopApi, useMountEffect } from "@/lib";
 

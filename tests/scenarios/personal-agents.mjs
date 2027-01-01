@@ -37,7 +37,7 @@ const require = createRequire(
 );
 const { tsImport } = await import(require.resolve("tsx/esm/api"));
 const { startStubLlmServer } = await tsImport(
-  require.resolve("@cocurdex/test-harness/helpers/llm-stub"),
+  require.resolve("@windilo/test-harness/helpers/llm-stub"),
   import.meta.url,
 );
 
@@ -332,7 +332,7 @@ runScenario("personal-agents", {
           kind: "stream",
           chunks: [
             "Ten push-ups,",
-            ` then stretch.\n\n[Assistant result](${state.outputPath})\n\n[Workout details](<cocurdex://note/${note.id}>)`,
+            ` then stretch.\n\n[Assistant result](${state.outputPath})\n\n[Workout details](<windilo://note/${note.id}>)`,
           ],
         };
         const [composer] = await waitForRole(

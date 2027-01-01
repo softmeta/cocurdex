@@ -1,4 +1,4 @@
-import { type Brief, briefEntryAfterAway } from "@cocurdex/shared";
+import { type Brief, briefEntryAfterAway } from "@windilo/shared";
 
 let entryPending = true;
 let leftAt: number | null = null;

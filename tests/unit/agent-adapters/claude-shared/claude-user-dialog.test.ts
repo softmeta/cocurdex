@@ -1,5 +1,5 @@
-import { createClaudeOnUserDialog } from "@cocurdex/agent-adapters/internal/claude-shared/claude-user-dialog";
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
+import { createClaudeOnUserDialog } from "@windilo/agent-adapters/internal/claude-shared/claude-user-dialog";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
 import { describe, expect, it, vi } from "vitest";
 
 function createPayload(answer: string | null) {

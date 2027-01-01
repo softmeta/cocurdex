@@ -1,8 +1,8 @@
-import { getChatThinkingLevelOptions } from "@cocurdex/client-runtime";
+import { getChatThinkingLevelOptions } from "@windilo/client-runtime";
 import type {
   AgentProviderSnapshot,
   AgentThinkingLevel,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { Keyboard, StyleSheet, View } from "react-native";
 import { thinkingOptionLabel, useRuntimeLabels } from "@/session-runtime";

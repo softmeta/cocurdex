@@ -1,4 +1,4 @@
-import type { AgentPermissionRequestRecord } from "@cocurdex/shared";
+import type { AgentPermissionRequestRecord } from "@windilo/shared";
 
 export type PermissionDetail = {
   label: "Command" | "Path" | "Pattern" | "Query" | "URL";

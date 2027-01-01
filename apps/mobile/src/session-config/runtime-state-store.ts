@@ -1,10 +1,10 @@
-import type { HostConnection } from "@cocurdex/client-runtime";
+import type { HostConnection } from "@windilo/client-runtime";
 import {
   type AgentSessionRuntimeState,
   applySessionRuntimeEvent,
   EMPTY_AGENT_SESSION_RUNTIME_STATE,
   isSessionRuntimeEvent,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type RuntimeStateConnection = Pick<
   HostConnection,

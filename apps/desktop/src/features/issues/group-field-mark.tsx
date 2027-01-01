@@ -1,4 +1,4 @@
-import type { ViewColumnRecord } from "@cocurdex/shared";
+import type { ViewColumnRecord } from "@windilo/shared";
 import { Flag } from "lucide-react";
 import { cn } from "@/lib";
 import { groupFieldColor } from "./group-field-color";

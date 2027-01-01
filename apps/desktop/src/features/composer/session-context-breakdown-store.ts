@@ -1,4 +1,4 @@
-import type { AgentContextBreakdownRecord, AgentEvent } from "@cocurdex/shared";
+import type { AgentContextBreakdownRecord, AgentEvent } from "@windilo/shared";
 import { atom } from "jotai";
 
 export const sessionContextBreakdownAtom = atom<

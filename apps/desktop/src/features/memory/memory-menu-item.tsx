@@ -1,4 +1,4 @@
-import { DEFAULT_MEMORY_SETTINGS, type MemoryStatus } from "@cocurdex/shared";
+import { DEFAULT_MEMORY_SETTINGS, type MemoryStatus } from "@windilo/shared";
 import type { TFunction } from "i18next";
 import { Brain, Settings2 } from "lucide-react";
 import { useState } from "react";

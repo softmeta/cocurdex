@@ -1,5 +1,5 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
-import { roleDraftFromSession } from "@cocurdex/shared";
+import type { SavedHost } from "@windilo/client-runtime";
+import { roleDraftFromSession } from "@windilo/shared";
 import { usePermissionModeLabels } from "@/agents";
 import { runtimeSummary, useRuntimeLabels } from "@/session-runtime";
 import { useSessionConfigState } from "./session-config-state";

@@ -114,7 +114,7 @@ describe("MCP server form", () => {
   it("leaves agent assignments out of form saves so the daemon keeps the current ones", () => {
     const form = serverConfigToForm("fs", {
       command: "npx",
-      cocurdex: { agents: ["codex"] },
+      windilo: { agents: ["codex"] },
     });
     expect(serverFormToConfig(form)).toEqual({ command: "npx" });
   });

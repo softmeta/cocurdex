@@ -3,7 +3,7 @@ import {
   type CreateFollowUpPayload,
   FOLLOW_UP_NOTE_MAX_LENGTH,
   type FollowUpRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export interface FollowUpToolDependencies {

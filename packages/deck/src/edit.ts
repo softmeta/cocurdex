@@ -11,7 +11,7 @@ import {
   type SlideSlotId,
   type SlotContent,
   type TextParagraph,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { SLIDE_LAYOUTS } from "./layouts";
 import {
   compileDeckMarkdown,

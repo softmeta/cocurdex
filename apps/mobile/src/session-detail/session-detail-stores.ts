@@ -1,4 +1,4 @@
-import type { SessionObservationSnapshot } from "@cocurdex/shared";
+import type { SessionObservationSnapshot } from "@windilo/shared";
 import { useCallback, useSyncExternalStore } from "react";
 import { hostConnection } from "@/connection";
 import {

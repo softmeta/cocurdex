@@ -1,4 +1,4 @@
-import type { NoteSummary } from "@cocurdex/shared";
+import type { NoteSummary } from "@windilo/shared";
 import { useSetAtom, useStore } from "jotai";
 import { useState } from "react";
 import { ancestorIds } from "./build-note-tree";

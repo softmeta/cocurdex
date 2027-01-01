@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { pruneLogFiles } from "@cocurdex/shared/node";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { pruneLogFiles } from "@windilo/shared/node";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -13,7 +13,7 @@ describe("pruneLogFiles", () => {
   let directory = "";
 
   beforeEach(async () => {
-    directory = await tempDirs.create("cocurdex-logs-");
+    directory = await tempDirs.create("windilo-logs-");
   });
 
   async function writeFileWithAge(name: string, ageMs: number, now: number) {

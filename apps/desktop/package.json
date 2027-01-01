@@ -1,10 +1,10 @@
 {
-  "name": "@cocurdex/desktop",
-  "productName": "Cocurdex",
+  "name": "@windilo/desktop",
+  "productName": "Windilo",
   "version": "0.1.103-beta.2",
-  "description": "Cocurdex desktop app",
+  "description": "Windilo desktop app",
   "author": "softmeta LLC",
-  "homepage": "https://cocurdex.com",
+  "homepage": "https://windilo.com",
   "private": true,
   "type": "module",
   "main": "out/main/main.js",
@@ -45,12 +45,12 @@
     "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile .tsbuildinfo"
   },
   "dependencies": {
-    "@cocurdex/client-runtime": "workspace:*",
-    "@cocurdex/daemon": "workspace:*",
-    "@cocurdex/deck": "workspace:*",
-    "@cocurdex/note-doc": "workspace:*",
-    "@cocurdex/rpc": "workspace:*",
-    "@cocurdex/shared": "workspace:*",
+    "@windilo/client-runtime": "workspace:*",
+    "@windilo/daemon": "workspace:*",
+    "@windilo/deck": "workspace:*",
+    "@windilo/note-doc": "workspace:*",
+    "@windilo/rpc": "workspace:*",
+    "@windilo/shared": "workspace:*",
     "@dnd-kit/modifiers": "^9.0.0",
     "@earendil-works/pi-coding-agent": "1.7.0",
     "@napi-rs/keyring": "2.1.2",
@@ -84,7 +84,7 @@
   "devDependencies": {
     "@babel/core": "^8.1.0",
     "@base-ui/react": "^1.9.0",
-    "@cocurdex/cli": "workspace:*",
+    "@windilo/cli": "workspace:*",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -148,17 +148,18 @@
     "vite-plugin-static-copy": "^4.1.1"
   },
   "build": {
-    "appId": "dev.cocurdex.desktop",
+    "appId": "com.windilo.desktop",
     "protocols": [
       {
-        "name": "Cocurdex",
+        "name": "Windilo",
         "schemes": [
+          "windilo",
           "cocurdex"
         ],
         "role": "Viewer"
       }
     ],
-    "productName": "Cocurdex",
+    "productName": "Windilo",
     "directories": {
       "output": "release",
       "buildResources": "build-assets"
@@ -168,7 +169,7 @@
     "publish": {
       "provider": "github",
       "owner": "softmeta",
-      "repo": "cocurdex",
+      "repo": "windilo",
       "releaseType": "draft"
     },
     "files": [
@@ -223,7 +224,7 @@
           ]
         }
       ],
-      "artifactName": "Cocurdex-mac-${arch}.${ext}",
+      "artifactName": "Windilo-mac-${arch}.${ext}",
       "entitlements": "build-assets/entitlements.mac.plist",
       "entitlementsInherit": "build-assets/entitlements.mac.inherit.plist",
       "hardenedRuntime": true,
@@ -245,13 +246,13 @@
           ]
         }
       ],
-      "artifactName": "Cocurdex-win-${arch}.${ext}",
+      "artifactName": "Windilo-win-${arch}.${ext}",
       "target": [
         "nsis"
       ]
     },
     "nsis": {
-      "artifactName": "Cocurdex-win-${arch}.${ext}",
+      "artifactName": "Windilo-win-${arch}.${ext}",
       "include": "build-assets/installer.nsh"
     },
     "linux": {
@@ -265,9 +266,9 @@
           ]
         }
       ],
-      "artifactName": "Cocurdex-linux-x64.${ext}",
+      "artifactName": "Windilo-linux-x64.${ext}",
       "category": "Development",
-      "executableName": "Cocurdex",
+      "executableName": "Windilo",
       "maintainer": "softmeta LLC",
       "target": [
         "AppImage",
@@ -275,7 +276,7 @@
       ]
     },
     "deb": {
-      "packageName": "cocurdex"
+      "packageName": "windilo"
     }
   }
 }

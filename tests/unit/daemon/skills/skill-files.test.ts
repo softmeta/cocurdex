@@ -6,8 +6,8 @@ import {
   gitBlobSha,
   isExecutableMode,
   listSkillFiles,
-} from "@cocurdex/daemon/internal/skills/skill-files";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/skills/skill-files";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 import { SkillTestRepo, skillMarkdown } from "./skill-test-repo";
 

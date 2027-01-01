@@ -2,7 +2,7 @@ import type {
   AgentEvent,
   AgentToolCallRecord,
   AgentUsageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { createContextCompactionTracker } from "../shared/context-compaction-tracker";
 import {
   type CodexThreadItem,

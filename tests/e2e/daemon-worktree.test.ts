@@ -1,17 +1,17 @@
 import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   emptyWorktreeEnvironment,
   type ManagedWorktree,
   parseGitWorktreeList,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/test-harness/helpers/daemon-process";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { describe, expect, it } from "vitest";
 import { createGitRepository, runGit } from "./helpers/git-repository";
 

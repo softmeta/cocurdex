@@ -15,14 +15,14 @@ import type {
   AgentSession,
   CreateAgentSessionPayload,
   SendAgentMessagePayload,
-} from "@cocurdex/agent-core";
-import { getAgentDescriptor, lookupExecutable } from "@cocurdex/agent-core";
+} from "@windilo/agent-core";
+import { getAgentDescriptor, lookupExecutable } from "@windilo/agent-core";
 import type {
   AgentEvent,
   AgentProviderRuntimeSnapshot,
   MessageRecord,
-} from "@cocurdex/shared";
-import { errorKindForLog, hashLogValue, ReasonError } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { errorKindForLog, hashLogValue, ReasonError } from "@windilo/shared";
 import {
   buildClaudeUserContent,
   CLAUDE_SUPPORTED_DIALOG_KINDS,
@@ -80,9 +80,9 @@ const CLAUDE_PROVIDER_VERSION = "claude-agent-sdk";
 const CLAUDE_TITLE_TIMEOUT_MS = 20_000;
 
 const CLAUDE_LOGIN_HINT =
-  "Authenticate directly with Anthropic by running `claude` in your terminal. Cocurdex does not receive or store your Claude credentials.";
+  "Authenticate directly with Anthropic by running `claude` in your terminal. Windilo does not receive or store your Claude credentials.";
 const CLAUDE_INSTALL_HINT =
-  "Claude Agent is unavailable. Install the official Claude Code CLI, then authenticate directly with Anthropic by running `claude` in your terminal. Cocurdex does not receive or store your Claude credentials.";
+  "Claude Agent is unavailable. Install the official Claude Code CLI, then authenticate directly with Anthropic by running `claude` in your terminal. Windilo does not receive or store your Claude credentials.";
 
 function isExistingDirectory(directoryPath: string) {
   try {
@@ -699,7 +699,7 @@ export function createClaudeCliAdapter(
 
         if (!isExistingDirectory(payload.workspaceRootPath)) {
           emitTurnError(
-            `Workspace directory not found: ${payload.workspaceRootPath}. Update or remove this workspace in Cocurdex.`,
+            `Workspace directory not found: ${payload.workspaceRootPath}. Update or remove this workspace in Windilo.`,
           );
           return false;
         }

@@ -8,7 +8,7 @@ import {
   type ViewFull,
   type ViewGroupBy,
   type ViewLayout,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { ListTodo } from "lucide-react";
 import { useCallback, useState } from "react";

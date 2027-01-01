@@ -7,7 +7,7 @@ import {
   type DeckThemeId,
   type SlideLayoutId,
   type TextParagraph,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

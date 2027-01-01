@@ -1,4 +1,4 @@
-import { AGENT_ROLE_AVATAR_WORKING_MOTION as MOTION } from "@cocurdex/shared";
+import { AGENT_ROLE_AVATAR_WORKING_MOTION as MOTION } from "@windilo/shared";
 import { useCallback } from "react";
 
 const EASING = "ease-in-out";

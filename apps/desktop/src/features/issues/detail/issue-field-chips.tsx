@@ -1,4 +1,4 @@
-import type { IssueLabel, IssueRecord, IssueSummary } from "@cocurdex/shared";
+import type { IssueLabel, IssueRecord, IssueSummary } from "@windilo/shared";
 import { GitBranchPlus, Plus, Tag } from "lucide-react";
 import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { SkillSourceInfo, SkillSourceKind } from "@cocurdex/shared";
+import type { SkillSourceInfo, SkillSourceKind } from "@windilo/shared";
 
 export type SkillLockKind = "global" | "project";
 

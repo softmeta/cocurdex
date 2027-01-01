@@ -3,7 +3,7 @@ import {
   type DeckRecord,
   type DeckSummary,
   isDeckConflictError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom, type Getter, type Setter } from "jotai";
 import { toast } from "sonner";
 import { i18n } from "@/i18n";
