@@ -6,9 +6,9 @@ import {
   type MessageCompressor,
   type NoiseCrypto,
   pairingSafetyCode,
-} from "@cocurdex/secure-channel";
-import type { RemoteConnectRequest, RemotePairRequest } from "@cocurdex/shared";
-import { hostEndpointBase } from "@cocurdex/shared";
+} from "@windilo/secure-channel";
+import type { RemoteConnectRequest, RemotePairRequest } from "@windilo/shared";
+import { hostEndpointBase } from "@windilo/shared";
 import type { PairedHostEndpoint } from "./platform";
 import {
   type SavedHost,

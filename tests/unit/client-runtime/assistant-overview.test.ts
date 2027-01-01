@@ -1,13 +1,13 @@
 import {
   assistantGoalStatus,
   assistantOverviewSections,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type {
   AgentRequestRecord,
   AssistantGoalRecord,
   DelegatedWorkRecord,
   InboxItem,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const NOW = new Date("2027-01-01T10:00:00.000Z");

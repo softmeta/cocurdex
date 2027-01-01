@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { runWorktreeLifecycleScript } from "@cocurdex/daemon/internal/worktree-script";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { runWorktreeLifecycleScript } from "@windilo/daemon/internal/worktree-script";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -12,7 +12,7 @@ afterEach(async () => {
 
 describe("runWorktreeLifecycleScript", () => {
   it("does nothing when the script is blank", async () => {
-    const cwd = await tempDirs.create("cocurdex-script-");
+    const cwd = await tempDirs.create("windilo-script-");
     await expect(
       runWorktreeLifecycleScript({ script: "  \n", cwd }),
     ).resolves.toBe("");
@@ -22,7 +22,7 @@ describe("runWorktreeLifecycleScript", () => {
     if (process.platform === "win32") {
       return;
     }
-    const cwd = await tempDirs.create("cocurdex-script-");
+    const cwd = await tempDirs.create("windilo-script-");
     await mkdir(cwd, { recursive: true });
     await runWorktreeLifecycleScript({
       script: "printf ready > marker.txt",
@@ -35,7 +35,7 @@ describe("runWorktreeLifecycleScript", () => {
     if (process.platform === "win32") {
       return;
     }
-    const cwd = await tempDirs.create("cocurdex-script-");
+    const cwd = await tempDirs.create("windilo-script-");
     await writeFile(path.join(cwd, "keep.txt"), "ok\n");
     await expect(
       runWorktreeLifecycleScript({ script: "exit 2", cwd }),

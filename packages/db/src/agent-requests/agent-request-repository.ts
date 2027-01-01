@@ -2,7 +2,7 @@ import type {
   AgentRequestAnswer,
   AgentRequestRecord,
   AgentRequestStatus,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface AgentRequestRepository {
   getById(id: string): AgentRequestRecord | null;

@@ -1,4 +1,4 @@
-import type { CocurdexDaemonEvent, DaemonEventMeta } from "@cocurdex/shared";
+import type { DaemonEventMeta, WindiloDaemonEvent } from "@windilo/shared";
 import { daemonRequestTimeout } from "./client-timeout.ts";
 import {
   type DaemonEventEnvelope,
@@ -146,7 +146,7 @@ export interface DaemonRpcClient {
     options?: DaemonRpcRequestOptions,
   ): Promise<DaemonResultByMethod[M]>;
   subscribe(
-    onEvent: (event: CocurdexDaemonEvent, meta: DaemonEventMeta) => void,
+    onEvent: (event: WindiloDaemonEvent, meta: DaemonEventMeta) => void,
     options?: DaemonRpcSubscribeOptions,
   ): Promise<DaemonEventSubscription>;
 }

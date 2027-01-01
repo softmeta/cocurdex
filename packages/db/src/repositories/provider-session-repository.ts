@@ -1,4 +1,4 @@
-import type { AgentId, AgentProviderSessionRecord } from "@cocurdex/shared";
+import type { AgentId, AgentProviderSessionRecord } from "@windilo/shared";
 
 export interface ProviderSessionRepository {
   get(

@@ -75,7 +75,7 @@ const defaultRunner: CodexTitleCommandRunner = {
       throw new Error("Codex title generation was aborted");
     }
 
-    const tempDirectory = await mkdtemp(join(tmpdir(), "cocurdex-title-"));
+    const tempDirectory = await mkdtemp(join(tmpdir(), "windilo-title-"));
     const schemaPath = join(tempDirectory, "schema.json");
     const outputPath = join(tempDirectory, "output.json");
     await writeFile(schemaPath, JSON.stringify(TITLE_OUTPUT_SCHEMA), "utf8");

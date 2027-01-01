@@ -2,7 +2,7 @@ import type http from "node:http";
 import {
   DAEMON_DECK_DOWNLOAD_HTTP_PATH,
   DAEMON_DECK_DOWNLOAD_TICKET_QUERY,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DeckFile } from "./deck-service";
 
 export interface DeckDownloadHttpHandlerOptions {

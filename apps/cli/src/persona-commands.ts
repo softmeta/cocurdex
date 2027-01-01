@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   ASSISTANT_AUTONOMY,
   type MessageRecord,
@@ -8,7 +8,7 @@ import {
   personalAgentRoleDraft,
   type SessionObservationSnapshot,
   type UpdatePersonalAgentPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -24,14 +24,14 @@ const DEFAULT_THREAD_LIMIT = 20;
 
 export function personaUsageLines() {
   return [
-    "  cocurdex persona list [--json]",
-    "  cocurdex persona show <persona> [--json]",
-    "  cocurdex persona create --name <name> [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto|legacy] [--json]",
-    "  cocurdex persona update <persona> [--name <name>] [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto|legacy] [--background on|off] [--pause-queue|--resume-queue] [--queue-limit <n>] [--relay-roles <role,role>] [--pin|--unpin] [--mute|--unmute] [--json]",
-    "  cocurdex persona duplicate <persona> --name <name> [--json]",
-    "  cocurdex persona delete <persona>",
-    "  cocurdex persona send <persona> <message> [--wait] [--timeout <seconds>] [--json]",
-    "  cocurdex persona thread <persona> [--limit <n>] [--json]",
+    "  windilo persona list [--json]",
+    "  windilo persona show <persona> [--json]",
+    "  windilo persona create --name <name> [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto|legacy] [--json]",
+    "  windilo persona update <persona> [--name <name>] [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto|legacy] [--background on|off] [--pause-queue|--resume-queue] [--queue-limit <n>] [--relay-roles <role,role>] [--pin|--unpin] [--mute|--unmute] [--json]",
+    "  windilo persona duplicate <persona> --name <name> [--json]",
+    "  windilo persona delete <persona>",
+    "  windilo persona send <persona> <message> [--wait] [--timeout <seconds>] [--json]",
+    "  windilo persona thread <persona> [--limit <n>] [--json]",
   ];
 }
 
@@ -197,7 +197,7 @@ function positiveNumberFlag(
 }
 
 async function sendToPersona(args: string[], parsed: ParsedArgs) {
-  const usage = "cocurdex persona send <persona> <message>";
+  const usage = "windilo persona send <persona> <message>";
   const content = args[1];
   if (!content) throw new Error(`Usage: ${usage}`);
   const timeout = positiveNumberFlag(parsed, "timeout", DEFAULT_WAIT_SECONDS);
@@ -230,7 +230,7 @@ async function sendToPersona(args: string[], parsed: ParsedArgs) {
 async function readThread(args: string[], parsed: ParsedArgs) {
   const limit = positiveNumberFlag(parsed, "limit", DEFAULT_THREAD_LIMIT);
   const messages = await withDaemon(async () => {
-    const agent = await findPersona(args, "cocurdex persona thread <persona>");
+    const agent = await findPersona(args, "windilo persona thread <persona>");
     const snapshot = await requestDaemon("session.snapshot", {
       sessionId: agent.homeSessionId,
     });
@@ -337,7 +337,7 @@ async function updatePersona(args: string[], parsed: ParsedArgs) {
     .map((ref) => ref.trim())
     .filter(Boolean);
   return withDaemon(async () => {
-    const agent = await findPersona(args, "cocurdex persona update <persona>");
+    const agent = await findPersona(args, "windilo persona update <persona>");
     const payload: UpdatePersonalAgentPayload = { id: agent.id };
     if (Object.keys(changes).length > 0) {
       payload.role = { ...rolePayload(agent), ...changes };
@@ -383,7 +383,7 @@ export async function handlePersonaCommand(
   }
   if (action === "show") {
     const agent = await withDaemon(() =>
-      findPersona(args, "cocurdex persona show <persona>"),
+      findPersona(args, "windilo persona show <persona>"),
     );
     printResult(agent, parsed);
     return true;
@@ -401,7 +401,7 @@ export async function handlePersonaCommand(
     const copy = await withDaemon(async () => {
       const agent = await findPersona(
         args,
-        "cocurdex persona duplicate <persona> --name <name>",
+        "windilo persona duplicate <persona> --name <name>",
       );
       return requestDaemon("personalAgent.duplicate", { id: agent.id, name });
     });
@@ -410,10 +410,7 @@ export async function handlePersonaCommand(
   }
   if (action === "delete") {
     const deleted = await withDaemon(async () => {
-      const agent = await findPersona(
-        args,
-        "cocurdex persona delete <persona>",
-      );
+      const agent = await findPersona(args, "windilo persona delete <persona>");
       await requestDaemon("personalAgent.delete", { id: agent.id });
       return { deleted: agent.id };
     });

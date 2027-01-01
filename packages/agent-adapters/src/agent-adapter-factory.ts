@@ -1,5 +1,5 @@
-import type { AgentAdapter } from "@cocurdex/agent-core";
-import type { AgentId } from "@cocurdex/shared";
+import type { AgentAdapter } from "@windilo/agent-core";
+import type { AgentId } from "@windilo/shared";
 import { findAgentPlugin } from "./agent-native";
 import type { AgentRuntimePlugin } from "./agent-plugin";
 import { listAgentSkills } from "./skills";

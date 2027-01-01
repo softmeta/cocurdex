@@ -4,7 +4,7 @@ import {
   ReasonError,
   UNGROUPED_COLUMN_ID,
   type ViewGroupBy,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { requireLabel } from "./issue-links";
 import { requireColumn } from "./issue-mutation-helpers";
 

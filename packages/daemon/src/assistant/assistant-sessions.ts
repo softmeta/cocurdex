@@ -4,7 +4,7 @@ import {
   newAssistantSessionId,
   type SessionConfiguration,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentCatalog } from "../agents";
 import type { DaemonState } from "../state";
 

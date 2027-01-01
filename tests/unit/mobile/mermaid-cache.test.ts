@@ -1,4 +1,4 @@
-import { createDiagramCache } from "@cocurdex/mobile/internal/markdown/mermaid-cache";
+import { createDiagramCache } from "@windilo/mobile/internal/markdown/mermaid-cache";
 import { describe, expect, it, vi } from "vitest";
 
 const diagram = { svg: "<svg/>", width: 320, height: 120, image: null };

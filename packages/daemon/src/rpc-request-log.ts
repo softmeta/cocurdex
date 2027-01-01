@@ -1,9 +1,9 @@
-import { isLongRunningDaemonMethod } from "@cocurdex/rpc/client";
+import { isLongRunningDaemonMethod } from "@windilo/rpc/client";
 import {
   errorKindForLog,
   type HostPrincipal,
   type LogLevel,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "./diagnostics";
 
 export const SLOW_REQUEST_THRESHOLD_MS = 1_000;

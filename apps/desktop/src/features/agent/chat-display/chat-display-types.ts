@@ -3,7 +3,7 @@ import {
   activityDisplayModes,
   DEFAULT_ACTIVITY_DISPLAY,
   normalizeActivityDisplay,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 
 export { type ActivityDisplayMode, activityDisplayModes };
 

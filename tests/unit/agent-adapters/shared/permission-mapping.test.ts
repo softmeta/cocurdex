@@ -1,12 +1,12 @@
-import { createClaudeCanUseTool } from "@cocurdex/agent-adapters/internal/claude-shared/claude-permissions";
-import { requestCodexPermission } from "@cocurdex/agent-adapters/internal/codex/codex-permissions";
-import { requestCodexQuestion } from "@cocurdex/agent-adapters/internal/codex/codex-questions";
+import { createClaudeCanUseTool } from "@windilo/agent-adapters/internal/claude-shared/claude-permissions";
+import { requestCodexPermission } from "@windilo/agent-adapters/internal/codex/codex-permissions";
+import { requestCodexQuestion } from "@windilo/agent-adapters/internal/codex/codex-questions";
 import {
   createOpenCodePermissionRequest,
   mapOpenCodeDecision,
-} from "@cocurdex/agent-adapters/internal/opencode/opencode-permissions";
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
-import type { SessionRecord } from "@cocurdex/shared";
+} from "@windilo/agent-adapters/internal/opencode/opencode-permissions";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
+import type { SessionRecord } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 function session(agentType: SessionRecord["agentType"]): SessionRecord {

@@ -1,4 +1,4 @@
-import type { MessageOrigin } from "@cocurdex/shared";
+import type { MessageOrigin } from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "react-i18next";

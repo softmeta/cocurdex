@@ -2,7 +2,7 @@ import type {
   InstalledSkill,
   SkillCatalogResult,
   SkillCatalogSource,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AppSearchInput } from "@/components";

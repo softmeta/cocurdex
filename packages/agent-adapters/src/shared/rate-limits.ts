@@ -2,7 +2,7 @@ import type {
   AgentRateLimitsRecord,
   AgentRateLimitWindow,
   AgentRateLimitWindowKind,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export function createRateLimitWindow(options: {
   kind: AgentRateLimitWindowKind;

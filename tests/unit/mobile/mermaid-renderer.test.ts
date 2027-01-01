@@ -1,8 +1,8 @@
-import type { RenderedDiagram } from "@cocurdex/mobile/internal/markdown/mermaid-cache";
+import type { RenderedDiagram } from "@windilo/mobile/internal/markdown/mermaid-cache";
 import {
   createMermaidRenderer,
   type DiagramJob,
-} from "@cocurdex/mobile/internal/markdown/mermaid-renderer";
+} from "@windilo/mobile/internal/markdown/mermaid-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const START_DELAY_MS = 400;

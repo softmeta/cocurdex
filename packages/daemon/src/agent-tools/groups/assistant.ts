@@ -1,7 +1,7 @@
 import {
   type AgentToolCallerContext,
   PERSONAL_AGENT_USER_ADDRESS_MAX_LENGTH,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export interface AssistantToolDependencies {

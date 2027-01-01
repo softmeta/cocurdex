@@ -1,4 +1,4 @@
-import type { AgentThinkingLevel } from "@cocurdex/shared";
+import type { AgentThinkingLevel } from "@windilo/shared";
 
 export interface AcpReasoningEffort {
   value: string;

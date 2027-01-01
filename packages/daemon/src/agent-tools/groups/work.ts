@@ -9,7 +9,7 @@ import {
   type StartDelegatedWorkPayload,
   type WorkCleanupItem,
   type WorkReport,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 import { GOAL_CHECKS_SCHEMA, parseGoalChecks } from "./goals";
 import { parseReport, reportStatusSchema } from "./report-input";
@@ -135,7 +135,7 @@ export function registerWorkTools(
           issue: {
             type: "string",
             description:
-              "Issue the work is for (identifier like COC-12, or id). Pass it when the request concerns an issue or the user wants the work tracked: the session is linked to it, the issue moves to a started status, and each report is added to it as a comment.",
+              "Issue the work is for (identifier like WND-12, or id). Pass it when the request concerns an issue or the user wants the work tracked: the session is linked to it, the issue moves to a started status, and each report is added to it as a comment.",
           },
           isolateWorktree: {
             type: "boolean",

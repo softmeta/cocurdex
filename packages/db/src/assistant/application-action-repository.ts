@@ -6,7 +6,7 @@ import type {
   ApplicationGrant,
   ApplicationRisk,
   ApplicationRule,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { type SqliteRow, toNullableString } from "../sqlite-types";
 
 export interface ApplicationActionRepository {

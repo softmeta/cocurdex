@@ -5,7 +5,7 @@ import {
   type AgentRequestAnswer,
   type AgentRequestOption,
   type AgentRequestRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { parseJson, type SqliteRow } from "../sqlite-types";
 import type { AgentRequestRepository } from "./agent-request-repository";
 

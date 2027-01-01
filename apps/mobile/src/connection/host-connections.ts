@@ -10,8 +10,8 @@ import {
   type NetworkSignal,
   type SecureSocketHandlers,
   savedHostEndpoint,
-} from "@cocurdex/client-runtime";
-import { isRelayEndpoint } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import { isRelayEndpoint } from "@windilo/shared";
 import { addNetworkStateListener, getNetworkStateAsync } from "expo-network";
 import { AppState } from "react-native";
 import { hosts, mobileMessageCompressor, mobileNoiseCrypto } from "@/hosts";

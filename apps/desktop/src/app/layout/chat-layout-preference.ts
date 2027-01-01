@@ -1,12 +1,12 @@
 export const chatLayoutModes = ["center", "float", "pinned"] as const;
 export type ChatLayoutMode = (typeof chatLayoutModes)[number];
 
-export const CHAT_LAYOUT_STORAGE_KEY = "cocurdex.chat.layout";
-const LAST_DOCK_LAYOUT_STORAGE_KEY = "cocurdex.chat.lastDockLayout";
-const LEFT_WIDTH_STORAGE_KEY = "cocurdex.shell.leftWidth";
-const RIGHT_WIDTH_STORAGE_KEY = "cocurdex.shell.rightWidth";
+export const CHAT_LAYOUT_STORAGE_KEY = "windilo.chat.layout";
+const LAST_DOCK_LAYOUT_STORAGE_KEY = "windilo.chat.lastDockLayout";
+const LEFT_WIDTH_STORAGE_KEY = "windilo.shell.leftWidth";
+const RIGHT_WIDTH_STORAGE_KEY = "windilo.shell.rightWidth";
 
-const LEGACY_PINNED_STORAGE_KEY = "cocurdex.chatDock.pinned";
+const LEGACY_PINNED_STORAGE_KEY = "windilo.chatDock.pinned";
 
 export type ChatDockLayoutMode = "float" | "pinned";
 

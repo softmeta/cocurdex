@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { AgentCapabilities } from "@cocurdex/shared";
+import type { AgentCapabilities } from "@windilo/shared";
 import type {
   AgentCapabilityCacheEntry,
   AgentCapabilityCacheRepository,

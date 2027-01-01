@@ -1,7 +1,7 @@
 import {
   mergeCodexMcpServers,
   parseCodexMcpServerStatus,
-} from "@cocurdex/agent-adapters/internal/codex/codex-mcp";
+} from "@windilo/agent-adapters/internal/codex/codex-mcp";
 import { describe, expect, it } from "vitest";
 
 describe("codex MCP startup status", () => {

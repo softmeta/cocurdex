@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { LogLevel } from "@cocurdex/shared";
+import type { LogLevel } from "@windilo/shared";
 import {
   createJsonlFileSink,
   createSessionLogWriter,
@@ -9,7 +9,7 @@ import {
   type LogRecord,
   sanitizeLogDetails,
   writeLog,
-} from "@cocurdex/shared/node";
+} from "@windilo/shared/node";
 import { getDaemonLogDirectory } from "./paths";
 
 const DAEMON_LOG_FILE_NAME = "daemon.log";

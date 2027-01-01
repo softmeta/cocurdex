@@ -1,5 +1,5 @@
-import { parseDocImageUri } from "@cocurdex/shared";
 import { type NodeViewProps, NodeViewWrapper } from "@tiptap/react";
+import { parseDocImageUri } from "@windilo/shared";
 import { cn, createDaemonBlobUrlStore } from "@/lib";
 
 const useStoredImageUrl = createDaemonBlobUrlStore({

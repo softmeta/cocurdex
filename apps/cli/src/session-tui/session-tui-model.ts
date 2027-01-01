@@ -9,7 +9,7 @@ import type {
   QueuedAgentInputRecord,
   SessionObservationSnapshot,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 type PlanProjection = Extract<AgentEvent, { type: "plan.updated" }>["plan"];
 type RateLimitsProjection = Extract<

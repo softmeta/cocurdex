@@ -1,4 +1,4 @@
-import type { ViewSummary } from "@cocurdex/shared";
+import type { ViewSummary } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { AppConfirmDialog } from "@/components";
 

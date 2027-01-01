@@ -3,7 +3,7 @@ import {
   resolveNewSession,
   resolveNewSessionDefaults,
   resolveSwitchedAgent,
-} from "@cocurdex/daemon/internal/session-control/create-session";
+} from "@windilo/daemon/internal/session-control/create-session";
 import type {
   AgentDescriptor,
   AgentId,
@@ -11,7 +11,7 @@ import type {
   AgentRoleRecord,
   CompatibleProviderModel,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 const now = "2026-10-25T00:00:00.000Z";

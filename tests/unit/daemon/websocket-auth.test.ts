@@ -2,8 +2,8 @@ import {
   authorizeDaemonWebSocket,
   isAllowedWebSocketOrigin,
   parseWebSocketProtocolHeader,
-} from "@cocurdex/daemon/internal/websocket-auth";
-import { daemonWebSocketProtocols } from "@cocurdex/rpc";
+} from "@windilo/daemon/internal/websocket-auth";
+import { daemonWebSocketProtocols } from "@windilo/rpc";
 import { describe, expect, it } from "vitest";
 
 describe("daemon WebSocket authorization", () => {
@@ -53,9 +53,9 @@ describe("daemon WebSocket authorization", () => {
   });
 
   it("splits the offered protocol header", () => {
-    expect(
-      parseWebSocketProtocolHeader("cocurdex.v1, cocurdex.token.x"),
-    ).toEqual(["cocurdex.v1", "cocurdex.token.x"]);
+    expect(parseWebSocketProtocolHeader("windilo.v1, windilo.token.x")).toEqual(
+      ["windilo.v1", "windilo.token.x"],
+    );
     expect(parseWebSocketProtocolHeader(undefined)).toEqual([]);
   });
 });

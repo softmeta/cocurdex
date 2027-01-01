@@ -1,7 +1,7 @@
 import {
   appendStderrTail,
   sanitizeStderrExcerpt,
-} from "@cocurdex/agent-adapters/internal/acp/acp-stderr";
+} from "@windilo/agent-adapters/internal/acp/acp-stderr";
 import { describe, expect, it } from "vitest";
 
 describe("appendStderrTail", () => {

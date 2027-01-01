@@ -1,21 +1,21 @@
-import type { DaemonState } from "@cocurdex/daemon/internal/state";
+import type { DaemonState } from "@windilo/daemon/internal/state";
 import type {
   CommitMessageModelSelection,
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const catalogs = vi.hoisted(() => ({
   listAgentModels: vi.fn(),
   listPiProviderModels: vi.fn(),
 }));
-vi.mock("@cocurdex/agent-adapters", () => catalogs);
+vi.mock("@windilo/agent-adapters", () => catalogs);
 
 import {
   createCommitMessageProviderSnapshot,
   resolveCommitMessageModel,
-} from "@cocurdex/daemon/internal/commit-message/model";
+} from "@windilo/daemon/internal/commit-message/model";
 
 describe("createCommitMessageProviderSnapshot", () => {
   it("forwards the dedicated commit runtime options", () => {

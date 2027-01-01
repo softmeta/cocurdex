@@ -1,4 +1,4 @@
-import { hidePendingTableStart } from "@cocurdex/client-runtime";
+import { hidePendingTableStart } from "@windilo/client-runtime";
 import type { ReactNode } from "react";
 import {
   memo,

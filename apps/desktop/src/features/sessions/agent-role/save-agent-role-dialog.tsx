@@ -5,7 +5,7 @@ import {
   type AgentId,
   type AgentRoleAvatar,
   errorReason,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

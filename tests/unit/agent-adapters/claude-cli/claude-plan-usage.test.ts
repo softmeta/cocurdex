@@ -1,4 +1,4 @@
-import { mapClaudePlanUsage } from "@cocurdex/agent-adapters/internal/claude-cli/claude-plan-usage";
+import { mapClaudePlanUsage } from "@windilo/agent-adapters/internal/claude-cli/claude-plan-usage";
 import { describe, expect, it } from "vitest";
 
 const updatedAt = "2026-08-13T00:00:00.000Z";

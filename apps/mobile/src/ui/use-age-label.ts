@@ -1,7 +1,7 @@
 import {
   formatListTime,
   getCompactRelativeTime,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 

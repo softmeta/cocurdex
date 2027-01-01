@@ -1,9 +1,9 @@
 import {
   AssistantBackground,
   eventsDueAt,
-} from "@cocurdex/daemon/internal/personal/assistant-background";
-import { createCocurdexDatabase, type PersonalAgentRow } from "@cocurdex/db";
-import type { MessageRecord, SendSessionCommand } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/personal/assistant-background";
+import { createWindiloDatabase, type PersonalAgentRow } from "@windilo/db";
+import type { MessageRecord, SendSessionCommand } from "@windilo/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const START = new Date("2027-01-01T08:00:00.000Z");
@@ -21,7 +21,7 @@ afterEach(() => {
 
 /** One database and thread log that outlive the service, as they do across a daemon restart. */
 function world() {
-  const database = createCocurdexDatabase(":memory:");
+  const database = createWindiloDatabase(":memory:");
   stops.push(() => database.close());
   const messages = new Map<string, MessageRecord>();
   const turns: SendSessionCommand[] = [];

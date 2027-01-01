@@ -1,7 +1,7 @@
 import {
   type ProviderLogin,
   ProviderLoginSessions,
-} from "@cocurdex/daemon/internal/provider-credentials/login-sessions";
+} from "@windilo/daemon/internal/provider-credentials/login-sessions";
 import { describe, expect, it, vi } from "vitest";
 
 describe("ProviderLoginSessions", () => {

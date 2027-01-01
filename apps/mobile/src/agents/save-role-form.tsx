@@ -1,10 +1,10 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import {
   AGENT_ROLE_NAME_TAKEN,
   type AgentRoleDraft,
   type AgentRoleRecord,
   errorReason,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

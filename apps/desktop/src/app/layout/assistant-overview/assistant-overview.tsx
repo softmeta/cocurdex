@@ -1,5 +1,5 @@
-import { assistantOverviewSections } from "@cocurdex/client-runtime";
-import type { PersonalAgentRecord } from "@cocurdex/shared";
+import { assistantOverviewSections } from "@windilo/client-runtime";
+import type { PersonalAgentRecord } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   AlarmClock,

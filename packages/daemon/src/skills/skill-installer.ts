@@ -1,11 +1,11 @@
 import path from "node:path";
-import { linkAgentRoot, rootDir } from "@cocurdex/agent-adapters";
+import { linkAgentRoot, rootDir } from "@windilo/agent-adapters";
 import type {
   SkillAddRequest,
   SkillAddResult,
   SkillLinkAgent,
-} from "@cocurdex/shared";
-import { skillLinkAgentsForScope } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { skillLinkAgentsForScope } from "@windilo/shared";
 import {
   readScopeLock,
   refIn,

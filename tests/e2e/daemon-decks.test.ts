@@ -1,16 +1,16 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   buildDaemonDeckAssetUrl,
   buildDaemonDeckDownloadUrl,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
@@ -115,7 +115,7 @@ describe("decks through the CLI and daemon", () => {
     });
 
     const outputPath = path.join(
-      tempDirs.createSync("cocu-deck-"),
+      tempDirs.createSync("wnd-deck-"),
       "out",
       "plan.pptx",
     );

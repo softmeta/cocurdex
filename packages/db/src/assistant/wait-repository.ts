@@ -4,8 +4,8 @@ import type {
   WaitCondition,
   WaitFailure,
   WaitSource,
-} from "@cocurdex/shared";
-import { WAIT_STATUSES } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { WAIT_STATUSES } from "@windilo/shared";
 import { parseJson, type SqliteRow, toNullableString } from "../sqlite-types";
 
 export interface WaitRepository {

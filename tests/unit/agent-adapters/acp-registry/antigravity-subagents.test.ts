@@ -6,12 +6,12 @@ import {
   AcpAgentAdapter,
   type AcpConnection,
   type AcpConnectionFactory,
-} from "@cocurdex/agent-adapters/internal/acp/acp-agent-adapter";
+} from "@windilo/agent-adapters/internal/acp/acp-agent-adapter";
 import {
   antigravityDetachedReplies,
   normalizeAntigravityToolCall,
-} from "@cocurdex/agent-adapters/internal/acp-registry/antigravity-subagents";
-import type { AgentDescriptor, AgentEvent } from "@cocurdex/shared";
+} from "@windilo/agent-adapters/internal/acp-registry/antigravity-subagents";
+import type { AgentDescriptor, AgentEvent } from "@windilo/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const descriptor: AgentDescriptor = {

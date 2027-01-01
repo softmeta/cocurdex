@@ -3,8 +3,8 @@ import path from "node:path";
 import {
   AiMemoryExternal,
   type AiMemoryHostDeps,
-} from "@cocurdex/daemon/internal/memory/external/ai-memory-external";
-import { MemoryService } from "@cocurdex/daemon/internal/memory/service";
+} from "@windilo/daemon/internal/memory/external/ai-memory-external";
+import { MemoryService } from "@windilo/daemon/internal/memory/service";
 import {
   AI_MEMORY_DEFAULT_SERVER_URL,
   AI_MEMORY_VERSION,
@@ -12,12 +12,12 @@ import {
   type MemorySettings,
   withMemoryProvider,
   withMemoryProviderSettings,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   type FakeAiMemory,
   startFakeAiMemory,
-} from "@cocurdex/test-fixtures/fake-ai-memory";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/test-fixtures/fake-ai-memory";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
 const dirs = createTempDirs();
@@ -46,7 +46,7 @@ async function harness(input: {
   settings?: MemorySettings;
 }): Promise<Harness> {
   const root = await dirs.create("ai-memory-host-");
-  const userDataPath = path.join(root, "cocurdex");
+  const userDataPath = path.join(root, "windilo");
   const userDataDir = path.join(root, "user-ai-memory");
   const calls: string[] = [];
   const hosted: Harness["hosted"] = [];

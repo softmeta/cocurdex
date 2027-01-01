@@ -1,4 +1,4 @@
-import type { SkillRef, SkillUpdateInfo } from "@cocurdex/shared";
+import type { SkillRef, SkillUpdateInfo } from "@windilo/shared";
 import { type SettingsStore, skillKey } from "./skill-context";
 
 export const SKILL_UPDATES_SETTING_KEY = "skills.updates";

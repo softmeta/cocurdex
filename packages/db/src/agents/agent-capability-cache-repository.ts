@@ -1,4 +1,4 @@
-import type { AgentCapabilities } from "@cocurdex/shared";
+import type { AgentCapabilities } from "@windilo/shared";
 
 export interface AgentCapabilityCacheEntry {
   capabilities: Partial<AgentCapabilities>;

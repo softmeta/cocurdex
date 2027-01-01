@@ -1,5 +1,5 @@
 import type { InitializeResponse } from "@agentclientprotocol/sdk/unstable";
-import { compareAgentVersions, parseAgentVersion } from "@cocurdex/shared";
+import { compareAgentVersions, parseAgentVersion } from "@windilo/shared";
 
 const RUN_WORKFLOW_SKILL_RELEASE_RANGE = ["1.4.2", "1.4.5"] as const;
 const PROMPT_STEERING_RELEASE = "1.5.0";

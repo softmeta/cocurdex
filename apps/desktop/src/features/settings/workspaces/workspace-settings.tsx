@@ -1,4 +1,4 @@
-import type { WorkspaceRecord } from "@cocurdex/shared";
+import type { WorkspaceRecord } from "@windilo/shared";
 import { useAtom, useAtomValue } from "jotai";
 import { ChevronRight, Folder } from "lucide-react";
 import { useState } from "react";

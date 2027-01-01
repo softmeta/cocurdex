@@ -1,4 +1,4 @@
-import type { RoutineRecord, RoutineRunRecord } from "@cocurdex/shared";
+import type { RoutineRecord, RoutineRunRecord } from "@windilo/shared";
 
 export interface RoutineRepository {
   list(): RoutineRecord[];

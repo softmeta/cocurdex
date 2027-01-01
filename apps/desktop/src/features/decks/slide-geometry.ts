@@ -8,8 +8,8 @@ import {
   type ResolvedPattern,
   type ResolvedShape,
   type ResolvedText,
-} from "@cocurdex/deck";
-import type { DeckColor, SlideFrame } from "@cocurdex/shared";
+} from "@windilo/deck";
+import type { DeckColor, SlideFrame } from "@windilo/shared";
 import type { CSSProperties } from "react";
 
 const SLIDE_WIDTH = 1280;

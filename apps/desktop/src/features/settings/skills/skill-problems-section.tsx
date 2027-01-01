@@ -1,4 +1,4 @@
-import type { SkillCopy, SkillProblem } from "@cocurdex/shared";
+import type { SkillCopy, SkillProblem } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { SettingsGroup } from "@/components";
 import { Button, Text } from "@/components/ui";

@@ -1,4 +1,4 @@
-import { splitMarkdownBlocks } from "@cocurdex/mobile/internal/markdown/markdown-blocks";
+import { splitMarkdownBlocks } from "@windilo/mobile/internal/markdown/markdown-blocks";
 import { describe, expect, it } from "vitest";
 
 const DOCUMENT = [

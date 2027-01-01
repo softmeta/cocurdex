@@ -1,10 +1,10 @@
-import type { AgentSession } from "@cocurdex/agent-core";
+import type { AgentSession } from "@windilo/agent-core";
 import type {
   NativeWorkspaceRewindResult,
   TurnChangeSet,
   TurnFileChange,
-} from "@cocurdex/shared";
-import { nativeMatchesHostTransition, ReasonError } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { nativeMatchesHostTransition, ReasonError } from "@windilo/shared";
 
 export function nativeRewindCoversTransition(
   changeSet: TurnChangeSet,

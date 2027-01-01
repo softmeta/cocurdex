@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { systemPdfFonts } from "@cocurdex/daemon/internal/decks/deck-service";
-import { applyDeckOps } from "@cocurdex/deck/edit";
-import { compileDeckMarkdown } from "@cocurdex/deck/markdown";
-import { exportDeckToPdf } from "@cocurdex/deck/pdf";
-import { DECK_THEME_IDS } from "@cocurdex/shared";
+import { systemPdfFonts } from "@windilo/daemon/internal/decks/deck-service";
+import { applyDeckOps } from "@windilo/deck/edit";
+import { compileDeckMarkdown } from "@windilo/deck/markdown";
+import { exportDeckToPdf } from "@windilo/deck/pdf";
+import { DECK_THEME_IDS } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const MARKDOWN = `# Checkout review

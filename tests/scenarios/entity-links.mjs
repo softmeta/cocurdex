@@ -187,14 +187,14 @@ runScenario("entity-links", {
       },
     ],
     [
-      "a cocurdex link in a note body mentions the issue and opens it",
+      "a windilo link in a note body mentions the issue and opens it",
       async ({ session, scratchId, issueId, noteId }) => {
         const scratch = await daemonRequest(session, "note.get", {
           id: scratchId,
         });
         await daemonRequest(session, "note.update", {
           id: scratchId,
-          bodyMarkdown: `${scratch.bodyMarkdown}\nSee [the issue](cocurdex://issue/${issueId}).\n`,
+          bodyMarkdown: `${scratch.bodyMarkdown}\nSee [the issue](windilo://issue/${issueId}).\n`,
         });
         const fromIssue = await daemonRequest(session, "link.list", {
           ref: { kind: "issue", id: issueId },
@@ -208,7 +208,7 @@ runScenario("entity-links", {
           fromIssue,
         );
         await openNote(session, MENTIONING_NOTE_TITLE);
-        const anchor = `.md-body-prose a[href="cocurdex://issue/${issueId}"]`;
+        const anchor = `.md-body-prose a[href="windilo://issue/${issueId}"]`;
         await waitForSelector(session, anchor);
         await clickSelector(session, anchor, { fromLeft: 4 });
         const page = issuePageSelector(issueId);
@@ -247,7 +247,7 @@ runScenario("entity-links", {
         await session.waitUntil(
           async (expected) =>
             (await navigator.clipboard.readText()) === expected,
-          `cocurdex://note/${scratchId}`,
+          `windilo://note/${scratchId}`,
           UI_TIMEOUT_MS,
         );
         return {};

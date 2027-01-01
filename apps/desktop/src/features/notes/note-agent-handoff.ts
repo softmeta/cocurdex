@@ -2,7 +2,7 @@ import {
   buildNoteAgentReference,
   buildNoteContextAttachment,
   type NoteRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 import { requestChatContextAtom } from "@/lib/chat-context-store";
 import { waitForNoteSaves } from "./note-save-store";

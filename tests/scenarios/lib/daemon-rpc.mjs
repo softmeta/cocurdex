@@ -1,5 +1,5 @@
-const DAEMON_WEBSOCKET_PROTOCOL = "cocurdex.v1";
-const TOKEN_PROTOCOL_PREFIX = "cocurdex.token.";
+const DAEMON_WEBSOCKET_PROTOCOL = "windilo.v1";
+const TOKEN_PROTOCOL_PREFIX = "windilo.token.";
 const REQUEST_TIMEOUT_MS = 60_000;
 
 function requestOnce({ webSocketUrl, token }, method, params) {

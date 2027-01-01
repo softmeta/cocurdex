@@ -1,4 +1,4 @@
-import { buildIssueAgentPrompt } from "@cocurdex/client-runtime";
+import { buildIssueAgentPrompt } from "@windilo/client-runtime";
 import { describe, expect, it } from "vitest";
 
 describe("buildIssueAgentPrompt", () => {
@@ -6,7 +6,7 @@ describe("buildIssueAgentPrompt", () => {
     const description =
       "    pnpm test --filter cart\n\nThe totals are off by one cent.";
     const prompt = buildIssueAgentPrompt({
-      identifier: "COC-7",
+      identifier: "WND-7",
       title: "Cart totals",
       description: `\n${description}\n\n`,
     });

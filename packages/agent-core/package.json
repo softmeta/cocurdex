@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/agent-core",
+  "name": "@windilo/agent-core",
   "private": true,
   "type": "module",
   "exports": {
@@ -11,7 +11,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/shared": "workspace:*",
+    "@windilo/shared": "workspace:*",
     "cross-spawn": "^8.0.0"
   },
   "devDependencies": {

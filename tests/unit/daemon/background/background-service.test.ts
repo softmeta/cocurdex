@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { DaemonBackgroundService } from "@cocurdex/daemon/internal/background/background-service";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { DaemonBackgroundService } from "@windilo/daemon/internal/background/background-service";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -18,10 +18,10 @@ function memorySettings() {
 }
 
 async function linuxService(
-  launchCommand: string[] | null = ["/opt/Cocurdex/cocurdex"],
+  launchCommand: string[] | null = ["/opt/Windilo/windilo"],
 ) {
-  const homeDir = await tempDirs.create("cocurdex-background-");
-  const userDataPath = path.join(homeDir, ".config", "Cocurdex");
+  const homeDir = await tempDirs.create("windilo-background-");
+  const userDataPath = path.join(homeDir, ".config", "Windilo");
   const service = new DaemonBackgroundService({
     settings: memorySettings(),
     target: launchCommand
@@ -62,9 +62,7 @@ describe("daemon background mode", () => {
       path.join(homeDir, ".config", "autostart", entry),
       "utf8",
     );
-    expect(content).toContain(
-      "Exec=/opt/Cocurdex/cocurdex --background-daemon",
-    );
+    expect(content).toContain("Exec=/opt/Windilo/windilo --background-daemon");
 
     const disabled = await service.set(false, { kind: "local" });
 
@@ -108,7 +106,7 @@ describe("daemon background mode", () => {
 
   it("rewrites the login item at startup so a moved app keeps launching", async () => {
     const settings = memorySettings();
-    const homeDir = await tempDirs.create("cocurdex-background-");
+    const homeDir = await tempDirs.create("windilo-background-");
     const userDataPath = path.join(homeDir, "data");
     const target = (launchCommand: string[]) => ({
       platform: "linux" as const,
@@ -120,18 +118,18 @@ describe("daemon background mode", () => {
     });
     await new DaemonBackgroundService({
       settings,
-      target: target(["/old/cocurdex"]),
+      target: target(["/old/windilo"]),
     }).set(true, { kind: "local" });
 
     await new DaemonBackgroundService({
       settings,
-      target: target(["/new/cocurdex"]),
+      target: target(["/new/windilo"]),
     }).reconcile();
 
     const dir = path.join(homeDir, ".config", "autostart");
     const [entry] = await readdir(dir);
     expect(await readFile(path.join(dir, entry), "utf8")).toContain(
-      "Exec=/new/cocurdex --background-daemon",
+      "Exec=/new/windilo --background-daemon",
     );
   });
 });

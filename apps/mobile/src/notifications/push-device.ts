@@ -1,4 +1,4 @@
-import type { PushRegistration } from "@cocurdex/shared";
+import type { PushRegistration } from "@windilo/shared";
 import { getIosPushNotificationServiceEnvironmentAsync } from "expo-application";
 import {
   getDevicePushTokenAsync,

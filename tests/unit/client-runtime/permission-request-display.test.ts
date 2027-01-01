@@ -1,5 +1,5 @@
-import { describePermissionRequest } from "@cocurdex/client-runtime";
-import type { AgentPermissionRequestRecord } from "@cocurdex/shared";
+import { describePermissionRequest } from "@windilo/client-runtime";
+import type { AgentPermissionRequestRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function permission(

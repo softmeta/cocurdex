@@ -1,4 +1,4 @@
-import { splitMermaidBlocks } from "@cocurdex/mobile/internal/markdown/markdown-segments";
+import { splitMermaidBlocks } from "@windilo/mobile/internal/markdown/markdown-segments";
 import { describe, expect, it } from "vitest";
 
 describe("splitMermaidBlocks", () => {

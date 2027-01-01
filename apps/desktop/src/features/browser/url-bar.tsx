@@ -23,7 +23,7 @@ function withDefaultScheme(url: string): string {
   if (
     url.startsWith("http://") ||
     url.startsWith("https://") ||
-    url.startsWith("cocurdex-html://")
+    url.startsWith("windilo-html://")
   ) {
     return url;
   }
@@ -38,7 +38,7 @@ export function BrowserUrlBar({ actions }: { actions?: ReactNode }) {
   const url = useAtomValue(browserUrlAtom);
   const title = useAtomValue(browserTitleAtom);
   const [urlInput, setUrlInput] = useState(url);
-  const isHtmlPreview = url.startsWith("cocurdex-html:");
+  const isHtmlPreview = url.startsWith("windilo-html:");
   const displayUrl = isHtmlPreview ? title || t("tabs.htmlPreview") : urlInput;
   const isLoading = useAtomValue(isBrowserLoadingAtom);
   const streaming = useAtomValue(isBrowserStreamingAtom);

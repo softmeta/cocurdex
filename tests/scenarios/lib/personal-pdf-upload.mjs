@@ -13,7 +13,7 @@ const require = createRequire(
 );
 const { tsImport } = await import(require.resolve("tsx/esm/api"));
 const { buildDaemonAttachmentUploadUrl } = await tsImport(
-  require.resolve("@cocurdex/shared"),
+  require.resolve("@windilo/shared"),
   import.meta.url,
 );
 

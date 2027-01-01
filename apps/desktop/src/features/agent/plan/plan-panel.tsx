@@ -1,4 +1,4 @@
-import type { AgentPlanStep } from "@cocurdex/shared";
+import type { AgentPlanStep } from "@windilo/shared";
 import { Check, ChevronDown, Circle, Loader2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui";

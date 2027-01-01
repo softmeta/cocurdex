@@ -2,7 +2,7 @@ import {
   isDocumentAttachment,
   isImageAttachment,
   stripPeerEnvelope,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   ChevronDown,
   CornerDownLeft,

@@ -2,9 +2,9 @@ import type {
   ForkSessionOptions,
   ForkSessionResult,
 } from "@anthropic-ai/claude-agent-sdk";
-import type { ForkProviderSessionPayload } from "@cocurdex/agent-core";
-import type { AgentProviderSessionRecord } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+import type { ForkProviderSessionPayload } from "@windilo/agent-core";
+import type { AgentProviderSessionRecord } from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import { serializeProviderSessionState } from "../shared";
 
 export type ClaudeForkSession = (

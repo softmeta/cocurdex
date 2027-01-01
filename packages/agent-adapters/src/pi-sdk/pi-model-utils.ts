@@ -1,4 +1,4 @@
-import type { RuntimeProviderConfig } from "@cocurdex/agent-core";
+import type { RuntimeProviderConfig } from "@windilo/agent-core";
 
 export function parseHeaders(headersJson?: string | null) {
   if (!headersJson) {

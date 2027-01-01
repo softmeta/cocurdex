@@ -1,4 +1,4 @@
-import type { AgentToolInvoker } from "@cocurdex/agent-core";
+import type { AgentToolInvoker } from "@windilo/agent-core";
 import {
   type AgentToolCallerContext,
   type AgentToolCatalog,
@@ -6,7 +6,7 @@ import {
   renderTeamRosterInstructions,
   type SessionRecord,
   type TeamRoster,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { orchestrationInstructions } from "./orchestration-instructions";
 import { AgentToolTokenRegistry } from "./token-registry";
 import { AgentToolError, AgentToolRegistry } from "./tool-registry";

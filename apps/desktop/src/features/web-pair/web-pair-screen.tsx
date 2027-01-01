@@ -3,11 +3,11 @@ import {
   HostAccessError,
   type HostAccessFailure,
   pairHost,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CocurdexMark } from "@/components/cocurdex-mark";
 import { Button, Input, Text } from "@/components/ui";
+import { WindiloMark } from "@/components/windilo-mark";
 import { savePairedHost } from "@/lib";
 import {
   type RelayPairingLinkProblem,
@@ -69,7 +69,7 @@ export function WebPairScreen() {
       >
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2.5">
-            <CocurdexMark className="size-7" />
+            <WindiloMark className="size-7" />
             <Text as="h1" size="title" weight="medium">
               {t("webPair.title")}
             </Text>

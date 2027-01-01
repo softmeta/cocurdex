@@ -3,14 +3,14 @@ import type {
   PermissionResult,
   PermissionUpdate,
 } from "@anthropic-ai/claude-agent-sdk";
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
 import type {
   AgentPermissionAccess,
   AgentPermissionRequestPayload,
   AgentPlanApprovalDecision,
   AgentQuestionOption,
   AgentToolCallLocation,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { createPermissionOptions } from "../shared";
 
 type ClaudeCanUseToolOptions = Omit<Parameters<CanUseTool>[2], "requestId"> & {

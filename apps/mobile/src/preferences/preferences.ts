@@ -2,8 +2,8 @@ import {
   type ActivityDisplayMode,
   DEFAULT_ACTIVITY_DISPLAY,
   normalizeActivityDisplay,
-} from "@cocurdex/client-runtime";
-import { isSupportedLocale, type SupportedLocale } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import { isSupportedLocale, type SupportedLocale } from "@windilo/shared";
 
 export const APPEARANCE_PREFERENCES = ["system", "light", "dark"] as const;
 export type AppearancePreference = (typeof APPEARANCE_PREFERENCES)[number];

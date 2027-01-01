@@ -1,4 +1,4 @@
-import type { NoteSummary } from "@cocurdex/shared";
+import type { NoteSummary } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { AppConfirmDialog } from "@/components";
 

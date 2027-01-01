@@ -1,18 +1,18 @@
+import { OpenCode, type OpenCodeClient } from "@opencode/client";
+import { Service } from "@opencode/client/service";
 import {
   getAgentMinimumVersion,
   getAgentVersionStatus,
   parseAgentVersion,
   ReasonError,
-} from "@cocurdex/shared";
-import { writeLog } from "@cocurdex/shared/node";
-import { OpenCode, type OpenCodeClient } from "@opencode/client";
-import { Service } from "@opencode/client/service";
+} from "@windilo/shared";
+import { writeLog } from "@windilo/shared/node";
 import { spawnSync } from "cross-spawn";
 
 export type { OpenCodeClient };
 
 function isOpenCodeDebugEnabled() {
-  return process.env.COCURDEX_OPENCODE_DEBUG === "1";
+  return process.env.WINDILO_OPENCODE_DEBUG === "1";
 }
 
 export function logOpenCode(
@@ -75,7 +75,7 @@ function assertSupportedOpenCodeCli() {
   if (getAgentVersionStatus("opencode", version) === "outdated") {
     throw new ReasonError(
       "agent.tooOld",
-      `OpenCode ${version} is too old for Cocurdex. Upgrade OpenCode to ${getAgentMinimumVersion("opencode")} or newer and retry.`,
+      `OpenCode ${version} is too old for Windilo. Upgrade OpenCode to ${getAgentMinimumVersion("opencode")} or newer and retry.`,
     );
   }
 

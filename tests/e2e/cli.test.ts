@@ -1,17 +1,17 @@
 import { existsSync, readFileSync } from "node:fs";
 import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { getDaemonMetadataPath } from "@cocurdex/daemon/paths";
-import type { DaemonMetadata } from "@cocurdex/rpc";
-import { DAEMON_PROTOCOL_VERSION } from "@cocurdex/rpc";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { requestDaemon } from "@windilo/daemon/client";
+import { getDaemonMetadataPath } from "@windilo/daemon/paths";
+import type { DaemonMetadata } from "@windilo/rpc";
+import { DAEMON_PROTOCOL_VERSION } from "@windilo/rpc";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   type DaemonProcess,
   requestDaemonShutdown,
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
@@ -25,7 +25,7 @@ interface NoteJson {
   revision: number;
 }
 
-describe("cocurdex CLI against a running daemon", () => {
+describe("windilo CLI against a running daemon", () => {
   let daemon: DaemonProcess;
 
   beforeAll(async () => {
@@ -671,7 +671,7 @@ describe("cocurdex CLI against a running daemon", () => {
     expect(JSON.parse(added.stdout)).toEqual({ changed: true });
 
     const listed = await runCli(
-      ["link", "list", `cocurdex://issue/${issue.id}`, "--json"],
+      ["link", "list", `windilo://issue/${issue.id}`, "--json"],
       options,
     );
     expect(JSON.parse(listed.stdout)).toEqual([
@@ -680,7 +680,7 @@ describe("cocurdex CLI against a running daemon", () => {
         kind: "note",
         id: note.id,
         title: "Linked note",
-        uri: `cocurdex://note/${note.id}`,
+        uri: `windilo://note/${note.id}`,
         removable: true,
       }),
     ]);
@@ -713,9 +713,9 @@ describe("cocurdex CLI against a running daemon", () => {
   });
 });
 
-describe("cocurdex CLI daemon auto-start", () => {
+describe("windilo CLI daemon auto-start", () => {
   it("starts the daemon itself when none is running", async () => {
-    const userDataPath = tempDirs.createSync("cocurdex-e2e-autostart-");
+    const userDataPath = tempDirs.createSync("windilo-e2e-autostart-");
     try {
       const result = await runCli(["daemon", "status", "--json"], {
         userDataPath,

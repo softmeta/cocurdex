@@ -1,6 +1,6 @@
 import "@/runtime";
 import "@/i18n";
-import { pathBaseName } from "@cocurdex/shared";
+import { pathBaseName } from "@windilo/shared";
 import { NavigationBar } from "expo-navigation-bar";
 import {
   type ErrorBoundaryProps,

@@ -21,7 +21,7 @@ import type {
   ViewColumnRecord,
   ViewFull,
   ViewSummary,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { desktopApi } from "@/lib";
 
 export const issuesIpc = {

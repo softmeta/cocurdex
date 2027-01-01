@@ -2,7 +2,7 @@ import type {
   SessionNotification,
   StopReason,
 } from "@agentclientprotocol/sdk/unstable";
-import type { AgentToolCallRecord } from "@cocurdex/shared";
+import type { AgentToolCallRecord } from "@windilo/shared";
 import type {
   AcpSubagentProtocol,
   AcpSubagentSettlement,

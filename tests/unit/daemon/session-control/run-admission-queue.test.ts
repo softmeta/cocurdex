@@ -1,4 +1,4 @@
-import { RunAdmissionQueue } from "@cocurdex/daemon/internal/session-control/run-admission-queue";
+import { RunAdmissionQueue } from "@windilo/daemon/internal/session-control/run-admission-queue";
 import { describe, expect, it } from "vitest";
 
 describe("RunAdmissionQueue", () => {

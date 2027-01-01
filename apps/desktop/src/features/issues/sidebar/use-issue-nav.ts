@@ -1,4 +1,4 @@
-import { DEFAULT_VIEW_ID, type ViewFull } from "@cocurdex/shared";
+import { DEFAULT_VIEW_ID, type ViewFull } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useState } from "react";
 import { activeViewIdAtom, selectViewAtom } from "../issues-store";

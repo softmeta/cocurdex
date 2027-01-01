@@ -1,5 +1,5 @@
-import { reviewLaterAt } from "@cocurdex/client-runtime";
-import type { AssistantGoalRecord } from "@cocurdex/shared";
+import { reviewLaterAt } from "@windilo/client-runtime";
+import type { AssistantGoalRecord } from "@windilo/shared";
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

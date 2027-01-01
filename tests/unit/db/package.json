@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/unit-db",
+  "name": "@windilo/unit-db",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,10 +7,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/db": "workspace:*",
-    "@cocurdex/note-doc": "workspace:*",
-    "@cocurdex/shared": "workspace:*",
-    "@cocurdex/test-fixtures": "workspace:*"
+    "@windilo/db": "workspace:*",
+    "@windilo/note-doc": "workspace:*",
+    "@windilo/shared": "workspace:*",
+    "@windilo/test-fixtures": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

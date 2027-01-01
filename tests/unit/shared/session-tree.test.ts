@@ -1,11 +1,11 @@
-import type { SessionRecord } from "@cocurdex/shared";
+import type { SessionRecord } from "@windilo/shared";
 import {
   buildVisibleSessionTree,
   collectSessionSubtreeIds,
   isSubagentSession,
   limitSessionTreeRoots,
   sessionAncestorIds,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function session(

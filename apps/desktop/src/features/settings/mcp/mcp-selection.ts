@@ -2,7 +2,7 @@ import type {
   McpServerConfig,
   McpServerScope,
   McpServerStatus,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { McpDotState } from "./mcp-status-dot";
 
 export type McpSelection =

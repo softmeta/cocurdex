@@ -12,7 +12,7 @@ import {
   type SessionStatus,
   sessionConfiguration,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import {
   appendMessageAtom,

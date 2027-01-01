@@ -1,4 +1,4 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { type PendingSend, pendingSendItem } from "./pending-send";

@@ -1,6 +1,6 @@
-import { docImageUri, storedImageFileName } from "@cocurdex/shared";
 import { type Editor, Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { docImageUri, storedImageFileName } from "@windilo/shared";
 import { toast } from "sonner";
 import { i18n } from "@/i18n";
 import { desktopApi } from "@/lib";

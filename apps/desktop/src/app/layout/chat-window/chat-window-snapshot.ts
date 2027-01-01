@@ -1,4 +1,4 @@
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 import type { getDefaultStore } from "jotai";
 import { bootstrapQueuedInputsAtom } from "@/features/agent";
 import {

@@ -1,5 +1,5 @@
-import type { BrowserAnnotation } from "@cocurdex/shared";
 import { act, renderHook, waitFor } from "@testing-library/react";
+import type { BrowserAnnotation } from "@windilo/shared";
 import { createStore, Provider, useAtomValue } from "jotai";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";

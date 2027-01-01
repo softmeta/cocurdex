@@ -1,4 +1,4 @@
-import type { GitWorktreeInfo } from "@cocurdex/shared";
+import type { GitWorktreeInfo } from "@windilo/shared";
 import { FolderGit2, GitFork } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

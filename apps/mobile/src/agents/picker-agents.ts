@@ -1,4 +1,4 @@
-import type { AgentDescriptor, AgentId } from "@cocurdex/shared";
+import type { AgentDescriptor, AgentId } from "@windilo/shared";
 
 export function pickerAgents(
   agents: readonly AgentDescriptor[],

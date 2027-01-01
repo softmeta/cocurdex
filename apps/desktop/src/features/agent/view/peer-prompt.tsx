@@ -3,7 +3,7 @@ import {
   type MessageRecord,
   type RemoteHostMessageOrigin,
   stripPeerEnvelope,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   AlarmClock,

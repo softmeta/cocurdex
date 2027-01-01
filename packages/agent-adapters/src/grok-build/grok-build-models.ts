@@ -1,5 +1,5 @@
-import type { CompatibleProviderModel } from "@cocurdex/shared";
-import { isReasoningEffort } from "@cocurdex/shared";
+import type { CompatibleProviderModel } from "@windilo/shared";
+import { isReasoningEffort } from "@windilo/shared";
 import type {
   AcpConnection,
   AcpConnectionFactory,
@@ -156,7 +156,7 @@ async function probeGrokBuildModelsIn(
           fs: { readTextFile: false, writeTextFile: false },
           terminal: false,
         },
-        clientInfo: { name: "Cocurdex", title: "Cocurdex", version: "0.0.0" },
+        clientInfo: { name: "Windilo", title: "Windilo", version: "0.0.0" },
         _meta: GROK_BUILD_INITIALIZE_META,
       });
       const listed = await fetchGrokBuildModelCatalog(connection);

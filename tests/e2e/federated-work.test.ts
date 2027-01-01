@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   buildHostPairingLink,
   type DelegatedWorkRecord,
@@ -11,15 +11,15 @@ import {
   type RemoteHostPairing,
   type RemoteHostRecord,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
-import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/test-harness/helpers/daemon-process";
+import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
@@ -102,7 +102,7 @@ async function setUpRemote(remote: DaemonProcess) {
   const workspace: WorkspaceRecord = {
     id: "e2e-remote-shop",
     name: "Shop",
-    rootPaths: [tempDirs.createSync("cocurdex-e2e-federated-")],
+    rootPaths: [tempDirs.createSync("windilo-e2e-federated-")],
     createdAt: now,
     updatedAt: now,
     lastOpenedAt: now,
@@ -240,7 +240,7 @@ describe("federated work", () => {
         ],
       };
       const receipt = path.join(
-        tempDirs.createSync("cocurdex-e2e-receipt-"),
+        tempDirs.createSync("windilo-e2e-receipt-"),
         "receipt.png",
       );
       await writeFile(receipt, RECEIPT);

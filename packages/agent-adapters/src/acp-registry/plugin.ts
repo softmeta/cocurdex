@@ -1,4 +1,4 @@
-import { type AcpRegistryAgentId, supportsPlanUsage } from "@cocurdex/shared";
+import { type AcpRegistryAgentId, supportsPlanUsage } from "@windilo/shared";
 import type { AgentRuntimePlugin } from "../agent-plugin";
 import {
   createAcpRegistryAdapter,

@@ -27,7 +27,7 @@ export const RELEASE_LINES = [
     workflow: "relay-release.yml",
     ships: "relay binaries and image",
     inputs: ["services/relay/"],
-    deploy: { host: "cocurdex-relay", command: "deploy-cocurdex-relay" },
+    deploy: { host: "windilo-relay", command: "deploy-windilo-relay" },
   },
   {
     name: "web",
@@ -36,7 +36,7 @@ export const RELEASE_LINES = [
     workflow: "web-release.yml",
     ships: "web client (the desktop renderer as static files)",
     inputs: ["apps/web/", "apps/desktop/src/", ...RENDERER_PACKAGES],
-    deploy: { host: "cocurdex-relay", command: "deploy-cocurdex-web" },
+    deploy: { host: "windilo-relay", command: "deploy-windilo-web" },
   },
   {
     name: "push",

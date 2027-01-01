@@ -2,7 +2,7 @@ import {
   type AgentToolCallContent,
   type AgentToolCallRecord,
   summarizeToolCallDiff,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const TOOL_OUTPUT_EDGE_CHARS = 32_000;
 

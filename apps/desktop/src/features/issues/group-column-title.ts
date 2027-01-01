@@ -2,7 +2,7 @@ import {
   UNGROUPED_COLUMN_ID,
   type ViewColumnRecord,
   type ViewGroupBy,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 
 export function useGroupColumnTitle(): (

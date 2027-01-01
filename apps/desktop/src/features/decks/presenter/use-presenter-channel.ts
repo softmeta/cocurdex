@@ -1,4 +1,4 @@
-import type { DeckContent } from "@cocurdex/shared";
+import type { DeckContent } from "@windilo/shared";
 import { useCallback, useEffect, useRef } from "react";
 import { desktopApi } from "@/lib";
 import {

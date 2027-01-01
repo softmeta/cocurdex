@@ -1,4 +1,4 @@
-import { createDaemonReceiptStore } from "@cocurdex/daemon/internal/rpc-receipts";
+import { createDaemonReceiptStore } from "@windilo/daemon/internal/rpc-receipts";
 import { describe, expect, it, vi } from "vitest";
 
 describe("createDaemonReceiptStore", () => {

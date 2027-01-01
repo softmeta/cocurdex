@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
-import { createSqliteHostAccessRepository } from "@cocurdex/db/internal/host-access/sqlite-host-access-repository";
-import { initializeDatabase } from "@cocurdex/db/internal/migrations";
+import { createSqliteHostAccessRepository } from "@windilo/db/internal/host-access/sqlite-host-access-repository";
+import { initializeDatabase } from "@windilo/db/internal/migrations";
 import { describe, expect, it } from "vitest";
 
 const created = "2026-10-11T00:00:00.000Z";

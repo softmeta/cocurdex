@@ -1,8 +1,8 @@
 import {
   type ActivityAction,
   getActivityAction,
-} from "@cocurdex/client-runtime";
-import type { AgentToolCallRecord } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import type { AgentToolCallRecord } from "@windilo/shared";
 import {
   Bot,
   FilePen,

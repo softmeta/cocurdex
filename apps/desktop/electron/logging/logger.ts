@@ -3,13 +3,13 @@ import path from "node:path";
 import {
   type RequestClientOptions,
   requestDaemon,
-} from "@cocurdex/daemon/client";
+} from "@windilo/daemon/client";
 import type {
   DiagnosticsExportResult,
   LogDetails,
   LogLevel,
   RendererLogPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   buildArchiveLogFileName,
   createSessionLogWriter,
@@ -20,7 +20,7 @@ import {
   pruneLogFiles,
   type SessionLogWriter,
   sanitizeLogDetails,
-} from "@cocurdex/shared/node";
+} from "@windilo/shared/node";
 import log from "electron-log/main.js";
 import type { CrashDumpDescriptor } from "./crash-reporter";
 import {
@@ -212,12 +212,12 @@ export function configureLogging(paths: {
   diagnosticsPreferencesPath = paths.diagnosticsPreferencesPath;
   retentionDays = paths.retentionDays ?? DEFAULT_RETENTION_DAYS;
   baselineVerbose = paths.verbose;
-  envDiagnosticsRequested = process.env.COCURDEX_DIAGNOSTICS === "1";
+  envDiagnosticsRequested = process.env.WINDILO_DIAGNOSTICS === "1";
   verbosePreference = readDiagnosticsPreferences(
     diagnosticsPreferencesPath,
   ).verbose;
   if (verbosePreference) {
-    process.env.COCURDEX_DIAGNOSTICS = "1";
+    process.env.WINDILO_DIAGNOSTICS = "1";
   }
 
   log.transports.file.fileName = LOG_FILE_NAME;
@@ -311,9 +311,9 @@ export function setDiagnosticsVerbose(enabled: boolean) {
     }
   }
   if (enabled || envDiagnosticsRequested) {
-    process.env.COCURDEX_DIAGNOSTICS = "1";
+    process.env.WINDILO_DIAGNOSTICS = "1";
   } else {
-    delete process.env.COCURDEX_DIAGNOSTICS;
+    delete process.env.WINDILO_DIAGNOSTICS;
   }
   log.transports.file.level = enabled || baselineVerbose ? "debug" : "info";
 }

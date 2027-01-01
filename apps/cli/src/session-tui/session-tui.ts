@@ -1,11 +1,3 @@
-import type {
-  AgentEvent,
-  AgentPermissionOptionKind,
-  AgentPlanApprovalDecision,
-  MessageRecord,
-  SessionObservationSnapshot,
-  SessionRecord,
-} from "@cocurdex/shared";
 import {
   Editor,
   ProcessTerminal,
@@ -14,6 +6,14 @@ import {
   TuiAltScreen,
   VStack,
 } from "@earendil-works/pi-tui";
+import type {
+  AgentEvent,
+  AgentPermissionOptionKind,
+  AgentPlanApprovalDecision,
+  MessageRecord,
+  SessionObservationSnapshot,
+  SessionRecord,
+} from "@windilo/shared";
 import { applySessionEvent, createSessionTuiState } from "./session-tui-model";
 import {
   renderSessionFooter,

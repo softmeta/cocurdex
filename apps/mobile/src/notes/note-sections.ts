@@ -2,7 +2,7 @@ import {
   compareNoteSiblings,
   type NoteSummary,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface NoteRow {
   note: NoteSummary;

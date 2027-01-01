@@ -1,4 +1,4 @@
-import type { AgentRoleRecord, TeamTemplateRecord } from "@cocurdex/shared";
+import type { AgentRoleRecord, TeamTemplateRecord } from "@windilo/shared";
 import { Crown, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

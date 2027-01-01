@@ -1,4 +1,4 @@
-import type { RemoteFileReadRequest } from "@cocurdex/client-runtime";
+import type { RemoteFileReadRequest } from "@windilo/client-runtime";
 import { Image, type ImageProps } from "react-native";
 import useSWR from "swr";
 import { remoteFileRequestKey, remoteFileUri } from "./remote-files";

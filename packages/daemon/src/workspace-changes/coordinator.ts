@@ -1,4 +1,4 @@
-import type { AgentSession } from "@cocurdex/agent-core";
+import type { AgentSession } from "@windilo/agent-core";
 import type {
   HostCheckpointKind,
   NativeWorkspaceChangeEvidence,
@@ -11,8 +11,8 @@ import type {
   TurnFileChange,
   UndoTurnChangesInput,
   UndoTurnChangesResult,
-} from "@cocurdex/shared";
-import { collectTurnFilePaths, sumFileStats } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { collectTurnFilePaths, sumFileStats } from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import { createCheckpointBlobStore } from "./blob-store";
 import type { HostCheckpoint, HostCheckpointAdapter } from "./checkpoint";

@@ -12,7 +12,7 @@ import {
   type SessionRecord,
   type UpdateSessionRuntimePayload,
   validateSessionConfiguration,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentCatalog } from "../agents";
 import { LOCAL_REQUEST_CONTEXT } from "../host-access";
 import type { DaemonProviderService } from "../provider";

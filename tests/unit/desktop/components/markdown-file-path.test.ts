@@ -32,7 +32,7 @@ describe("workspace file markdown links", () => {
       startLine: 12,
       column: 3,
     });
-    expect(href.startsWith("https://cocurdex.workspace/open?")).toBe(true);
+    expect(href.startsWith("https://windilo.workspace/open?")).toBe(true);
     expect(parseWorkspaceFileHref(href)).toEqual({
       path: "crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md",
       startLine: 12,
@@ -56,7 +56,7 @@ describe("workspace file markdown links", () => {
   it("drops a range that ends before it starts", () => {
     expect(
       parseWorkspaceFileHref(
-        "https://cocurdex.workspace/open?path=a.ts&line=20&end=10",
+        "https://windilo.workspace/open?path=a.ts&line=20&end=10",
       ),
     ).toEqual({ path: "a.ts", startLine: 20 });
   });
@@ -71,14 +71,14 @@ describe("workspace file markdown links", () => {
     const input =
       "后者见 [mode.md](crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md)。";
     const out = rewriteMarkdownLocalFileLinks(input);
-    expect(out).toContain("https://cocurdex.workspace/open?path=");
+    expect(out).toContain("https://windilo.workspace/open?path=");
     expect(out).toContain(
       encodeURIComponent(
         "crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md",
       ),
     );
     const hrefMatch = out.match(
-      /\((https:\/\/cocurdex\.workspace\/open\?[^)]+)\)/,
+      /\((https:\/\/windilo\.workspace\/open\?[^)]+)\)/,
     );
     expect(hrefMatch).not.toBeNull();
     expect(parseWorkspaceFileHref(hrefMatch?.[1])).toEqual({
@@ -104,7 +104,7 @@ describe("workspace file markdown links", () => {
     const out = rewriteMarkdownLocalFileLinks(input);
     expect(out).not.toContain("](crates/");
     const hrefs = [
-      ...out.matchAll(/\((https:\/\/cocurdex\.workspace\/open\?[^)]+)\)/g),
+      ...out.matchAll(/\((https:\/\/windilo\.workspace\/open\?[^)]+)\)/g),
     ].map((m) => m[1]);
     expect(hrefs).toHaveLength(2);
     expect(parseWorkspaceFileHref(hrefs[0])).toEqual({
@@ -114,7 +114,7 @@ describe("workspace file markdown links", () => {
       path: "crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md",
     });
     expect(out).toContain(
-      "[`crates/codegen/xai-grok-pager/src/app/cli.rs`](https://cocurdex.workspace/",
+      "[`crates/codegen/xai-grok-pager/src/app/cli.rs`](https://windilo.workspace/",
     );
   });
 
@@ -125,12 +125,12 @@ describe("workspace file markdown links", () => {
     expect(out).not.toContain("`[");
     expect(out).not.toContain("file://");
     const hrefMatch = out.match(
-      /\((https:\/\/cocurdex\.workspace\/open\?[^)]+)\)/,
+      /\((https:\/\/windilo\.workspace\/open\?[^)]+)\)/,
     );
     expect(parseWorkspaceFileHref(hrefMatch?.[1])).toEqual({
       path: "/Users/dev/apps/desktop/src/session-pane-size.ts",
     });
-    expect(out).toContain("[session-pane-size.ts](https://cocurdex.workspace/");
+    expect(out).toContain("[session-pane-size.ts](https://windilo.workspace/");
   });
 
   it("unwraps a backticked file link with a line range on both label and href", () => {
@@ -138,7 +138,7 @@ describe("workspace file markdown links", () => {
       "`[a.ts:12-20](file:///Users/dev/src/a.ts:12-20)`",
     );
     const hrefMatch = out.match(
-      /\((https:\/\/cocurdex\.workspace\/open\?[^)]+)\)/,
+      /\((https:\/\/windilo\.workspace\/open\?[^)]+)\)/,
     );
     expect(parseWorkspaceFileHref(hrefMatch?.[1])).toEqual({
       path: "/Users/dev/src/a.ts",
@@ -162,7 +162,7 @@ describe("workspace file markdown links", () => {
       "jump [here](apps/desktop/src/index.ts:42)",
     );
     const hrefMatch = out.match(
-      /\((https:\/\/cocurdex\.workspace\/open\?[^)]+)\)/,
+      /\((https:\/\/windilo\.workspace\/open\?[^)]+)\)/,
     );
     expect(parseWorkspaceFileHref(hrefMatch?.[1])).toEqual({
       path: "apps/desktop/src/index.ts",
@@ -176,7 +176,7 @@ describe("workspace file markdown links", () => {
         "见 [range](src/a.ts#L10-L20) 与 [abs](file:///Users/dev/b.ts#L7)。",
     );
     const hrefs = [
-      ...out.matchAll(/\((https:\/\/cocurdex\.workspace\/open\?[^)]+)\)/g),
+      ...out.matchAll(/\((https:\/\/windilo\.workspace\/open\?[^)]+)\)/g),
     ].map((match) => parseWorkspaceFileHref(match[1]));
     expect(hrefs).toEqual([
       { path: "skills/ponytail/SKILL.md", startLine: 32 },
@@ -197,7 +197,7 @@ describe("workspace file markdown links", () => {
     const out = rewriteMarkdownLocalFileLinks(input);
     expect(out).not.toContain("file://");
     const hrefs = [
-      ...out.matchAll(/\((https:\/\/cocurdex\.workspace\/open\?[^)]+)\)/g),
+      ...out.matchAll(/\((https:\/\/windilo\.workspace\/open\?[^)]+)\)/g),
     ].map((match) => match[1]);
     expect(hrefs).toHaveLength(2);
     expect(parseWorkspaceFileHref(hrefs[0])).toEqual({
@@ -207,7 +207,7 @@ describe("workspace file markdown links", () => {
       path: "/Users/dev/packages/daemon/src/service.ts",
     });
     expect(out).toContain(
-      "[queued-input-shelf.tsx:196-216](https://cocurdex.workspace/",
+      "[queued-input-shelf.tsx:196-216](https://windilo.workspace/",
     );
   });
 
@@ -216,7 +216,7 @@ describe("workspace file markdown links", () => {
       "[a.ts:12-20](file:///Users/dev/apps/desktop/src/a.ts:12-20)",
     );
     const hrefMatch = out.match(
-      /\((https:\/\/cocurdex\.workspace\/open\?[^)]+)\)/,
+      /\((https:\/\/windilo\.workspace\/open\?[^)]+)\)/,
     );
     expect(parseWorkspaceFileHref(hrefMatch?.[1])).toEqual({
       path: "/Users/dev/apps/desktop/src/a.ts",
@@ -230,7 +230,7 @@ describe("workspace file markdown links", () => {
       "[a.ts](file:///Users/dev/My%20Docs/a.ts)",
     );
     const hrefMatch = out.match(
-      /\((https:\/\/cocurdex\.workspace\/open\?[^)]+)\)/,
+      /\((https:\/\/windilo\.workspace\/open\?[^)]+)\)/,
     );
     expect(parseWorkspaceFileHref(hrefMatch?.[1])).toEqual({
       path: "/Users/dev/My Docs/a.ts",
@@ -242,7 +242,7 @@ describe("workspace file markdown links", () => {
       "[main.ts](file:///C:/dev/app/src/main.ts)",
     );
     const hrefMatch = out.match(
-      /\((https:\/\/cocurdex\.workspace\/open\?[^)]+)\)/,
+      /\((https:\/\/windilo\.workspace\/open\?[^)]+)\)/,
     );
     expect(parseWorkspaceFileHref(hrefMatch?.[1])).toEqual({
       path: "C:/dev/app/src/main.ts",

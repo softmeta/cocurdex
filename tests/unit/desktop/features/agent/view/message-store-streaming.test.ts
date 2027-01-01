@@ -1,5 +1,5 @@
-import { STREAM_RENDER_BATCH_MS } from "@cocurdex/client-runtime";
-import type { AgentEvent, MessageRecord } from "@cocurdex/shared";
+import { STREAM_RENDER_BATCH_MS } from "@windilo/client-runtime";
+import type { AgentEvent, MessageRecord } from "@windilo/shared";
 import { createStore } from "jotai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {

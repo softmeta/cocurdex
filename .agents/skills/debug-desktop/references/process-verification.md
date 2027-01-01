@@ -12,7 +12,7 @@ missing, resolve the bundle/reload boundary first. Do not debug renderer state
 against an older API. A successful bundle build does not update an existing
 process by itself.
 
-For daemon changes, run `rtk pnpm --filter @cocurdex/desktop prepare:cli`. Restart
+For daemon changes, run `rtk pnpm --filter @windilo/desktop prepare:cli`. Restart
 the dev app yourself (see SKILL.md) unless an agent run in it is in progress. Check
 `window.desktopApi.getDaemonStatus()` for `matchesRuntime`, both fingerprints,
 PID, and socket path. Record those before trusting a persistence test.
@@ -43,8 +43,8 @@ not be touched. It validates the built changes; it does not update their window.
 3. Launch the installed Electron binary with a temporary `.mjs` entry. When
    `out/` is already current, `cdp.mjs launch` automates this step (entry
    generation, free-port selection, renderer-URL reuse, temp userData). For a
-   manual launch, set `COCURDEX_REMOTE_DEBUGGING_PORT`,
-   `COCURDEX_USER_DATA_PATH`, and `ELECTRON_RENDERER_URL` for that process.
+   manual launch, set `WINDILO_REMOTE_DEBUGGING_PORT`,
+   `WINDILO_USER_DATA_PATH`, and `ELECTRON_RENDERER_URL` for that process.
    The entry must set the temporary userData path **before** importing main;
    keep the real app path so packaged resources and preload paths resolve:
 

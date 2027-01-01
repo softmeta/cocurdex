@@ -75,7 +75,7 @@ async function renderChart(
       }),
     );
     const { svg } = await mermaid.render(
-      `cocurdex-mermaid-${renderCount}`,
+      `windilo-mermaid-${renderCount}`,
       chart,
     );
     const diagram = sizeMermaidSvg(svg);

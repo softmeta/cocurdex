@@ -2,19 +2,19 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { PRODUCT_SKILL_NAMES } from "@cocurdex/product-skills";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { requestDaemon } from "@windilo/daemon/client";
+import { PRODUCT_SKILL_NAMES } from "@windilo/product-skills";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   bundledDaemonPath,
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
 const mcpFixtureServer = createRequire(import.meta.url).resolve(
-  "@cocurdex/test-harness/fixtures/mcp-stdio-server.mjs",
+  "@windilo/test-harness/fixtures/mcp-stdio-server.mjs",
 );
 let daemon: DaemonProcess;
 
@@ -30,7 +30,7 @@ const MARKDOWN = [
 beforeAll(async () => {
   if (!existsSync(bundledDaemonPath)) {
     throw new Error(
-      `Missing ${bundledDaemonPath}; run \`pnpm --filter @cocurdex/desktop prepare:cli\` first`,
+      `Missing ${bundledDaemonPath}; run \`pnpm --filter @windilo/desktop prepare:cli\` first`,
     );
   }
   daemon = await spawnDaemon({ entry: "bundled" });
@@ -48,7 +48,7 @@ describe("bundled daemon", () => {
       { markdown: MARKDOWN },
       daemon.options,
     );
-    const dir = tempDirs.createSync("cocu-bundle-");
+    const dir = tempDirs.createSync("wnd-bundle-");
     for (const [format, signature] of [
       ["pptx", "PK\u0003\u0004"],
       ["pdf", "%PDF"],
@@ -65,7 +65,7 @@ describe("bundled daemon", () => {
     }
   });
 
-  it("finds the bundled cocurdex skills beside it", async () => {
+  it("finds the bundled windilo skills beside it", async () => {
     const status = await requestDaemon(
       "skills.pack.getStatus",
       { scope: "global", workspaceRootPath: null },

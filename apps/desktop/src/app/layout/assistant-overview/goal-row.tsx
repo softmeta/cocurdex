@@ -1,5 +1,5 @@
-import { previewLine } from "@cocurdex/client-runtime";
-import { type AssistantGoalRecord, isOpenGoalPhase } from "@cocurdex/shared";
+import { previewLine } from "@windilo/client-runtime";
+import { type AssistantGoalRecord, isOpenGoalPhase } from "@windilo/shared";
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { MarkdownRenderer } from "@/components";

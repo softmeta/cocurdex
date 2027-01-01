@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/unit-shared",
+  "name": "@windilo/unit-shared",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,10 +7,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/shared": "workspace:*"
+    "@windilo/shared": "workspace:*"
   },
   "devDependencies": {
-    "@cocurdex/test-fixtures": "workspace:*",
+    "@windilo/test-fixtures": "workspace:*",
     "@types/node": "^24.19.2",
     "vitest": "^5.1.2"
   }

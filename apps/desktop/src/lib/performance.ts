@@ -1,7 +1,7 @@
 import { logRendererDiagnostic } from "./diagnostics";
 
 const PERF_LOG_PREFIX = "[perf]";
-const PERF_OPT_IN_STORAGE_KEY = "cocurdex.perf";
+const PERF_OPT_IN_STORAGE_KEY = "windilo.perf";
 let activeLongTaskObserver: PerformanceObserver | null = null;
 let activeLongTaskTimer: ReturnType<typeof setTimeout> | null = null;
 

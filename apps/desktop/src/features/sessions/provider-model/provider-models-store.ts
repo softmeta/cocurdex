@@ -1,7 +1,7 @@
 import type {
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 import { desktopApi } from "@/lib";
 

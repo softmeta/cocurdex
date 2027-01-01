@@ -1,10 +1,10 @@
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import type {
   IssueRecord,
   IssueStatusCategory,
   ViewGroupBy,
-} from "@cocurdex/shared";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+} from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { Check, ClipboardCopy, Flag, Pencil, Trash2 } from "lucide-react";
 import type { CSSProperties, KeyboardEvent } from "react";

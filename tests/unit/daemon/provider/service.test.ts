@@ -1,9 +1,9 @@
-import type { ProviderCredentials } from "@cocurdex/daemon/internal/provider-credentials/service";
-import type { DaemonState } from "@cocurdex/daemon/internal/state";
+import type { ProviderCredentials } from "@windilo/daemon/internal/provider-credentials/service";
+import type { DaemonState } from "@windilo/daemon/internal/state";
 import type {
   CompatibleProviderModel,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const listAgentModelsMock = vi.hoisted(() => vi.fn());
@@ -13,7 +13,7 @@ const listPiProviderTemplatesMock = vi.hoisted(() => vi.fn());
 const generatePiConversationTitleMock = vi.hoisted(() => vi.fn());
 const probeAcpRegistryProviderModelAxesMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@cocurdex/agent-adapters", () => ({
+vi.mock("@windilo/agent-adapters", () => ({
   generatePiConversationTitle: generatePiConversationTitleMock,
   listAgentModels: listAgentModelsMock,
   listPiBuiltInProviderIds: listPiBuiltInProviderIdsMock,
@@ -22,7 +22,7 @@ vi.mock("@cocurdex/agent-adapters", () => ({
   probeAcpRegistryProviderModelAxes: probeAcpRegistryProviderModelAxesMock,
 }));
 
-import { DaemonProviderService } from "@cocurdex/daemon/internal/provider/service";
+import { DaemonProviderService } from "@windilo/daemon/internal/provider/service";
 
 const codexModels = [
   {

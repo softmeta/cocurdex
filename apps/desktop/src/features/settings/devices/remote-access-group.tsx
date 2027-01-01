@@ -2,7 +2,7 @@ import {
   DEFAULT_REMOTE_ACCESS_PORT,
   type HostRemoteAccessStatus,
   type RemoteAccessSettingsUpdate,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

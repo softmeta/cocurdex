@@ -2,7 +2,7 @@ import {
   deriveSessionAttention,
   type SessionAttentionAction,
   type SessionAttentionSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 import { desktopApi, logRendererDiagnostic } from "@/lib";
 

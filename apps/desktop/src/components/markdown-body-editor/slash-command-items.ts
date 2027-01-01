@@ -1,5 +1,5 @@
-import { MATH_LANGUAGE, MERMAID_LANGUAGE } from "@cocurdex/note-doc";
 import type { Editor, Range } from "@tiptap/core";
+import { MATH_LANGUAGE, MERMAID_LANGUAGE } from "@windilo/note-doc";
 import type { LucideIcon } from "lucide-react";
 import {
   CheckSquare,

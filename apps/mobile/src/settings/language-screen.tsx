@@ -1,4 +1,4 @@
-import { type SupportedLocale, supportedLocales } from "@cocurdex/shared";
+import { type SupportedLocale, supportedLocales } from "@windilo/shared";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { getSystemLocale } from "@/i18n";

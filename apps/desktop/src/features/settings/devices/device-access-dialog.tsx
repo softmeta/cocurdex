@@ -1,4 +1,4 @@
-import type { HostAccessScope, PairedDeviceRecord } from "@cocurdex/shared";
+import type { HostAccessScope, PairedDeviceRecord } from "@windilo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

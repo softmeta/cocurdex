@@ -5,7 +5,7 @@ import {
   WAIT_CONDITIONS,
   type WaitCondition,
   type WaitSource,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export interface WaitToolDependencies {
@@ -48,7 +48,7 @@ export function registerWaitTools(
           target: {
             type: "string",
             description:
-              "The session id, the issue such as COC-12, or the pull request's URL or owner/repo#number",
+              "The session id, the issue such as WND-12, or the pull request's URL or owner/repo#number",
           },
           condition: {
             type: "string",
@@ -58,7 +58,7 @@ export function registerWaitTools(
           },
           goal: {
             type: "string",
-            description: "The goal that waits, such as COC-12",
+            description: "The goal that waits, such as WND-12",
           },
           check: {
             type: "string",

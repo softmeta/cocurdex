@@ -38,7 +38,7 @@ async function focusEditorEnd(session) {
 }
 
 async function captureElement(session, selector, name) {
-  const artifacts = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+  const artifacts = process.env.WINDILO_TEST_ARTIFACTS_DIR;
   if (!artifacts) return null;
   const clip = await session.run((query) => {
     const rect = document.querySelector(query).getBoundingClientRect();
@@ -74,7 +74,7 @@ function readTableLayout() {
 }
 
 async function captureTable(session, theme) {
-  const artifacts = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+  const artifacts = process.env.WINDILO_TEST_ARTIFACTS_DIR;
   if (!artifacts) return null;
   const clip = await session.run(() => {
     const rect = document

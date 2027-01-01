@@ -1,7 +1,7 @@
 import {
   PROVIDER_SESSION_STATE_SCHEMA_VERSION,
   serializeProviderSessionState,
-} from "@cocurdex/agent-adapters/internal/shared/provider-session-state";
+} from "@windilo/agent-adapters/internal/shared/provider-session-state";
 import { describe, expect, it } from "vitest";
 
 describe("serializeProviderSessionState", () => {

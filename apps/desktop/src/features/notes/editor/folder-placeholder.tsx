@@ -1,4 +1,4 @@
-import type { NoteRecord } from "@cocurdex/shared";
+import type { NoteRecord } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { Folder } from "lucide-react";
 import { useRef, useState } from "react";

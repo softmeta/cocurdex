@@ -2,21 +2,21 @@ import type {
   AgentEvent,
   AgentId,
   AgentProviderSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { createAgentAdapterMock } = vi.hoisted(() => ({
   createAgentAdapterMock: vi.fn(),
 }));
 
-vi.mock("@cocurdex/agent-adapters/internal/agent-adapter-factory", () => ({
+vi.mock("@windilo/agent-adapters/internal/agent-adapter-factory", () => ({
   createAgentAdapter: createAgentAdapterMock,
 }));
 
 import {
   generateAgentCommitMessage,
   resolveCommitMessagePermission,
-} from "@cocurdex/agent-adapters/internal/commit-message/agent-commit-message";
+} from "@windilo/agent-adapters/internal/commit-message/agent-commit-message";
 
 const providerSnapshot = {
   providerId: "test-provider",

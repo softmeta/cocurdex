@@ -2,7 +2,7 @@ import {
   errorKindForLog,
   hashLogValue,
   hostForLog,
-} from "@cocurdex/shared/internal/logging";
+} from "@windilo/shared/internal/logging";
 import { describe, expect, it } from "vitest";
 
 describe("hashLogValue", () => {
@@ -42,7 +42,7 @@ describe("hostForLog", () => {
   });
 
   it("handles custom schemes", () => {
-    expect(hostForLog("cocu-pdf://local/file.pdf")).toBe("local");
+    expect(hostForLog("wnd-pdf://local/file.pdf")).toBe("local");
   });
 
   it("marks unparsable input without echoing it", () => {

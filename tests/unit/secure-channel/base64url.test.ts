@@ -1,4 +1,4 @@
-import { decodeBase64Url, encodeBase64Url } from "@cocurdex/secure-channel";
+import { decodeBase64Url, encodeBase64Url } from "@windilo/secure-channel";
 import { describe, expect, it } from "vitest";
 
 describe("base64url", () => {

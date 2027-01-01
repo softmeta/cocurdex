@@ -3,7 +3,7 @@ import type {
   IssueRecord,
   ViewSummary,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { SidebarPanelHeader } from "@/app/layout/sidebar-panel-header";
 import { type IssueNavSelection, navPlace } from "./issue-nav";

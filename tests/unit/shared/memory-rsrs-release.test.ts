@@ -2,7 +2,7 @@ import {
   compareRsrsVersions,
   rsrsLibcFor,
   rsrsVersionMeetsMinimum,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 describe("rsrs release versions", () => {

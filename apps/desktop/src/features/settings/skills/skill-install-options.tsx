@@ -1,4 +1,4 @@
-import { skillLinkAgentsForScope } from "@cocurdex/shared";
+import { skillLinkAgentsForScope } from "@windilo/shared";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import {

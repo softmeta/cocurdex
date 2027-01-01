@@ -2,7 +2,7 @@ import { deflateRawSync, inflateRawSync } from "node:zlib";
 import {
   InflatedMessageTooLargeError,
   portableMessageCompressor,
-} from "@cocurdex/client-runtime/internal/portable-message-compressor";
+} from "@windilo/client-runtime/internal/portable-message-compressor";
 import { describe, expect, it } from "vitest";
 
 const text = new TextEncoder().encode(

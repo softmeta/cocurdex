@@ -6,7 +6,7 @@ type NavigationListener = (
   url: string,
 ) => void;
 
-function createFakeWebContents(currentUrl = "app://cocurdex/index.html") {
+function createFakeWebContents(currentUrl = "app://windilo/index.html") {
   const listeners = new Map<string, NavigationListener>();
   const setWindowOpenHandler = vi.fn();
   return {
@@ -28,7 +28,7 @@ function createFakeWebContents(currentUrl = "app://cocurdex/index.html") {
 
 describe("denyWindowNavigation", () => {
   it("prevents navigating to a different URL", () => {
-    const fake = createFakeWebContents("app://cocurdex/index.html");
+    const fake = createFakeWebContents("app://windilo/index.html");
     denyWindowNavigation(
       fake.webContents as unknown as Parameters<typeof denyWindowNavigation>[0],
     );
@@ -38,14 +38,14 @@ describe("denyWindowNavigation", () => {
 
   it("allows same-URL reloads such as window.location.reload()", () => {
     const fake = createFakeWebContents(
-      "app://cocurdex/index.html?mode=chat-window",
+      "app://windilo/index.html?mode=chat-window",
     );
     denyWindowNavigation(
       fake.webContents as unknown as Parameters<typeof denyWindowNavigation>[0],
     );
     const preventDefault = fake.emit(
       "will-navigate",
-      "app://cocurdex/index.html?mode=chat-window",
+      "app://windilo/index.html?mode=chat-window",
     );
     expect(preventDefault).not.toHaveBeenCalled();
   });

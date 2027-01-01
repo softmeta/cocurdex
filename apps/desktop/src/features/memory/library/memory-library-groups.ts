@@ -1,4 +1,4 @@
-import type { MemoryEntry } from "@cocurdex/shared";
+import type { MemoryEntry } from "@windilo/shared";
 
 export interface MemoryDayGroup {
   day: string | null;

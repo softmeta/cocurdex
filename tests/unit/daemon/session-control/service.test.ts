@@ -1,9 +1,9 @@
 import path from "node:path";
-import { createAgentRegistry } from "@cocurdex/agent-core";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { MessageRecord, SendSessionCommand } from "@cocurdex/shared";
-import { CHAT_WORKSPACE_ID } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createAgentRegistry } from "@windilo/agent-core";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { MessageRecord, SendSessionCommand } from "@windilo/shared";
+import { CHAT_WORKSPACE_ID } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -16,8 +16,8 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const root = await tempDirs.create("cocurdex-task-control-");
-  const service = new CocurdexDaemonService({
+  const root = await tempDirs.create("windilo-task-control-");
+  const service = new WindiloDaemonService({
     userDataPath: root,
     runtimeFingerprint: "test",
   });

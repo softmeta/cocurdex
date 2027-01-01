@@ -2,7 +2,7 @@ import {
   type EditorViewRecord,
   isContextFileAttachment,
   remapPathUnderRoot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 import { bumpRightPanelRevealAtom } from "@/app/layout/right-panel-reveal";
@@ -35,7 +35,7 @@ export const previewLocationsByFileAtom = atom<
 >({});
 export const markdownPreviewModeAtom = atom(false);
 export const editorRevealNonceAtom = atom(0);
-export const EDITOR_PANEL_OPEN_STORAGE_KEY = "cocurdex.shell.rightPanelOpen";
+export const EDITOR_PANEL_OPEN_STORAGE_KEY = "windilo.shell.rightPanelOpen";
 export const editorPanelOpenAtom = atomWithStorage(
   EDITOR_PANEL_OPEN_STORAGE_KEY,
   false,

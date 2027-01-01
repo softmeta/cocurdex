@@ -3,7 +3,7 @@ import {
   type DeckContent,
   type DeckThemeId,
   type Slide,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Palette } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";

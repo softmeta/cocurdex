@@ -4,7 +4,7 @@ import {
   type AcpRegistryCatalogAgent,
   isAcpRegistryAgentId,
   toAcpRegistryAgentId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Check, Download, PackageSearch, Terminal } from "lucide-react";
 import { useState } from "react";

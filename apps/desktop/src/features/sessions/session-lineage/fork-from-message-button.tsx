@@ -1,4 +1,4 @@
-import { isChatSession, isPersonalSession } from "@cocurdex/shared";
+import { isChatSession, isPersonalSession } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { selectAtom, useAtomCallback } from "jotai/utils";
 import { GitFork } from "lucide-react";

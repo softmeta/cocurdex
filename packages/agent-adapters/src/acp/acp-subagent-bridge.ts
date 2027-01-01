@@ -6,7 +6,7 @@ import type {
   AgentEvent,
   AgentToolCallRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface AcpSubagentSpawn {
   kind: "spawn";

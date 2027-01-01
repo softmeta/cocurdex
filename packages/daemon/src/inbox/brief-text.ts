@@ -3,7 +3,7 @@ import type {
   InboxItem,
   InboxItemKind,
   SupportedLocale,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 interface BriefCopy {
   needsYou: string;

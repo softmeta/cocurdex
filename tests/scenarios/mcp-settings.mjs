@@ -18,7 +18,7 @@ const UI_TIMEOUT_MS = 30_000;
 const STATUS_TIMEOUT_MS = 60_000;
 const EMPTY_CONFIG = '{\n  "mcpServers": {}\n}\n';
 const FIXTURE_SERVER = createRequire(import.meta.url).resolve(
-  "@cocurdex/test-harness/fixtures/mcp-stdio-server.mjs",
+  "@windilo/test-harness/fixtures/mcp-stdio-server.mjs",
 );
 
 const args = readScenarioArgs();
@@ -43,7 +43,7 @@ async function waitForServerAgents(session, name, agents) {
   const deadline = Date.now() + UI_TIMEOUT_MS;
   for (;;) {
     const server = (await readMcpConfig(session)).mcpServers[name];
-    if (JSON.stringify(server?.cocurdex?.agents) === expected) return server;
+    if (JSON.stringify(server?.windilo?.agents) === expected) return server;
     if (Date.now() > deadline) {
       throw new Error(`${name} agents: ${JSON.stringify(server)}`);
     }
@@ -96,7 +96,7 @@ function readLayout(searchLabel) {
 }
 
 async function capture(session, theme) {
-  const artifacts = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+  const artifacts = process.env.WINDILO_TEST_ARTIFACTS_DIR;
   if (!artifacts) return null;
   const { data } = await session.send("Page.captureScreenshot", {
     format: "png",
@@ -357,7 +357,7 @@ runScenario("mcp-settings", {
           UI_TIMEOUT_MS,
         );
         await waitForServerAgents(session, "fixture", ["pi"]);
-        return { pi, opencode, assigned: assigned.cocurdex };
+        return { pi, opencode, assigned: assigned.windilo };
       },
     ],
     [

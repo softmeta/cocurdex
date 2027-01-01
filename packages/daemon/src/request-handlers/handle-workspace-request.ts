@@ -2,7 +2,7 @@ import type {
   DaemonMethod,
   DaemonRequest,
   DaemonResultByMethod,
-} from "@cocurdex/rpc";
+} from "@windilo/rpc";
 import { importDocImage, locateDocImage } from "../doc-images";
 import {
   checkoutGitBranch,
@@ -17,7 +17,7 @@ import {
   unstageGitFiles,
 } from "../git";
 import type { DaemonRequestContext } from "../host-access/request-context";
-import type { CocurdexDaemonService } from "../service";
+import type { WindiloDaemonService } from "../service";
 
 const WORKSPACE_PREFIXES = [
   "workspace.",
@@ -44,7 +44,7 @@ export function isWorkspaceRequest(
 }
 
 export async function handleWorkspaceRequest(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   request: DaemonRequest<WorkspaceMethod>,
   context: DaemonRequestContext,
 ): Promise<DaemonResultByMethod[WorkspaceMethod]> {

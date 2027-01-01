@@ -1,4 +1,4 @@
-import type { NoteDocSnapshot, NoteRecord } from "@cocurdex/shared";
+import type { NoteDocSnapshot, NoteRecord } from "@windilo/shared";
 import * as Y from "yjs";
 import { decodeNoteDocBytes, encodeNoteDocBytes } from "./note-doc-bytes";
 

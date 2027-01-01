@@ -18,7 +18,7 @@ import type {
   AgentToolCallRecord,
   AgentUsageRecord,
   MessageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import { createNativeSessionTitleTracker } from "../shared/native-session-title";
 import {

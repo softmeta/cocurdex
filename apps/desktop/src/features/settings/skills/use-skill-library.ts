@@ -1,7 +1,4 @@
-import type {
-  SkillLibraryList,
-  SkillUpdateCheckResult,
-} from "@cocurdex/shared";
+import type { SkillLibraryList, SkillUpdateCheckResult } from "@windilo/shared";
 import { useState } from "react";
 import useSWR from "swr";
 import { DAEMON_READ_OPTIONS, queryErrorMessage } from "./skill-queries";

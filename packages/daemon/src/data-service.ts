@@ -1,5 +1,5 @@
 import type { EventEmitter } from "node:events";
-import { decodeNoteDocBytes, encodeNoteDocBytes } from "@cocurdex/note-doc";
+import { decodeNoteDocBytes, encodeNoteDocBytes } from "@windilo/note-doc";
 import {
   type ApplyNoteDocUpdatePayload,
   type CommentIssuePayload,
@@ -43,7 +43,7 @@ import {
   type UpdateIssuePayload,
   type UpdateNotePayload,
   type UpdateViewPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "./diagnostics";
 import type { DaemonState } from "./state";
 

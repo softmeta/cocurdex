@@ -1,12 +1,12 @@
 import {
   assistantGoalStatus,
   delegatedWorkStatus,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type {
   AssistantGoalRecord,
   DelegatedWorkRecord,
   RunFailureKind,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 
 function useFailureLabel() {

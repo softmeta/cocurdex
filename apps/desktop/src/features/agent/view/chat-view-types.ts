@@ -13,7 +13,7 @@ import type {
   MessageRecord,
   SessionStatus,
   ThinkingLevelOption,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { ReactNode, Ref } from "react";
 import type {
   ChatComposerHandle,

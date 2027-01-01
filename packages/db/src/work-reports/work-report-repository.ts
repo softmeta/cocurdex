@@ -1,4 +1,4 @@
-import type { DelegatedWorkMode, WorkReport } from "@cocurdex/shared";
+import type { DelegatedWorkMode, WorkReport } from "@windilo/shared";
 
 export interface RecordedWorkReport {
   runId: string | null;

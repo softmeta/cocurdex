@@ -1,20 +1,20 @@
 import {
   entityLinkHref,
   entityLinkRef,
-} from "@cocurdex/mobile/internal/markdown/entity-link";
+} from "@windilo/mobile/internal/markdown/entity-link";
 import { describe, expect, it } from "vitest";
 
 describe("entity links in markdown", () => {
-  it("reads cocurdex:// links to issues, notes, and sessions", () => {
-    expect(entityLinkRef("cocurdex://issue/issue-1")).toEqual({
+  it("reads windilo:// links to issues, notes, and sessions", () => {
+    expect(entityLinkRef("windilo://issue/issue-1")).toEqual({
       kind: "issue",
       id: "issue-1",
     });
-    expect(entityLinkRef("cocurdex://note/n%201")).toEqual({
+    expect(entityLinkRef("windilo://note/n%201")).toEqual({
       kind: "note",
       id: "n 1",
     });
-    expect(entityLinkRef("cocurdex://session/s1")).toEqual({
+    expect(entityLinkRef("windilo://session/s1")).toEqual({
       kind: "session",
       id: "s1",
     });
@@ -29,7 +29,7 @@ describe("entity links in markdown", () => {
 
   it("leaves web links and unknown kinds to other handlers", () => {
     expect(entityLinkRef("https://example.invalid/issue/1")).toBeNull();
-    expect(entityLinkRef("cocurdex://board/b1")).toBeNull();
+    expect(entityLinkRef("windilo://board/b1")).toBeNull();
   });
 
   it("opens each entity on the screen for its kind", () => {

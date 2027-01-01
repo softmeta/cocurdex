@@ -1,4 +1,4 @@
-import type { MemoryEntry, MemoryHistoryEntry } from "@cocurdex/shared";
+import type { MemoryEntry, MemoryHistoryEntry } from "@windilo/shared";
 import { Brain } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {

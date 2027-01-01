@@ -10,14 +10,14 @@ import {
   AcpAgentAdapter,
   type AcpConnection,
   type AcpConnectionFactory,
-} from "@cocurdex/agent-adapters/internal/acp/acp-agent-adapter";
-import { AgentSteeringUnavailableError } from "@cocurdex/agent-core";
+} from "@windilo/agent-adapters/internal/acp/acp-agent-adapter";
+import { AgentSteeringUnavailableError } from "@windilo/agent-core";
 import type {
   AgentDescriptor,
   AgentEvent,
   AgentProviderSessionRecord,
   MessageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 const descriptor: AgentDescriptor = {
@@ -244,7 +244,7 @@ describe("AcpAgentAdapter", () => {
     expect(connection.initialize).toHaveBeenCalledWith(
       expect.objectContaining({
         protocolVersion: 1,
-        clientInfo: expect.objectContaining({ name: "Cocurdex" }),
+        clientInfo: expect.objectContaining({ name: "Windilo" }),
       }),
     );
     expect(connection.authenticate).toHaveBeenCalledWith({
@@ -735,7 +735,7 @@ describe("AcpAgentAdapter", () => {
     );
   });
 
-  it("maps the chosen Cocurdex permission option to the ACP option", async () => {
+  it("maps the chosen Windilo permission option to the ACP option", async () => {
     let handlers: Parameters<AcpConnectionFactory>[0]["handlers"] | undefined;
     const connectionFactory: AcpConnectionFactory = vi.fn(async (options) => {
       handlers = options.handlers;

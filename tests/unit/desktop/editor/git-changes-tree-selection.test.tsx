@@ -48,44 +48,44 @@ function createFakeTreeModel(paths: string[]) {
 
 describe("useSyncGitChangesTreeSelection", () => {
   it("selects the diff's file in the tree, not only its focus", async () => {
-    const tree = createFakeTreeModel(["cocurdex/a.ts", "cocurdex/b.ts"]);
+    const tree = createFakeTreeModel(["windilo/a.ts", "windilo/b.ts"]);
 
     renderHook(() =>
-      useSyncGitChangesTreeSelection(tree.model, "cocurdex/b.ts"),
+      useSyncGitChangesTreeSelection(tree.model, "windilo/b.ts"),
     );
 
-    await waitFor(() => expect(tree.selected()).toEqual(["cocurdex/b.ts"]));
-    expect(tree.focused()).toBe("cocurdex/b.ts");
+    await waitFor(() => expect(tree.selected()).toEqual(["windilo/b.ts"]));
+    expect(tree.focused()).toBe("windilo/b.ts");
   });
 
   it("moves the selection instead of adding to it", async () => {
-    const tree = createFakeTreeModel(["cocurdex/a.ts", "cocurdex/b.ts"]);
+    const tree = createFakeTreeModel(["windilo/a.ts", "windilo/b.ts"]);
 
     const { rerender } = renderHook(
       ({ path }: { path: string }) =>
         useSyncGitChangesTreeSelection(tree.model, path),
-      { initialProps: { path: "cocurdex/a.ts" } },
+      { initialProps: { path: "windilo/a.ts" } },
     );
-    await waitFor(() => expect(tree.selected()).toEqual(["cocurdex/a.ts"]));
+    await waitFor(() => expect(tree.selected()).toEqual(["windilo/a.ts"]));
 
-    rerender({ path: "cocurdex/b.ts" });
+    rerender({ path: "windilo/b.ts" });
 
-    await waitFor(() => expect(tree.selected()).toEqual(["cocurdex/b.ts"]));
-    expect(tree.focused()).toBe("cocurdex/b.ts");
+    await waitFor(() => expect(tree.selected()).toEqual(["windilo/b.ts"]));
+    expect(tree.focused()).toBe("windilo/b.ts");
   });
 
   it("drops a stale selection when the file leaves the change set", async () => {
-    const tree = createFakeTreeModel(["cocurdex/a.ts", "cocurdex/b.ts"]);
+    const tree = createFakeTreeModel(["windilo/a.ts", "windilo/b.ts"]);
 
     const { rerender } = renderHook(
       ({ path }: { path: string | null }) =>
         useSyncGitChangesTreeSelection(tree.model, path),
-      { initialProps: { path: "cocurdex/b.ts" as string | null } },
+      { initialProps: { path: "windilo/b.ts" as string | null } },
     );
-    await waitFor(() => expect(tree.selected()).toEqual(["cocurdex/b.ts"]));
+    await waitFor(() => expect(tree.selected()).toEqual(["windilo/b.ts"]));
 
     rerender({ path: null });
 
-    expect(tree.selected()).toEqual(["cocurdex/b.ts"]);
+    expect(tree.selected()).toEqual(["windilo/b.ts"]);
   });
 });

@@ -1,4 +1,4 @@
-import { HOST_ACCESS_SCOPES, type HostAccessScope } from "@cocurdex/shared";
+import { HOST_ACCESS_SCOPES, type HostAccessScope } from "@windilo/shared";
 import { desktopApi } from "./ipc";
 
 export function hostScopes(): readonly HostAccessScope[] {

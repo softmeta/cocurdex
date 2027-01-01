@@ -128,7 +128,7 @@ import {
   type WorkspaceTrustRepository,
 } from "./workspace-trust";
 
-export interface CocurdexDatabase {
+export interface WindiloDatabase {
   /** Where pi-durable keeps its own database for this one. */
   durableDatabasePath: string;
   notes: NotesRepository;
@@ -239,7 +239,7 @@ function openDatabase(databasePath: string): DatabaseSync {
   return database;
 }
 
-export function createCocurdexDatabase(databasePath: string): CocurdexDatabase {
+export function createWindiloDatabase(databasePath: string): WindiloDatabase {
   const database = openDatabase(databasePath);
   database.exec("PRAGMA journal_mode = WAL");
   database.exec("PRAGMA synchronous = NORMAL");

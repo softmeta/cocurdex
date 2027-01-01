@@ -2,7 +2,7 @@ import type {
   IssueRelation,
   IssueRelationDirection,
   IssueRelationKind,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type IssueRelationChoice =
   "blocks" | "blockedBy" | "related" | "duplicateOf" | "duplicatedBy";

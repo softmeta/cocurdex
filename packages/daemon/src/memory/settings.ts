@@ -7,7 +7,7 @@ import {
   normalizeMemorySettings,
   parseMemorySettings,
   serializeMemorySettings,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const MEMORY_INSTALL_STATE_KEY = "memory.installState";
 export const MEMORY_CAPTURES_KEY = "memory.captures";

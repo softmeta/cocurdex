@@ -1,4 +1,4 @@
-import type { MessageRecord } from "@cocurdex/shared";
+import type { MessageRecord } from "@windilo/shared";
 import type { TimelineSeqRange } from "./timeline-repository";
 
 export interface MessageRepository {

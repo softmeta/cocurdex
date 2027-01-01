@@ -1,4 +1,4 @@
-import type { MessageRecord, SessionStatus } from "@cocurdex/shared";
+import type { MessageRecord, SessionStatus } from "@windilo/shared";
 
 export function isSessionAwaitingResponse(messages: MessageRecord[]) {
   return messages.at(-1)?.role === "user";

@@ -1,10 +1,10 @@
-import { loadPersonalAgents } from "@cocurdex/client-runtime";
+import { loadPersonalAgents } from "@windilo/client-runtime";
 import {
   type CreatePersonalAgentPayload,
   type DuplicatePersonalAgentPayload,
   isSupportedLocale,
   type UpdatePersonalAgentPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import i18n from "i18next";
 import { requestDaemon } from "@/lib";
 

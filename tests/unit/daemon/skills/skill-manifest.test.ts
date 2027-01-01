@@ -1,4 +1,4 @@
-import { parseSkillManifest } from "@cocurdex/daemon/internal/skills/skill-manifest";
+import { parseSkillManifest } from "@windilo/daemon/internal/skills/skill-manifest";
 import { describe, expect, it } from "vitest";
 
 describe("parseSkillManifest", () => {

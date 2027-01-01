@@ -1,7 +1,7 @@
 import path from "node:path";
-import { createCocurdexDatabase } from "@cocurdex/db/internal/sqlite";
-import { DEFAULT_VIEW_ID } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createWindiloDatabase } from "@windilo/db/internal/sqlite";
+import { DEFAULT_VIEW_ID } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -9,14 +9,14 @@ const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 function createTestDatabasePath() {
-  return path.join(tempDirs.createSync("cocurdex-issues-"), "cocurdex.sqlite");
+  return path.join(tempDirs.createSync("windilo-issues-"), "windilo.sqlite");
 }
 
 function createTestDatabase() {
-  return createCocurdexDatabase(createTestDatabasePath());
+  return createWindiloDatabase(createTestDatabasePath());
 }
 
-describe("CocurdexDatabase.issues", () => {
+describe("WindiloDatabase.issues", () => {
   it("projects stable issues through transactional views", async () => {
     const database = createTestDatabase();
     const initial = await database.issues.loadView({
@@ -162,7 +162,7 @@ describe("CocurdexDatabase.issues", () => {
 
   it("keeps deleted default columns deleted and refuses the last one", async () => {
     const databasePath = createTestDatabasePath();
-    const database = createCocurdexDatabase(databasePath);
+    const database = createWindiloDatabase(databasePath);
     for (const id of ["todo", "doing", "review", "done", "canceled"]) {
       await database.issues.deleteColumn({ field: "status", id });
     }
@@ -171,7 +171,7 @@ describe("CocurdexDatabase.issues", () => {
     ).rejects.toMatchObject({ reason: "issue.lastColumn" });
     database.close();
 
-    const reopened = createCocurdexDatabase(databasePath);
+    const reopened = createWindiloDatabase(databasePath);
     const view = await reopened.issues.loadView({ viewId: DEFAULT_VIEW_ID });
     expect(view?.columns.map((column) => column.id)).toEqual(["backlog"]);
     reopened.close();

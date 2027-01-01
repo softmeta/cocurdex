@@ -1,5 +1,5 @@
-import { buildTranscriptForSummary } from "@cocurdex/daemon/internal/memory/digest";
-import type { MessageRecord } from "@cocurdex/shared";
+import { buildTranscriptForSummary } from "@windilo/daemon/internal/memory/digest";
+import type { MessageRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function message(role: "user" | "assistant", content: string, index: number) {

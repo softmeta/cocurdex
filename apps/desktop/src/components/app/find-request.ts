@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { useDocumentEvent } from "@/lib/react-hooks";
 
-const FIND_REQUEST_EVENT = "cocurdex:find-request";
+const FIND_REQUEST_EVENT = "windilo:find-request";
 
 declare global {
   interface DocumentEventMap {

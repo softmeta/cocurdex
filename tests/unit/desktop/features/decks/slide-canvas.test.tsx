@@ -1,7 +1,7 @@
-import { deckTheme } from "@cocurdex/deck";
-import { compileDeckMarkdown } from "@cocurdex/deck/markdown";
-import type { DeckThemeId } from "@cocurdex/shared";
 import { render } from "@testing-library/react";
+import { deckTheme } from "@windilo/deck";
+import { compileDeckMarkdown } from "@windilo/deck/markdown";
+import type { DeckThemeId } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { SlideCanvas } from "@/features/decks/slide-canvas";
 

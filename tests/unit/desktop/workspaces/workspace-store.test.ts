@@ -1,4 +1,4 @@
-import type { WorkspaceRecord } from "@cocurdex/shared";
+import type { WorkspaceRecord } from "@windilo/shared";
 import { createStore } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {

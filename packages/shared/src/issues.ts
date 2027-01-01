@@ -95,7 +95,7 @@ export function isClosedStatusCategory(
   return category === "completed" || category === "canceled";
 }
 
-export const ISSUE_IDENTIFIER_PREFIX = "COC";
+export const ISSUE_IDENTIFIER_PREFIX = "WND";
 
 export function formatIssueIdentifier(number: number): string {
   return `${ISSUE_IDENTIFIER_PREFIX}-${number}`;

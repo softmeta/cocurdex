@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createCheckpointBlobStore } from "@cocurdex/daemon/internal/workspace-changes/blob-store";
-import { createFilesystemCheckpointAdapter } from "@cocurdex/daemon/internal/workspace-changes/filesystem-checkpoint";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createCheckpointBlobStore } from "@windilo/daemon/internal/workspace-changes/blob-store";
+import { createFilesystemCheckpointAdapter } from "@windilo/daemon/internal/workspace-changes/filesystem-checkpoint";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -10,7 +10,7 @@ const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 async function createWorkspace() {
-  const root = await tempDirs.create("cocurdex-fs-checkpoint-");
+  const root = await tempDirs.create("windilo-fs-checkpoint-");
   await mkdir(path.join(root, "notes"), { recursive: true });
   await writeFile(path.join(root, "notes/a.md"), "one\n", "utf8");
   await writeFile(path.join(root, "notes/old.md"), "moved\n", "utf8");
@@ -21,7 +21,7 @@ async function createWorkspace() {
 describe("filesystem checkpoint adapter", () => {
   it("diffs add, modify, delete, and rename and skips Office lock files", async () => {
     const workspace = await createWorkspace();
-    const userData = await tempDirs.create("cocurdex-fs-store-");
+    const userData = await tempDirs.create("windilo-fs-store-");
     const adapter = createFilesystemCheckpointAdapter(
       createCheckpointBlobStore(userData),
       userData,
@@ -66,7 +66,7 @@ describe("filesystem checkpoint adapter", () => {
 
   it("still sees a same-size edit across three cached captures", async () => {
     const workspace = await createWorkspace();
-    const userData = await tempDirs.create("cocurdex-fs-store-");
+    const userData = await tempDirs.create("windilo-fs-store-");
     const adapter = createFilesystemCheckpointAdapter(
       createCheckpointBlobStore(userData),
       userData,
@@ -91,7 +91,7 @@ describe("filesystem checkpoint adapter", () => {
 
   it("stores identical blobs once and restores bytes exactly", async () => {
     const workspace = await createWorkspace();
-    const userData = await tempDirs.create("cocurdex-fs-store-");
+    const userData = await tempDirs.create("windilo-fs-store-");
     const blobStore = createCheckpointBlobStore(userData);
     const adapter = createFilesystemCheckpointAdapter(blobStore, userData);
     const payload = Buffer.from([0, 1, 2, 3, 4]);
@@ -134,7 +134,7 @@ describe("filesystem checkpoint adapter", () => {
 
   it("uses Windows-safe manifest identifiers for punctuated session ids", async () => {
     const workspace = await createWorkspace();
-    const userData = await tempDirs.create("cocurdex-fs-store-");
+    const userData = await tempDirs.create("windilo-fs-store-");
     const adapter = createFilesystemCheckpointAdapter(
       createCheckpointBlobStore(userData),
       userData,
@@ -159,13 +159,13 @@ describe("filesystem checkpoint adapter", () => {
 
   it("marks oversized files non-restorable and restores files under the limit", async () => {
     const workspace = await createWorkspace();
-    const userData = await tempDirs.create("cocurdex-fs-store-");
+    const userData = await tempDirs.create("windilo-fs-store-");
     const adapter = createFilesystemCheckpointAdapter(
       createCheckpointBlobStore(userData),
       userData,
     );
     const { MAX_CHECKPOINT_FILE_BYTES } = await import(
-      "@cocurdex/daemon/internal/workspace-changes/hash"
+      "@windilo/daemon/internal/workspace-changes/hash"
     );
     const under = Buffer.alloc(64, 7);
     const over = Buffer.alloc(MAX_CHECKPOINT_FILE_BYTES + 1, 9);
@@ -213,8 +213,8 @@ describe("filesystem checkpoint adapter", () => {
 
   it("rejects restoring through a parent symlink that escaped the workspace", async () => {
     const workspace = await createWorkspace();
-    const outside = await tempDirs.create("cocurdex-fs-out-");
-    const userData = await tempDirs.create("cocurdex-fs-store-");
+    const outside = await tempDirs.create("windilo-fs-out-");
+    const userData = await tempDirs.create("windilo-fs-store-");
     const adapter = createFilesystemCheckpointAdapter(
       createCheckpointBlobStore(userData),
       userData,
@@ -238,8 +238,8 @@ describe("filesystem checkpoint adapter", () => {
 
   it("does not write through a parent swapped to an external symlink after the blob read", async () => {
     const workspace = await createWorkspace();
-    const outside = await tempDirs.create("cocurdex-fs-out-");
-    const userData = await tempDirs.create("cocurdex-fs-store-");
+    const outside = await tempDirs.create("windilo-fs-out-");
+    const userData = await tempDirs.create("windilo-fs-store-");
     const inner = createCheckpointBlobStore(userData);
     const blobStore = {
       ...inner,
@@ -274,7 +274,7 @@ describe("filesystem checkpoint adapter", () => {
 
   it("keeps unchanged blobs stored across repeated captures", async () => {
     const workspace = await createWorkspace();
-    const userData = await tempDirs.create("cocurdex-fs-store-");
+    const userData = await tempDirs.create("windilo-fs-store-");
     const adapter = createFilesystemCheckpointAdapter(
       createCheckpointBlobStore(userData),
       userData,

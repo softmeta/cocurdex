@@ -1,12 +1,12 @@
 import {
   createNoteDocSession,
   type NoteDocApi,
-} from "@cocurdex/mobile/internal/notes/editor/note-doc-session";
+} from "@windilo/mobile/internal/notes/editor/note-doc-session";
 import {
   decodeNoteDocBytes,
   encodeNoteDocBytes,
-} from "@cocurdex/note-doc/bytes";
-import type { NoteRecord } from "@cocurdex/shared";
+} from "@windilo/note-doc/bytes";
+import type { NoteRecord } from "@windilo/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as Y from "yjs";
 

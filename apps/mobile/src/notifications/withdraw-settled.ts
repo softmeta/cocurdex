@@ -1,8 +1,8 @@
 import {
   notificationSettled,
   type ShownNotification,
-} from "@cocurdex/client-runtime";
-import { PUSH_NOTIFICATION_KINDS } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import { PUSH_NOTIFICATION_KINDS } from "@windilo/shared";
 import {
   dismissNotificationAsync,
   getPresentedNotificationsAsync,

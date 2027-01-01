@@ -12,7 +12,7 @@ export interface AcpProbeSpec {
 export async function withProbeCwd<T>(
   run: (cwd: string) => Promise<T>,
 ): Promise<T> {
-  const cwd = await mkdtemp(path.join(tmpdir(), "cocurdex-acp-probe-"));
+  const cwd = await mkdtemp(path.join(tmpdir(), "windilo-acp-probe-"));
   try {
     return await run(cwd);
   } finally {
@@ -27,7 +27,7 @@ export function buildProbeInitializeRequest(spec: AcpProbeSpec) {
       fs: { readTextFile: false, writeTextFile: false },
       terminal: false,
     },
-    clientInfo: { name: "Cocurdex", title: "Cocurdex", version: "0.0.0" },
+    clientInfo: { name: "Windilo", title: "Windilo", version: "0.0.0" },
     _meta: spec.initializeMeta,
   };
 }

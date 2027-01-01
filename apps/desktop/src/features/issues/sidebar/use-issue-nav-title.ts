@@ -1,4 +1,4 @@
-import type { ViewSummary, WorkspaceRecord } from "@cocurdex/shared";
+import type { ViewSummary, WorkspaceRecord } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import type { IssueNavSelection } from "./issue-nav";
 import { usePresetItems } from "./use-preset-items";

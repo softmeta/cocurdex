@@ -1,4 +1,4 @@
-import { lookupExecutable } from "@cocurdex/agent-core";
+import { lookupExecutable } from "@windilo/agent-core";
 import {
   AI_MEMORY_DEFAULT_SERVER_URL,
   AI_MEMORY_RELEASE_BASE_URL,
@@ -6,7 +6,7 @@ import {
   aiMemoryAsset,
   type MemoryPlatform,
   type MemorySettings,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { allocateLoopbackPort } from "../rsrs-install";
 import {
   aiMemoryAnswers,
@@ -26,7 +26,7 @@ const PREPARE_RETRY_MS = 5 * 60_000;
 export interface AiMemoryHostDeps {
   answers(url: string): Promise<boolean>;
   findExecutable(): Promise<string | null>;
-  /** A release an earlier install left in the folder Cocurdex manages. */
+  /** A release an earlier install left in the folder Windilo manages. */
   findManaged(): Promise<{ executable: string; version: string } | null>;
   install(): Promise<string>;
   init(executable: string, dataDir: string): Promise<void>;
@@ -64,9 +64,9 @@ function errorMessage(error: unknown) {
 
 /**
  * Reuses the user's ai-memory (a server already answering, or an installed
- * binary and its data folder), or a release Cocurdex installed earlier.
+ * binary and its data folder), or a release Windilo installed earlier.
  * Downloading the pinned release waits for the user to agree. Without a
- * running server Cocurdex hosts `ai-memory serve` on loopback while the
+ * running server Windilo hosts `ai-memory serve` on loopback while the
  * library is chosen.
  */
 export class AiMemoryExternal implements ExternalMemory {
@@ -158,9 +158,9 @@ export class AiMemoryExternal implements ExternalMemory {
     return this.preparing;
   }
 
-  // The user's own binary first, then the pinned release Cocurdex holds. A
+  // The user's own binary first, then the pinned release Windilo holds. A
   // download happens only once the user agreed; until then an older release
-  // Cocurdex installed keeps serving.
+  // Windilo installed keeps serving.
   private async resolveExecutable(agreed: boolean) {
     const own = await this.deps.findExecutable();
     if (own) return { executable: own, own: true, version: null };
@@ -238,7 +238,7 @@ export class AiMemoryExternal implements ExternalMemory {
       return {
         installed: false,
         message:
-          "ai-memory uses the server address in its settings, so Cocurdex has nothing to install",
+          "ai-memory uses the server address in its settings, so Windilo has nothing to install",
       };
     }
     await this.preparing?.catch(() => undefined);

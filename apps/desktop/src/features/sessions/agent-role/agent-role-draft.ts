@@ -2,7 +2,7 @@ import {
   type AgentDescriptor,
   DEFAULT_AGENT_ID,
   type SaveAgentRolePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { buildAgentSelectOptions } from "../agent-select-options";
 import { getDefaultPermissionMode } from "../session-agent-state";
 

@@ -2,7 +2,7 @@ import type { InitializeResponse } from "@agentclientprotocol/sdk/unstable";
 import {
   antigravitySessionMeta,
   antigravityWritesRunWorkflowSkill,
-} from "@cocurdex/agent-adapters/internal/acp-registry/antigravity-session-meta";
+} from "@windilo/agent-adapters/internal/acp-registry/antigravity-session-meta";
 import { describe, expect, it } from "vitest";
 
 function initialize(version: string): InitializeResponse {

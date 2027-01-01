@@ -1,4 +1,4 @@
-import { isPathWithinRoots } from "@cocurdex/shared";
+import { isPathWithinRoots } from "@windilo/shared";
 
 export interface PdfReadingPosition {
   page: number;

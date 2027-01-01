@@ -2,11 +2,11 @@ import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
-  COCURDEX_APPLICATION_ID,
   CURRENT_SCHEMA_VERSION,
-} from "@cocurdex/db/internal/migrations";
-import { createCocurdexDatabase } from "@cocurdex/db/internal/sqlite";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+  WINDILO_APPLICATION_ID,
+} from "@windilo/db/internal/migrations";
+import { createWindiloDatabase } from "@windilo/db/internal/sqlite";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -14,7 +14,7 @@ const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 function databasePath() {
-  return path.join(tempDirs.createSync("cocurdex-db-"), "cocurdex.sqlite");
+  return path.join(tempDirs.createSync("windilo-db-"), "windilo.sqlite");
 }
 
 function preMigrationSnapshots(target: string) {
@@ -26,10 +26,10 @@ function preMigrationSnapshots(target: string) {
     .sort();
 }
 
-describe("createCocurdexDatabase", { timeout: 30_000 }, () => {
+describe("createWindiloDatabase", { timeout: 30_000 }, () => {
   it("creates the marked version-one baseline in WAL mode", () => {
     const target = databasePath();
-    const database = createCocurdexDatabase(target);
+    const database = createWindiloDatabase(target);
     database.close();
 
     const inspector = new DatabaseSync(target, { readOnly: true });
@@ -45,7 +45,7 @@ describe("createCocurdexDatabase", { timeout: 30_000 }, () => {
     inspector.close();
 
     expect(journalMode.journal_mode).toBe("wal");
-    expect(applicationId.application_id).toBe(COCURDEX_APPLICATION_ID);
+    expect(applicationId.application_id).toBe(WINDILO_APPLICATION_ID);
     expect(userVersion.user_version).toBe(CURRENT_SCHEMA_VERSION);
   });
 
@@ -58,7 +58,7 @@ describe("createCocurdexDatabase", { timeout: 30_000 }, () => {
     `);
     legacy.close();
 
-    const database = createCocurdexDatabase(target);
+    const database = createWindiloDatabase(target);
     database.close();
 
     const inspector = new DatabaseSync(target, { readOnly: true });
@@ -77,13 +77,13 @@ describe("createCocurdexDatabase", { timeout: 30_000 }, () => {
     expect(legacyTable).toBeUndefined();
     expect(notesTable).toEqual({ name: "notes" });
     expect(readdirSync(path.dirname(target))).toContainEqual(
-      expect.stringMatching(/^cocurdex\.sqlite\.bak-/),
+      expect.stringMatching(/^windilo\.sqlite\.bak-/),
     );
   });
 
   it("keeps sessions and workspaces when the schema version advances", async () => {
     const target = databasePath();
-    const database = createCocurdexDatabase(target);
+    const database = createWindiloDatabase(target);
     await database.workspaces.upsert({
       id: "workspace-1",
       name: "repo-a",
@@ -113,7 +113,7 @@ describe("createCocurdexDatabase", { timeout: 30_000 }, () => {
     stale.exec("PRAGMA user_version = 5");
     stale.close();
 
-    const reopened = createCocurdexDatabase(target);
+    const reopened = createWindiloDatabase(target);
     await expect(reopened.workspaces.list()).resolves.toMatchObject([
       { id: "workspace-1", rootPaths: ["/tmp/repo-a"] },
     ]);
@@ -125,7 +125,7 @@ describe("createCocurdexDatabase", { timeout: 30_000 }, () => {
 
   it("keeps a snapshot of the database as it was before a migration", async () => {
     const target = databasePath();
-    const database = createCocurdexDatabase(target);
+    const database = createWindiloDatabase(target);
     await database.workspaces.upsert({
       id: "workspace-1",
       name: "repo-a",
@@ -141,7 +141,7 @@ describe("createCocurdexDatabase", { timeout: 30_000 }, () => {
     stale.exec("PRAGMA user_version = 5");
     stale.close();
 
-    createCocurdexDatabase(target).close();
+    createWindiloDatabase(target).close();
 
     const snapshots = preMigrationSnapshots(target);
     expect(snapshots).toHaveLength(1);
@@ -163,12 +163,12 @@ describe("createCocurdexDatabase", { timeout: 30_000 }, () => {
   it("keeps only the newest pre-migration snapshots", () => {
     const target = databasePath();
     for (let index = 0; index < 5; index++) {
-      createCocurdexDatabase(target).close();
+      createWindiloDatabase(target).close();
       const stale = new DatabaseSync(target);
       stale.exec("PRAGMA user_version = 5");
       stale.close();
     }
-    createCocurdexDatabase(target).close();
+    createWindiloDatabase(target).close();
 
     const snapshots = preMigrationSnapshots(target);
     expect(snapshots).toHaveLength(3);
@@ -180,7 +180,7 @@ describe("createCocurdexDatabase", { timeout: 30_000 }, () => {
 
   it("returns space freed by deletions to the file system", () => {
     const target = databasePath();
-    const database = createCocurdexDatabase(target);
+    const database = createWindiloDatabase(target);
     const writer = new DatabaseSync(target);
     writer.exec("CREATE TABLE filler (body TEXT)");
     const insert = writer.prepare("INSERT INTO filler (body) VALUES (?)");
@@ -205,7 +205,7 @@ describe("createCocurdexDatabase", { timeout: 30_000 }, () => {
   });
 
   it("rolls back every repository write when a transaction throws", async () => {
-    const database = createCocurdexDatabase(databasePath());
+    const database = createWindiloDatabase(databasePath());
 
     await database.workspaces.upsert({
       id: "workspace-1",

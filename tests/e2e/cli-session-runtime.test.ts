@@ -1,8 +1,8 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { AgentSessionRuntimeState, SessionRecord } from "@cocurdex/shared";
-import { startChatSession } from "@cocurdex/test-harness/helpers/chat-session";
-import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
-import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { AgentSessionRuntimeState, SessionRecord } from "@windilo/shared";
+import { startChatSession } from "@windilo/test-harness/helpers/chat-session";
+import { spawnDaemon } from "@windilo/test-harness/helpers/daemon-process";
+import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
 import { describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 

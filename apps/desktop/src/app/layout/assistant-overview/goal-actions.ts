@@ -1,4 +1,4 @@
-import type { AssistantGoalRecord } from "@cocurdex/shared";
+import type { AssistantGoalRecord } from "@windilo/shared";
 import { toast } from "sonner";
 import { mutate } from "swr";
 import { requestDaemon } from "@/lib";

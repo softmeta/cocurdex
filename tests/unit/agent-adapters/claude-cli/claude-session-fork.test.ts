@@ -1,4 +1,4 @@
-import { forkClaudeProviderSession } from "@cocurdex/agent-adapters/internal/claude-cli/claude-session-fork";
+import { forkClaudeProviderSession } from "@windilo/agent-adapters/internal/claude-cli/claude-session-fork";
 import { describe, expect, it, vi } from "vitest";
 
 const fingerprint = JSON.stringify({ workspaceRootPath: "/repo" });

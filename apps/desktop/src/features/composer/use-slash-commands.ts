@@ -1,4 +1,4 @@
-import type { AgentId, AgentSlashCommand } from "@cocurdex/shared";
+import type { AgentId, AgentSlashCommand } from "@windilo/shared";
 import type { KeyboardEvent, RefObject } from "react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { desktopApi, useDocumentEvent } from "@/lib";

@@ -1,4 +1,4 @@
-import { type ActivityState, formatDurationMs } from "@cocurdex/client-runtime";
+import { type ActivityState, formatDurationMs } from "@windilo/client-runtime";
 import {
   type AgentQuestionRequestRecord,
   type AgentToolCallRecord,
@@ -9,7 +9,7 @@ import {
   isDocumentAttachment,
   isImageAttachment,
   type MessageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { Check, Copy, MessageSquareQuote } from "lucide-react";
 import type { RefObject } from "react";

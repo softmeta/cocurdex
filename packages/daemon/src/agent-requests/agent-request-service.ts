@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { AgentRequestRepository } from "@cocurdex/db";
+import type { AgentRequestRepository } from "@windilo/db";
 import {
   AGENT_REQUEST_KINDS,
   AGENT_REQUEST_LIMITS,
@@ -11,7 +11,7 @@ import {
   type CreateAgentRequestPayload,
   ReasonError,
   type ResolveAgentRequestPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 
 const RETRY_MS = 60_000;

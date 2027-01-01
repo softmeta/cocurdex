@@ -10,7 +10,7 @@ import {
   ReasonError,
   type SaveAgentRolePayload,
   sameName,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { PersonalAgentService } from "../personal";
 import type { DaemonState } from "../state";
 

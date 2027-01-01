@@ -11,7 +11,7 @@ export { freePort } from "./go-service";
 export type RelayProcess = ServiceProcess;
 
 export function buildRelay(outDir: string) {
-  return buildGoBinary("@cocurdex/relay", "cocurdex-relay", outDir);
+  return buildGoBinary("@windilo/relay", "windilo-relay", outDir);
 }
 
 export function runRelayCommand(binary: string, args: string[]) {

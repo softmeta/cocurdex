@@ -1,4 +1,4 @@
-import type { BrowserTab } from "@cocurdex/shared";
+import type { BrowserTab } from "@windilo/shared";
 import type { BrowserWindow } from "electron";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

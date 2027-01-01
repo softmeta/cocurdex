@@ -1,8 +1,8 @@
-import type { PairedHostEndpoint } from "@cocurdex/client-runtime";
+import type { PairedHostEndpoint } from "@windilo/client-runtime";
 import type {
   DaemonBackgroundStatus,
   DaemonConnectionInfo,
-} from "@cocurdex/rpc";
+} from "@windilo/rpc";
 import type {
   AcpRegistryAgentId,
   AcpRegistryAgentUpdate,
@@ -27,7 +27,6 @@ import type {
   ArchiveSessionsResult,
   BrowserAnnotation,
   BrowserTabsSnapshot,
-  CocurdexDataChangedEvent,
   CommentIssuePayload,
   CommitMessageModelSelection,
   CompatibleProviderModel,
@@ -166,6 +165,7 @@ import type {
   ViewColumnRecord,
   ViewFull,
   ViewSummary,
+  WindiloDataChangedEvent,
   WorkspaceAction,
   WorkspaceEntry,
   WorkspaceFileRecord,
@@ -182,7 +182,7 @@ import type {
   WorkspaceWorktreeEnvironment,
   WorktreeSettings,
   WorktreeSettingsSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { ChatWindowApi } from "./chat-window-types";
 
 export type WorkspaceFileEntry = WorkspaceFileRecord;
@@ -246,7 +246,7 @@ export type {
   WorkspaceGitStatusEntry,
   WorkspaceGitStatusResult,
   WorkspaceGitTreeStatus,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface CliPathStatus {
   available: boolean;
@@ -732,9 +732,7 @@ export interface ProductApi {
   searchDocuments(
     payload: SearchDocumentsPayload,
   ): Promise<SearchDocumentResult[]>;
-  onDataChanged(
-    listener: (event: CocurdexDataChangedEvent) => void,
-  ): () => void;
+  onDataChanged(listener: (event: WindiloDataChangedEvent) => void): () => void;
   onWorkspaceFilesChanged(
     listener: (event: WorkspaceFilesChangedEvent) => void,
   ): () => void;

@@ -2,7 +2,7 @@ import {
   AGENT_TOOL_SERVER_NAME,
   type AgentMcpServer,
   type AgentToolsBinding,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import {
   acpAgentToolsMcpServers,

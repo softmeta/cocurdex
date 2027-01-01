@@ -8,8 +8,8 @@ import {
   resolveSlide,
   TABLE_CELL_PADDING,
   TEXT_INSET,
-} from "@cocurdex/deck";
-import type { DeckContent, Slide } from "@cocurdex/shared";
+} from "@windilo/deck";
+import type { DeckContent, Slide } from "@windilo/shared";
 import type { ReactNode } from "react";
 import { cn } from "@/lib";
 import { useDeckImageUrl } from "./deck-image-urls";

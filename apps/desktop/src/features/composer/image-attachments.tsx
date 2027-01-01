@@ -2,7 +2,7 @@ import {
   type ImageAttachment,
   isImageAttachment,
   type MessageAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Image, X } from "lucide-react";
 import { cn } from "@/lib";
 import {

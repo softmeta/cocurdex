@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	authScheme     = "Cocurdex-Push"
+	authScheme     = "Windilo-Push"
 	MaxClockSkew   = 5 * time.Minute
 	signatureLabel = ProtocolVersion
 )

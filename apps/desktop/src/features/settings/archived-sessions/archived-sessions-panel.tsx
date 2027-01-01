@@ -1,4 +1,4 @@
-import type { SessionRecord } from "@cocurdex/shared";
+import type { SessionRecord } from "@windilo/shared";
 import { atom, useAtomValue, useSetAtom } from "jotai";
 import { atomWithRefresh, unwrap } from "jotai/utils";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";

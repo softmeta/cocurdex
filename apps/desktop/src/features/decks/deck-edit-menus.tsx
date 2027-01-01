@@ -1,4 +1,4 @@
-import { SLIDE_LAYOUT_IDS, type SlideLayoutId } from "@cocurdex/shared";
+import { SLIDE_LAYOUT_IDS, type SlideLayoutId } from "@windilo/shared";
 import { LayoutTemplate, Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

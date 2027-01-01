@@ -4,7 +4,7 @@ import {
   type AgentRequestRecord,
   type AgentToolCallerContext,
   type CreateAgentRequestPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export interface RequestToolDependencies {
@@ -137,7 +137,7 @@ export function registerRequestTools(
           reason: { type: "string", description: "Why you would pick it" },
           goal: {
             type: "string",
-            description: "The goal it decides something for, such as COC-12",
+            description: "The goal it decides something for, such as WND-12",
           },
           expiresAt: {
             type: "string",

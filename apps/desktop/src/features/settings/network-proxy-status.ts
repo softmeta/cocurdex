@@ -2,7 +2,7 @@ import {
   isManualProxyIncomplete,
   type NetworkProxySettings,
   type NetworkProxyTestResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type NetworkProxyStatusTone =
   "unknown" | "off" | "incomplete" | "ok" | "error" | "checking";

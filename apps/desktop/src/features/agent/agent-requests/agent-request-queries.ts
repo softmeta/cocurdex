@@ -1,8 +1,8 @@
 import type {
   AgentRequestRecord,
   ResolveAgentRequestPayload,
-} from "@cocurdex/shared";
-import { errorReason } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { errorReason } from "@windilo/shared";
 import useSWR, { mutate as mutateGlobal } from "swr";
 import { desktopApi, requestDaemon, useMountEffect } from "@/lib";
 

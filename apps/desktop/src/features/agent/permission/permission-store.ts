@@ -1,7 +1,4 @@
-import type {
-  AgentEvent,
-  AgentPermissionRequestRecord,
-} from "@cocurdex/shared";
+import type { AgentEvent, AgentPermissionRequestRecord } from "@windilo/shared";
 import { atom } from "jotai";
 
 type PermissionsBySession = Record<string, AgentPermissionRequestRecord[]>;

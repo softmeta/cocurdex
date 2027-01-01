@@ -1,4 +1,4 @@
-import { formatSeparatorTime } from "@cocurdex/client-runtime";
+import { formatSeparatorTime } from "@windilo/client-runtime";
 import { useTranslation } from "react-i18next";
 
 export function ConversationTimeSeparator({ time }: { time: number }) {

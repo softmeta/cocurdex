@@ -9,7 +9,7 @@ const { open, update } = vi.hoisted(() => ({
   open: vi
     .fn()
     .mockResolvedValue(
-      "cocurdex-html://preview/00000000-0000-4000-8000-000000000000",
+      "windilo-html://preview/00000000-0000-4000-8000-000000000000",
     ),
   update: vi.fn().mockResolvedValue(true),
 }));
@@ -63,7 +63,7 @@ describe("HTML preview IPC", () => {
     )?.[1];
     if (!listener) throw new Error("Missing update handler");
     const payload = {
-      url: "cocurdex-html://preview/00000000-0000-4000-8000-000000000000",
+      url: "windilo-html://preview/00000000-0000-4000-8000-000000000000",
       html: "<p>Final</p>",
       contentKey: "final",
       streaming: false,

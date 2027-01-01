@@ -1,4 +1,4 @@
-import type { WorkspaceRecord } from "@cocurdex/shared";
+import type { WorkspaceRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   findMostRecentlyOpenedWorkspace,

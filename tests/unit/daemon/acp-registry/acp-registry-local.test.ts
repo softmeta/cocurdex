@@ -1,4 +1,4 @@
-import { findLocalCliAgent } from "@cocurdex/daemon/internal/acp-registry/acp-registry-local";
+import { findLocalCliAgent } from "@windilo/daemon/internal/acp-registry/acp-registry-local";
 import { describe, expect, it, vi } from "vitest";
 
 describe("findLocalCliAgent", () => {

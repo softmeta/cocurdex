@@ -1,4 +1,4 @@
-import type { AgentEvent, AgentToolCallRecord } from "@cocurdex/shared";
+import type { AgentEvent, AgentToolCallRecord } from "@windilo/shared";
 import { createStore } from "jotai";
 import { describe, expect, it } from "vitest";
 import {

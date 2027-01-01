@@ -1,6 +1,6 @@
 import type { CreateElicitationRequest } from "@agentclientprotocol/sdk/unstable";
-import { requestAcpElicitation } from "@cocurdex/agent-adapters/internal/acp/acp-elicitation";
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
+import { requestAcpElicitation } from "@windilo/agent-adapters/internal/acp/acp-elicitation";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
 import { describe, expect, it } from "vitest";
 
 const color = {

@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { PersonalAgentRepository, PersonalAgentRow } from "@cocurdex/db";
+import type { PersonalAgentRepository, PersonalAgentRow } from "@windilo/db";
 import {
   type AgentRoleRecord,
   ASSISTANT_QUEUE_LIMIT,
@@ -32,7 +32,7 @@ import {
   type SupportedLocale,
   type UpdatePersonalAgentPayload,
   uniqueName,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import {
   fallbackPersonaGreeting,

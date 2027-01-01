@@ -77,7 +77,7 @@ export function sameMcpServerConfig(
 ) {
   const strip = ({
     enabled: _enabled,
-    cocurdex: _cocurdex,
+    windilo: _windilo,
     ...rest
   }: McpServerConfig) => rest;
   return jsonEqual(strip(left), strip(right));

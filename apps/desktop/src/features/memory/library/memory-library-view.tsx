@@ -1,4 +1,4 @@
-import type { MemoryUpdateInput } from "@cocurdex/shared";
+import type { MemoryUpdateInput } from "@windilo/shared";
 import { Brain } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

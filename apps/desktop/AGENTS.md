@@ -1,4 +1,4 @@
-# Cocurdex desktop
+# Windilo desktop
 
 Rules for `apps/desktop`, in addition to the repository root `AGENTS.md`.
 
@@ -6,18 +6,18 @@ Rules for `apps/desktop`, in addition to the repository root `AGENTS.md`.
 
 ## Development and verification
 
-- For new `t("...")` calls, run `pnpm --filter @cocurdex/desktop i18n:extract`, fill `en-US` and `zh-CN`, then run `i18n:types`, `i18n:lint`, and `pnpm exec biome check --write apps/desktop/src/i18n`.
-- Start or restart the dev app yourself when verification needs it (`pnpm --filter @cocurdex/desktop dev:inspect` rebuilds `prepare:cli` and spawns the rebuilt daemon, required after main, preload, or daemon edits, or when HMR misses CSS/renderer updates). Stop only the exact `dev:inspect`/`dev` PID tree, relaunch detached to a persistent log file, wait for CDP, and report the log path.
+- For new `t("...")` calls, run `pnpm --filter @windilo/desktop i18n:extract`, fill `en-US` and `zh-CN`, then run `i18n:types`, `i18n:lint`, and `pnpm exec biome check --write apps/desktop/src/i18n`.
+- Start or restart the dev app yourself when verification needs it (`pnpm --filter @windilo/desktop dev:inspect` rebuilds `prepare:cli` and spawns the rebuilt daemon, required after main, preload, or daemon edits, or when HMR misses CSS/renderer updates). Stop only the exact `dev:inspect`/`dev` PID tree, relaunch detached to a persistent log file, wait for CDP, and report the log path.
 - Attach over CDP yourself to inspect console logs, DOM, layout, and screenshots (`.agents/skills/debug-desktop`); detach and restore state when finished.
-- Never share the user's dev profile (`Cocurdex-dev`), CDP port 9222, or another checkout's Vite server in automated checks. Give each isolated instance a short `COCURDEX_USER_DATA_PATH` under `os.tmpdir()` (macOS socket paths cap at 103 bytes), a free `COCURDEX_REMOTE_DEBUGGING_PORT`, and its own `electron-vite dev` server (handled automatically by the scenario launcher). Stop `--keep` or superseded instances when done.
-- CI checks startup chunk size against `apps/desktop/startup-budget.json` (`pnpm --filter @cocurdex/desktop check:startup-bundle` after build; `--update` only for justified growth). When touching startup paths, compare `pnpm --filter @cocurdex/desktop perf:startup` (`--onboarding` for first run) before and after.
+- Never share the user's dev profile (`Windilo-dev`), CDP port 9222, or another checkout's Vite server in automated checks. Give each isolated instance a short `WINDILO_USER_DATA_PATH` under `os.tmpdir()` (macOS socket paths cap at 103 bytes), a free `WINDILO_REMOTE_DEBUGGING_PORT`, and its own `electron-vite dev` server (handled automatically by the scenario launcher). Stop `--keep` or superseded instances when done.
+- CI checks startup chunk size against `apps/desktop/startup-budget.json` (`pnpm --filter @windilo/desktop check:startup-bundle` after build; `--update` only for justified growth). When touching startup paths, compare `pnpm --filter @windilo/desktop perf:startup` (`--onboarding` for first run) before and after.
 
 ## Public entries, heavy dependencies, and cycles
 
 - Barrels are external interfaces; files in the same domain import siblings via relative paths. Re-export explicitly by name (`noReExportAll` is enforced by Biome) with `type` on type-only exports, and keep executable code, side effects, tests, and CSS out of barrels. Main, preload, and renderer never share a barrel.
 - `components/ui/index.ts` re-exports UI primitives except lazy-only heavy wrappers (`Slider` is imported directly from `@/components/ui/slider` so rolldown keeps it out of the startup chunk). Keep heavy editors, terminals, diff/tree renderers, highlighters, charts, and PDF modules behind feature subentries (for example `@/components/markdown-body-editor`) or `lazyComponent` wrappers (`*-lazy.tsx` from `@/lib`), never `React.lazy` / `Suspense` (blocked by Biome because React's 300 ms fallback throttle delays first reveal).
 - Register routinely opened lazy views in `app/layout/app-shell/idle-preload.ts` (never `import()` barrels in `main.tsx`). Invert startup dependencies on heavy modules via events (`lib/theme-events.ts`).
-- Keep feature dependencies one-way (`pnpm --filter @cocurdex/desktop lint:cycles`); coordinate across features in `app/layout` or a higher feature, and never import `@/app/layout` from `features/*`.
+- Keep feature dependencies one-way (`pnpm --filter @windilo/desktop lint:cycles`); coordinate across features in `app/layout` or a higher feature, and never import `@/app/layout` from `features/*`.
 
 ## Host integration and UI structure
 

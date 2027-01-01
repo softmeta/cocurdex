@@ -1,10 +1,10 @@
-import { GoalService } from "@cocurdex/daemon/internal/goals/goal-service";
-import { createCocurdexDatabase } from "@cocurdex/db";
+import { GoalService } from "@windilo/daemon/internal/goals/goal-service";
+import { createWindiloDatabase } from "@windilo/db";
 import {
   DEFAULT_VIEW_ID,
   type DelegatedWorkRecord,
   type IssueStatusCategory,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { afterEach, describe, expect, it } from "vitest";
 
 const USER = { kind: "user" } as const;
@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 function setUp() {
-  const database = createCocurdexDatabase(":memory:");
+  const database = createWindiloDatabase(":memory:");
   databases.push(database);
   const work: Partial<DelegatedWorkRecord>[] = [];
   const waits: string[] = [];

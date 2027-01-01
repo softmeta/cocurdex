@@ -1,4 +1,4 @@
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 import type { DaemonRequestContext } from "../host-access/request-context";
 
 export function assertLocalPrincipal(

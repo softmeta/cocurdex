@@ -5,8 +5,7 @@ interface NativeNightMode {
   setApplicationNightMode(appearance: AppearancePreference): void;
 }
 
-const native =
-  requireOptionalNativeModule<NativeNightMode>("CocurdexNightMode");
+const native = requireOptionalNativeModule<NativeNightMode>("WindiloNightMode");
 
 export function persistNightMode(appearance: AppearancePreference) {
   native?.setApplicationNightMode(appearance);

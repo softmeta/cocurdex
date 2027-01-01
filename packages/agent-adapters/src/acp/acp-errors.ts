@@ -1,6 +1,6 @@
 import path from "node:path";
 import { RequestError } from "@agentclientprotocol/sdk/unstable";
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 
 const ACP_AUTH_REQUIRED_CODE = -32000;
 const AUTH_REQUIRED_MESSAGE =

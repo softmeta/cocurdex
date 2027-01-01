@@ -1,10 +1,10 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   type Brief,
   type InboxItem,
   isSupportedLocale,
   supportedLocales,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   type ParsedArgs,
@@ -15,12 +15,12 @@ import {
 
 export function inboxUsageLines() {
   return [
-    "  cocurdex inbox [list] [--json]",
-    "  cocurdex inbox read <item-id> [--json]",
-    "  cocurdex inbox brief [--tz <zone>] [--json]",
-    "  cocurdex inbox brief post [--tz <zone>] [--locale en-US|zh-CN] [--json]",
-    "  cocurdex inbox requests [--session <session-id>] [--json]",
-    "  cocurdex inbox resolve <request-id> --done|--decline|--answer <option or text> [--note <text>] [--json]",
+    "  windilo inbox [list] [--json]",
+    "  windilo inbox read <item-id> [--json]",
+    "  windilo inbox brief [--tz <zone>] [--json]",
+    "  windilo inbox brief post [--tz <zone>] [--locale en-US|zh-CN] [--json]",
+    "  windilo inbox requests [--session <session-id>] [--json]",
+    "  windilo inbox resolve <request-id> --done|--decline|--answer <option or text> [--note <text>] [--json]",
   ];
 }
 
@@ -149,7 +149,7 @@ export async function handleInboxCommand(
       [done, declined, answer !== undefined].filter(Boolean).length !== 1
     ) {
       throw new Error(
-        "Usage: cocurdex inbox resolve <request-id> --done|--decline|--answer <option or text> [--note <text>]",
+        "Usage: windilo inbox resolve <request-id> --done|--decline|--answer <option or text> [--note <text>]",
       );
     }
     const request = await withDaemon(async () =>
@@ -165,7 +165,7 @@ export async function handleInboxCommand(
   }
   if (action === "read") {
     const id = args[0];
-    if (!id) throw new Error("Usage: cocurdex inbox read <item-id>");
+    if (!id) throw new Error("Usage: windilo inbox read <item-id>");
     await withDaemon(() => requestDaemon("inbox.read", { id }));
     printResult({ read: id }, parsed);
     return true;

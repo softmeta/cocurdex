@@ -1,26 +1,26 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { addGitWorktree } from "@cocurdex/daemon/internal/git-worktree";
+import { addGitWorktree } from "@windilo/daemon/internal/git-worktree";
 import {
   createWorktreePath,
   removeAppManagedWorktree,
-} from "@cocurdex/daemon/internal/orchestration-workspace";
-import { runGit } from "@cocurdex/daemon/internal/workspace-changes/git-run";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/orchestration-workspace";
+import { runGit } from "@windilo/daemon/internal/workspace-changes/git-run";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
 
 async function createFixture() {
-  const fixturePath = await tempDirs.create("cocurdex-remove-worktree-");
+  const fixturePath = await tempDirs.create("windilo-remove-worktree-");
   const repoRootPath = path.join(fixturePath, "repository");
   const worktreeRootPath = path.join(fixturePath, "worktrees");
   await mkdir(repoRootPath);
   await runGit(["init"], { cwd: repoRootPath });
-  await runGit(["config", "user.name", "Cocurdex Tests"], {
+  await runGit(["config", "user.name", "Windilo Tests"], {
     cwd: repoRootPath,
   });
-  await runGit(["config", "user.email", "tests@cocurdex.local"], {
+  await runGit(["config", "user.email", "tests@windilo.local"], {
     cwd: repoRootPath,
   });
   await writeFile(path.join(repoRootPath, "README.md"), "# Fixture\n");
@@ -83,7 +83,7 @@ describe("removeAppManagedWorktree", () => {
   });
 });
 
-const userDataPath = path.resolve("/tmp/cocurdex-data");
+const userDataPath = path.resolve("/tmp/windilo-data");
 
 describe("orchestration workspace helpers", () => {
   it("places worker worktrees outside the repository under app data", () => {

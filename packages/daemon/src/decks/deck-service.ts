@@ -2,17 +2,17 @@ import crypto from "node:crypto";
 import type { EventEmitter } from "node:events";
 import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { DecksRepository } from "@cocurdex/db";
-import { checkDeck, parseDeckContent } from "@cocurdex/deck";
-import { applyDeckOps } from "@cocurdex/deck/edit";
-import { compileDeckMarkdown } from "@cocurdex/deck/markdown";
+import type { DecksRepository } from "@windilo/db";
+import { checkDeck, parseDeckContent } from "@windilo/deck";
+import { applyDeckOps } from "@windilo/deck/edit";
+import { compileDeckMarkdown } from "@windilo/deck/markdown";
 import {
   canLoadPdfFont,
   exportDeckToPdf,
   type PdfFontSet,
-} from "@cocurdex/deck/pdf";
-import { exportDeckToPptx } from "@cocurdex/deck/pptx";
-import { pptxOutline, pptxToDeck, readPptx } from "@cocurdex/deck/pptx-import";
+} from "@windilo/deck/pdf";
+import { exportDeckToPptx } from "@windilo/deck/pptx";
+import { pptxOutline, pptxToDeck, readPptx } from "@windilo/deck/pptx-import";
 import {
   type CheckDeckPayload,
   type CreateDeckDownloadPayload,
@@ -39,7 +39,7 @@ import {
   type PptxOutline,
   type ReadPptxPayload,
   type UpdateDeckPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DeckAssetStore } from "./deck-assets";
 import { choosePdfFonts, pdfFontCandidates } from "./pdf-fonts";
 

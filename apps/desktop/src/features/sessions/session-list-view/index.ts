@@ -22,14 +22,14 @@ export {
   type SessionUpdatedBucket,
   splitPinnedSessions,
   visibleSessionProperties,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 export {
   defaultOrderDirection,
   SESSION_ORDER_DIRECTIONS,
   SESSION_ORDERINGS,
   type SessionOrderDirection,
   type SessionOrdering,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 export {
   collapsedSessionGroupKeysAtom,
   sessionListViewAtom,

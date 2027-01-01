@@ -339,7 +339,7 @@ export default interface Resources {
       scopesFooter: "The computer grants these permissions. To change them, open Settings › Devices on the computer.";
     };
     empty: {
-      description: "On your computer, open Cocurdex Settings › Devices, create a pairing QR code, and scan it with this phone.";
+      description: "On your computer, open Windilo Settings › Devices, create a pairing QR code, and scan it with this phone.";
       paste: "Paste Pairing Link";
       scan: "Scan to Pair";
       title: "No Computers";
@@ -386,7 +386,7 @@ export default interface Resources {
       };
       close: "Close";
       failure: {
-        notPairingCode: "This isn't a Cocurdex pairing code.";
+        notPairingCode: "This isn't a Windilo pairing code.";
       };
       hint: "On your computer, open Settings › Devices › Pair Device.";
       paste: "Paste Pairing Link";
@@ -400,7 +400,7 @@ export default interface Resources {
       filesWrite: "Write Files";
       gitDestructive: "Destructive Git";
       interact: "Interact";
-      missingMessage: "To do this here, open Cocurdex on {{host}}, go to Settings › Devices, and turn on “{{scope}}” for this device.";
+      missingMessage: "To do this here, open Windilo on {{host}}, go to Settings › Devices, and turn on “{{scope}}” for this device.";
       missingTitle: "Not Allowed on This Device";
       ok: "OK";
       read: "Read";
@@ -966,7 +966,7 @@ export default interface Resources {
     };
     unavailable: {
       description: "Check that the computer is awake and online, and reachable on your network or through its relay.";
-      hostOutdated: "Cocurdex on the computer is out of date. Update it and try again.";
+      hostOutdated: "Windilo on the computer is out of date. Update it and try again.";
       retry: "Try Again";
       title: "Can't reach {{host}}";
     };

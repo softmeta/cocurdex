@@ -240,7 +240,7 @@
     "pausedFailures": "Paused after failures",
     "pickAssistant": "Select an assistant to see its work",
     "queued": "Waiting for a free slot",
-    "remoteWindowUnavailable": "Open Cocurdex on this computer's desktop app to see work on {{host}}.",
+    "remoteWindowUnavailable": "Open Windilo on this computer's desktop app to see work on {{host}}.",
     "resources": "Context and resources",
     "results": "Recently finished",
     "retryAssistant": "Assistant could not load. Retry",

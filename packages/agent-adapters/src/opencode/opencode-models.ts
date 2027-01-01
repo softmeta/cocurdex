@@ -1,11 +1,11 @@
-import type { CompatibleProviderModel, ProviderApi } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
 import type {
   AgentInfo,
   ModelInfo,
   OpenCodeClient,
   ProviderInfo,
 } from "@opencode/client";
+import type { CompatibleProviderModel, ProviderApi } from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import {
   connectOpenCode,
   formatOpenCodeError,

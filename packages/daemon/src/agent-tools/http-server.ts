@@ -1,17 +1,17 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import {
-  AGENT_TOOL_HTTP_PATH,
-  AGENT_TOOL_SERVER_NAME,
-  type AgentToolCatalog,
-  agentToolFullName,
-  agentToolTokenFromAuthorization,
-} from "@cocurdex/shared";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import {
+  AGENT_TOOL_HTTP_PATH,
+  AGENT_TOOL_SERVER_NAME,
+  type AgentToolCatalog,
+  agentToolFullName,
+  agentToolTokenFromAuthorization,
+} from "@windilo/shared";
 
 export interface AgentToolHttpBridge {
   catalog(token: string): Promise<AgentToolCatalog>;

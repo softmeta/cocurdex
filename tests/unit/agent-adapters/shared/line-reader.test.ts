@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
 import { finished } from "node:stream/promises";
-import { readLines } from "@cocurdex/agent-adapters/internal/shared/line-reader";
+import { readLines } from "@windilo/agent-adapters/internal/shared/line-reader";
 import { expect, it } from "vitest";
 
 it("keeps a JSON message whole across chunk, CRLF, and Unicode separator boundaries", async () => {

@@ -1,4 +1,4 @@
-const RENDER_ID_PREFIX = /^cocurdex-mermaid-\d+[-_]/;
+const RENDER_ID_PREFIX = /^windilo-mermaid-\d+[-_]/;
 const DEFINITION_TAGS = new Set([
   "filter",
   "lineargradient",

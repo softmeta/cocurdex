@@ -1,6 +1,6 @@
 import path from "node:path";
-import { parseDaemonRequest } from "@cocurdex/daemon/internal/payloads/index";
-import type { DaemonMethod, DaemonRequest } from "@cocurdex/rpc";
+import { parseDaemonRequest } from "@windilo/daemon/internal/payloads/index";
+import type { DaemonMethod, DaemonRequest } from "@windilo/rpc";
 import { describe, expect, it } from "vitest";
 
 const workspaceRoot = path.resolve("/workspace/repo");
@@ -78,7 +78,7 @@ describe("parseDaemonRequest", () => {
 
   it("accepts issue identifiers and label names the CLI passes", () => {
     expect(
-      parse("issue.get", { id: "COC-12", viewId: "project" }),
+      parse("issue.get", { id: "WND-12", viewId: "project" }),
     ).not.toThrow();
     expect(parse("issue.deleteLabel", { id: "bug" })).not.toThrow();
     expect(parse("issue.get", { id: "" })).toThrow(

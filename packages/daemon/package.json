@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/daemon",
+  "name": "@windilo/daemon",
   "private": true,
   "type": "module",
   "exports": {
@@ -15,16 +15,16 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/agent-adapters": "workspace:*",
-    "@cocurdex/agent-core": "workspace:*",
-    "@cocurdex/client-runtime": "workspace:*",
-    "@cocurdex/db": "workspace:*",
-    "@cocurdex/deck": "workspace:*",
-    "@cocurdex/note-doc": "workspace:*",
-    "@cocurdex/product-skills": "workspace:*",
-    "@cocurdex/rpc": "workspace:*",
-    "@cocurdex/secure-channel": "workspace:*",
-    "@cocurdex/shared": "workspace:*",
+    "@windilo/agent-adapters": "workspace:*",
+    "@windilo/agent-core": "workspace:*",
+    "@windilo/client-runtime": "workspace:*",
+    "@windilo/db": "workspace:*",
+    "@windilo/deck": "workspace:*",
+    "@windilo/note-doc": "workspace:*",
+    "@windilo/product-skills": "workspace:*",
+    "@windilo/rpc": "workspace:*",
+    "@windilo/secure-channel": "workspace:*",
+    "@windilo/shared": "workspace:*",
     "@earendil-works/pi-codemode": "1.12.0",
     "@modelcontextprotocol/sdk": "1.32.3",
     "@napi-rs/keyring": "^2.1.3",

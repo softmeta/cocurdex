@@ -1,4 +1,4 @@
-import type { NetworkProxySettings } from "@cocurdex/shared";
+import type { NetworkProxySettings } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   listManualProxyEndpoints,

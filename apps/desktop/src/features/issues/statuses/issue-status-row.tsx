@@ -2,7 +2,7 @@ import {
   ISSUE_STATUS_CATEGORIES,
   type IssueStatusCategory,
   type ViewColumnRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   ArrowDown,
   ArrowUp,

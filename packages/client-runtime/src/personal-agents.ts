@@ -1,4 +1,4 @@
-import type { PersonalAgentRecord } from "@cocurdex/shared";
+import type { PersonalAgentRecord } from "@windilo/shared";
 
 /**
  * The user's assistants, starting them off with the default one. A host that cannot create it (an

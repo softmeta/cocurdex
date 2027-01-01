@@ -1,9 +1,9 @@
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import type {
   ProductSkillScope,
   ProductSkillsRequestPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import type { ParsedArgs } from "./parse-args";
 import { printResult, stringFlag } from "./parse-args";
@@ -60,7 +60,7 @@ async function installPack(parsed: ParsedArgs) {
     return;
   }
   const message = [
-    "Conflict: product skills already exist without a Cocurdex managed marker.",
+    "Conflict: product skills already exist without a Windilo managed marker.",
     `Paths: ${result.agentsSkillsDir}`,
     `Skills: ${result.conflictSkills.join(", ")}`,
     "Remove or rename them, then retry.",
@@ -76,7 +76,7 @@ async function installPack(parsed: ParsedArgs) {
 async function showPackSkill(args: string[], parsed: ParsedArgs) {
   const name = args[0];
   if (!name) {
-    throw new Error("Usage: cocurdex skills pack show <name>");
+    throw new Error("Usage: windilo skills pack show <name>");
   }
   const detail = await withDaemon(() =>
     requestDaemon("skills.pack.show", { name }),
@@ -126,10 +126,10 @@ export async function handleSkillPackCommand(
 
 export function skillPackUsageLines(): string[] {
   return [
-    "  cocurdex skills pack list [--json]",
-    "  cocurdex skills pack show <name> [--json]",
-    "  cocurdex skills pack status --scope project|global [--root <path>] [--json]",
-    "  cocurdex skills pack install --scope project|global [--root <path>] [--json]",
-    "  cocurdex skills pack remove --scope project|global [--root <path>] [--json]",
+    "  windilo skills pack list [--json]",
+    "  windilo skills pack show <name> [--json]",
+    "  windilo skills pack status --scope project|global [--root <path>] [--json]",
+    "  windilo skills pack install --scope project|global [--root <path>] [--json]",
+    "  windilo skills pack remove --scope project|global [--root <path>] [--json]",
   ];
 }

@@ -3,7 +3,7 @@ import type {
   AgentProviderSnapshot,
   CompatibleProviderModel,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { usesAdapterOwnedModelCatalog } from "./adapter-owned-catalog";
 
 export function getProviderModelSelectionValue(item: CompatibleProviderModel) {
@@ -45,4 +45,4 @@ export function resolveRuntimeProviderModel(
   );
 }
 
-export { createProviderSnapshotForModel } from "@cocurdex/shared";
+export { createProviderSnapshotForModel } from "@windilo/shared";

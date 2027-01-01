@@ -1,7 +1,7 @@
 import type {
   ApplicationConnection,
   PersonalAgentRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Plug, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

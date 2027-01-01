@@ -5,7 +5,7 @@ import {
   PERSONAL_AGENT_TOOL_PROFILES,
   PERSONAL_AGENT_USER_ADDRESS_MAX_LENGTH,
   supportedLocales,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { z } from "zod";
 import {
   agentIdSchema,

@@ -42,7 +42,7 @@ import type {
   UpdateSessionAttentionPayload,
   UpdateSessionRuntimePayload,
   UpdateSessionTitlePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type SessionsRequests = {
   "assistant.session.create": { workspaceId: string };

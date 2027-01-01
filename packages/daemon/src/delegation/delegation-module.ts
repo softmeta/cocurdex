@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { DelegationRepository, DelegationRow } from "@cocurdex/db";
+import type { DelegationRepository, DelegationRow } from "@windilo/db";
 import {
   type AgentEvent,
   type AgentRoleRecord,
@@ -33,7 +33,7 @@ import {
   type TeamTemplateRecord,
   type WorkReport,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { WorkGoal, WorkGoals } from "../goals";
 import type { RemoteWorkGateway } from "./remote-work-gateway";
 import { RemoteWorkWatcher } from "./remote-work-watcher";
@@ -846,7 +846,7 @@ export class DelegationModule {
     if (missing.length === 0) return;
     throw new DelegationError(
       "remote_unsupported",
-      `Cocurdex on ${host.name} is too old for: ${missing.join(", ")}. Update it there, or leave these out.`,
+      `Windilo on ${host.name} is too old for: ${missing.join(", ")}. Update it there, or leave these out.`,
     );
   }
 

@@ -51,7 +51,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pnpm --filter @cocurdex/mobile-e2e app -- build --platform ios \
+          pnpm --filter @windilo/mobile-e2e app -- build --platform ios \
             --out "${PWD}/.mobile-native/ios"
       - name: Save native app
         if: steps.native.outputs.cache-hit != 'true'
@@ -63,13 +63,13 @@ jobs:
         run: |
           upload="${RUNNER_TEMP}/mobile-upload"
           mkdir -p "${upload}"
-          pnpm --filter @cocurdex/desktop prepare:cli
+          pnpm --filter @windilo/desktop prepare:cli
           tar -czf "${upload}/mobile-cli.tgz" -C apps/desktop/resources cli skills
           (cd tests/harness && node --import tsx fixture-db/cli.ts --out "${RUNNER_TEMP}/fixture-db")
           tar -czf "${upload}/fixture-db.tgz" -C "${RUNNER_TEMP}/fixture-db" .
           native="${PWD}/.mobile-native/ios"
           out="${RUNNER_TEMP}/mobile-app"
-          pnpm --filter @cocurdex/mobile-e2e app -- repack --platform ios \
+          pnpm --filter @windilo/mobile-e2e app -- repack --platform ios \
             --source "${native}/$(ls "${native}")" --out "${out}"
           tar -czf "${upload}/mobile-app.tgz" -C "${out}" .
       - name: Upload mobile app
@@ -135,10 +135,10 @@ jobs:
           brew install applesimutils
       - name: Run mobile flows
         env:
-          COCURDEX_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/mobile-tests
+          WINDILO_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/mobile-tests
         run: |
           app_dir="${RUNNER_TEMP}/mobile-app"
-          pnpm --filter @cocurdex/mobile-e2e flows -- --platform ios \
+          pnpm --filter @windilo/mobile-e2e flows -- --platform ios \
             --app "${app_dir}/$(ls "${app_dir}")" --flow ${{ matrix.shard }} \
             --fixture-db "${RUNNER_TEMP}/fixture-db"
       - name: Upload mobile test artifacts

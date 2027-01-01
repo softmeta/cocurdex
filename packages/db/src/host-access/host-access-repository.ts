@@ -4,7 +4,7 @@ import type {
   HostPairingRecord,
   PairedDeviceRecord,
   PushPlatform,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface NewHostDevice {
   id: string;

@@ -1,6 +1,6 @@
-import { mergeRecallResults } from "@cocurdex/daemon/internal/memory/partition-recall";
-import { personaMemoryBrief } from "@cocurdex/daemon/internal/memory/persona-memory";
-import type { MemoryEntry, MemoryRecallItem } from "@cocurdex/shared";
+import { mergeRecallResults } from "@windilo/daemon/internal/memory/partition-recall";
+import { personaMemoryBrief } from "@windilo/daemon/internal/memory/persona-memory";
+import type { MemoryEntry, MemoryRecallItem } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function item(id: string): MemoryRecallItem {
@@ -18,7 +18,7 @@ function entry(id: string, content: string): MemoryEntry {
     ...item(id),
     content,
     kind: "preference",
-    project: "cocurdex/me",
+    project: "windilo/me",
     tags: [],
     parentId: null,
     createdAt: null,

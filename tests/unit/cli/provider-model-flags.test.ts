@@ -1,7 +1,7 @@
-// biome-ignore-all lint/plugin: CLI usage and argument errors are the cocurdex command contract that scripts read.
-import { parseArgs } from "@cocurdex/cli/internal/parse-args";
-import { applyModelFlags } from "@cocurdex/cli/internal/provider-model-commands";
-import type { ProviderModelRecord } from "@cocurdex/shared";
+// biome-ignore-all lint/plugin: CLI usage and argument errors are the windilo command contract that scripts read.
+import { parseArgs } from "@windilo/cli/internal/parse-args";
+import { applyModelFlags } from "@windilo/cli/internal/provider-model-commands";
+import type { ProviderModelRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const model: ProviderModelRecord = {

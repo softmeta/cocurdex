@@ -1,17 +1,17 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { type EntityRef, entityUri, parseEntityRef } from "@cocurdex/shared";
+import { requestDaemon } from "@windilo/daemon/client";
+import { type EntityRef, entityUri, parseEntityRef } from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import type { ParsedArgs } from "./parse-args";
 import { printResult, printRows } from "./parse-args";
 
 const USAGE = {
-  list: "cocurdex link list <ref>",
-  add: "cocurdex link add <ref> <ref>",
-  remove: "cocurdex link remove <ref> <ref>",
+  list: "windilo link list <ref>",
+  add: "windilo link add <ref> <ref>",
+  remove: "windilo link remove <ref> <ref>",
 } as const;
 
 const REF_HINT =
-  "A ref is <kind>:<id> or cocurdex://<kind>/<id>, with kind session, note, issue, or deck (issues also accept their identifier, e.g. issue:ACME-12)";
+  "A ref is <kind>:<id> or windilo://<kind>/<id>, with kind session, note, issue, or deck (issues also accept their identifier, e.g. issue:ACME-12)";
 
 function readRef(value: string | undefined, action: keyof typeof USAGE) {
   if (!value) {

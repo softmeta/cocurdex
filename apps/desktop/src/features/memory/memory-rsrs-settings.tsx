@@ -7,7 +7,7 @@ import {
   RSRS_REPO_URL,
   RSRS_SITE_URL,
   withMemoryProviderSettings,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { TFunction } from "i18next";
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";

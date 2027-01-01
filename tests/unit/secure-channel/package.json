@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/unit-secure-channel",
+  "name": "@windilo/unit-secure-channel",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,7 +7,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/secure-channel": "workspace:*"
+    "@windilo/secure-channel": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

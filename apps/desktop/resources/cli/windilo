@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  LINK="$(readlink "$SOURCE")"
+  if [[ "$LINK" == /* ]]; then
+    SOURCE="$LINK"
+  else
+    SOURCE="$DIR/$LINK"
+  fi
+done
+CLI_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+CLI_JS="$CLI_DIR/cli.mjs"
+
+if [ ! -f "$CLI_JS" ]; then
+  echo "windilo: missing cli.mjs next to the launcher (reinstall Windilo or rebuild the desktop package)." >&2
+  exit 1
+fi
+
+resolve_electron() {
+  if [ -n "${WINDILO_ELECTRON:-}" ] && [ -x "$WINDILO_ELECTRON" ]; then
+    printf '%s\n' "$WINDILO_ELECTRON"
+    return 0
+  fi
+
+  local candidate
+  for candidate in \
+    "$CLI_DIR/../../MacOS/Windilo" \
+    "$CLI_DIR/../../MacOS/Electron" \
+    "$CLI_DIR/../../Windilo" \
+    "$CLI_DIR/../../windilo" \
+    "$CLI_DIR/../../../Windilo" \
+    "$CLI_DIR/../../../windilo"
+  do
+    if [ -x "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+
+  for candidate in \
+    "$CLI_DIR/../../node_modules/electron/dist/Electron.app/Contents/MacOS/Electron" \
+    "$CLI_DIR/../../node_modules/electron/dist/electron" \
+    "$CLI_DIR/../../../../node_modules/electron/dist/Electron.app/Contents/MacOS/Electron" \
+    "$CLI_DIR/../../../../node_modules/electron/dist/electron"
+  do
+    if [ -x "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+
+  if command -v electron >/dev/null 2>&1; then
+    command -v electron
+    return 0
+  fi
+
+  return 1
+}
+
+if ! ELECTRON="$(resolve_electron)"; then
+  echo "windilo: could not locate the Electron/Windilo binary." >&2
+  exit 1
+fi
+
+unset NODE_OPTIONS
+unset NODE_REPL_EXTERNAL_MODULE
+export ELECTRON_RUN_AS_NODE=1
+exec "$ELECTRON" "$CLI_JS" "$@"

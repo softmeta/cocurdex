@@ -10,7 +10,7 @@ import {
   renderGoalBriefing,
   type StartDelegatedWorkPayload,
   type WorkReport,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import { GoalError, type GoalService, mergeGoalChecks } from "./goal-service";
 

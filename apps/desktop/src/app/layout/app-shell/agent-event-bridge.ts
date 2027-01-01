@@ -1,5 +1,5 @@
-import { createSyncEngine } from "@cocurdex/client-runtime";
-import type { AgentEvent, DaemonEventMeta } from "@cocurdex/shared";
+import { createSyncEngine } from "@windilo/client-runtime";
+import type { AgentEvent, DaemonEventMeta } from "@windilo/shared";
 import { getDefaultStore } from "jotai";
 import {
   agentRuntimeBySessionAtom,
@@ -247,7 +247,7 @@ export function createAgentEventBridge(store: Store) {
   return { start, synchronize, adoptCursor: engine.setCursor };
 }
 
-const ACTIVE_BRIDGE = Symbol.for("cocurdex.agentEventBridge");
+const ACTIVE_BRIDGE = Symbol.for("windilo.agentEventBridge");
 type BridgeHost = typeof globalThis & { [ACTIVE_BRIDGE]?: () => void };
 
 const defaultBridge = createAgentEventBridge(getDefaultStore());

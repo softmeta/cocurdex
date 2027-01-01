@@ -7,17 +7,17 @@ import {
   type HostRegistry,
   type PairedHostEndpoint,
   type PlatformSignals,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type {
   DaemonMethod,
   DaemonRequestPayloadByMethod,
   DaemonResultByMethod,
-} from "@cocurdex/rpc";
+} from "@windilo/rpc";
 import type {
   DaemonRpcRequestOptions,
   DaemonTransport,
   DaemonTransportConnection,
-} from "@cocurdex/rpc/client";
+} from "@windilo/rpc/client";
 import { getHostBridge } from "./host-bridge";
 
 export const LOCAL_HOST_ID = "local";
@@ -62,7 +62,7 @@ function pairedTransport(endpoint: PairedHostEndpoint): DaemonTransport {
     const pending: string[] = [];
     let connection: DaemonTransportConnection | null = null;
     let closed = false;
-    import("@cocurdex/client-runtime/secure-transport").then(
+    import("@windilo/client-runtime/secure-transport").then(
       ({ createSecureHostTransport, portableMessageCompressor }) => {
         if (closed) return;
         connection = createSecureHostTransport(
@@ -94,7 +94,7 @@ function pairedTransport(endpoint: PairedHostEndpoint): DaemonTransport {
 
 export async function resolveLocalDaemonConnection() {
   const info = await getHostBridge()?.getDaemonConnection();
-  if (!info) throw new Error("The Cocurdex daemon is unavailable");
+  if (!info) throw new Error("The Windilo daemon is unavailable");
   return info;
 }
 

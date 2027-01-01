@@ -1,9 +1,9 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   WAIT_CONDITIONS,
   type WaitCondition,
   type WaitSource,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -14,10 +14,10 @@ import {
 } from "./parse-args";
 import { findPersonaByRef } from "./persona-commands";
 
-const LIST_USAGE = "cocurdex persona wait list [<persona>] [--all] [--json]";
+const LIST_USAGE = "windilo persona wait list [<persona>] [--all] [--json]";
 const ADD_USAGE =
-  "cocurdex persona wait add <persona> --source session|issue|pull_request --target <id|COC-12|url> --for <condition> [--goal <COC-12>] [--check <check-id>] [--resume-session <session-id>] [--note <text>] [--deadline <ISO time with offset>] [--json]";
-const CANCEL_USAGE = "cocurdex persona wait cancel <wait-id> [--json]";
+  "windilo persona wait add <persona> --source session|issue|pull_request --target <id|WND-12|url> --for <condition> [--goal <WND-12>] [--check <check-id>] [--resume-session <session-id>] [--note <text>] [--deadline <ISO time with offset>] [--json]";
+const CANCEL_USAGE = "windilo persona wait cancel <wait-id> [--json]";
 
 export function personaWaitUsageLines() {
   return [`  ${LIST_USAGE}`, `  ${ADD_USAGE}`, `  ${CANCEL_USAGE}`];

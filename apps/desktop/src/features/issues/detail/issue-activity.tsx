@@ -1,8 +1,4 @@
-import type {
-  IssueActor,
-  IssueEvent,
-  IssueFieldChange,
-} from "@cocurdex/shared";
+import type { IssueActor, IssueEvent, IssueFieldChange } from "@windilo/shared";
 import { ArrowUp, Bot, SquareTerminal, UserRound } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

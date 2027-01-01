@@ -4,7 +4,7 @@ import type {
   AssistantEvent,
   BackgroundReport,
   MessageOrigin,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { parseJson, type SqliteRow, toNullableString } from "../sqlite-types";
 
 export interface AssistantEventRepository {

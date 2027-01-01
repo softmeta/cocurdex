@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
-import { createSqliteMemoryEntriesRepository } from "@cocurdex/db";
-import { initializeDatabase } from "@cocurdex/db/internal/migrations";
+import { createSqliteMemoryEntriesRepository } from "@windilo/db";
+import { initializeDatabase } from "@windilo/db/internal/migrations";
 
 /** The daemon's memory tables on an in-memory database. */
 export function createMemoryStore() {

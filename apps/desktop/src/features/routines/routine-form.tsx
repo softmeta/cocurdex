@@ -1,4 +1,4 @@
-import type { RoutineRecord } from "@cocurdex/shared";
+import type { RoutineRecord } from "@windilo/shared";
 import { MessageSquare, Pause, Play } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

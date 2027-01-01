@@ -1,4 +1,4 @@
-import type { AgentId, ContextTransferRecord } from "@cocurdex/shared";
+import type { AgentId, ContextTransferRecord } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { useAgents } from "@/agents";

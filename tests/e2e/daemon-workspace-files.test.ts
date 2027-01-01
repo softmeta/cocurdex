@@ -1,12 +1,12 @@
 import { mkdir, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { buildDaemonFileUrl } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { requestDaemon } from "@windilo/daemon/client";
+import { buildDaemonFileUrl } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createGitRepository,
@@ -94,7 +94,7 @@ describe("workspace.listDirectory over a real daemon", () => {
   });
 
   it("returns nothing for a root outside every workspace", async () => {
-    const outside = await realpath(tempDirs.createSync("cocu-outside-"));
+    const outside = await realpath(tempDirs.createSync("wnd-outside-"));
     await mkdir(path.join(outside, "private"));
     await writeFile(path.join(outside, "private", "key.txt"), "x\n");
 
@@ -130,7 +130,7 @@ describe("workspace file streaming over a real daemon", () => {
 
   beforeAll(async () => {
     daemon = await spawnDaemon();
-    rootPath = await realpath(tempDirs.createSync("cocu-raw-"));
+    rootPath = await realpath(tempDirs.createSync("wnd-raw-"));
     await mkdir(path.join(rootPath, "src"));
     await writeFile(path.join(rootPath, "src", "cart.ts"), source);
     await writeFile(path.join(rootPath, "logo.png"), png);
@@ -182,7 +182,7 @@ describe("workspace file streaming over a real daemon", () => {
   });
 
   it("refuses files outside every workspace", async () => {
-    const outside = await realpath(tempDirs.createSync("cocu-raw-outside-"));
+    const outside = await realpath(tempDirs.createSync("wnd-raw-outside-"));
     const secret = path.join(outside, "key.txt");
     await writeFile(secret, "secret\n");
     expect((await fetchFile(secret)).status).toBe(403);

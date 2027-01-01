@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/unit-rpc",
+  "name": "@windilo/unit-rpc",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,7 +7,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/rpc": "workspace:*"
+    "@windilo/rpc": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

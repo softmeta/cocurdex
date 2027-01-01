@@ -1,7 +1,7 @@
 import path from "node:path";
-import { createCocurdexDatabase } from "@cocurdex/db/internal/sqlite";
-import { type DeckContent, isDeckConflictError } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createWindiloDatabase } from "@windilo/db/internal/sqlite";
+import { type DeckContent, isDeckConflictError } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -9,8 +9,8 @@ const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 function createTestDatabase() {
-  const database = createCocurdexDatabase(
-    path.join(tempDirs.createSync("cocurdex-decks-"), "cocurdex.sqlite"),
+  const database = createWindiloDatabase(
+    path.join(tempDirs.createSync("windilo-decks-"), "windilo.sqlite"),
   );
   tempDirs.onCleanup(() => database.close());
   return database;
@@ -33,7 +33,7 @@ function deckWith(titles: string[]): DeckContent {
   };
 }
 
-describe("CocurdexDatabase.decks", () => {
+describe("WindiloDatabase.decks", () => {
   it("stores content and keeps the slide count in the summary", async () => {
     const database = createTestDatabase();
     const created = await database.decks.create({

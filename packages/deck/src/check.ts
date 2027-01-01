@@ -1,4 +1,4 @@
-import type { DeckContent, DeckIssue, SlideSlotId } from "@cocurdex/shared";
+import type { DeckContent, DeckIssue, SlideSlotId } from "@windilo/shared";
 import { SLIDE_LAYOUTS } from "./layouts";
 import { type ResolvedSource, resolveSlide } from "./resolve";
 

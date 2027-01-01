@@ -1,10 +1,10 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { buildClaudeUserContent } from "@cocurdex/agent-adapters/internal/claude-shared/claude-user-content";
-import { buildInput } from "@cocurdex/agent-adapters/internal/codex/codex-app-server-events";
-import { buildPromptInput } from "@cocurdex/agent-adapters/internal/opencode/opencode-events";
-import type { ImageAttachment } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { buildClaudeUserContent } from "@windilo/agent-adapters/internal/claude-shared/claude-user-content";
+import { buildInput } from "@windilo/agent-adapters/internal/codex/codex-app-server-events";
+import { buildPromptInput } from "@windilo/agent-adapters/internal/opencode/opencode-events";
+import type { ImageAttachment } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -12,7 +12,7 @@ const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 function createImageAttachment(): ImageAttachment {
-  const directory = tempDirs.createSync("cocurdex-test-images-");
+  const directory = tempDirs.createSync("windilo-test-images-");
   const filePath = path.join(directory, "pixel.png");
   writeFileSync(filePath, Buffer.from("image-bytes"));
 

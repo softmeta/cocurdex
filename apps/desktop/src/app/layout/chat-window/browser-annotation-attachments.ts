@@ -1,4 +1,4 @@
-import type { BrowserAnnotation } from "@cocurdex/shared";
+import type { BrowserAnnotation } from "@windilo/shared";
 import { importImageDataUrl } from "@/features/composer";
 import { annotationScreenshotName } from "./browser-annotation-message";
 

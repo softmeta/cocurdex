@@ -8,7 +8,7 @@ import {
   agentRoleInitial,
   AGENT_ROLE_AVATAR_WORKING_MOTION as MOTION,
   resolveAgentRoleAvatar,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { type ReactElement, useCallback } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, {

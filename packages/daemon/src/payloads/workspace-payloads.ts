@@ -1,7 +1,7 @@
 import {
   ONBOARDING_STEPS,
   type WorkspaceWorktreeEnvironment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { z } from "zod";
 import {
   boundedTextSchema,

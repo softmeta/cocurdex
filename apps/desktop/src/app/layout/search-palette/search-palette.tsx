@@ -1,5 +1,5 @@
 import { Autocomplete } from "@base-ui/react/autocomplete";
-import type { SearchDocumentResult } from "@cocurdex/shared";
+import type { SearchDocumentResult } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { X } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useMemo, useState } from "react";

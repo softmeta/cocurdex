@@ -1,5 +1,5 @@
-import type { AgentRunPolicy } from "@cocurdex/agent-core";
-import type { RoutineAccess, RoutineRecord } from "@cocurdex/shared";
+import type { AgentRunPolicy } from "@windilo/agent-core";
+import type { RoutineAccess, RoutineRecord } from "@windilo/shared";
 
 export const ROUTINE_REPORT_TOOL = "routine_report";
 export const ROUTINE_RUN_SECTION = "routine_run";
@@ -52,7 +52,7 @@ const REPORT_GUIDE = [
 
 const ACCESS_GUIDE: Record<RoutineAccess, string> = {
   "read-and-draft":
-    "You may read files, your memory, draft Cocurdex notes, issues, or decks, and call provider-declared read-only tools in allowed applications or MCP servers. You cannot change local files, run commands, or use mutating external tools. When the task needs one of those, describe what you would do and report needs_you.",
+    "You may read files, your memory, draft Windilo notes, issues, or decks, and call provider-declared read-only tools in allowed applications or MCP servers. You cannot change local files, run commands, or use mutating external tools. When the task needs one of those, describe what you would do and report needs_you.",
   full: "You may use every tool. Act only within what the routine asks for.",
 };
 

@@ -1,5 +1,5 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
-import type { PersonalAgentRecord } from "@cocurdex/shared";
+import type { SavedHost } from "@windilo/client-runtime";
+import type { PersonalAgentRecord } from "@windilo/shared";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";

@@ -1,4 +1,4 @@
-import type { AgentMessageDeltaEvent, MessageRecord } from "@cocurdex/shared";
+import type { AgentMessageDeltaEvent, MessageRecord } from "@windilo/shared";
 import { mergeMessageDelta } from "./message-delta-persistence";
 
 export const MESSAGE_CHECKPOINT_INTERVAL_MS = 1000;

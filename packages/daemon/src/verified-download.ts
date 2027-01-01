@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 import { EnvHttpProxyAgent, fetch } from "undici";
 
 const DOWNLOAD_TIMEOUT_MS = 30 * 60 * 1000;

@@ -1,5 +1,5 @@
-import { formatDurationMs } from "@cocurdex/client-runtime";
-import type { ExecutionInteraction } from "@cocurdex/shared";
+import { formatDurationMs } from "@windilo/client-runtime";
+import type { ExecutionInteraction } from "@windilo/shared";
 import {
   ArrowUpRight,
   ChevronDown,

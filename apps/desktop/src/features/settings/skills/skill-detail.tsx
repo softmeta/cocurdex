@@ -2,7 +2,7 @@ import type {
   InstalledSkill,
   InstalledSkillDetail,
   SkillLinkAgent,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ArrowUpCircle } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

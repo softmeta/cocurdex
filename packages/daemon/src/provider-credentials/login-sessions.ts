@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import type { loginPiProvider } from "@cocurdex/agent-adapters/provider-auth";
+import type { loginPiProvider } from "@windilo/agent-adapters/provider-auth";
 import type {
   ProviderAuthLoginUpdate,
   ProviderAuthMethod,
   ProviderAuthPrompt,
-} from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 
 type LoginInteraction = Parameters<typeof loginPiProvider>[3];
 type PiAuthPrompt = Parameters<LoginInteraction["prompt"]>[0];

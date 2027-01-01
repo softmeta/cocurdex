@@ -1,4 +1,4 @@
-import type { AgentEvent, MessageRecord } from "@cocurdex/shared";
+import type { AgentEvent, MessageRecord } from "@windilo/shared";
 
 export function withMessageSeq(
   message: MessageRecord,

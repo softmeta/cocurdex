@@ -1,4 +1,4 @@
-import { deleteAgentProviderSession } from "@cocurdex/agent-adapters";
+import { deleteAgentProviderSession } from "@windilo/agent-adapters";
 import {
   type AgentId,
   type ArchiveSessionsResult,
@@ -13,7 +13,7 @@ import {
   type SessionRecord,
   type SetSessionPinnedPayload,
   validateSessionId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentCatalog } from "../agents";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { MemoryService } from "../memory";

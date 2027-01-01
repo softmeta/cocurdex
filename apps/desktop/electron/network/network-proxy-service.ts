@@ -1,4 +1,4 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   applyNetworkProxySettings,
   buildElectronProxyConfig,
@@ -6,8 +6,8 @@ import {
   getManualProxyCredentials,
   getNetworkProxySettings,
   type NetworkProxySettings,
-} from "@cocurdex/shared";
-import { applyNodeGlobalProxy } from "@cocurdex/shared/node";
+} from "@windilo/shared";
+import { applyNodeGlobalProxy } from "@windilo/shared/node";
 import { app, session } from "electron";
 import { chatDaemonOptions } from "../chat/app-state";
 

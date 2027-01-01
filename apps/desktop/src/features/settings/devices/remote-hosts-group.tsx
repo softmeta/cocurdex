@@ -1,4 +1,4 @@
-import type { RemoteHostRecord, RemoteHostStatus } from "@cocurdex/shared";
+import type { RemoteHostRecord, RemoteHostStatus } from "@windilo/shared";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

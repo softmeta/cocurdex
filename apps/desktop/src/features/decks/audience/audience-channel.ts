@@ -1,4 +1,4 @@
-import type { DeckContent } from "@cocurdex/shared";
+import type { DeckContent } from "@windilo/shared";
 
 export type PresenterMessage =
   { type: "show"; content: DeckContent; index: number } | { type: "end" };
@@ -6,7 +6,7 @@ export type PresenterMessage =
 export type AudienceMessage =
   { type: "ready" } | { type: "navigate"; index: number } | { type: "closed" };
 
-const CHANNEL_PREFIX = "cocurdex-deck-audience:";
+const CHANNEL_PREFIX = "windilo-deck-audience:";
 
 export function audienceChannelName(channel: string): string {
   return `${CHANNEL_PREFIX}${channel}`;

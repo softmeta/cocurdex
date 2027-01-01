@@ -4,8 +4,8 @@ import type {
   CompatibleProviderModel,
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
-import { filterCompatibleProviderModels } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { filterCompatibleProviderModels } from "@windilo/shared";
 import { usesAdapterOwnedModelCatalog } from "./adapter-owned-catalog";
 import {
   getCachedProviderModelEntry,

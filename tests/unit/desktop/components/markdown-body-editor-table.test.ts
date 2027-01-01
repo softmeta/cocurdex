@@ -1,9 +1,9 @@
+import { type Command, EditorState } from "@tiptap/pm/state";
 import {
   getNoteDocSchema,
   parseNoteMarkdown,
   serializeNoteMarkdown,
-} from "@cocurdex/note-doc";
-import { type Command, EditorState } from "@tiptap/pm/state";
+} from "@windilo/note-doc";
 import { describe, expect, it } from "vitest";
 import {
   clearTableSlice,

@@ -1,4 +1,4 @@
-import type { AgentEvent, AgentPlanApprovalRecord } from "@cocurdex/shared";
+import type { AgentEvent, AgentPlanApprovalRecord } from "@windilo/shared";
 import { atom } from "jotai";
 
 type PlanApprovalsBySession = Record<string, AgentPlanApprovalRecord[]>;

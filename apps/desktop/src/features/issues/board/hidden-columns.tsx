@@ -1,5 +1,5 @@
-import type { ViewColumnRecord } from "@cocurdex/shared";
 import { useDndContext, useDroppable } from "@dnd-kit/core";
+import type { ViewColumnRecord } from "@windilo/shared";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

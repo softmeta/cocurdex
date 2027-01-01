@@ -1,9 +1,9 @@
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   normalizeWorkspaceRootPath,
   workspacePathsEqual,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 
 export async function resolveWorkspaceId(workspaceValue: string) {

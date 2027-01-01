@@ -1,12 +1,12 @@
-import { handleDaemonRequest } from "@cocurdex/daemon/internal/handler";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { DaemonRequest } from "@cocurdex/rpc";
-import type { SessionRecord, WorkspaceRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { handleDaemonRequest } from "@windilo/daemon/internal/handler";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { DaemonRequest } from "@windilo/rpc";
+import type { SessionRecord, WorkspaceRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
-const services: CocurdexDaemonService[] = [];
+const services: WindiloDaemonService[] = [];
 
 const now = "2026-08-09T10:00:00.000Z";
 
@@ -19,8 +19,8 @@ afterEach(async () => {
 
 async function createService(userDataPath?: string) {
   const targetPath =
-    userDataPath ?? (await tempDirs.create("cocurdex-attention-rpc-"));
-  const service = new CocurdexDaemonService({
+    userDataPath ?? (await tempDirs.create("windilo-attention-rpc-"));
+  const service = new WindiloDaemonService({
     autoStartMemory: false,
     runtimeFingerprint: "attention-test",
     userDataPath: targetPath,
@@ -29,7 +29,7 @@ async function createService(userDataPath?: string) {
   return service;
 }
 
-async function seedSession(service: CocurdexDaemonService) {
+async function seedSession(service: WindiloDaemonService) {
   const workspace = {
     id: "workspace-1",
     name: "Attention workspace",
@@ -57,7 +57,7 @@ async function seedSession(service: CocurdexDaemonService) {
 
 describe("session attention RPC", () => {
   it("persists a settled lifecycle across daemon restarts", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-attention-restart-");
+    const userDataPath = await tempDirs.create("windilo-attention-restart-");
     const service = await createService(userDataPath);
     await seedSession(service);
 
@@ -196,7 +196,7 @@ describe("session attention RPC", () => {
   });
 
   it("persists a new assistant result as unread and clears settled", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-attention-result-");
+    const userDataPath = await tempDirs.create("windilo-attention-result-");
     const service = await createService(userDataPath);
     await seedSession(service);
     await handleDaemonRequest<"attention.update">(service, {

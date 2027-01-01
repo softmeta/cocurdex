@@ -1,4 +1,4 @@
-import type { IssueRecord, ViewColumnRecord } from "@cocurdex/shared";
+import type { IssueRecord, ViewColumnRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { issueStep, orderedIssueIds } from "@/features/issues/group-issues";
 

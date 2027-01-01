@@ -1,4 +1,4 @@
-import type { LogLevel } from "@cocurdex/shared";
+import type { LogLevel } from "@windilo/shared";
 
 export interface DaemonMetadata {
   pid: number;

@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { DAEMON_PROTOCOL_VERSION, type DaemonStatus } from "@cocurdex/rpc";
-import { ReasonError } from "@cocurdex/shared";
+import { requestDaemon } from "@windilo/daemon/client";
+import { DAEMON_PROTOCOL_VERSION, type DaemonStatus } from "@windilo/rpc";
+import { ReasonError } from "@windilo/shared";
 import type {
   DaemonRuntimeClientOptions,
   DaemonRuntimeStatus,
@@ -182,7 +182,7 @@ export function createDaemonRuntimeLifecycle(
         if (!unavailable(error) && !settlingDaemon(error)) throw error;
       }
     }
-    throw new Error("Timed out waiting for the Cocurdex daemon");
+    throw new Error("Timed out waiting for the Windilo daemon");
   }
 
   function ensure(): Promise<void> {

@@ -1,4 +1,4 @@
-import { compareNoteSiblings, type NoteSummary } from "@cocurdex/shared";
+import { compareNoteSiblings, type NoteSummary } from "@windilo/shared";
 import { ancestorIds } from "./build-note-tree";
 
 interface NotePlacement {

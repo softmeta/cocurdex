@@ -3,7 +3,7 @@ import {
   applySessionRuntime,
   getSessionRuntimeAxes,
   type ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const now = "2026-10-27T00:00:00.000Z";

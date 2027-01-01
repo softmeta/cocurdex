@@ -12,7 +12,7 @@ export interface EntityRef {
   id: string;
 }
 
-export const ENTITY_URI_PREFIX = "cocurdex://";
+export const ENTITY_URI_PREFIX = "windilo://";
 
 export type EntityLinkRelation =
   | "related"

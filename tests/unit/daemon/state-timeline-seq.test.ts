@@ -1,11 +1,11 @@
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
 import type {
   AgentToolCallRecord,
   MessageRecord,
   SessionRecord,
   WorkspaceRecord,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -17,8 +17,8 @@ afterEach(async () => {
 });
 
 async function createService() {
-  const userDataPath = await tempDirs.create("cocurdex-timeline-seq-");
-  const service = new CocurdexDaemonService({
+  const userDataPath = await tempDirs.create("windilo-timeline-seq-");
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "timeline-seq-test",
     userDataPath,
   });
@@ -88,7 +88,7 @@ const assistantDelta = {
   createdAt: assistantMessage.createdAt,
 } as const;
 
-async function streamTurn(service: CocurdexDaemonService) {
+async function streamTurn(service: WindiloDaemonService) {
   return [
     await service.state.saveUserMessage(userMessage),
     await service.state.persistAgentEvent(assistantDelta),

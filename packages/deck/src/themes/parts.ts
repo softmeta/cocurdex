@@ -3,7 +3,7 @@ import type {
   SlideFrame,
   SlideLayoutId,
   TextRole,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   BASE_ROLES,
   type CounterFormat,

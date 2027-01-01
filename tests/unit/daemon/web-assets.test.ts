@@ -6,8 +6,8 @@ import {
   createWebAssetHandler,
   isLoopbackHostHeader,
   resolveWebAssetPath,
-} from "@cocurdex/daemon/internal/web-assets";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/web-assets";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -18,7 +18,7 @@ let server: http.Server;
 let port: number;
 
 beforeAll(async () => {
-  parent = await tempDirs.create("cocurdex-web-");
+  parent = await tempDirs.create("windilo-web-");
   root = path.join(parent, "site");
   await mkdir(path.join(root, "assets"), { recursive: true });
   await writeFile(path.join(root, "index.html"), "<!doctype html>app");

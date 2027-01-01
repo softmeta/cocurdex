@@ -1,9 +1,8 @@
 import os from "node:os";
-import { generatePiMemoryDigest } from "@cocurdex/agent-adapters";
+import { generatePiMemoryDigest } from "@windilo/agent-adapters";
 import {
   type AgentRuntimeProviderConfig,
   buildMemoryRecallQuery,
-  type CocurdexDaemonEvent,
   DEFAULT_MEMORY_SETTINGS,
   gateMemorySettings,
   isChatSession,
@@ -41,8 +40,9 @@ import {
   redactMemorySecrets,
   rsrsLibcFor,
   type SessionRecord,
+  type WindiloDaemonEvent,
   withMemoryIdentityHint,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import { getDefaultUserDataPath } from "../paths";
 import { buildSnapshotProviderRecords } from "../provider/session-title";
@@ -94,7 +94,7 @@ import {
 } from "./settings";
 
 const USER_LIBRARY_READ_ONLY =
-  "Entries from the user's own rsrs store are read-only in Cocurdex.";
+  "Entries from the user's own rsrs store are read-only in Windilo.";
 /** The whole pre-turn recall, bodies included, so memory never holds up a turn for long. */
 const TURN_RECALL_BUDGET_MS = 3_000;
 const SESSION_DIGEST_TIMEOUT_MS = 60_000;
@@ -119,7 +119,7 @@ type MemoryState = Pick<
 export interface MemoryServiceOptions {
   userDataPath: string;
   state: MemoryState;
-  broadcast(event: CocurdexDaemonEvent): void;
+  broadcast(event: WindiloDaemonEvent): void;
   resolveSessionProvider(
     session: SessionRecord,
   ): Promise<AgentRuntimeProviderConfig | null>;
@@ -435,7 +435,7 @@ export class MemoryService {
     if (this.usesRsrs) return;
     throw new ReasonError(
       "memory.rsrsOff",
-      "Memory works without rsrs. Installation, health checks, and accounts belong to rsrs: choose it in Settings > Memory, or run: cocurdex memory provider use rsrs.",
+      "Memory works without rsrs. Installation, health checks, and accounts belong to rsrs: choose it in Settings > Memory, or run: windilo memory provider use rsrs.",
     );
   }
 
@@ -482,7 +482,7 @@ export class MemoryService {
     if (!external) {
       throw new ReasonError(
         "memory.providerOff",
-        "No memory library is chosen. Choose one in Settings > Memory, or run: cocurdex memory provider use <rsrs|ai-memory>.",
+        "No memory library is chosen. Choose one in Settings > Memory, or run: windilo memory provider use <rsrs|ai-memory>.",
       );
     }
     await this.setInstallDeferral(external.id, null);
@@ -504,7 +504,7 @@ export class MemoryService {
     return this.getStatus();
   }
 
-  // Stops background sync and the libraries Cocurdex runs, so no process
+  // Stops background sync and the libraries Windilo runs, so no process
   // outlives the daemon.
   async shutdown() {
     this.lifetime.abort(new Error("The daemon is shutting down"));
@@ -630,7 +630,7 @@ export class MemoryService {
   }
 
   // A partitioned recall (personal assistants) never reads a store the user
-  // keeps outside Cocurdex; it has no partitions and would leak across them.
+  // keeps outside Windilo; it has no partitions and would leak across them.
   private async recallReference(
     query: string,
     limit: number,
@@ -916,13 +916,13 @@ export class MemoryService {
     if (only && external?.id !== only) {
       throw new ReasonError(
         "memory.rsrsOff",
-        "rsrs is not the chosen memory library, so there is nothing to sync with. Choose it in Settings > Memory, or run: cocurdex memory provider use rsrs.",
+        "rsrs is not the chosen memory library, so there is nothing to sync with. Choose it in Settings > Memory, or run: windilo memory provider use rsrs.",
       );
     }
     if (!external) {
       throw new ReasonError(
         "memory.providerOff",
-        "Memory keeps to its built-in store, so there is nothing to sync with. Choose a library in Settings > Memory, or run: cocurdex memory provider use <rsrs|ai-memory>.",
+        "Memory keeps to its built-in store, so there is nothing to sync with. Choose a library in Settings > Memory, or run: windilo memory provider use <rsrs|ai-memory>.",
       );
     }
     return external;
@@ -1256,7 +1256,7 @@ export class MemoryService {
       content: redactMemorySecrets(body),
       title:
         digest?.title ??
-        `Cocurdex chat：${compactDigestText(session.title, 48)}`,
+        `Windilo chat：${compactDigestText(session.title, 48)}`,
       importance,
     });
     if (!stored.id) {

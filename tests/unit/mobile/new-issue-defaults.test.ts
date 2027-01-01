@@ -1,8 +1,8 @@
 import {
   defaultIssuePriority,
   defaultIssueStatus,
-} from "@cocurdex/mobile/internal/issues/new-issue-defaults";
-import type { IssueFieldOption } from "@cocurdex/shared";
+} from "@windilo/mobile/internal/issues/new-issue-defaults";
+import type { IssueFieldOption } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const option = (

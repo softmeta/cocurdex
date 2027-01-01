@@ -1,4 +1,4 @@
-import { type SessionRecord, supportsAgentSwitch } from "@cocurdex/shared";
+import { type SessionRecord, supportsAgentSwitch } from "@windilo/shared";
 
 export function canSwitchSessionAgent(
   session: SessionRecord,

@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/mobile",
+  "name": "@windilo/mobile",
   "version": "0.1.0",
   "private": true,
   "main": "expo-router/entry",
@@ -23,9 +23,9 @@
     "check:note-editor-runtime": "node scripts/build-note-editor-runtime.mjs --check"
   },
   "dependencies": {
-    "@cocurdex/client-runtime": "workspace:*",
-    "@cocurdex/secure-channel": "workspace:*",
-    "@cocurdex/shared": "workspace:*",
+    "@windilo/client-runtime": "workspace:*",
+    "@windilo/secure-channel": "workspace:*",
+    "@windilo/shared": "workspace:*",
     "@expo/ui": "~58.2.1",
     "@formatjs/intl-pluralrules": "^8.0.1",
     "@formatjs/intl-segmenter": "^12.3.7",
@@ -70,7 +70,7 @@
     "yjs": "^13.6.33"
   },
   "devDependencies": {
-    "@cocurdex/note-doc": "workspace:*",
+    "@windilo/note-doc": "workspace:*",
     "@tiptap/core": "^3.35.3",
     "@tiptap/extension-collaboration": "^3.35.3",
     "@tiptap/extensions": "^3.35.3",

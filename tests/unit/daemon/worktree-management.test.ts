@@ -1,16 +1,16 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { handleDaemonRequest } from "@cocurdex/daemon/internal/handler";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import { runGit } from "@cocurdex/daemon/internal/workspace-changes/git-run";
-import type { DaemonRequest } from "@cocurdex/rpc";
-import type { WorkspaceRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { handleDaemonRequest } from "@windilo/daemon/internal/handler";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import { runGit } from "@windilo/daemon/internal/workspace-changes/git-run";
+import type { DaemonRequest } from "@windilo/rpc";
+import type { WorkspaceRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
 
-const services: CocurdexDaemonService[] = [];
+const services: WindiloDaemonService[] = [];
 
 afterEach(async () => {
   await Promise.all(services.splice(0).map((service) => service.shutdown()));
@@ -18,8 +18,8 @@ afterEach(async () => {
 });
 
 async function createService() {
-  const userDataPath = await tempDirs.create("cocurdex-worktree-mgmt-");
-  const service = new CocurdexDaemonService({
+  const userDataPath = await tempDirs.create("windilo-worktree-mgmt-");
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "test-runtime",
     userDataPath,
   });
@@ -31,10 +31,10 @@ async function createRepository(parent: string) {
   const repositoryPath = path.join(parent, "repository");
   await mkdir(repositoryPath);
   await runGit(["init"], { cwd: repositoryPath });
-  await runGit(["config", "user.name", "Cocurdex Tests"], {
+  await runGit(["config", "user.name", "Windilo Tests"], {
     cwd: repositoryPath,
   });
-  await runGit(["config", "user.email", "tests@cocurdex.local"], {
+  await runGit(["config", "user.email", "tests@windilo.local"], {
     cwd: repositoryPath,
   });
   await writeFile(path.join(repositoryPath, "README.md"), "# Fixture\n");
@@ -99,10 +99,10 @@ describe("worktree daemon RPC", () => {
       token: "test",
     } satisfies DaemonRequest<"worktree.create">);
 
-    expect(created.branch).toMatch(/^cocurdex\/[0-9a-f]{8}$/);
+    expect(created.branch).toMatch(/^windilo\/[0-9a-f]{8}$/);
     expect(path.basename(created.path)).toBe("repository");
     expect(created.branch).toBe(
-      `cocurdex/${path.basename(path.dirname(created.path))}`,
+      `windilo/${path.basename(path.dirname(created.path))}`,
     );
   });
 
@@ -114,11 +114,11 @@ describe("worktree daemon RPC", () => {
     const created = await handleDaemonRequest<"worktree.create">(service, {
       id: "1",
       method: "worktree.create",
-      params: { workspaceId: "workspace-1", branch: "cocurdex/managed" },
+      params: { workspaceId: "workspace-1", branch: "windilo/managed" },
       token: "test",
     } satisfies DaemonRequest<"worktree.create">);
 
-    expect(created.branch).toBe("cocurdex/managed");
+    expect(created.branch).toBe("windilo/managed");
 
     const listed = await handleDaemonRequest<"worktree.list">(service, {
       id: "2",
@@ -172,7 +172,7 @@ describe("worktree daemon RPC", () => {
     const created = await handleDaemonRequest<"worktree.create">(service, {
       id: "1",
       method: "worktree.create",
-      params: { workspaceId: "workspace-1", branch: "cocurdex/unused" },
+      params: { workspaceId: "workspace-1", branch: "windilo/unused" },
       token: "test",
     } satisfies DaemonRequest<"worktree.create">);
 

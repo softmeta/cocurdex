@@ -4,7 +4,7 @@ import {
   type ProviderImportResult,
   parseProviderJson,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DaemonState } from "../state";
 
 type ProviderJsonState = Pick<

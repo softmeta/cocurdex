@@ -1,12 +1,12 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { ProviderAuthLoginUpdate } from "@cocurdex/shared";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { ProviderAuthLoginUpdate } from "@windilo/shared";
 import {
   type DaemonProcess,
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const tunnels: string[] = [];

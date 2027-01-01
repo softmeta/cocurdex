@@ -1,4 +1,4 @@
-import { providerApis, reasoningEfforts } from "@cocurdex/shared";
+import { providerApis, reasoningEfforts } from "@windilo/shared";
 import { z } from "zod";
 import {
   acpRegistryAgentIdSchema,

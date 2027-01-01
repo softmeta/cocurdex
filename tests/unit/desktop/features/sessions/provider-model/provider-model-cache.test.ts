@@ -1,4 +1,4 @@
-import type { CompatibleProviderModel } from "@cocurdex/shared";
+import type { CompatibleProviderModel } from "@windilo/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getProviderModelCacheVersion,

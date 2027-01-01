@@ -1,7 +1,7 @@
 import { mkdir, realpath } from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 
 const SQLITE_BUSY = 5;
 const INCUMBENT_TEARDOWN_GRACE_MS = 3000;

@@ -2,7 +2,7 @@ import {
   AGENT_TOOL_SERVER_NAME,
   type AgentToolsBinding,
   agentToolAuthorization,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface ClaudeHttpMcpServerConfig {
   type: "http";

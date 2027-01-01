@@ -3,8 +3,8 @@ import { splitWorkspacePath } from "@/features/workspaces/workspace-path";
 
 describe("splitWorkspacePath", () => {
   it("splits a POSIX path and compacts the home prefix", () => {
-    expect(splitWorkspacePath("/Users/richard/osp/cocurdex/")).toEqual({
-      name: "cocurdex",
+    expect(splitWorkspacePath("/Users/richard/osp/windilo/")).toEqual({
+      name: "windilo",
       parent: "~/osp/",
     });
   });

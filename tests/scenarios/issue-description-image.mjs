@@ -10,7 +10,7 @@ import {
 
 const UI_TIMEOUT_MS = 30_000;
 const ISSUE_TITLE = "Checkout total screenshot";
-const DOC_IMAGE = /!\[[^\]]*\]\(cocurdex:\/\/image\/[A-Za-z0-9-]+\.png\)/g;
+const DOC_IMAGE = /!\[[^\]]*\]\(windilo:\/\/image\/[A-Za-z0-9-]+\.png\)/g;
 
 const args = readScenarioArgs();
 

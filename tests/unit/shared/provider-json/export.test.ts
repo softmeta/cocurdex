@@ -1,5 +1,5 @@
-import { exportProviderJson } from "@cocurdex/shared/internal/provider-json/export";
-import { parseProviderJson } from "@cocurdex/shared/internal/provider-json/parse";
+import { exportProviderJson } from "@windilo/shared/internal/provider-json/export";
+import { parseProviderJson } from "@windilo/shared/internal/provider-json/parse";
 import { describe, expect, it } from "vitest";
 
 const NOW = "2026-01-15T00:00:00.000Z";

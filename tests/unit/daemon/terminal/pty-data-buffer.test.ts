@@ -1,5 +1,5 @@
-import { createPtyDataBuffer } from "@cocurdex/daemon/internal/terminal/pty-data-buffer";
-import type { PtyDataEvent } from "@cocurdex/shared";
+import { createPtyDataBuffer } from "@windilo/daemon/internal/terminal/pty-data-buffer";
+import type { PtyDataEvent } from "@windilo/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("createPtyDataBuffer", () => {

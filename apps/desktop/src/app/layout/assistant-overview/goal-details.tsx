@@ -1,4 +1,4 @@
-import type { AssistantGoalRecord, GoalCheck } from "@cocurdex/shared";
+import type { AssistantGoalRecord, GoalCheck } from "@windilo/shared";
 import { Circle, CircleAlert, CircleCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

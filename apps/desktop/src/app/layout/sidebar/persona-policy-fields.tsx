@@ -3,7 +3,7 @@ import {
   type AssistantAutonomy,
   type PersonalAgentRecord,
   type PersonalAgentToolProfile,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ChevronRight } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

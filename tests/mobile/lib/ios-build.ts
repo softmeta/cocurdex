@@ -15,9 +15,9 @@ export async function buildIosApp(mobileDir: string) {
     "xcodebuild",
     [
       "-workspace",
-      "ios/Cocurdex.xcworkspace",
+      "ios/Windilo.xcworkspace",
       "-scheme",
-      "Cocurdex",
+      "Windilo",
       "-configuration",
       "Release",
       "-sdk",
@@ -33,6 +33,6 @@ export async function buildIosApp(mobileDir: string) {
 export function iosAppPath(mobileDir: string) {
   return path.join(
     mobileDir,
-    "ios/build/Build/Products/Release-iphonesimulator/Cocurdex.app",
+    "ios/build/Build/Products/Release-iphonesimulator/Windilo.app",
   );
 }

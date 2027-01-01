@@ -4,7 +4,7 @@ import type {
   AgentContextBreakdownRecord,
   AgentRateLimitsRecord,
   AgentRateLimitWindow,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

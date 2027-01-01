@@ -1,7 +1,7 @@
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-const DISMISSED_TEAM_IDS_STORAGE_KEY = "cocurdex.team.dismissedIds";
+const DISMISSED_TEAM_IDS_STORAGE_KEY = "windilo.team.dismissedIds";
 const MAX_DISMISSED_TEAM_IDS = 100;
 
 const storedDismissedTeamIdsAtom = atomWithStorage<unknown>(

@@ -1,12 +1,12 @@
 import {
   registerSettingsTools,
   type SettingsToolDependencies,
-} from "@cocurdex/daemon/internal/agent-tools/groups/settings";
-import { AgentToolRegistry } from "@cocurdex/daemon/internal/agent-tools/tool-registry";
+} from "@windilo/daemon/internal/agent-tools/groups/settings";
+import { AgentToolRegistry } from "@windilo/daemon/internal/agent-tools/tool-registry";
 import type {
   AgentToolCallerContext,
   WorkspaceWorktreeEnvironment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function caller(

@@ -5,11 +5,11 @@ import {
   type MessageCompressor,
   type MuxStream,
   type SecureChannel,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import type {
   RemoteChannelAccepted,
   RemoteChannelReply,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { RawData, WebSocket } from "ws";
 import type { HostAccessService } from "./host-access-service";
 import {

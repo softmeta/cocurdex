@@ -1,4 +1,4 @@
-import type { CocurdexDaemonEvent } from "@cocurdex/shared";
+import type { WindiloDaemonEvent } from "@windilo/shared";
 import type { DaemonError } from "./daemon-status.ts";
 import type { AgentsRequests, AgentsResults } from "./methods/agents.ts";
 import type {
@@ -141,7 +141,7 @@ export type DaemonResponse<M extends DaemonMethod = DaemonMethod> = {
 }[M];
 
 export interface DaemonEventEnvelope {
-  event: CocurdexDaemonEvent;
+  event: WindiloDaemonEvent;
   seq?: number;
   type: "daemon.event";
 }

@@ -1,4 +1,4 @@
-import type { AgentAvailability } from "@cocurdex/shared";
+import type { AgentAvailability } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 
 export function useAvailabilityLabels(): Record<AgentAvailability, string> {

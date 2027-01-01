@@ -2,7 +2,7 @@ import type {
   AgentEvent,
   TurnChangeSet,
   UndoTurnChangesResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom, useAtomValue } from "jotai";
 import { selectAtom } from "jotai/utils";
 import { useMemo } from "react";

@@ -3,8 +3,8 @@ import {
   DEFAULT_ACTIVITY_DISPLAY,
   summarizeToolActions,
   type ToolActionSummary,
-} from "@cocurdex/client-runtime";
-import type { AgentToolCallRecord } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import type { AgentToolCallRecord } from "@windilo/shared";
 import type { TranscriptItem } from "./transcript";
 
 type UserItem = Extract<TranscriptItem, { kind: "user" }>;

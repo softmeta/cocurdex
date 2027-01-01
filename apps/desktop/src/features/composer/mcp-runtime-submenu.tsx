@@ -2,7 +2,7 @@ import {
   type AgentMcpServerRuntime,
   getMcpStatusKind,
   type McpStatusKind,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   CheckCircle2,
   CircleAlert,

@@ -1,4 +1,4 @@
-import type { ImageAttachment } from "@cocurdex/shared";
+import type { ImageAttachment } from "@windilo/shared";
 import { randomUUID } from "expo-crypto";
 import { SymbolView } from "expo-symbols";
 import { type ReactNode, useRef, useState } from "react";

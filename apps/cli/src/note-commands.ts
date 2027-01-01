@@ -1,4 +1,4 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import { withDaemon } from "./daemon-command";
 import type { ParsedArgs } from "./parse-args";
 import {
@@ -75,7 +75,7 @@ export async function handleNoteCommand(
       (explicitParent === undefined && anchorId === undefined)
     ) {
       throw new Error(
-        "Usage: cocurdex note move <id> (--parent <note-id> | --root) [--before <note-id> | --after <note-id>]\n       cocurdex note move <id> --before <note-id> | --after <note-id>",
+        "Usage: windilo note move <id> (--parent <note-id> | --root) [--before <note-id> | --after <note-id>]\n       windilo note move <id> --before <note-id> | --after <note-id>",
       );
     }
     const [current, anchor] = await withDaemon(() =>
@@ -157,7 +157,7 @@ export async function handleNoteCommand(
 function requiredId(args: string[], action: string) {
   const [id] = args;
   if (!id) {
-    throw new Error(`Usage: cocurdex note ${action} <id>`);
+    throw new Error(`Usage: windilo note ${action} <id>`);
   }
   return id;
 }

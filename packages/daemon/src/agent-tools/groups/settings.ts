@@ -11,7 +11,7 @@ import {
   parseAgentRunLimits,
   ReasonError,
   type WorkspaceWorktreeEnvironment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export const WORKTREE_ENVIRONMENT_KEY = "workspace.worktreeEnvironment";
@@ -100,7 +100,7 @@ export const SETTINGS_CATALOG: readonly SettingsCatalogEntry[] = [
     tier: "write",
     storage: "daemon",
     description:
-      'Long-term memory, always kept in the daemon\'s own store. enabled is the master switch; provider picks at most one external memory library kept in step with that store and used for recall too: null (built-in only), "rsrs" (Respire, recall by meaning, needs rsrs and a local model of about 1.3 GB; multi-device sync is managed in rsrs itself), or "ai-memory" (a running ai-memory server); switching or clearing it never loses memories. Choosing a library downloads nothing: when it is not on the machine the user is asked in the app, or runs cocurdex memory provider install. providers.rsrs.cliPath optionally points at the rsrs executable, providers.rsrs.userLibrary makes a development profile also recall read-only from the machine\'s rsrs store (~/.rsrs); providers.aiMemory.serverUrl overrides the ai-memory server address (default http://127.0.0.1:49374). agent controls automatic recall and memory tools for agent sessions; chat controls recall and saving a summary when a chat ends. rsrs, userLibrary, and cliPath are older names that mirror provider and providers.rsrs.',
+      'Long-term memory, always kept in the daemon\'s own store. enabled is the master switch; provider picks at most one external memory library kept in step with that store and used for recall too: null (built-in only), "rsrs" (Respire, recall by meaning, needs rsrs and a local model of about 1.3 GB; multi-device sync is managed in rsrs itself), or "ai-memory" (a running ai-memory server); switching or clearing it never loses memories. Choosing a library downloads nothing: when it is not on the machine the user is asked in the app, or runs windilo memory provider install. providers.rsrs.cliPath optionally points at the rsrs executable, providers.rsrs.userLibrary makes a development profile also recall read-only from the machine\'s rsrs store (~/.rsrs); providers.aiMemory.serverUrl overrides the ai-memory server address (default http://127.0.0.1:49374). agent controls automatic recall and memory tools for agent sessions; chat controls recall and saving a summary when a chat ends. rsrs, userLibrary, and cliPath are older names that mirror provider and providers.rsrs.',
     valueSchema: {
       type: "object",
       properties: {
@@ -156,7 +156,7 @@ export const SETTINGS_CATALOG: readonly SettingsCatalogEntry[] = [
     tier: "propose",
     storage: "daemon",
     description:
-      "Shell scripts that run inside every worktree Cocurdex creates for this workspace. setupScript runs in the worktree directory right after creation (dependency installs, codegen, env file links). cleanupScript runs in the worktree directory before Cocurdex recycles it.",
+      "Shell scripts that run inside every worktree Windilo creates for this workspace. setupScript runs in the worktree directory right after creation (dependency installs, codegen, env file links). cleanupScript runs in the worktree directory before Windilo recycles it.",
     valueSchema: {
       type: "object",
       properties: {
@@ -465,7 +465,7 @@ export function registerSettingsTools(
       deferred: true,
       readOnly: true,
       description:
-        "List the Cocurdex settings that can be inspected or changed from chat, with their scope, tier, storage, and value schema.",
+        "List the Windilo settings that can be inspected or changed from chat, with their scope, tier, storage, and value schema.",
       inputSchema: {
         type: "object",
         properties: {},
@@ -492,7 +492,7 @@ export function registerSettingsTools(
       deferred: true,
       readOnly: true,
       description:
-        "Read the current value of a Cocurdex setting for this session's workspace, plus any pending proposal awaiting user confirmation.",
+        "Read the current value of a Windilo setting for this session's workspace, plus any pending proposal awaiting user confirmation.",
       inputSchema: {
         type: "object",
         properties: {
@@ -525,7 +525,7 @@ export function registerSettingsTools(
       name: "set",
       deferred: true,
       description:
-        "Change a write-tier Cocurdex setting immediately. Daemon-owned values apply now; app-UI values are queued and applied by the desktop client. Only keys with tier 'write' accept this tool — use settings_propose for propose-tier keys.",
+        "Change a write-tier Windilo setting immediately. Daemon-owned values apply now; app-UI values are queued and applied by the desktop client. Only keys with tier 'write' accept this tool — use settings_propose for propose-tier keys.",
       inputSchema: {
         type: "object",
         properties: {
@@ -565,7 +565,7 @@ export function registerSettingsTools(
       name: "propose",
       deferred: true,
       description:
-        "Propose a new value for a propose-tier Cocurdex setting. The proposal is recorded as pending and only takes effect after the user confirms it in the app; it never applies silently. Do not poll for the outcome — tell the user to review it in Settings.",
+        "Propose a new value for a propose-tier Windilo setting. The proposal is recorded as pending and only takes effect after the user confirms it in the app; it never applies silently. Do not poll for the outcome — tell the user to review it in Settings.",
       inputSchema: {
         type: "object",
         properties: {

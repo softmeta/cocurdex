@@ -1,5 +1,5 @@
 import type { SpawnOptions } from "node:child_process";
-import { spawnCommand } from "@cocurdex/agent-adapters";
+import { spawnCommand } from "@windilo/agent-adapters";
 
 export interface CommandOptions extends SpawnOptions {
   inherit?: boolean;

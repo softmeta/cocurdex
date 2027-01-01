@@ -1,5 +1,5 @@
-import { DaemonShutdownGate } from "@cocurdex/daemon/internal/daemon-shutdown-gate";
-import type { DaemonActiveWork } from "@cocurdex/rpc";
+import { DaemonShutdownGate } from "@windilo/daemon/internal/daemon-shutdown-gate";
+import type { DaemonActiveWork } from "@windilo/rpc";
 import { describe, expect, it } from "vitest";
 
 const idle: DaemonActiveWork = {

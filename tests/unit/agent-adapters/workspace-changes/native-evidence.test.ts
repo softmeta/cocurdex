@@ -3,7 +3,7 @@ import {
   extractPiEditSnapshot,
   openCodeDiffsToEvidence,
   unifiedDiffToEvidence,
-} from "@cocurdex/agent-adapters/internal/workspace-changes/native-evidence";
+} from "@windilo/agent-adapters/internal/workspace-changes/native-evidence";
 import { describe, expect, it } from "vitest";
 
 describe("native workspace evidence", () => {

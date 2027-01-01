@@ -1,4 +1,4 @@
-import { issueAgentActivity, type SessionPrimaryState } from "@cocurdex/shared";
+import { issueAgentActivity, type SessionPrimaryState } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function lookup(states: Record<string, SessionPrimaryState>) {

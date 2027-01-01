@@ -2,11 +2,11 @@ import type {
   AgentId,
   AgentToolCallRecord,
   SessionRecord,
-} from "@cocurdex/shared/internal/contracts";
+} from "@windilo/shared/internal/contracts";
 import {
   childSessionFromSubagentToolCall,
   mergeProjectedSubagentSession,
-} from "@cocurdex/shared/internal/subagent-session";
+} from "@windilo/shared/internal/subagent-session";
 import { describe, expect, it } from "vitest";
 
 function parentSession(agentType: AgentId): SessionRecord {

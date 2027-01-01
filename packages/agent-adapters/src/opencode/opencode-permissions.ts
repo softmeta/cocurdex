@@ -1,14 +1,14 @@
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
-import type {
-  AgentPermissionDecision,
-  AgentPermissionRequestPayload,
-  AgentToolCallLocation,
-} from "@cocurdex/shared";
 import type {
   OpenCodeClient,
   PermissionAsked,
   PermissionReply,
 } from "@opencode/client";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
+import type {
+  AgentPermissionDecision,
+  AgentPermissionRequestPayload,
+  AgentToolCallLocation,
+} from "@windilo/shared";
 import { createPermissionOptions } from "../shared";
 
 export type OpenCodePermission = PermissionAsked["data"];

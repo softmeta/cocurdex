@@ -1,34 +1,34 @@
-import { headlessDaemonCommand } from "@cocurdex/cli/internal/headless-daemon";
+import { headlessDaemonCommand } from "@windilo/cli/internal/headless-daemon";
 import { describe, expect, it } from "vitest";
 
 describe("headless daemon command", () => {
   it("starts the daemon bundled beside the CLI with the same Node runtime", () => {
-    const files = new Set(["/opt/cocurdex/lib/daemon.cjs"]);
+    const files = new Set(["/opt/windilo/lib/daemon.cjs"]);
     expect(
       headlessDaemonCommand({
-        cliDir: "/opt/cocurdex/lib",
-        execPath: "/opt/cocurdex/runtime/node",
+        cliDir: "/opt/windilo/lib",
+        execPath: "/opt/windilo/runtime/node",
         platform: "linux",
         exists: (file) => files.has(file),
       }),
-    ).toEqual(["/opt/cocurdex/runtime/node", "/opt/cocurdex/lib/daemon.cjs"]);
+    ).toEqual(["/opt/windilo/runtime/node", "/opt/windilo/lib/daemon.cjs"]);
   });
 
   it("starts the windowless runtime on Windows so its login item opens no console", () => {
     const files = new Set([
-      "C:\\Cocurdex\\lib\\daemon.cjs",
-      "C:\\Cocurdex\\runtime\\cocurdex-daemon.exe",
+      "C:\\Windilo\\lib\\daemon.cjs",
+      "C:\\Windilo\\runtime\\windilo-daemon.exe",
     ]);
     expect(
       headlessDaemonCommand({
-        cliDir: "C:\\Cocurdex\\lib",
-        execPath: "C:\\Cocurdex\\runtime\\node.exe",
+        cliDir: "C:\\Windilo\\lib",
+        execPath: "C:\\Windilo\\runtime\\node.exe",
         platform: "win32",
         exists: (file) => files.has(file),
       }),
     ).toEqual([
-      "C:\\Cocurdex\\runtime\\cocurdex-daemon.exe",
-      "C:\\Cocurdex\\lib\\daemon.cjs",
+      "C:\\Windilo\\runtime\\windilo-daemon.exe",
+      "C:\\Windilo\\lib\\daemon.cjs",
     ]);
   });
 

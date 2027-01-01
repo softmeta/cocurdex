@@ -1,4 +1,4 @@
-import type { SupportedLocale } from "@cocurdex/shared";
+import type { SupportedLocale } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 
 export const LOCALE_ENDONYMS: Record<SupportedLocale, string> = {

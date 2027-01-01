@@ -99,7 +99,7 @@ async function readMarker(
   try {
     const raw = await readFile(filePath, "utf8");
     const parsed = JSON.parse(raw) as ManagedSkillsMarker;
-    if (parsed.managedBy !== "cocurdex" || !Array.isArray(parsed.skills)) {
+    if (parsed.managedBy !== "windilo" || !Array.isArray(parsed.skills)) {
       return null;
     }
     return parsed;
@@ -326,7 +326,7 @@ export async function installProductSkills(
 
   const installedAt = new Date().toISOString();
   await writeMarker(agentsSkillsDir, {
-    managedBy: "cocurdex",
+    managedBy: "windilo",
     packVersion,
     contentHash: await getProductSkillsPackVersion(agentsSkillsDir),
     skills: [...PRODUCT_SKILL_NAMES],

@@ -2,10 +2,10 @@ import {
   createScanGate,
   type ScanAttempt,
   shouldPairScannedCode,
-} from "@cocurdex/mobile/internal/hosts/scan-attempts";
+} from "@windilo/mobile/internal/hosts/scan-attempts";
 import { describe, expect, it } from "vitest";
 
-const CODE = "cocurdex://pair?code=abc";
+const CODE = "windilo://pair?code=abc";
 
 describe("shouldPairScannedCode", () => {
   it("pairs a code it has not tried", () => {
@@ -36,7 +36,7 @@ describe("createScanGate", () => {
 
     expect(gate.begin(CODE, 0)).toBe(true);
     expect(gate.begin(CODE, 10)).toBe(false);
-    expect(gate.begin("cocurdex://pair?code=other", 20)).toBe(false);
+    expect(gate.begin("windilo://pair?code=other", 20)).toBe(false);
   });
 
   it("applies the retry rules once the attempt finishes", () => {

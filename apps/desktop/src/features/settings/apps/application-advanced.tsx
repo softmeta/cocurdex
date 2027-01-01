@@ -1,7 +1,7 @@
 import {
   APPLICATION_CATALOG,
   type ApplicationConnection,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ArrowUpRight, ChevronRight, LogOut } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

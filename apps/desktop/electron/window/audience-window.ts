@@ -54,7 +54,7 @@ async function openAudienceWindow(
   const window = new BrowserWindow({
     ...placement.bounds,
     show: false,
-    title: "Cocurdex Presentation",
+    title: "Windilo Presentation",
     backgroundColor: AUDIENCE_BACKGROUND,
     autoHideMenuBar: true,
     webPreferences: {

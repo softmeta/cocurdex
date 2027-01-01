@@ -13,13 +13,13 @@ import type {
   SessionRecord,
   WorkReport,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   delegationReportOutcome,
   isInterimTeamOutcome,
   REMOTE_WORK_FEATURES,
   renderDelegatedWorkBriefing,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   archiveWorkSession,
   claimWorkSession,

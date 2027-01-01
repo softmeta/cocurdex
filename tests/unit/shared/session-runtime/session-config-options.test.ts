@@ -2,7 +2,7 @@ import {
   getComposerSessionConfigOptions,
   getOccupiedSessionConfigAxes,
   getSessionConfigTriggerValues,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const grokOccupied = ["model", "thinking", "mode", "permission"] as const;

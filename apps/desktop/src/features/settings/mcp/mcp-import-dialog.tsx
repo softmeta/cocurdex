@@ -1,4 +1,4 @@
-import type { McpServerConfig } from "@cocurdex/shared";
+import type { McpServerConfig } from "@windilo/shared";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

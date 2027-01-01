@@ -1,4 +1,4 @@
-import type { EntityRef } from "@cocurdex/shared";
+import type { EntityRef } from "@windilo/shared";
 import { useStore } from "jotai";
 import { useEffectEvent } from "react";
 import { toast } from "sonner";

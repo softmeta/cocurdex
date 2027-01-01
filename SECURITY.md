@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Cocurdex is pre-release. Security fixes are made on the latest `main` branch.
+Windilo is pre-release. Security fixes are made on the latest `main` branch.
 Older commits and local builds are not supported separately.
 
 ## Reporting a vulnerability
@@ -29,7 +29,7 @@ before a fix or agreed disclosure date is available.
 
 ## Scope
 
-Reports about Cocurdex code and packaged artifacts are in scope. Vulnerabilities
+Reports about Windilo code and packaged artifacts are in scope. Vulnerabilities
 in third-party agent runtimes should also be reported to their respective
-vendors. If Cocurdex makes a third-party issue exploitable in a new way, report
+vendors. If Windilo makes a third-party issue exploitable in a new way, report
 that integration issue here as well.

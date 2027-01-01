@@ -1,9 +1,9 @@
-import { lookupExecutable, readExecutableVersion } from "@cocurdex/agent-core";
+import { lookupExecutable, readExecutableVersion } from "@windilo/agent-core";
 import {
   type AcpRegistryInstalledAgent,
   compareAgentVersions,
   toAcpRegistryAgentId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 interface LocalCliAgent {
   name: string;

@@ -1,4 +1,4 @@
-import type { DeckSummary } from "@cocurdex/shared";
+import type { DeckSummary } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { FileUp, Plus, Presentation } from "lucide-react";
 import { useState } from "react";

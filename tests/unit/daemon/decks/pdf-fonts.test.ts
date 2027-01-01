@@ -1,7 +1,7 @@
 import {
   choosePdfFonts,
   pdfFontCandidates,
-} from "@cocurdex/daemon/internal/decks/pdf-fonts";
+} from "@windilo/daemon/internal/decks/pdf-fonts";
 import { describe, expect, it } from "vitest";
 
 describe("pdfFontCandidates", () => {

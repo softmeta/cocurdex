@@ -36,7 +36,7 @@ export type AppUpdateEvent =
   | { type: "not-available" }
   | { percent: number; type: "progress" };
 
-export const APP_UPDATE_GITHUB_REPO = "softmeta/cocurdex";
+export const APP_UPDATE_GITHUB_REPO = "softmeta/windilo";
 
 export function createInitialAppUpdateState(input: {
   channel?: AppUpdateChannel;

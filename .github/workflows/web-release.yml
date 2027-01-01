@@ -38,9 +38,9 @@ jobs:
         run: |
           set -euo pipefail
           version="${VERSION#web-}"
-          name="cocurdex-web-${version}"
+          name="windilo-web-${version}"
           pnpm install --frozen-lockfile
-          pnpm --filter @cocurdex/desktop build
+          pnpm --filter @windilo/desktop build
           node apps/web/scripts/package.mjs --out "build/${name}"
           mkdir -p dist
           tar -C build -czf "dist/${name}.tar.gz" "${name}"
@@ -54,5 +54,5 @@ jobs:
           set -euo pipefail
           gh release create "$VERSION" dist/* \
             --title "Web ${VERSION#web-}" \
-            --notes "Cocurdex web client. Serve the extracted folder as static files; it reaches computers through the relay in each pairing link." \
+            --notes "Windilo web client. Serve the extracted folder as static files; it reaches computers through the relay in each pairing link." \
             --latest=false

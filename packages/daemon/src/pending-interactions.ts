@@ -10,7 +10,7 @@ import {
   type AgentQuestionRequestRecord,
   agentToolNameFromPermissionTitle,
   isAssistantSessionId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 interface PendingPermission {
   request: AgentPermissionRequestRecord;

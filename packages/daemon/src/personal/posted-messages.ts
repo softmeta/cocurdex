@@ -1,4 +1,4 @@
-import type { MessageOrigin, MessageRecord } from "@cocurdex/shared";
+import type { MessageOrigin, MessageRecord } from "@windilo/shared";
 
 function postedLabel(origin: MessageOrigin | null | undefined) {
   if (origin?.kind === "brief") return `Daily brief for ${origin.day}`;

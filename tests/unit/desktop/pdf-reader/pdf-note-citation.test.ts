@@ -12,7 +12,7 @@ describe("buildPdfNoteCitationHref / parsePdfNoteCitationHref", () => {
       filePath: "/Users/me/papers/Paper One.pdf",
       pageNumber: 12,
     });
-    expect(href.startsWith("cocurdex-pdf://open?")).toBe(true);
+    expect(href.startsWith("windilo-pdf://open?")).toBe(true);
     expect(parsePdfNoteCitationHref(href)).toEqual({
       filePath: "/Users/me/papers/Paper One.pdf",
       pageNumber: 12,
@@ -37,7 +37,7 @@ describe("buildPdfNoteCitationHref / parsePdfNoteCitationHref", () => {
 
   it("rejects non-citation hrefs", () => {
     expect(parsePdfNoteCitationHref("https://example.com")).toBeNull();
-    expect(parsePdfNoteCitationHref("cocurdex-pdf://open")).toBeNull();
+    expect(parsePdfNoteCitationHref("windilo-pdf://open")).toBeNull();
     expect(parsePdfNoteCitationHref(null)).toBeNull();
   });
 });
@@ -57,7 +57,7 @@ describe("buildPdfNoteCitationMarkdown", () => {
       selectedText: "Hello world",
     });
     expect(markdown).toBe(
-      `Hello world\n\n— [guide.pdf · p.3](cocurdex-pdf://open?path=${encodeURIComponent("/ws/docs/guide.pdf")}&page=3)`,
+      `Hello world\n\n— [guide.pdf · p.3](windilo-pdf://open?path=${encodeURIComponent("/ws/docs/guide.pdf")}&page=3)`,
     );
     expect(markdown).not.toContain("> ");
   });

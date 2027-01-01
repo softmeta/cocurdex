@@ -1,4 +1,4 @@
-import type { IssueRecord } from "@cocurdex/shared";
+import type { IssueRecord } from "@windilo/shared";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {

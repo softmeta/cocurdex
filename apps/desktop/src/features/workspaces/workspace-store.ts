@@ -1,10 +1,10 @@
-import type { GitWorktreeInfo, WorkspaceRecord } from "@cocurdex/shared";
+import type { GitWorktreeInfo, WorkspaceRecord } from "@windilo/shared";
 import {
   isFormWorkspaceId,
   normalizeWorkspaceRootPath,
   normalizeWorkspaceRootPaths,
   workspacePathsEqual,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom, type Getter, type Setter } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 import { reconcileOpenPdfsWithWorkspaceRootsAtom } from "@/features/pdf-reader/pdf-reader-store";
@@ -38,7 +38,7 @@ export function withoutChatWorkspace(workspaces: WorkspaceRecord[]) {
 export const activeWorkspaceIdAtom = atom<string | null>(null);
 export const lastSelectedWorkspaceIdAtom = atom<string | null>(null);
 export const COLLAPSED_WORKSPACE_IDS_STORAGE_KEY =
-  "cocurdex.sidebar.collapsed-workspace-ids";
+  "windilo.sidebar.collapsed-workspace-ids";
 
 type CollapsedWorkspaceIdsUpdate = string[] | ((current: string[]) => string[]);
 

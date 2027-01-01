@@ -22,7 +22,7 @@
     transparent
   );
 
-  --brand-mark: oklch(0.6 0.105 183);
+  --brand-mark: oklch(0.514 0.187 260.27);
 
   --status-success: oklch(0.596 0.145 163.225);
 
@@ -404,7 +404,7 @@
   --chat-border-soft: var(--border);
   --chat-code-block: color-mix(in srgb, var(--muted) 80%, var(--background));
   --chat-code-panel: color-mix(in srgb, var(--muted) 40%, var(--card));
-  --brand-mark: oklch(0.72 0.11 183);
+  --brand-mark: oklch(0.762 0.123 256.39);
   --status-success: oklch(0.845 0.143 164.978);
   --status-warning: oklch(0.879 0.169 91.605);
   --status-attention: oklch(0.707 0.165 254.624);

@@ -6,7 +6,7 @@
     "skip": "Skip setup"
   },
   "agents": {
-    "description": "Cocurdex finds installed agent CLIs; sign in to pick them for new sessions in your projects, or add more from the ACP Registry.",
+    "description": "Windilo finds installed agent CLIs; sign in to pick them for new sessions in your projects, or add more from the ACP Registry.",
     "title": "Coding agents on this machine"
   },
   "assistant": {
@@ -30,7 +30,7 @@
     "title": "Set up your assistant"
   },
   "memory": {
-    "description": "The assistant keeps what it learns in Cocurdex's memory store on this device. You can also sync an external memory library; switching never loses memories.",
+    "description": "The assistant keeps what it learns in Windilo's memory store on this device. You can also sync an external memory library; switching never loses memories.",
     "enable": {
       "description": "The assistant and agents remember your preferences and project lessons",
       "title": "Turn on long-term memory"
@@ -38,7 +38,7 @@
     "library": {
       "description": "ai-memory is recommended: small, runs locally, works out of the box"
     },
-    "preparesInBackground": "If the library needs a download, Cocurdex asks first.",
+    "preparesInBackground": "If the library needs a download, Windilo asks first.",
     "saveFailed": "Couldn't save memory settings",
     "title": "Choose how it remembers"
   },
@@ -59,7 +59,7 @@
     "title": "Set up model providers"
   },
   "start": {
-    "description": "These are the main parts of Cocurdex. Jump into one, or go to your assistant. Each stays one click away in the left rail.",
+    "description": "These are the main parts of Windilo. Jump into one, or go to your assistant. Each stays one click away in the left rail.",
     "destinations": {
       "chat": {
         "description": "Plain conversations not tied to a project",
@@ -94,7 +94,7 @@
         "title": "Projects"
       }
     },
-    "enter": "Enter Cocurdex",
+    "enter": "Enter Windilo",
     "featuresTitle": "Main features",
     "go": "Go",
     "open": "Go to {{name}}",
@@ -119,6 +119,6 @@
     "highlightsTitle": "What you can do",
     "preferencesTitle": "Language and theme",
     "start": "Get started",
-    "title": "Welcome to Cocurdex"
+    "title": "Welcome to Windilo"
   }
 }

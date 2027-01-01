@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { type AgentUsageRecord, mergeUsageRecords } from "@cocurdex/shared";
+import { type AgentUsageRecord, mergeUsageRecords } from "@windilo/shared";
 import { parseJson, type SqliteRow } from "../sqlite-types";
 import type { SessionUsageRepository } from "./session-usage-repository";
 

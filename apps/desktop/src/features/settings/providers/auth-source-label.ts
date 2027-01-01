@@ -1,4 +1,4 @@
-import type { ProviderAuthState } from "@cocurdex/shared";
+import type { ProviderAuthState } from "@windilo/shared";
 import type { TFunction } from "i18next";
 
 export function providerAuthSourceLabel(

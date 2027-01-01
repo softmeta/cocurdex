@@ -1,4 +1,4 @@
-import type { McpConfigFile } from "@cocurdex/shared";
+import type { McpConfigFile } from "@windilo/shared";
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

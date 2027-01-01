@@ -1,11 +1,11 @@
-import type { AgentSession } from "@cocurdex/agent-core";
+import type { AgentSession } from "@windilo/agent-core";
 import type {
   AgentEvent,
   AgentId,
   AgentProviderSnapshot,
   AgentRuntimeProviderConfig,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { createAgentAdapter } from "../agent-adapter-factory";
 import {
   buildAgentCommitMessagePrompt,

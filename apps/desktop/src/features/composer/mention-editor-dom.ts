@@ -3,7 +3,7 @@ import {
   getContextAttachmentKey,
   isContextFolderAttachment,
   isContextItemAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { renderFileTypeIconHtml } from "@/components";
 import { cn } from "@/lib";
 

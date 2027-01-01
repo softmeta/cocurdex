@@ -1,4 +1,4 @@
-import { containFrame } from "@cocurdex/deck";
+import { containFrame } from "@windilo/deck";
 import { describe, expect, it } from "vitest";
 
 describe("containFrame", () => {

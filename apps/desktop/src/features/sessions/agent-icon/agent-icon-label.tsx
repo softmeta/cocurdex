@@ -1,4 +1,4 @@
-import type { AgentId } from "@cocurdex/shared";
+import type { AgentId } from "@windilo/shared";
 import type { ReactNode } from "react";
 import { cn } from "@/lib";
 import { AgentIcon } from "./agent-icon";

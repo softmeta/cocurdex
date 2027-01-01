@@ -1,4 +1,4 @@
-import type { AgentContextHandoff } from "@cocurdex/agent-core";
+import type { AgentContextHandoff } from "@windilo/agent-core";
 import { logAdapterDiagnostic } from "../diagnostics";
 
 export interface CodexHistoryInjector {

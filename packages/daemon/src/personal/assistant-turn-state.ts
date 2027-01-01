@@ -3,7 +3,7 @@ import type {
   AssistantGoalRecord,
   DelegatedWorkRecord,
   FollowUpRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const ASSISTANT_STATE_LIMITS = {
   goals: 8,

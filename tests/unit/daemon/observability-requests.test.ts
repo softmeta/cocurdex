@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { createDaemonHealthMonitor } from "@cocurdex/daemon/internal/daemon-health";
-import { handleObservabilityRequest } from "@cocurdex/daemon/internal/observability-requests";
-import type { DaemonRequest } from "@cocurdex/rpc";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createDaemonHealthMonitor } from "@windilo/daemon/internal/daemon-health";
+import { handleObservabilityRequest } from "@windilo/daemon/internal/observability-requests";
+import type { DaemonRequest } from "@windilo/rpc";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -16,12 +16,12 @@ const device = {
 };
 
 async function observability() {
-  const userDataPath = await tempDirs.create("cocu-obs-");
+  const userDataPath = await tempDirs.create("wnd-obs-");
   let level: "debug" | "info" = "info";
   const health = createDaemonHealthMonitor({
     pid: process.pid,
     startedAt: "2026-10-24T00:00:00.000Z",
-    databasePath: path.join(userDataPath, "cocurdex.sqlite"),
+    databasePath: path.join(userDataPath, "windilo.sqlite"),
     credentialStore: async () => "keyring",
     activeRequests: () => 2,
     activeWork: () => ({

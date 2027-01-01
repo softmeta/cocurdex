@@ -1,4 +1,4 @@
-import type { MessageRecord, QueuedAgentInputRecord } from "@cocurdex/shared";
+import type { MessageRecord, QueuedAgentInputRecord } from "@windilo/shared";
 
 export interface QueuedAgentInputRepository {
   list(): Promise<QueuedAgentInputRecord[]>;

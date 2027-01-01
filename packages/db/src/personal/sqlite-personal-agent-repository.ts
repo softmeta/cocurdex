@@ -3,7 +3,7 @@ import {
   normalizeAssistantAutonomy,
   normalizePersonalAgentAllowedSkills,
   normalizePersonalAgentToolProfile,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type {
   PersonalAgentRepository,

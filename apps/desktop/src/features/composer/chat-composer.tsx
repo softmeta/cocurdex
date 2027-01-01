@@ -7,14 +7,14 @@ import type {
   AgentSlashCommand,
   AgentThinkingLevel,
   MessageAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   DEFAULT_AGENT_ID,
   isContextAttachment,
   isDocumentAttachment,
   supportsInSessionRuntimeAxis,
   type ThinkingLevelOption,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { Paperclip } from "lucide-react";
 import type { ChangeEvent, ClipboardEvent, DragEvent, ReactNode } from "react";

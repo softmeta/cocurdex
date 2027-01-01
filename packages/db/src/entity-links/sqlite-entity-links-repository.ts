@@ -9,7 +9,7 @@ import {
   type LinkableEntityKind,
   parseEntityRef,
   parseIssueNumber,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { EntityLinksRepository } from "./entity-links-repository";
 
 const ENTITY_TABLES: Record<LinkableEntityKind, string> = {

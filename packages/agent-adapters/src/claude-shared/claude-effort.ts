@@ -1,7 +1,7 @@
 import type {
   AgentThinkingLevel,
   ClaudeReasoningEffort,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const claudeReasoningEfforts = new Set<ClaudeReasoningEffort>([
   "low",

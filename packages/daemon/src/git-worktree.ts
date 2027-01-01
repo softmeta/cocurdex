@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { type GitWorktreeInfo, parseGitWorktreeList } from "@cocurdex/shared";
+import { type GitWorktreeInfo, parseGitWorktreeList } from "@windilo/shared";
 import {
   createSessionWorktreePath,
   getWorktreeBasePath,
@@ -8,7 +8,7 @@ import {
 } from "./paths";
 import { runGit } from "./workspace-changes/git-run";
 
-export const APP_WORKTREE_BRANCH_PREFIX = "cocurdex/";
+export const APP_WORKTREE_BRANCH_PREFIX = "windilo/";
 
 export async function listGitWorktrees(
   rootPath: string,

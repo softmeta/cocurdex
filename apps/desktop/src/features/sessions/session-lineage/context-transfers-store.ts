@@ -1,4 +1,4 @@
-import type { ContextTransferRecord } from "@cocurdex/shared";
+import type { ContextTransferRecord } from "@windilo/shared";
 import { useCallback, useSyncExternalStore } from "react";
 import { desktopApi } from "@/lib";
 

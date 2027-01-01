@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/secure-channel",
+  "name": "@windilo/secure-channel",
   "private": true,
   "type": "module",
   "sideEffects": false,

@@ -1,11 +1,11 @@
-import { requestDaemon, subscribeDaemonEvents } from "@cocurdex/daemon/client";
-import type { CocurdexDaemonEvent } from "@cocurdex/shared";
-import { startChatSession } from "@cocurdex/test-harness/helpers/chat-session";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
+import type { WindiloDaemonEvent } from "@windilo/shared";
+import { startChatSession } from "@windilo/test-harness/helpers/chat-session";
 import {
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
-import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
+} from "@windilo/test-harness/helpers/daemon-process";
+import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
 import { describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
@@ -29,7 +29,7 @@ describe("session execution tree over the real socket", () => {
         ),
       ).rejects.toThrow();
 
-      const events: CocurdexDaemonEvent[] = [];
+      const events: WindiloDaemonEvent[] = [];
       const subscription = await subscribeDaemonEvents(
         (event) => events.push(event),
         daemon.options,

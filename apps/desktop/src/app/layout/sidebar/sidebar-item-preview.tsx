@@ -1,4 +1,4 @@
-import type { AgentId, WorkspaceRecord } from "@cocurdex/shared";
+import type { AgentId, WorkspaceRecord } from "@windilo/shared";
 import { Folder } from "lucide-react";
 import type { ReactElement } from "react";
 import { AppActivityTime, AppPreviewCardTooltipContent } from "@/components";

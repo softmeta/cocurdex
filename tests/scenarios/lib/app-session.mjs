@@ -194,7 +194,7 @@ export async function runScenario(name, { open, setup, steps, teardown }) {
   let recording;
   try {
     opened = await open();
-    const recordRoot = process.env.COCURDEX_SCENARIO_RECORD_DIR;
+    const recordRoot = process.env.WINDILO_SCENARIO_RECORD_DIR;
     if (recordRoot) {
       recording = await recordScreencast(
         opened.session,
@@ -235,7 +235,7 @@ export async function runScenario(name, { open, setup, steps, teardown }) {
         report.recordingError = errorMessage(error);
       }
     }
-    const artifacts = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+    const artifacts = process.env.WINDILO_TEST_ARTIFACTS_DIR;
     if (!report.passed && opened?.session && artifacts) {
       try {
         await mkdir(artifacts, { recursive: true });
@@ -281,7 +281,7 @@ export async function runScenario(name, { open, setup, steps, teardown }) {
       }
     }
   }
-  const artifacts = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+  const artifacts = process.env.WINDILO_TEST_ARTIFACTS_DIR;
   if (artifacts) {
     await mkdir(artifacts, { recursive: true });
     await writeFile(

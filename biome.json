@@ -63,7 +63,7 @@
                 },
                 "patterns": [
                   {
-                    "group": ["@cocurdex/*/internal/*"],
+                    "group": ["@windilo/*/internal/*"],
                     "message": "Internal subpaths exist only for tests in tests/unit; import the package public entry."
                   }
                 ]
@@ -93,7 +93,7 @@
                 },
                 "patterns": [
                   {
-                    "group": ["@cocurdex/*/internal/*"],
+                    "group": ["@windilo/*/internal/*"],
                     "message": "Internal subpaths exist only for tests in tests/unit; import the package public entry."
                   }
                 ]
@@ -167,19 +167,19 @@
                 "paths": {
                   "node:fs": {
                     "importNames": ["mkdtemp", "mkdtempSync"],
-                    "message": "Use createTempDirs() from @cocurdex/test-fixtures/temp-dirs: its cleanup retries the removal, so Windows can release open handles before the directory is deleted."
+                    "message": "Use createTempDirs() from @windilo/test-fixtures/temp-dirs: its cleanup retries the removal, so Windows can release open handles before the directory is deleted."
                   },
                   "node:fs/promises": {
                     "importNames": ["mkdtemp"],
-                    "message": "Use createTempDirs() from @cocurdex/test-fixtures/temp-dirs: its cleanup retries the removal, so Windows can release open handles before the directory is deleted."
+                    "message": "Use createTempDirs() from @windilo/test-fixtures/temp-dirs: its cleanup retries the removal, so Windows can release open handles before the directory is deleted."
                   },
                   "fs": {
                     "importNames": ["mkdtemp", "mkdtempSync"],
-                    "message": "Use createTempDirs() from @cocurdex/test-fixtures/temp-dirs: its cleanup retries the removal, so Windows can release open handles before the directory is deleted."
+                    "message": "Use createTempDirs() from @windilo/test-fixtures/temp-dirs: its cleanup retries the removal, so Windows can release open handles before the directory is deleted."
                   },
                   "fs/promises": {
                     "importNames": ["mkdtemp"],
-                    "message": "Use createTempDirs() from @cocurdex/test-fixtures/temp-dirs: its cleanup retries the removal, so Windows can release open handles before the directory is deleted."
+                    "message": "Use createTempDirs() from @windilo/test-fixtures/temp-dirs: its cleanup retries the removal, so Windows can release open handles before the directory is deleted."
                   }
                 }
               }

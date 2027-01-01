@@ -1,15 +1,15 @@
-import { registerDeckTools } from "@cocurdex/daemon/internal/agent-tools/groups/decks";
-import { registerIssueTools } from "@cocurdex/daemon/internal/agent-tools/groups/issues";
-import { registerNoteTools } from "@cocurdex/daemon/internal/agent-tools/groups/notes";
-import { AgentToolRegistry } from "@cocurdex/daemon/internal/agent-tools/tool-registry";
-import { routineRunPolicy } from "@cocurdex/daemon/internal/routines/routine-run-policy";
+import { registerDeckTools } from "@windilo/daemon/internal/agent-tools/groups/decks";
+import { registerIssueTools } from "@windilo/daemon/internal/agent-tools/groups/issues";
+import { registerNoteTools } from "@windilo/daemon/internal/agent-tools/groups/notes";
+import { AgentToolRegistry } from "@windilo/daemon/internal/agent-tools/tool-registry";
+import { routineRunPolicy } from "@windilo/daemon/internal/routines/routine-run-policy";
 import type {
   AgentToolCallerContext,
   DeckRecord,
   IssueDetail,
   IssueRecord,
   NoteRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 const personalCaller: AgentToolCallerContext = {
@@ -45,7 +45,7 @@ describe("native note, issue, and deck agent tools", () => {
     const issue: IssueRecord = {
       id: "i1",
       number: 1,
-      identifier: "COC-1",
+      identifier: "WND-1",
       columnId: "todo",
       columnIds: ["todo"],
       viewId: "project",
@@ -105,7 +105,7 @@ describe("native note, issue, and deck agent tools", () => {
         issues: [issue],
       })),
       resolveIssue: vi.fn(async (ref) =>
-        ref === "COC-1" ? issueDetail : null,
+        ref === "WND-1" ? issueDetail : null,
       ),
       create: vi.fn(async () => issue),
       update: vi.fn(async () => issue),
@@ -145,18 +145,18 @@ describe("native note, issue, and deck agent tools", () => {
         title: "Daily brief",
         bodyMarkdown: "# Brief",
       }),
-    ).toMatchObject({ id: "n1", uri: "cocurdex://note/n1" });
+    ).toMatchObject({ id: "n1", uri: "windilo://note/n1" });
 
     expect(
-      await registry.call(personalCaller, "issues_read", { ref: "COC-1" }),
-    ).toMatchObject({ uri: "cocurdex://issue/i1" });
+      await registry.call(personalCaller, "issues_read", { ref: "WND-1" }),
+    ).toMatchObject({ uri: "windilo://issue/i1" });
 
     expect(
       await registry.call(personalCaller, "decks_create", {
         title: "Q4 Review",
         markdown: "# Q4 Review",
       }),
-    ).toMatchObject({ id: "d1", uri: "cocurdex://deck/d1" });
+    ).toMatchObject({ id: "d1", uri: "windilo://deck/d1" });
   });
 
   it("includes note, issue, deck drafting tools and read-only MCP allowance in read-and-draft routines", () => {

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -11,11 +11,11 @@ import {
 
 export function scriptRunUsageLines() {
   return [
-    "  cocurdex script-run list [--session <requester-session-id>] [--workspace <workspace-id>] [--json]",
-    "  cocurdex script-run get --run <run-id> [--json]",
-    "  cocurdex script-run create --session <requester-session-id> --name <name> --file <script.js>",
-    "  cocurdex script-run start --run <run-id> [--max-agents <n>]",
-    "  cocurdex script-run cancel --run <run-id>",
+    "  windilo script-run list [--session <requester-session-id>] [--workspace <workspace-id>] [--json]",
+    "  windilo script-run get --run <run-id> [--json]",
+    "  windilo script-run create --session <requester-session-id> --name <name> --file <script.js>",
+    "  windilo script-run start --run <run-id> [--max-agents <n>]",
+    "  windilo script-run cancel --run <run-id>",
   ];
 }
 

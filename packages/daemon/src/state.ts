@@ -1,12 +1,12 @@
 import crypto from "node:crypto";
-import { useDurableStore } from "@cocurdex/agent-adapters";
+import { useDurableStore } from "@windilo/agent-adapters";
 import {
   type AgentCapabilityCacheRepository,
   type ContextTransferConsumption,
-  createCocurdexDatabase,
+  createWindiloDatabase,
   type ScriptRunRepository,
   type TeamRepository,
-} from "@cocurdex/db";
+} from "@windilo/db";
 import type {
   AgentDescriptor,
   AgentEvent,
@@ -34,7 +34,7 @@ import type {
   WorkspaceRecord,
   WorkspaceWorktreeEnvironment,
   WorktreeEnvironmentProposal,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   childSessionFromSubagentToolCall,
   getContextUsageTokens,
@@ -44,8 +44,8 @@ import {
   NETWORK_PROXY_SETTING_KEY,
   parseProviderModelOverride,
   resumesDurablePiTurn,
-} from "@cocurdex/shared";
-import { applyNodeGlobalProxy } from "@cocurdex/shared/node";
+} from "@windilo/shared";
+import { applyNodeGlobalProxy } from "@windilo/shared/node";
 import { SessionAttentionProjection } from "./attention";
 import { logDaemonDiagnostic } from "./diagnostics";
 import { createMessageDeltaBuffer } from "./message-delta-buffer";
@@ -61,7 +61,7 @@ import {
   type ToolOutputStore,
 } from "./tool-output-store";
 
-type CocurdexDatabase = ReturnType<typeof createCocurdexDatabase>;
+type WindiloDatabase = ReturnType<typeof createWindiloDatabase>;
 const TERMINAL_STATUSES = new Set<SessionStatus>(["idle", "error", "exited"]);
 export interface AgentEventPersistenceContext {
   runId: string | null;
@@ -73,7 +73,7 @@ export interface InterruptedDurableTurn {
 }
 
 const INTERRUPTED_BY_RESTART_MESSAGE =
-  "The agent was interrupted because Cocurdex restarted before this turn finished. Send a message to continue.";
+  "The agent was interrupted because Windilo restarted before this turn finished. Send a message to continue.";
 
 function applyStoredNetworkProxy(raw: string | null) {
   loadNetworkProxySettingsFromJson(raw, process.env);
@@ -87,7 +87,7 @@ export class DaemonState {
   readonly agentCapabilityCache: AgentCapabilityCacheRepository;
   private closed = false;
   private readonly agentVersions = new Map<AgentId, string>();
-  private readonly database: CocurdexDatabase;
+  private readonly database: WindiloDatabase;
   private readonly deltaBuffer = createMessageDeltaBuffer();
   private networkProxyReady: Promise<void>;
   private staleToolCallsSwept: Promise<void>;
@@ -97,7 +97,7 @@ export class DaemonState {
   private readonly storageMaintenance: StorageMaintenance;
 
   constructor(readonly userDataPath: string) {
-    this.database = createCocurdexDatabase(getDatabasePath(userDataPath));
+    this.database = createWindiloDatabase(getDatabasePath(userDataPath));
     useDurableStore(userDataPath, this.database.durableDatabasePath);
     this.toolOutputs = createToolOutputStore(userDataPath);
     this.storageMaintenance = new StorageMaintenance({

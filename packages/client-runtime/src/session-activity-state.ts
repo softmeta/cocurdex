@@ -3,7 +3,7 @@ import {
   type MessageRecord,
   type SessionStatus,
   WORKTREE_SETUP_TOOL_KIND,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type ActivityKind =
   | "attention"

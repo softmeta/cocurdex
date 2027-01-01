@@ -1,4 +1,4 @@
-import { findDocImages } from "@cocurdex/shared";
+import { findDocImages } from "@windilo/shared";
 import type { MarkdownSegment } from "./markdown-segments";
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;

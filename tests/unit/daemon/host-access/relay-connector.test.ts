@@ -1,16 +1,16 @@
 import nodeCrypto from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { loadOrCreateHostKeys } from "@cocurdex/daemon/internal/host-access/host-key-store";
+import { loadOrCreateHostKeys } from "@windilo/daemon/internal/host-access/host-key-store";
 import {
   createRelayConnector,
   type RelayConnectorState,
   relayRouteId,
-} from "@cocurdex/daemon/internal/host-access/relay-connector";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/host-access/relay-connector";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { type WebSocket, WebSocketServer } from "ws";
 
-const SECURE_CHANNEL_WEBSOCKET_PROTOCOL = "cocurdex.secure.v1";
+const SECURE_CHANNEL_WEBSOCKET_PROTOCOL = "windilo.secure.v1";
 const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
@@ -51,7 +51,7 @@ function expectedProof(registration: Registration) {
     .createHmac("sha256", shared)
     .update(
       Buffer.concat([
-        Buffer.from("cocurdex-relay/2"),
+        Buffer.from("windilo-relay/2"),
         nonce,
         Buffer.from(registration.routeId, "base64url"),
         relayPublicKey,

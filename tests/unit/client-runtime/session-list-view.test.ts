@@ -7,8 +7,8 @@ import {
   sessionUpdatedBucket,
   splitPinnedSessions,
   visibleSessionProperties,
-} from "@cocurdex/client-runtime";
-import type { SessionRecord } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import type { SessionRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function session(

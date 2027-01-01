@@ -5,7 +5,7 @@ import type {
   MemoryProviderStatus,
   MemoryRecallItem,
   MemorySettings,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { MemoryProvider } from "../provider";
 
 export type PendingMemoryInstall = Omit<MemoryProviderInstall, "deferred">;
@@ -38,7 +38,7 @@ export interface ExternalMemory {
     refresh: boolean,
   ): Promise<Omit<MemoryProviderStatus, "lastSyncAt" | "install">>;
   settingsChanged(previous: MemorySettings, next: MemorySettings): void;
-  /** Read-only hits from a store the user keeps outside Cocurdex. */
+  /** Read-only hits from a store the user keeps outside Windilo. */
   referenceRecall?(input: {
     query: string;
     limit: number;

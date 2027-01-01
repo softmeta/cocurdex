@@ -7,8 +7,8 @@ import type {
   IssueFieldChange,
   IssueRelationKind,
   IssueStatusCategory,
-} from "@cocurdex/shared";
-import { formatIssueIdentifier } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { formatIssueIdentifier } from "@windilo/shared";
 import {
   getIssue,
   type IssueRow,

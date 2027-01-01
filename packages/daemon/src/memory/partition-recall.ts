@@ -1,4 +1,4 @@
-import type { MemoryRecallItem, MemoryRecallResult } from "@cocurdex/shared";
+import type { MemoryRecallItem, MemoryRecallResult } from "@windilo/shared";
 
 function rank(item: MemoryRecallItem) {
   return item.score ?? Number.NEGATIVE_INFINITY;

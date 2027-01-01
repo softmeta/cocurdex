@@ -1,5 +1,5 @@
-import type { CodexClientLease } from "@cocurdex/agent-adapters/internal/codex/codex-app-server-pool";
-import { forkCodexProviderSession } from "@cocurdex/agent-adapters/internal/codex/codex-thread-fork";
+import type { CodexClientLease } from "@windilo/agent-adapters/internal/codex/codex-app-server-pool";
+import { forkCodexProviderSession } from "@windilo/agent-adapters/internal/codex/codex-thread-fork";
 import { describe, expect, it, vi } from "vitest";
 
 describe("forkCodexProviderSession", () => {

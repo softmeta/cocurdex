@@ -1,4 +1,4 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 

@@ -1,4 +1,4 @@
-import { readImageInfo } from "@cocurdex/deck/image-info";
+import { readImageInfo } from "@windilo/deck/image-info";
 
 export interface AttachmentImageInfo {
   mimeType: string;

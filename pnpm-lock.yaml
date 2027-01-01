@@ -257,13 +257,13 @@ importers:
 
   apps/cli:
     dependencies:
-      '@cocurdex/daemon':
+      '@windilo/daemon':
         specifier: workspace:*
         version: link:../../packages/daemon
-      '@cocurdex/rpc':
+      '@windilo/rpc':
         specifier: workspace:*
         version: link:../../packages/rpc
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@earendil-works/pi-coding-agent':
@@ -282,22 +282,22 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@cocurdex/client-runtime':
+      '@windilo/client-runtime':
         specifier: workspace:*
         version: link:../../packages/client-runtime
-      '@cocurdex/daemon':
+      '@windilo/daemon':
         specifier: workspace:*
         version: link:../../packages/daemon
-      '@cocurdex/deck':
+      '@windilo/deck':
         specifier: workspace:*
         version: link:../../packages/deck
-      '@cocurdex/note-doc':
+      '@windilo/note-doc':
         specifier: workspace:*
         version: link:../../packages/note-doc
-      '@cocurdex/rpc':
+      '@windilo/rpc':
         specifier: workspace:*
         version: link:../../packages/rpc
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@dnd-kit/modifiers':
@@ -352,7 +352,7 @@ importers:
       '@base-ui/react':
         specifier: ^1.10.0
         version: 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@cocurdex/cli':
+      '@windilo/cli':
         specifier: workspace:*
         version: link:../cli
       '@dnd-kit/core':
@@ -578,13 +578,13 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@cocurdex/client-runtime':
+      '@windilo/client-runtime':
         specifier: workspace:*
         version: link:../../packages/client-runtime
-      '@cocurdex/secure-channel':
+      '@windilo/secure-channel':
         specifier: workspace:*
         version: link:../../packages/secure-channel
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@expo/ui':
@@ -714,7 +714,7 @@ importers:
         specifier: ^13.6.33
         version: 13.6.33
     devDependencies:
-      '@cocurdex/note-doc':
+      '@windilo/note-doc':
         specifier: workspace:*
         version: link:../../packages/note-doc
       '@tiptap/core':
@@ -767,10 +767,10 @@ importers:
       '@anthropic-ai/claude-agent-sdk':
         specifier: 0.3.358
         version: 0.3.358(@anthropic-ai/sdk@0.129.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@8.1.1)(zod@4.6.7))(zod@4.6.7)
-      '@cocurdex/agent-core':
+      '@windilo/agent-core':
         specifier: workspace:*
         version: link:../agent-core
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../shared
       '@earendil-works/chord':
@@ -810,7 +810,7 @@ importers:
 
   packages/agent-core:
     dependencies:
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../shared
       cross-spawn:
@@ -823,13 +823,13 @@ importers:
 
   packages/client-runtime:
     dependencies:
-      '@cocurdex/rpc':
+      '@windilo/rpc':
         specifier: workspace:*
         version: link:../rpc
-      '@cocurdex/secure-channel':
+      '@windilo/secure-channel':
         specifier: workspace:*
         version: link:../secure-channel
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../shared
       fflate:
@@ -838,34 +838,34 @@ importers:
 
   packages/daemon:
     dependencies:
-      '@cocurdex/agent-adapters':
+      '@windilo/agent-adapters':
         specifier: workspace:*
         version: link:../agent-adapters
-      '@cocurdex/agent-core':
+      '@windilo/agent-core':
         specifier: workspace:*
         version: link:../agent-core
-      '@cocurdex/client-runtime':
+      '@windilo/client-runtime':
         specifier: workspace:*
         version: link:../client-runtime
-      '@cocurdex/db':
+      '@windilo/db':
         specifier: workspace:*
         version: link:../db
-      '@cocurdex/deck':
+      '@windilo/deck':
         specifier: workspace:*
         version: link:../deck
-      '@cocurdex/note-doc':
+      '@windilo/note-doc':
         specifier: workspace:*
         version: link:../note-doc
-      '@cocurdex/product-skills':
+      '@windilo/product-skills':
         specifier: workspace:*
         version: link:../product-skills
-      '@cocurdex/rpc':
+      '@windilo/rpc':
         specifier: workspace:*
         version: link:../rpc
-      '@cocurdex/secure-channel':
+      '@windilo/secure-channel':
         specifier: workspace:*
         version: link:../secure-channel
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../shared
       '@earendil-works/pi-codemode':
@@ -929,10 +929,10 @@ importers:
 
   packages/db:
     dependencies:
-      '@cocurdex/note-doc':
+      '@windilo/note-doc':
         specifier: workspace:*
         version: link:../note-doc
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -942,10 +942,10 @@ importers:
 
   packages/deck:
     dependencies:
-      '@cocurdex/note-doc':
+      '@windilo/note-doc':
         specifier: workspace:*
         version: link:../note-doc
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../shared
       fast-xml-parser:
@@ -1019,7 +1019,7 @@ importers:
 
   packages/rpc:
     dependencies:
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../shared
 
@@ -1047,46 +1047,46 @@ importers:
 
   tests/e2e:
     dependencies:
-      '@cocurdex/agent-adapters':
+      '@windilo/agent-adapters':
         specifier: workspace:*
         version: link:../../packages/agent-adapters
-      '@cocurdex/cli':
+      '@windilo/cli':
         specifier: workspace:*
         version: link:../../apps/cli
-      '@cocurdex/client-runtime':
+      '@windilo/client-runtime':
         specifier: workspace:*
         version: link:../../packages/client-runtime
-      '@cocurdex/daemon':
+      '@windilo/daemon':
         specifier: workspace:*
         version: link:../../packages/daemon
-      '@cocurdex/db':
+      '@windilo/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@cocurdex/product-skills':
+      '@windilo/product-skills':
         specifier: workspace:*
         version: link:../../packages/product-skills
-      '@cocurdex/push':
+      '@windilo/push':
         specifier: workspace:*
         version: link:../../services/push
-      '@cocurdex/relay':
+      '@windilo/relay':
         specifier: workspace:*
         version: link:../../services/relay
-      '@cocurdex/rpc':
+      '@windilo/rpc':
         specifier: workspace:*
         version: link:../../packages/rpc
-      '@cocurdex/secure-channel':
+      '@windilo/secure-channel':
         specifier: workspace:*
         version: link:../../packages/secure-channel
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@cocurdex/test-fixtures':
+      '@windilo/test-fixtures':
         specifier: workspace:*
         version: link:../fixtures
-      '@cocurdex/test-harness':
+      '@windilo/test-harness':
         specifier: workspace:*
         version: link:../harness
-      '@cocurdex/web':
+      '@windilo/web':
         specifier: workspace:*
         version: link:../../apps/web
     devDependencies:
@@ -1114,25 +1114,25 @@ importers:
 
   tests/harness:
     dependencies:
-      '@cocurdex/agent-adapters':
+      '@windilo/agent-adapters':
         specifier: workspace:*
         version: link:../../packages/agent-adapters
-      '@cocurdex/client-runtime':
+      '@windilo/client-runtime':
         specifier: workspace:*
         version: link:../../packages/client-runtime
-      '@cocurdex/daemon':
+      '@windilo/daemon':
         specifier: workspace:*
         version: link:../../packages/daemon
-      '@cocurdex/rpc':
+      '@windilo/rpc':
         specifier: workspace:*
         version: link:../../packages/rpc
-      '@cocurdex/secure-channel':
+      '@windilo/secure-channel':
         specifier: workspace:*
         version: link:../../packages/secure-channel
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@cocurdex/test-fixtures':
+      '@windilo/test-fixtures':
         specifier: workspace:*
         version: link:../fixtures
       '@modelcontextprotocol/sdk':
@@ -1148,23 +1148,23 @@ importers:
 
   tests/mobile:
     dependencies:
-      '@cocurdex/agent-adapters':
+      '@windilo/agent-adapters':
         specifier: workspace:*
         version: link:../../packages/agent-adapters
-      '@cocurdex/daemon':
+      '@windilo/daemon':
         specifier: workspace:*
         version: link:../../packages/daemon
-      '@cocurdex/mobile':
+      '@windilo/mobile':
         specifier: workspace:*
         version: link:../../apps/mobile
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@cocurdex/test-harness':
+      '@windilo/test-harness':
         specifier: workspace:*
         version: link:../harness
     devDependencies:
-      '@cocurdex/test-fixtures':
+      '@windilo/test-fixtures':
         specifier: workspace:*
         version: link:../fixtures
       '@expo/fingerprint':
@@ -1185,28 +1185,28 @@ importers:
 
   tests/scenarios:
     dependencies:
-      '@cocurdex/desktop':
+      '@windilo/desktop':
         specifier: workspace:*
         version: link:../../apps/desktop
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@cocurdex/test-harness':
+      '@windilo/test-harness':
         specifier: workspace:*
         version: link:../harness
 
   tests/unit/agent-adapters:
     dependencies:
-      '@cocurdex/agent-adapters':
+      '@windilo/agent-adapters':
         specifier: workspace:*
         version: link:../../../packages/agent-adapters
-      '@cocurdex/agent-core':
+      '@windilo/agent-core':
         specifier: workspace:*
         version: link:../../../packages/agent-core
-      '@cocurdex/db':
+      '@windilo/db':
         specifier: workspace:*
         version: link:../../../packages/db
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../../packages/shared
     devDependencies:
@@ -1216,10 +1216,10 @@ importers:
       '@anthropic-ai/claude-agent-sdk':
         specifier: 0.3.358
         version: 0.3.358(@anthropic-ai/sdk@0.129.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@8.1.1)(zod@4.6.7))(zod@4.6.7)
-      '@cocurdex/test-fixtures':
+      '@windilo/test-fixtures':
         specifier: workspace:*
         version: link:../../fixtures
-      '@cocurdex/test-harness':
+      '@windilo/test-harness':
         specifier: workspace:*
         version: link:../../harness
       '@earendil-works/chord':
@@ -1249,7 +1249,7 @@ importers:
 
   tests/unit/agent-core:
     dependencies:
-      '@cocurdex/agent-core':
+      '@windilo/agent-core':
         specifier: workspace:*
         version: link:../../../packages/agent-core
     devDependencies:
@@ -1262,17 +1262,17 @@ importers:
 
   tests/unit/cli:
     dependencies:
-      '@cocurdex/cli':
+      '@windilo/cli':
         specifier: workspace:*
         version: link:../../../apps/cli
-      '@cocurdex/daemon':
+      '@windilo/daemon':
         specifier: workspace:*
         version: link:../../../packages/daemon
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../../packages/shared
     devDependencies:
-      '@cocurdex/test-fixtures':
+      '@windilo/test-fixtures':
         specifier: workspace:*
         version: link:../../fixtures
       '@types/node':
@@ -1284,16 +1284,16 @@ importers:
 
   tests/unit/client-runtime:
     dependencies:
-      '@cocurdex/client-runtime':
+      '@windilo/client-runtime':
         specifier: workspace:*
         version: link:../../../packages/client-runtime
-      '@cocurdex/rpc':
+      '@windilo/rpc':
         specifier: workspace:*
         version: link:../../../packages/rpc
-      '@cocurdex/secure-channel':
+      '@windilo/secure-channel':
         specifier: workspace:*
         version: link:../../../packages/secure-channel
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../../packages/shared
     devDependencies:
@@ -1306,38 +1306,38 @@ importers:
 
   tests/unit/daemon:
     dependencies:
-      '@cocurdex/agent-adapters':
+      '@windilo/agent-adapters':
         specifier: workspace:*
         version: link:../../../packages/agent-adapters
-      '@cocurdex/agent-core':
+      '@windilo/agent-core':
         specifier: workspace:*
         version: link:../../../packages/agent-core
-      '@cocurdex/daemon':
+      '@windilo/daemon':
         specifier: workspace:*
         version: link:../../../packages/daemon
-      '@cocurdex/db':
+      '@windilo/db':
         specifier: workspace:*
         version: link:../../../packages/db
-      '@cocurdex/deck':
+      '@windilo/deck':
         specifier: workspace:*
         version: link:../../../packages/deck
-      '@cocurdex/note-doc':
+      '@windilo/note-doc':
         specifier: workspace:*
         version: link:../../../packages/note-doc
-      '@cocurdex/product-skills':
+      '@windilo/product-skills':
         specifier: workspace:*
         version: link:../../../packages/product-skills
-      '@cocurdex/rpc':
+      '@windilo/rpc':
         specifier: workspace:*
         version: link:../../../packages/rpc
-      '@cocurdex/secure-channel':
+      '@windilo/secure-channel':
         specifier: workspace:*
         version: link:../../../packages/secure-channel
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../../packages/shared
     devDependencies:
-      '@cocurdex/test-fixtures':
+      '@windilo/test-fixtures':
         specifier: workspace:*
         version: link:../../fixtures
       '@modelcontextprotocol/sdk':
@@ -1376,16 +1376,16 @@ importers:
 
   tests/unit/db:
     dependencies:
-      '@cocurdex/db':
+      '@windilo/db':
         specifier: workspace:*
         version: link:../../../packages/db
-      '@cocurdex/note-doc':
+      '@windilo/note-doc':
         specifier: workspace:*
         version: link:../../../packages/note-doc
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../../packages/shared
-      '@cocurdex/test-fixtures':
+      '@windilo/test-fixtures':
         specifier: workspace:*
         version: link:../../fixtures
     devDependencies:
@@ -1401,10 +1401,10 @@ importers:
 
   tests/unit/deck:
     dependencies:
-      '@cocurdex/deck':
+      '@windilo/deck':
         specifier: workspace:*
         version: link:../../../packages/deck
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../../packages/shared
     devDependencies:
@@ -1420,29 +1420,29 @@ importers:
 
   tests/unit/desktop:
     dependencies:
-      '@cocurdex/client-runtime':
+      '@windilo/client-runtime':
         specifier: workspace:*
         version: link:../../../packages/client-runtime
-      '@cocurdex/daemon':
+      '@windilo/daemon':
         specifier: workspace:*
         version: link:../../../packages/daemon
-      '@cocurdex/deck':
+      '@windilo/deck':
         specifier: workspace:*
         version: link:../../../packages/deck
-      '@cocurdex/desktop':
+      '@windilo/desktop':
         specifier: workspace:*
         version: link:../../../apps/desktop
-      '@cocurdex/note-doc':
+      '@windilo/note-doc':
         specifier: workspace:*
         version: link:../../../packages/note-doc
-      '@cocurdex/rpc':
+      '@windilo/rpc':
         specifier: workspace:*
         version: link:../../../packages/rpc
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../../packages/shared
     devDependencies:
-      '@cocurdex/test-fixtures':
+      '@windilo/test-fixtures':
         specifier: workspace:*
         version: link:../../fixtures
       '@monaco-editor/react':
@@ -1520,23 +1520,23 @@ importers:
 
   tests/unit/mobile:
     dependencies:
-      '@cocurdex/client-runtime':
+      '@windilo/client-runtime':
         specifier: workspace:*
         version: link:../../../packages/client-runtime
-      '@cocurdex/mobile':
+      '@windilo/mobile':
         specifier: workspace:*
         version: link:../../../apps/mobile
-      '@cocurdex/secure-channel':
+      '@windilo/secure-channel':
         specifier: workspace:*
         version: link:../../../packages/secure-channel
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../../packages/shared
     devDependencies:
-      '@cocurdex/note-doc':
+      '@windilo/note-doc':
         specifier: workspace:*
         version: link:../../../packages/note-doc
-      '@cocurdex/test-fixtures':
+      '@windilo/test-fixtures':
         specifier: workspace:*
         version: link:../../fixtures
       '@types/node':
@@ -1554,7 +1554,7 @@ importers:
 
   tests/unit/note-doc:
     dependencies:
-      '@cocurdex/note-doc':
+      '@windilo/note-doc':
         specifier: workspace:*
         version: link:../../../packages/note-doc
     devDependencies:
@@ -1570,14 +1570,14 @@ importers:
 
   tests/unit/product-skills:
     dependencies:
-      '@cocurdex/product-skills':
+      '@windilo/product-skills':
         specifier: workspace:*
         version: link:../../../packages/product-skills
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../../packages/shared
     devDependencies:
-      '@cocurdex/test-fixtures':
+      '@windilo/test-fixtures':
         specifier: workspace:*
         version: link:../../fixtures
       '@types/node':
@@ -1589,7 +1589,7 @@ importers:
 
   tests/unit/rpc:
     dependencies:
-      '@cocurdex/rpc':
+      '@windilo/rpc':
         specifier: workspace:*
         version: link:../../../packages/rpc
     devDependencies:
@@ -1611,7 +1611,7 @@ importers:
 
   tests/unit/secure-channel:
     dependencies:
-      '@cocurdex/secure-channel':
+      '@windilo/secure-channel':
         specifier: workspace:*
         version: link:../../../packages/secure-channel
     devDependencies:
@@ -1624,11 +1624,11 @@ importers:
 
   tests/unit/shared:
     dependencies:
-      '@cocurdex/shared':
+      '@windilo/shared':
         specifier: workspace:*
         version: link:../../../packages/shared
     devDependencies:
-      '@cocurdex/test-fixtures':
+      '@windilo/test-fixtures':
         specifier: workspace:*
         version: link:../../fixtures
       '@types/node':

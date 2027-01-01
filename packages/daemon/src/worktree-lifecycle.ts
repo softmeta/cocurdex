@@ -3,7 +3,7 @@ import type {
   WorkspaceRecord,
   WorkspaceWorktreeEnvironment,
   WorktreeSettings,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "./diagnostics";
 import { removeAppManagedWorktree } from "./orchestration-workspace";
 import type { DaemonState } from "./state";

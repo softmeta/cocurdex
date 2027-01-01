@@ -1,4 +1,4 @@
-import { isContextFileAttachment } from "@cocurdex/shared";
+import { isContextFileAttachment } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { buildPdfSelectionAttachment } from "@/features/pdf-reader/pdf-selection-attachment";
 

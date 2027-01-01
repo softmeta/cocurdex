@@ -1,5 +1,5 @@
-import type { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { MessageOrigin } from "@cocurdex/shared";
+import type { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { MessageOrigin } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createService, scriptRuntime } from "./team-test-harness";
 
@@ -29,7 +29,7 @@ async function setUp() {
 }
 
 function say(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   sessionId: string,
   content: string,
   origin?: MessageOrigin,

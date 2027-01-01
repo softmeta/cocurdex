@@ -1,8 +1,8 @@
 import {
   type RunStore,
   SessionRunCoordinator,
-} from "@cocurdex/daemon/internal/session-control/run-coordinator";
-import type { AgentEvent, MessageRecord, RunRecord } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/session-control/run-coordinator";
+import type { AgentEvent, MessageRecord, RunRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const reply: MessageRecord = {

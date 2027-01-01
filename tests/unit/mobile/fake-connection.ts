@@ -1,11 +1,11 @@
-import type { ConnectionState } from "@cocurdex/client-runtime";
-import type { SessionDetailConnection } from "@cocurdex/mobile/internal/session-detail/session-detail-store";
-import type { SessionsConnection } from "@cocurdex/mobile/internal/sessions/sessions-store";
-import type { CocurdexDaemonEvent } from "@cocurdex/shared";
+import type { ConnectionState } from "@windilo/client-runtime";
+import type { SessionDetailConnection } from "@windilo/mobile/internal/session-detail/session-detail-store";
+import type { SessionsConnection } from "@windilo/mobile/internal/sessions/sessions-store";
+import type { WindiloDaemonEvent } from "@windilo/shared";
 import { vi } from "vitest";
 
 export function fakeConnection(results: Record<string, unknown[]>) {
-  const eventListeners = new Set<(event: CocurdexDaemonEvent) => void>();
+  const eventListeners = new Set<(event: WindiloDaemonEvent) => void>();
   const stateListeners = new Set<(state: ConnectionState) => void>();
   let state = { status: "idle" } as ConnectionState;
   const request = vi.fn(async (method: string) => {
@@ -26,7 +26,7 @@ export function fakeConnection(results: Record<string, unknown[]>) {
       };
     },
     getState: () => state,
-    onEvent(listener: (event: CocurdexDaemonEvent) => void) {
+    onEvent(listener: (event: WindiloDaemonEvent) => void) {
       eventListeners.add(listener);
       return () => eventListeners.delete(listener);
     },
@@ -38,7 +38,7 @@ export function fakeConnection(results: Record<string, unknown[]>) {
   return {
     connection,
     request,
-    emit: (event: CocurdexDaemonEvent) => {
+    emit: (event: WindiloDaemonEvent) => {
       for (const listener of eventListeners) listener(event);
     },
     setStatus(status: ConnectionState["status"]) {

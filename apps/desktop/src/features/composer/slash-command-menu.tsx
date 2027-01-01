@@ -1,4 +1,4 @@
-import type { AgentSlashCommand } from "@cocurdex/shared";
+import type { AgentSlashCommand } from "@windilo/shared";
 import type { Ref } from "react";
 import { CommandItem, Text } from "@/components/ui";
 import { cn } from "@/lib";

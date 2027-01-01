@@ -1,4 +1,4 @@
-import { classifyDaemonRequest } from "@cocurdex/daemon/internal/rpc-request-log";
+import { classifyDaemonRequest } from "@windilo/daemon/internal/rpc-request-log";
 import { describe, expect, it } from "vitest";
 
 describe("classifyDaemonRequest", () => {

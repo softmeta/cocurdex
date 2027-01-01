@@ -2,8 +2,8 @@ import type {
   CreateElicitationRequest,
   CreateElicitationResponse,
 } from "@agentclientprotocol/sdk/unstable";
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
-import type { AgentQuestionOption } from "@cocurdex/shared";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
+import type { AgentQuestionOption } from "@windilo/shared";
 
 type Answer = boolean | number | string | string[];
 

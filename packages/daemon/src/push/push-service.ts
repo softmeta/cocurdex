@@ -1,11 +1,11 @@
 import type { KeyObject } from "node:crypto";
-import type { HostAccessRepository } from "@cocurdex/db";
+import type { HostAccessRepository } from "@windilo/db";
 import {
   decodeBase64Url,
   encodeBase64Url,
   type NoiseCrypto,
   sealMessage,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import {
   type DevicePushRegistrationResult,
   type HostIdentity,
@@ -17,7 +17,7 @@ import {
   type PushSettings,
   type PushSettingsUpdate,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   buildPushContent,
   encodePushContent,

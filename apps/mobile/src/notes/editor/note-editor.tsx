@@ -1,4 +1,4 @@
-import { parseDocImageUri } from "@cocurdex/shared";
+import { parseDocImageUri } from "@windilo/shared";
 import { useRouter } from "expo-router";
 import {
   type ComponentRef,

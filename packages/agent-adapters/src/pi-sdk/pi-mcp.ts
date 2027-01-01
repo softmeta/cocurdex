@@ -1,14 +1,6 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type {
-  McpServerConfig,
-  McpServerScope,
-  McpServerState,
-  McpServerStatus,
-  McpStatusReport,
-} from "@cocurdex/shared";
-import { jsonEqual, ReasonError } from "@cocurdex/shared";
 import {
   loadMcpConfig,
   type McpServerEntry,
@@ -21,6 +13,14 @@ import {
   McpSignInCancelledError,
   signInMcpServer,
 } from "@earendil-works/pi-coding-agent/mcp-runtime";
+import type {
+  McpServerConfig,
+  McpServerScope,
+  McpServerState,
+  McpServerStatus,
+  McpStatusReport,
+} from "@windilo/shared";
+import { jsonEqual, ReasonError } from "@windilo/shared";
 import { getPiAgentDir } from "./pi-paths";
 
 export interface PiMcpLocation {
@@ -44,7 +44,7 @@ async function withConfigText<T>(
   content: string,
   read: (agentDir: string, configPath: string) => T,
 ) {
-  const agentDir = await mkdtemp(path.join(tmpdir(), "cocurdex-mcp-"));
+  const agentDir = await mkdtemp(path.join(tmpdir(), "windilo-mcp-"));
   const configPath = path.join(agentDir, "mcp.json");
   try {
     await writeFile(configPath, content, "utf8");

@@ -1,4 +1,4 @@
-import type { AgentId, AgentProviderSelection } from "@cocurdex/shared";
+import type { AgentId, AgentProviderSelection } from "@windilo/shared";
 
 export interface AgentProviderDefaultRepository {
   list(): Promise<AgentProviderSelection[]>;

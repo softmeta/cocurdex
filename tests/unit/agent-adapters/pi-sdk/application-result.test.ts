@@ -1,4 +1,4 @@
-import { applicationToolResult } from "@cocurdex/agent-adapters/internal/pi-sdk/application-result";
+import { applicationToolResult } from "@windilo/agent-adapters/internal/pi-sdk/application-result";
 import { describe, expect, it } from "vitest";
 
 describe("application tool results", () => {

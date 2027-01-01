@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/softmeta/cocurdex/services/relay/internal/relay"
+	"github.com/softmeta/windilo/services/relay/internal/relay"
 )
 
 const (

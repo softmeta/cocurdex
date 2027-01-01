@@ -9,7 +9,7 @@ import {
   errorReason,
   getAgentTraits,
   type SaveAgentRolePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import {
   type FormEvent,

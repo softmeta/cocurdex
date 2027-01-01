@@ -1,20 +1,4 @@
 import { randomUUID } from "node:crypto";
-import {
-  type AgentSession,
-  AgentSteeringUnavailableError,
-  type CreateAgentSessionPayload,
-  type SendAgentMessagePayload,
-} from "@cocurdex/agent-core";
-import type { AgentEvent, MessageRecord } from "@cocurdex/shared";
-import {
-  errorKindForLog,
-  hashLogValue,
-  isChatSession,
-  isPersonalSession,
-  PERSONAL_AGENT_DELEGATED_BLOCKED_TOOLS,
-  piThinkingLevels,
-  resumesDurablePiTurn,
-} from "@cocurdex/shared";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import type { ImageContent, TextContent } from "@earendil-works/pi-ai";
 import {
@@ -32,6 +16,22 @@ import {
   type SubmissionRecord,
   type ToolRegistration,
 } from "@earendil-works/pi-durable";
+import {
+  type AgentSession,
+  AgentSteeringUnavailableError,
+  type CreateAgentSessionPayload,
+  type SendAgentMessagePayload,
+} from "@windilo/agent-core";
+import type { AgentEvent, MessageRecord } from "@windilo/shared";
+import {
+  errorKindForLog,
+  hashLogValue,
+  isChatSession,
+  isPersonalSession,
+  PERSONAL_AGENT_DELEGATED_BLOCKED_TOOLS,
+  piThinkingLevels,
+  resumesDurablePiTurn,
+} from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import { readPiSessionFile } from "../pi-sdk/pi-session-fork";
 import {
@@ -55,7 +55,7 @@ import {
   readDurableConversation,
   readEntriesFrom,
 } from "./durable-conversations";
-import { CocurdexRunDoc, runPolicyState } from "./durable-docs";
+import { runPolicyState, WindiloRunDoc } from "./durable-docs";
 import { importPiContext, readPiSessionContext } from "./durable-history";
 import { type DurableHost, getDurableHost } from "./durable-host";
 import type {
@@ -72,7 +72,7 @@ const DELEGATED_BLOCKED_TOOL_SET: ReadonlySet<string> = new Set(
   PERSONAL_AGENT_DELEGATED_BLOCKED_TOOLS,
 );
 
-const POSTED_ENTRY_KIND = "cocurdex.posted";
+const POSTED_ENTRY_KIND = "windilo.posted";
 
 type ThinkingLevel = (typeof piThinkingLevels)[number];
 
@@ -94,8 +94,8 @@ function failureMessage(record: SubmissionRecord) {
 }
 
 /**
- * A pi session on the durable pi harness. Each Cocurdex session is one durable
- * conversation; a turn is one input submission keyed by the Cocurdex message ID, so sending the
+ * A pi session on the durable pi harness. Each Windilo session is one durable
+ * conversation; a turn is one input submission keyed by the Windilo message ID, so sending the
  * same message again after a daemon restart attaches to the run the Harness resumed instead of
  * starting another one.
  */
@@ -397,7 +397,7 @@ export function createDurablePiSession(
         whenIdle: steering ? "reject" : undefined,
       });
       if (resumed) return id;
-      const run = await tx.doc(CocurdexRunDoc, target.id);
+      const run = await tx.doc(WindiloRunDoc, target.id);
       if (messagePayload.systemSections) {
         run.sections = { ...messagePayload.systemSections };
       }

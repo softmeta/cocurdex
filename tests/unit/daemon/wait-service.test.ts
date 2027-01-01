@@ -2,13 +2,13 @@ import {
   createGitHubPullRequests,
   PullRequestAccessError,
   summarizeChecks,
-} from "@cocurdex/daemon/internal/waits/pull-requests";
+} from "@windilo/daemon/internal/waits/pull-requests";
 import {
   WaitService,
   type WaitServiceDeps,
-} from "@cocurdex/daemon/internal/waits/wait-service";
-import { createCocurdexDatabase } from "@cocurdex/db";
-import type { CreateWaitPayload, PullRequestState } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/waits/wait-service";
+import { createWindiloDatabase } from "@windilo/db";
+import type { CreateWaitPayload, PullRequestState } from "@windilo/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const closes: (() => void | Promise<void>)[] = [];
@@ -31,7 +31,7 @@ function pull(fields: Partial<PullRequestState> = {}): PullRequestState {
 }
 
 function setUp() {
-  const database = createCocurdexDatabase(":memory:");
+  const database = createWindiloDatabase(":memory:");
   const world = { now: START, pull: pull(), busy: true, denied: false };
   const read = vi.fn(async () => {
     if (world.denied) throw new PullRequestAccessError("no access");

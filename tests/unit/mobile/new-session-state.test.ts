@@ -1,4 +1,4 @@
-import type { KeyValueStorage } from "@cocurdex/client-runtime";
+import type { KeyValueStorage } from "@windilo/client-runtime";
 import {
   chooseAgent,
   chooseModel,
@@ -7,8 +7,8 @@ import {
   chooseRuntime,
   chooseWorkspace,
   EMPTY_DRAFT,
-} from "@cocurdex/mobile/internal/new-session/new-session-draft";
-import { createNewSessionStore } from "@cocurdex/mobile/internal/new-session/new-session-state";
+} from "@windilo/mobile/internal/new-session/new-session-draft";
+import { createNewSessionStore } from "@windilo/mobile/internal/new-session/new-session-state";
 import { describe, expect, it, vi } from "vitest";
 
 function memoryStorage(): KeyValueStorage {

@@ -3,17 +3,17 @@ import path from "node:path";
 import {
   AgentSteeringUnavailableError,
   createAgentRegistry,
-} from "@cocurdex/agent-core";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
+} from "@windilo/agent-core";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
 import type {
   MessageAttachment,
   MessageRecord,
   SendSessionCommand,
   SessionRecord,
   WorkspaceRecord,
-} from "@cocurdex/shared";
-import { sessionConfiguration } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { sessionConfiguration } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -78,8 +78,8 @@ function createRuntimeMessage(content: string): MessageRecord {
 
 async function createService(existingUserDataPath?: string) {
   const userDataPath =
-    existingUserDataPath ?? (await tempDirs.create("cocurdex-queue-"));
-  const service = new CocurdexDaemonService({
+    existingUserDataPath ?? (await tempDirs.create("windilo-queue-"));
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "test",
     userDataPath,
   });
@@ -95,7 +95,7 @@ async function createService(existingUserDataPath?: string) {
   return service;
 }
 
-describe("CocurdexDaemonService workspace roots", () => {
+describe("WindiloDaemonService workspace roots", () => {
   it("rejects the home directory as a workspace folder", async () => {
     const service = await createService();
     try {
@@ -146,9 +146,9 @@ describe("CocurdexDaemonService workspace roots", () => {
   });
 });
 
-describe("CocurdexDaemonService agent role avatars", () => {
+describe("WindiloDaemonService agent role avatars", () => {
   it("persists an avatar, keeps it on edits that omit it, and clears it on null", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-role-");
+    const userDataPath = await tempDirs.create("windilo-role-");
     const draft = {
       name: "Reviewer",
       agentId: "pi" as const,
@@ -197,7 +197,7 @@ describe("CocurdexDaemonService agent role avatars", () => {
 
   it("refuses a name another role or assistant holds, but keeps saving a role whose name is unchanged", async () => {
     const service = await createService(
-      await tempDirs.create("cocurdex-role-names-"),
+      await tempDirs.create("windilo-role-names-"),
     );
     const draft = {
       name: "Reviewer",
@@ -251,7 +251,7 @@ describe("CocurdexDaemonService agent role avatars", () => {
   });
 });
 
-describe("CocurdexDaemonService follow-up queue", () => {
+describe("WindiloDaemonService follow-up queue", () => {
   it("bootstraps without reading message history or tool results", async () => {
     const service = await createService();
     try {
@@ -831,7 +831,7 @@ describe("CocurdexDaemonService follow-up queue", () => {
   });
 
   it("keeps follow-ups paused across daemon restarts until sent", async () => {
-    const userDataPath = await tempDirs.create("cocurdex-queue-restart-");
+    const userDataPath = await tempDirs.create("windilo-queue-restart-");
     const service = await createService(userDataPath);
     let completeActiveTurn!: () => void;
     const activeTurn = new Promise<MessageRecord>((resolve) => {

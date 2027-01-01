@@ -1,6 +1,6 @@
 import { constants, deflateRawSync, inflateRawSync } from "node:zlib";
-import type { MessageCompressor } from "@cocurdex/secure-channel";
-import type { RemoteMessageCompression } from "@cocurdex/shared";
+import type { MessageCompressor } from "@windilo/secure-channel";
+import type { RemoteMessageCompression } from "@windilo/shared";
 
 const DEFLATE_RAW: RemoteMessageCompression = "deflate-raw";
 

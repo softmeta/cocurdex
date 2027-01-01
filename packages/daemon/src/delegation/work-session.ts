@@ -9,7 +9,7 @@ import type {
   RunLimit,
   SendSessionCommand,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { TeamProgress } from "../team";
 import { workModeSettings } from "./work-mode";
 import type { WorkReports } from "./work-reports";

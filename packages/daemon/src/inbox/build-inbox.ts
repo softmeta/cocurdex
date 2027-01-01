@@ -10,7 +10,7 @@ import {
   routineReportNeedsUser,
   type SessionAttentionSnapshot,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface InboxPendingEntry {
   sessionId: string;

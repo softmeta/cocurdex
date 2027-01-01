@@ -1,9 +1,9 @@
 {
-  "name": "@cocurdex/relay",
+  "name": "@windilo/relay",
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "go build -o dist/cocurdex-relay ./cmd/cocurdex-relay",
+    "build": "go build -o dist/windilo-relay ./cmd/windilo-relay",
     "typecheck": "go vet ./...",
     "test": "go test ./..."
   }

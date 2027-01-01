@@ -1,4 +1,4 @@
-import type { DeckExportFormat } from "@cocurdex/shared";
+import type { DeckExportFormat } from "@windilo/shared";
 import { saveDeckDownload } from "@/lib";
 import { decksApi } from "./decks-api";
 

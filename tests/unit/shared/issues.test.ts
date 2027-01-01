@@ -5,19 +5,19 @@ import {
   parseIssueNumber,
   sortIssueColumns,
   sortOrderForColumnPosition,
-} from "@cocurdex/shared/internal/issues";
+} from "@windilo/shared/internal/issues";
 import { describe, expect, it } from "vitest";
 
 describe("parseIssueNumber", () => {
   it("accepts identifiers, hash refs, and bare numbers", () => {
     expect(
-      ["COC-12", "coc-12", "#12", " 12 "].map((ref) => parseIssueNumber(ref)),
+      ["WND-12", "wnd-12", "#12", " 12 "].map((ref) => parseIssueNumber(ref)),
     ).toEqual([12, 12, 12, 12]);
   });
 
   it("rejects ids that are not issue numbers", () => {
     expect(
-      ["0", "COC-", "12a", "4f1c-2", "9007199254740993"].map((ref) =>
+      ["0", "WND-", "12a", "4f1c-2", "9007199254740993"].map((ref) =>
         parseIssueNumber(ref),
       ),
     ).toEqual([null, null, null, null, null]);

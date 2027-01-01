@@ -1,8 +1,8 @@
-import type { KeyValueStorage } from "@cocurdex/client-runtime";
+import type { KeyValueStorage } from "@windilo/client-runtime";
 import type {
   DevicePushRegistrationResult,
   PushRegistration,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type RegisterWithHost = (
   registration: PushRegistration,
@@ -13,7 +13,7 @@ export interface PushDevice {
   registration(): Promise<PushRegistration | null>;
 }
 
-export const PUSH_REGISTRATIONS_KEY = "cocurdex.pushRegistrations";
+export const PUSH_REGISTRATIONS_KEY = "windilo.pushRegistrations";
 
 function readRegistrations(storage: KeyValueStorage): Record<string, string> {
   try {

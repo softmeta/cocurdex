@@ -1,7 +1,7 @@
 import {
   listClaudeCliProviderModels,
   resetClaudeCliProviderModelsCache,
-} from "@cocurdex/agent-adapters/internal/claude-cli/claude-cli-models";
+} from "@windilo/agent-adapters/internal/claude-cli/claude-cli-models";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 interface TestClaudeCliModelInfo {

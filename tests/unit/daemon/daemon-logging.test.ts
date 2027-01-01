@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { configureDaemonLogging } from "@cocurdex/daemon/internal/daemon-logging";
-import { logDaemonDiagnostic } from "@cocurdex/daemon/internal/diagnostics";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { configureDaemonLogging } from "@windilo/daemon/internal/daemon-logging";
+import { logDaemonDiagnostic } from "@windilo/daemon/internal/diagnostics";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -10,11 +10,11 @@ afterAll(() => tempDirs.cleanup());
 
 describe("configureDaemonLogging", () => {
   it("writes daemon and captured console records to the daemon log", async () => {
-    const userDataPath = await tempDirs.create("cocu-dlog-");
+    const userDataPath = await tempDirs.create("wnd-dlog-");
     const originalWarn = console.warn;
     const logging = configureDaemonLogging({
       userDataPath,
-      env: { COCURDEX_DIAGNOSTICS: "0" },
+      env: { WINDILO_DIAGNOSTICS: "0" },
     });
     try {
       logDaemonDiagnostic("info", "daemon.started", { sessionId: "s-9" });

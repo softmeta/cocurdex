@@ -13,7 +13,7 @@ import {
   type SessionRecord,
   summarizePeerSession,
   validateSessionId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface PeerMessagingDependencies {
   getSession(sessionId: string): Promise<SessionRecord | null>;

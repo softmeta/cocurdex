@@ -1,4 +1,3 @@
-import type { NoteSummary } from "@cocurdex/shared";
 import {
   type CollisionDetection,
   DndContext,
@@ -12,6 +11,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import type { NoteSummary } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { NotebookPen, Plus } from "lucide-react";
 import { useState } from "react";

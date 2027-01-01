@@ -1,4 +1,4 @@
-import { entityUri, parseEntityRef } from "@cocurdex/shared";
+import { entityUri, parseEntityRef } from "@windilo/shared";
 
 export interface ExtractedNoteLink {
   kind: "markdown" | "wikilink";
@@ -40,7 +40,7 @@ export function extractNoteMetadata(
   }
 
   for (const match of prose.matchAll(
-    /\[[^\]\n]*\]\((cocurdex:\/\/[^)\s]+)\)/gu,
+    /\[[^\]\n]*\]\((windilo:\/\/[^)\s]+)\)/gu,
   )) {
     const ref = parseEntityRef(match[1] ?? "");
     if (!ref) continue;

@@ -1,5 +1,5 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { type AgentId, isAgentId } from "@cocurdex/shared";
+import { requestDaemon } from "@windilo/daemon/client";
+import { type AgentId, isAgentId } from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   type ParsedArgs,
@@ -10,18 +10,16 @@ import {
 
 export function sessionLineageUsageLines() {
   return [
-    "  cocurdex session fork <session-id> [--through <message-id>] [--title <title>] [--json]",
-    "  cocurdex session rewind <session-id> <message-id> [--json]",
-    "  cocurdex session switch-agent <session-id> <agent> [--json]",
-    "  cocurdex session handoffs <session-id> [--json]",
+    "  windilo session fork <session-id> [--through <message-id>] [--title <title>] [--json]",
+    "  windilo session rewind <session-id> <message-id> [--json]",
+    "  windilo session switch-agent <session-id> <agent> [--json]",
+    "  windilo session handoffs <session-id> [--json]",
   ];
 }
 
 function requireAgentId(value: string | undefined): AgentId {
   if (!value || !isAgentId(value)) {
-    throw new Error(
-      "Usage: cocurdex session switch-agent <session-id> <agent>",
-    );
+    throw new Error("Usage: windilo session switch-agent <session-id> <agent>");
   }
   return value;
 }
@@ -33,8 +31,7 @@ export async function handleSessionLineageCommand(
 ) {
   const [sessionId] = args;
   if (action === "fork") {
-    if (!sessionId)
-      throw new Error("Usage: cocurdex session fork <session-id>");
+    if (!sessionId) throw new Error("Usage: windilo session fork <session-id>");
     const fork = await withDaemon(() =>
       requestDaemon("session.fork", {
         sessionId,
@@ -49,7 +46,7 @@ export async function handleSessionLineageCommand(
     const messageId = args[1];
     if (!sessionId || !messageId) {
       throw new Error(
-        "Usage: cocurdex session rewind <session-id> <message-id>",
+        "Usage: windilo session rewind <session-id> <message-id>",
       );
     }
     const result = await withDaemon(() =>
@@ -76,7 +73,7 @@ export async function handleSessionLineageCommand(
   if (action === "switch-agent") {
     if (!sessionId) {
       throw new Error(
-        "Usage: cocurdex session switch-agent <session-id> <agent>",
+        "Usage: windilo session switch-agent <session-id> <agent>",
       );
     }
     const agentType = requireAgentId(args[1]);
@@ -88,7 +85,7 @@ export async function handleSessionLineageCommand(
   }
   if (action === "handoffs") {
     if (!sessionId) {
-      throw new Error("Usage: cocurdex session handoffs <session-id>");
+      throw new Error("Usage: windilo session handoffs <session-id>");
     }
     const transfers = await withDaemon(() =>
       requestDaemon("session.contextTransfers", { sessionId }),

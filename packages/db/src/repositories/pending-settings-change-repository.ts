@@ -1,4 +1,4 @@
-import type { PendingSettingsChangeRecord } from "@cocurdex/shared";
+import type { PendingSettingsChangeRecord } from "@windilo/shared";
 
 export interface PendingSettingsChangeRepository {
   list(): Promise<PendingSettingsChangeRecord[]>;

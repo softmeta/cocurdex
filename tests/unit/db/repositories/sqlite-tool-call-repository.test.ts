@@ -1,18 +1,18 @@
 import path from "node:path";
-import { createCocurdexDatabase } from "@cocurdex/db/internal/sqlite";
-import type { AgentToolCallRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createWindiloDatabase } from "@windilo/db/internal/sqlite";
+import type { AgentToolCallRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
 
 afterAll(() => tempDirs.cleanup());
 
-type Database = ReturnType<typeof createCocurdexDatabase>;
+type Database = ReturnType<typeof createWindiloDatabase>;
 
 function createDatabase() {
-  const database = createCocurdexDatabase(
-    path.join(tempDirs.createSync("cocurdex-db-"), "cocurdex.sqlite"),
+  const database = createWindiloDatabase(
+    path.join(tempDirs.createSync("windilo-db-"), "windilo.sqlite"),
   );
   tempDirs.onCleanup(() => database.close());
   return database;

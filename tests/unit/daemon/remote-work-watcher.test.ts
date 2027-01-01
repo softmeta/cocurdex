@@ -1,6 +1,6 @@
-import { RemoteWorkWatcher } from "@cocurdex/daemon/internal/delegation/remote-work-watcher";
-import type { DelegationRow } from "@cocurdex/db";
-import type { RemoteWorkStatus } from "@cocurdex/shared";
+import { RemoteWorkWatcher } from "@windilo/daemon/internal/delegation/remote-work-watcher";
+import type { DelegationRow } from "@windilo/db";
+import type { RemoteWorkStatus } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function row(sessionId: string, hostId: string): DelegationRow {

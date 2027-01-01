@@ -6,8 +6,8 @@ import {
   selectHandoffItems,
   toolCallHandoffItem,
   withPromptContext,
-} from "@cocurdex/shared/internal/context-handoff";
-import type { AgentToolCallRecord } from "@cocurdex/shared/internal/contracts";
+} from "@windilo/shared/internal/context-handoff";
+import type { AgentToolCallRecord } from "@windilo/shared/internal/contracts";
 import { describe, expect, it } from "vitest";
 
 function item(

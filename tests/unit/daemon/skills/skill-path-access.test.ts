@@ -1,14 +1,14 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { handleDaemonRequest } from "@cocurdex/daemon/internal/handler";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
+import { handleDaemonRequest } from "@windilo/daemon/internal/handler";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
 import type {
   DaemonMethod,
   DaemonRequest,
   DaemonRequestPayloadByMethod,
-} from "@cocurdex/rpc";
-import type { HostPrincipal } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/rpc";
+import type { HostPrincipal } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 import { skillMarkdown } from "./skill-test-repo";
 
@@ -35,7 +35,7 @@ async function setup() {
   const userDataPath = tempDirs.createSync("skill-access-");
   const workspace = skillFolder(tempDirs.createSync("skill-access-ws-"));
   const outside = skillFolder(tempDirs.createSync("skill-access-out-"));
-  const service = new CocurdexDaemonService({
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "skill-access-test",
     userDataPath,
   });

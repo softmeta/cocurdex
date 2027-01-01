@@ -10,8 +10,8 @@ import {
   isStoredImageFileName,
   storedImageExtension,
   workspacePathsEqual,
-} from "@cocurdex/shared";
-import { resolveAuthorizedPdfReadPath } from "@cocurdex/shared/node";
+} from "@windilo/shared";
+import { resolveAuthorizedPdfReadPath } from "@windilo/shared/node";
 import {
   IMAGE_ATTACHMENT_MIME_TYPE_BY_EXTENSION,
   readAttachmentImageInfo,

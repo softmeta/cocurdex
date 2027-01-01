@@ -1,6 +1,6 @@
 import vm from "node:vm";
-import { ReasonError } from "@cocurdex/shared";
 import { CodemodeSandbox } from "@earendil-works/pi-codemode";
+import { ReasonError } from "@windilo/shared";
 import { Effect } from "effect";
 
 export interface ScriptHost {

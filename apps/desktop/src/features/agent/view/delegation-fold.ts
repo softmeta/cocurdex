@@ -2,7 +2,7 @@ import {
   type DelegationReportFold,
   foldDelegationReports,
   type MessageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { createContext, useMemo } from "react";
 
 const EMPTY_FOLD: DelegationReportFold = {

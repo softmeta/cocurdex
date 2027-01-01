@@ -1,11 +1,11 @@
-import { createAgentRegistry } from "@cocurdex/agent-core";
-import { AgentCatalog } from "@cocurdex/daemon/internal/agents/agent-catalog";
-import { requestDaemon } from "@cocurdex/daemon/internal/client";
-import { ProviderCredentials } from "@cocurdex/daemon/internal/provider-credentials/service";
-import { AgentRuntimeManager } from "@cocurdex/daemon/internal/runtime";
-import { startDaemonServer } from "@cocurdex/daemon/internal/wire";
-import type { MessageRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createAgentRegistry } from "@windilo/agent-core";
+import { AgentCatalog } from "@windilo/daemon/internal/agents/agent-catalog";
+import { requestDaemon } from "@windilo/daemon/internal/client";
+import { ProviderCredentials } from "@windilo/daemon/internal/provider-credentials/service";
+import { AgentRuntimeManager } from "@windilo/daemon/internal/runtime";
+import { startDaemonServer } from "@windilo/daemon/internal/wire";
+import type { MessageRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();

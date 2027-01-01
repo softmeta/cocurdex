@@ -1,4 +1,4 @@
-import type { AgentToolCallRecord } from "@cocurdex/shared";
+import type { AgentToolCallRecord } from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import { ChevronRight } from "lucide-react";
 import { Fragment } from "react";

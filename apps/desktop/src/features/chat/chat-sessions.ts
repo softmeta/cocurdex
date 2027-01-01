@@ -1,9 +1,9 @@
-import type { AgentProviderSnapshot, SessionRecord } from "@cocurdex/shared";
+import type { AgentProviderSnapshot, SessionRecord } from "@windilo/shared";
 import {
   CHAT_AGENT_ID,
   CHAT_WORKSPACE_ID,
   isChatSession,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 import { sessionsAtom } from "@/features/sessions";
 

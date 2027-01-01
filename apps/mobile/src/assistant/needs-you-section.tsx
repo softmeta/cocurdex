@@ -1,5 +1,5 @@
-import type { AssistantNeed, SavedHost } from "@cocurdex/client-runtime";
-import type { InboxItem } from "@cocurdex/shared";
+import type { AssistantNeed, SavedHost } from "@windilo/client-runtime";
+import type { InboxItem } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, View } from "react-native";
 import { hostConnection } from "@/connection";

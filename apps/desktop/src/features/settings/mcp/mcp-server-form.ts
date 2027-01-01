@@ -1,4 +1,4 @@
-import { isValidMcpServerName, type McpServerConfig } from "@cocurdex/shared";
+import { isValidMcpServerName, type McpServerConfig } from "@windilo/shared";
 
 export type McpTransport = "stdio" | "http";
 export type McpAuthMode = "oauth" | "bearer";
@@ -107,7 +107,7 @@ const FORM_KEYS = [
   "enabled",
   "exposure",
   "oauth",
-  "cocurdex",
+  "windilo",
 ];
 
 export function serverConfigToForm(

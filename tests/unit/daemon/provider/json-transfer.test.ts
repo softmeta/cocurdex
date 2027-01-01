@@ -1,11 +1,11 @@
 import {
   exportConfiguredProviderJson,
   importProviderJson,
-} from "@cocurdex/daemon/internal/provider/json-transfer";
+} from "@windilo/daemon/internal/provider/json-transfer";
 import type {
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 function createState(seed: {

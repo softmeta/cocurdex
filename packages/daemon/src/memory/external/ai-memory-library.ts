@@ -11,7 +11,7 @@ import {
   type MemoryRememberResult,
   type MemoryUpdateInput,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type {
   MemoryProvider,
   MemoryProviderListInput,
@@ -20,13 +20,13 @@ import type {
 } from "../provider";
 
 // ai-memory (github.com/akitaonrails/ai-memory) keeps a wiki of Markdown pages
-// per workspace and project. Cocurdex writes into one project of its own; a
+// per workspace and project. Windilo writes into one project of its own; a
 // page's path is its id there, and the memory's fields that a page has no
 // place for travel in a trailing HTML comment.
-export const AI_MEMORY_WORKSPACE = "cocurdex";
+export const AI_MEMORY_WORKSPACE = "windilo";
 export const AI_MEMORY_PROJECT = "memory";
 const SHARED_FOLDER = "shared";
-const META_PATTERN = /\n*<!-- cocurdex-memory (\{.*\}) -->\s*$/s;
+const META_PATTERN = /\n*<!-- windilo-memory (\{.*\}) -->\s*$/s;
 const REQUEST_TIMEOUT_MS = 15_000;
 const READ_CONCURRENCY = 8;
 
@@ -124,7 +124,7 @@ export function renderAiMemoryPage(input: {
   content: string;
   meta: PageMeta;
 }) {
-  return `# ${singleLine(input.title)}\n\n${input.content.trim()}\n\n<!-- cocurdex-memory ${JSON.stringify(input.meta)} -->\n`;
+  return `# ${singleLine(input.title)}\n\n${input.content.trim()}\n\n<!-- windilo-memory ${JSON.stringify(input.meta)} -->\n`;
 }
 
 function parseMeta(raw: string | undefined): PageMeta {
@@ -256,7 +256,7 @@ export class AiMemoryLibrary implements MemoryProvider {
   }
 
   // Read on every call, so a token the user rotates applies at once and none
-  // is ever copied into Cocurdex's own settings.
+  // is ever copied into Windilo's own settings.
   private async token() {
     const fromEnv = this.options.env.AI_MEMORY_AUTH_TOKEN?.trim();
     if (fromEnv) return fromEnv;
@@ -527,7 +527,7 @@ export class AiMemoryLibrary implements MemoryProvider {
   private unsupported(): never {
     throw new ReasonError(
       "memory.unsupported",
-      "ai-memory keeps its own page history; restore, history, export, and import run against Cocurdex's built-in store.",
+      "ai-memory keeps its own page history; restore, history, export, and import run against Windilo's built-in store.",
     );
   }
 

@@ -5,7 +5,7 @@ function githubApiHeaders(extra = {}) {
   const token =
     process.env.GH_TOKEN?.trim() || process.env.GITHUB_TOKEN?.trim();
   return {
-    "User-Agent": "cocurdex-desktop-build",
+    "User-Agent": "windilo-desktop-build",
     "X-GitHub-Api-Version": "2022-11-28",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...extra,

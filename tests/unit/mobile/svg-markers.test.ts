@@ -1,4 +1,4 @@
-import { withoutReversedMarkers } from "@cocurdex/mobile/internal/markdown/svg-markers";
+import { withoutReversedMarkers } from "@windilo/mobile/internal/markdown/svg-markers";
 import { describe, expect, it } from "vitest";
 
 const SVG = [

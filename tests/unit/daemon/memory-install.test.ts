@@ -7,12 +7,12 @@ import {
   installBlocked,
   installErrorNeedsUser,
   needsManagedInstall,
-} from "@cocurdex/daemon/internal/memory/install-policy";
+} from "@windilo/daemon/internal/memory/install-policy";
 import {
   installManagedRsrsCli,
   managedRsrsPath,
-} from "@cocurdex/daemon/internal/memory/rsrs-install";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/memory/rsrs-install";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const temp = createTempDirs();
@@ -55,7 +55,7 @@ function assetFor(file: string, bytes: Buffer, sha256?: string) {
 describe("installManagedRsrsCli", () => {
   it("installs the pinned CLI into the private home once and keeps it", async () => {
     requests = [];
-    const dataDir = await temp.create("cocurdex-rsrs-home-");
+    const dataDir = await temp.create("windilo-rsrs-home-");
     const asset = assetFor("rsrs-ok", Buffer.from("pinned rsrs build"));
     const input = { dataDir, os: process.platform, asset, baseUrl };
 
@@ -73,7 +73,7 @@ describe("installManagedRsrsCli", () => {
   });
 
   it("refuses a download whose digest differs and keeps the installed CLI", async () => {
-    const dataDir = await temp.create("cocurdex-rsrs-home-");
+    const dataDir = await temp.create("windilo-rsrs-home-");
     const good = assetFor("rsrs-good", Buffer.from("previous build"));
     await installManagedRsrsCli({
       dataDir,

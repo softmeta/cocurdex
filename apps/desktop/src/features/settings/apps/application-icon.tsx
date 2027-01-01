@@ -1,4 +1,4 @@
-import type { ApplicationId } from "@cocurdex/shared";
+import type { ApplicationId } from "@windilo/shared";
 import { cn } from "@/lib";
 
 const APPLICATION_ICON_PATHS: Record<ApplicationId, string> = {

@@ -2,8 +2,8 @@ import {
   createSessionStarter,
   type StartConnection,
   shownSessionPayload,
-} from "@cocurdex/mobile/internal/new-session/start-session";
-import type { ImageAttachment, SessionRecord } from "@cocurdex/shared";
+} from "@windilo/mobile/internal/new-session/start-session";
+import type { ImageAttachment, SessionRecord } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 const now = "2026-10-25T00:00:00.000Z";

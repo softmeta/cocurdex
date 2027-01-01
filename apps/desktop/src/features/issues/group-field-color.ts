@@ -1,4 +1,4 @@
-import type { ViewColumnRecord } from "@cocurdex/shared";
+import type { ViewColumnRecord } from "@windilo/shared";
 
 export function groupFieldColor(
   column: Pick<ViewColumnRecord, "id" | "color">,

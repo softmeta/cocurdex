@@ -233,20 +233,26 @@
   }
 }
 
-.cocurdex-mark-working .cocurdex-mark-body {
+.windilo-mark-working .windilo-mark-body {
   stroke-dasharray: 1;
-  animation: cocurdex-mark-redraw 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation: windilo-mark-redraw 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
-.cocurdex-mark-thinking .cocurdex-mark-caret {
-  animation: cocurdex-mark-caret-blink 1s steps(1, end) infinite;
+.windilo-mark-working .windilo-mark-gust {
+  stroke-dasharray: 1;
+  animation: windilo-mark-gust-redraw 1.6s cubic-bezier(0.65, 0, 0.35, 1)
+    infinite;
 }
 
-.cocurdex-mark-replying .cocurdex-mark-caret {
-  animation: cocurdex-mark-caret-breathe 1.2s ease-in-out infinite;
+.windilo-mark-thinking .windilo-mark-gust {
+  animation: windilo-mark-gust-breathe 1.8s ease-in-out infinite;
 }
 
-@keyframes cocurdex-mark-caret-breathe {
+.windilo-mark-replying .windilo-mark-gust {
+  animation: windilo-mark-gust-breathe 1.2s ease-in-out infinite;
+}
+
+@keyframes windilo-mark-gust-breathe {
   0%,
   100% {
     opacity: 1;
@@ -257,47 +263,76 @@
   }
 }
 
-@keyframes cocurdex-mark-redraw {
+@keyframes windilo-mark-redraw {
   0% {
     stroke-dashoffset: 1;
   }
 
-  45%,
+  22%,
   70% {
     stroke-dashoffset: 0;
   }
 
+  84% {
+    opacity: 1;
+    stroke-dashoffset: -1;
+  }
+
+  85%,
   100% {
+    opacity: 0;
     stroke-dashoffset: -1;
   }
 }
 
-.cocurdex-mark-live {
+@keyframes windilo-mark-gust-redraw {
+  0%,
+  22% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+
+  23% {
+    opacity: 1;
+  }
+
+  50%,
+  80% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: 1;
+    stroke-dashoffset: -1;
+  }
+}
+
+.windilo-mark-live {
   overflow: visible;
   transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.cocurdex-mark-live .cocurdex-mark-body,
-.cocurdex-mark-live .cocurdex-mark-caret {
+.windilo-mark-live .windilo-mark-body,
+.windilo-mark-live .windilo-mark-gust {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
 }
 
-.cocurdex-mark-live:hover {
+.windilo-mark-live:hover {
   transform: scale(1.06);
 }
 
-.cocurdex-mark-live:hover .cocurdex-mark-body {
-  animation: cocurdex-mark-draw 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.windilo-mark-live:hover .windilo-mark-body {
+  animation: windilo-mark-draw 220ms ease-in both;
 }
 
-.cocurdex-mark-live:hover .cocurdex-mark-caret {
-  animation:
-    cocurdex-mark-caret-in 160ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both,
-    cocurdex-mark-caret-blink 1s steps(1, end) 480ms infinite;
+.windilo-mark-live:hover .windilo-mark-gust {
+  animation: windilo-mark-gust-draw 360ms cubic-bezier(0.16, 1, 0.3, 1) 200ms
+    both;
 }
 
-@keyframes cocurdex-mark-draw {
+@keyframes windilo-mark-draw {
   from {
     stroke-dashoffset: 1;
   }
@@ -307,50 +342,41 @@
   }
 }
 
-@keyframes cocurdex-mark-caret-in {
+@keyframes windilo-mark-gust-draw {
   from {
     opacity: 0;
+    stroke-dashoffset: 1;
+  }
+
+  1% {
+    opacity: 1;
   }
 
   to {
     opacity: 1;
-  }
-}
-
-@keyframes cocurdex-mark-caret-blink {
-  0%,
-  45% {
-    opacity: 1;
-  }
-
-  50%,
-  100% {
-    opacity: 0;
+    stroke-dashoffset: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cocurdex-mark-working .cocurdex-mark-body,
-  .cocurdex-mark-replying .cocurdex-mark-caret,
-  .cocurdex-mark-thinking .cocurdex-mark-caret {
+  .windilo-mark-working .windilo-mark-body,
+  .windilo-mark-working .windilo-mark-gust,
+  .windilo-mark-replying .windilo-mark-gust,
+  .windilo-mark-thinking .windilo-mark-gust {
     animation: none;
   }
 
-  .cocurdex-mark-live {
+  .windilo-mark-live {
     transition: none;
   }
 
-  .cocurdex-mark-live:hover {
+  .windilo-mark-live:hover {
     transform: none;
   }
 
-  .cocurdex-mark-live:hover .cocurdex-mark-body,
-  .cocurdex-mark-live:hover .cocurdex-mark-caret {
+  .windilo-mark-live:hover .windilo-mark-body,
+  .windilo-mark-live:hover .windilo-mark-gust {
     animation: none;
-  }
-
-  .cocurdex-mark-live:hover .cocurdex-mark-caret {
-    opacity: 0.45;
   }
 }
 

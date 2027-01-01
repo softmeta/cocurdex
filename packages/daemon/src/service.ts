@@ -1,9 +1,9 @@
 import { EventEmitter } from "node:events";
 import os, { homedir } from "node:os";
-import { closeDurableHosts } from "@cocurdex/agent-adapters";
-import { loginPiProvider } from "@cocurdex/agent-adapters/provider-auth";
-import type { PersonalAgentRow } from "@cocurdex/db";
-import { DAEMON_PROTOCOL_VERSION } from "@cocurdex/rpc";
+import { closeDurableHosts } from "@windilo/agent-adapters";
+import { loginPiProvider } from "@windilo/agent-adapters/provider-auth";
+import type { PersonalAgentRow } from "@windilo/db";
+import { DAEMON_PROTOCOL_VERSION } from "@windilo/rpc";
 import type {
   AgentEvent,
   AgentId,
@@ -12,7 +12,6 @@ import type {
   AgentRuntimeProviderConfig,
   AppBootstrapData,
   ArchiveSessionsResult,
-  CocurdexDaemonEvent,
   CreateSessionPayload,
   FollowUpRecord,
   ForkSessionPayload,
@@ -36,7 +35,8 @@ import type {
   UpdateSessionAttentionPayload,
   UpdateSessionRuntimePayload,
   UpdateSessionTitlePayload,
-} from "@cocurdex/shared";
+  WindiloDaemonEvent,
+} from "@windilo/shared";
 import {
   type AgentRequestRecord,
   ASSISTANT_QUEUE_PAUSED_SETTING_KEY,
@@ -51,13 +51,14 @@ import {
   isSessionRuntimeEvent,
   isToolCallId,
   type MessageOrigin,
+  OFFICIAL_PUSH_GATEWAY_URL,
   PERSONAL_AGENT_RUNTIME_ID,
   PERSONAL_WORKSPACE_ID,
   type ReopenGoalPayload,
   toolMayMutateWorkspace,
   untrustedPermissionMode,
   validateSessionId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { AcpRegistryService, AgentAuthService } from "./acp-registry";
 import { AgentRequestService } from "./agent-requests";
 import { AgentToolBridge, registerDaemonAgentTools } from "./agent-tools";
@@ -175,7 +176,7 @@ import {
 import { WorkspaceHost, withMissingRootPaths } from "./workspace-host";
 import { WorktreeLifecycle } from "./worktree-lifecycle";
 
-export interface CocurdexDaemonServiceOptions {
+export interface WindiloDaemonServiceOptions {
   runtimeFingerprint: string;
   socketPath?: string;
   startedAt?: string;
@@ -186,7 +187,7 @@ export interface CocurdexDaemonServiceOptions {
   runtime?: DaemonRuntime;
 }
 
-export interface CocurdexDaemonStatus {
+export interface WindiloDaemonStatus {
   hostId: string;
   pid: number;
   protocolVersion: number;
@@ -206,7 +207,7 @@ const QUEUE_AREAS = new Set<string>(["personal", "issues", "workspaces"]);
 const BACKGROUND_THREAD_IDLE_MS = 60 * 60 * 1000;
 const CHECKPOINT_RECONCILE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
-export class CocurdexDaemonService {
+export class WindiloDaemonService {
   readonly events = new EventEmitter();
   readonly agents: AgentCatalog;
   readonly agentRoles: AgentRoleService;
@@ -293,7 +294,7 @@ export class CocurdexDaemonService {
   private shutdownPromise: Promise<void> | null = null;
   private readonly checkpointReconcileTimer: NodeJS.Timeout;
 
-  constructor(options: CocurdexDaemonServiceOptions) {
+  constructor(options: WindiloDaemonServiceOptions) {
     this.runtimeFingerprint = options.runtimeFingerprint;
     this.socketPath = options.socketPath ?? "";
     this.startedAt = options.startedAt ?? new Date().toISOString();
@@ -345,6 +346,7 @@ export class CocurdexDaemonService {
       signingKey: () => this.hostKeys.keys().signingPrivateKey,
       identity: () => this.hostAccess.identity(),
       crypto: daemonNoiseCrypto,
+      defaultGatewayUrl: OFFICIAL_PUSH_GATEWAY_URL,
     });
     const runtime = options.runtime ?? { kind: "source" };
     this.background = new DaemonBackgroundService({
@@ -969,7 +971,7 @@ export class CocurdexDaemonService {
       start: (payload) => this.delegations.start(payload),
       digest: (personaId, titles) => this.alertQueueDigest(personaId, titles),
     });
-    this.events.on("daemon.event", (event: CocurdexDaemonEvent) => {
+    this.events.on("daemon.event", (event: WindiloDaemonEvent) => {
       if (
         event.type === "data.changed" &&
         event.areas.some((area) => QUEUE_AREAS.has(area))
@@ -1404,7 +1406,7 @@ export class CocurdexDaemonService {
     return this.sessionLifecycle.restoreSessions(sessionIds);
   }
 
-  status(): CocurdexDaemonStatus {
+  status(): WindiloDaemonStatus {
     return {
       hostId: this.hostAccess.identity().hostId,
       pid: process.pid,
@@ -2250,10 +2252,10 @@ export class CocurdexDaemonService {
 }
 
 export function onAgentEvent(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   listener: (event: AgentEvent) => void,
 ) {
-  const daemonListener = (event: CocurdexDaemonEvent) => {
+  const daemonListener = (event: WindiloDaemonEvent) => {
     if (isAgentEvent(event) && !("conversationId" in event)) {
       listener(event);
     }

@@ -1,4 +1,4 @@
-import type { SessionRecord } from "@cocurdex/shared";
+import type { SessionRecord } from "@windilo/shared";
 import type { AgentSessionRuntimeState } from "./agent-runtime-store";
 
 export function getActiveSessionModeId(

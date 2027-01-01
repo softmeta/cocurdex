@@ -1,4 +1,4 @@
-import type { EntityRef } from "@cocurdex/shared";
+import type { EntityRef } from "@windilo/shared";
 import useSWR, { mutate } from "swr";
 import { desktopApi, requestDaemon } from "@/lib";
 import { useMountEffect } from "@/lib/react-hooks";

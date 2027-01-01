@@ -1,5 +1,5 @@
-import { createMessageDeltaBuffer } from "@cocurdex/daemon/internal/message-delta-buffer";
-import type { AgentMessageDeltaEvent } from "@cocurdex/shared";
+import { createMessageDeltaBuffer } from "@windilo/daemon/internal/message-delta-buffer";
+import type { AgentMessageDeltaEvent } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function delta(

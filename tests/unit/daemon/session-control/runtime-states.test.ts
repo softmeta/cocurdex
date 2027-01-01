@@ -1,4 +1,4 @@
-import { SessionRuntimeStates } from "@cocurdex/daemon/internal/session-control/runtime-states";
+import { SessionRuntimeStates } from "@windilo/daemon/internal/session-control/runtime-states";
 import { describe, expect, it } from "vitest";
 
 const configUpdate = {

@@ -1,7 +1,7 @@
 import {
   resolveJumpButton,
   resolveScrollDirection,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import { describe, expect, it } from "vitest";
 
 describe("resolveJumpButton", () => {

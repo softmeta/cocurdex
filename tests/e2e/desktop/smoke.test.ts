@@ -2,22 +2,22 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { killProcessTree } from "@cocurdex/agent-adapters";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { getDaemonMetadataPath } from "@cocurdex/daemon/paths";
-import type { DaemonMetadata } from "@cocurdex/rpc";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import {
-  repoRoot,
-  sleep,
-  waitFor,
-  waitForDaemonStatus,
-} from "@cocurdex/test-harness/helpers/daemon-process";
 import {
   type ElectronApplication,
   _electron as electron,
   type Page,
 } from "@playwright/test";
+import { killProcessTree } from "@windilo/agent-adapters";
+import { requestDaemon } from "@windilo/daemon/client";
+import { getDaemonMetadataPath } from "@windilo/daemon/paths";
+import type { DaemonMetadata } from "@windilo/rpc";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import {
+  repoRoot,
+  sleep,
+  waitFor,
+  waitForDaemonStatus,
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, describe, expect, it } from "vitest";
 
 const desktopRoot = path.join(repoRoot, "apps", "desktop");
@@ -28,29 +28,29 @@ function resolveElectronExecutable(): string {
   return createRequire(path.join(desktopRoot, "package.json"))("electron");
 }
 
-const packaged = process.env.COCURDEX_DESKTOP_PACKAGED === "1";
+const packaged = process.env.WINDILO_DESKTOP_PACKAGED === "1";
 const releaseRoot = path.join(desktopRoot, "release");
 const packagedCandidates: Record<string, string[]> = {
   darwin: [
     path.join(
       releaseRoot,
       `mac-${process.arch}`,
-      "Cocurdex.app",
+      "Windilo.app",
       "Contents",
       "MacOS",
-      "Cocurdex",
+      "Windilo",
     ),
     path.join(
       releaseRoot,
       "mac",
-      "Cocurdex.app",
+      "Windilo.app",
       "Contents",
       "MacOS",
-      "Cocurdex",
+      "Windilo",
     ),
   ],
-  win32: [path.join(releaseRoot, "win-unpacked", "Cocurdex.exe")],
-  linux: [path.join(releaseRoot, "linux-unpacked", "Cocurdex")],
+  win32: [path.join(releaseRoot, "win-unpacked", "Windilo.exe")],
+  linux: [path.join(releaseRoot, "linux-unpacked", "Windilo")],
 };
 const tempDirs = createTempDirs();
 const BOOT_BUDGET_MS = 90_000;
@@ -58,7 +58,7 @@ const TEST_TIMEOUT_MS = BOOT_BUDGET_MS + 30_000;
 const RENDERED_TEXT = "document.body.innerText.trim().length > 0";
 
 async function writeArtifacts(window: Page, report: Record<string, unknown>) {
-  const artifacts = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+  const artifacts = process.env.WINDILO_TEST_ARTIFACTS_DIR;
   if (!artifacts) return;
   await mkdir(artifacts, { recursive: true });
   await window.screenshot({ path: path.join(artifacts, "desktop-smoke.png") });
@@ -110,13 +110,13 @@ describe("desktop app boot", () => {
             throw new Error(`Missing desktop build output: ${required}`);
         }
       }
-      userDataPath = tempDirs.createSync("cocu-smoke-");
+      userDataPath = tempDirs.createSync("wnd-smoke-");
       const env: Record<string, string> = {};
       for (const [key, value] of Object.entries(process.env)) {
         if (value !== undefined) env[key] = value;
       }
-      env.COCURDEX_USER_DATA_PATH = userDataPath;
-      env.COCURDEX_DISABLE_MEMORY_AUTO_START = "1";
+      env.WINDILO_USER_DATA_PATH = userDataPath;
+      env.WINDILO_DISABLE_MEMORY_AUTO_START = "1";
       env.NO_COLOR = "1";
       env.TZ = "UTC";
       delete env.ELECTRON_RUN_AS_NODE;
@@ -174,8 +174,8 @@ describe("desktop app boot", () => {
         ).desktopApi;
         const { webSocketUrl, token } = await api.getDaemonConnection();
         const socket = new WebSocket(webSocketUrl, [
-          "cocurdex.v1",
-          `cocurdex.token.${token}`,
+          "windilo.v1",
+          `windilo.token.${token}`,
         ]);
         const id = crypto.randomUUID();
         return new Promise<unknown>((resolve, reject) => {

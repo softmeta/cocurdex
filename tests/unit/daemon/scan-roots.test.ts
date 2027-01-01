@@ -1,8 +1,8 @@
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createWorkspaceScanPolicy } from "@cocurdex/daemon/internal/scan-roots";
-import type { DaemonState } from "@cocurdex/daemon/internal/state";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createWorkspaceScanPolicy } from "@windilo/daemon/internal/scan-roots";
+import type { DaemonState } from "@windilo/daemon/internal/state";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -22,7 +22,7 @@ function stateWithRoots(workspaceRootPaths: string[], onList = () => {}) {
 
 describe("workspace scan policy", () => {
   it("allows files inside a registered workspace and rejects others", async () => {
-    const workspaceRootPath = await tempDirs.create("cocurdex-scan-");
+    const workspaceRootPath = await tempDirs.create("windilo-scan-");
     const filePath = path.join(workspaceRootPath, "src", "app.ts");
     await mkdir(path.dirname(filePath), { recursive: true });
     await writeFile(filePath, "x", "utf8");
@@ -40,8 +40,8 @@ describe("workspace scan policy", () => {
   });
 
   it("rejects files escaping the workspace through a symlink", async () => {
-    const workspaceRootPath = await tempDirs.create("cocurdex-scan-");
-    const outsideDir = await tempDirs.create("cocurdex-outside-");
+    const workspaceRootPath = await tempDirs.create("windilo-scan-");
+    const outsideDir = await tempDirs.create("windilo-outside-");
     const escaped = path.join(outsideDir, "secret.txt");
     await writeFile(escaped, "x", "utf8");
     await symlink(outsideDir, path.join(workspaceRootPath, "linked"), "dir");
@@ -58,7 +58,7 @@ describe("workspace scan policy", () => {
   });
 
   it("loads workspace roots once for concurrent file checks", async () => {
-    const workspaceRootPath = await tempDirs.create("cocurdex-scan-");
+    const workspaceRootPath = await tempDirs.create("windilo-scan-");
     const filePaths = Array.from({ length: 40 }, (_, index) =>
       path.join(workspaceRootPath, `file-${index}.ts`),
     );
@@ -79,8 +79,8 @@ describe("workspace scan policy", () => {
   });
 
   it("sees a workspace added while roots are loading", async () => {
-    const firstRootPath = await tempDirs.create("cocurdex-scan-");
-    const addedRootPath = await tempDirs.create("cocurdex-scan-");
+    const firstRootPath = await tempDirs.create("windilo-scan-");
+    const addedRootPath = await tempDirs.create("windilo-scan-");
     const addedFile = path.join(addedRootPath, "app.ts");
     await writeFile(addedFile, "x");
     const roots = [firstRootPath];

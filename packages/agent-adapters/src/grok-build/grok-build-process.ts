@@ -7,7 +7,7 @@ export const GROK_BUILD_PROBE_TIMEOUT_MS = 20_000;
 export async function withGrokBuildProbeCwd<T>(
   run: (cwd: string) => Promise<T>,
 ): Promise<T> {
-  const cwd = await mkdtemp(path.join(tmpdir(), "cocurdex-grok-probe-"));
+  const cwd = await mkdtemp(path.join(tmpdir(), "windilo-grok-probe-"));
   try {
     return await run(cwd);
   } finally {
@@ -48,7 +48,7 @@ export async function withGrokBuildProbeTimeout<T>(
 export const GROK_BUILD_ARGS = ["--no-auto-update", "agent", "stdio"];
 
 export const GROK_BUILD_INITIALIZE_META = {
-  clientType: "cocurdex",
+  clientType: "windilo",
   startupHints: {
     nonInteractive: true,
     skipGitStatus: true,

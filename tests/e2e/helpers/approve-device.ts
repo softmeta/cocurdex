@@ -1,6 +1,6 @@
-import { type SavedHost, savedHostSafetyCode } from "@cocurdex/client-runtime";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { DaemonProcess } from "@cocurdex/test-harness/helpers/daemon-process";
+import { type SavedHost, savedHostSafetyCode } from "@windilo/client-runtime";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { DaemonProcess } from "@windilo/test-harness/helpers/daemon-process";
 
 export async function approveDevice(
   daemon: Pick<DaemonProcess, "options">,

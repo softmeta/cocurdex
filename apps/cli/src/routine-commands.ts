@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   type CreateRoutinePayload,
   ROUTINE_ACCESS_VALUES,
@@ -10,7 +10,7 @@ import {
   type RoutineRunRecord,
   type RoutineSchedule,
   type UpdateRoutinePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -33,14 +33,14 @@ export function routineUsageLines() {
   const fields =
     "[--prompt <text>|--prompt-file <path>] [--every <minutes>|--at <HH:MM> [--days <mon,wed|weekdays|weekends>]] [--tz <zone>] [--access read-and-draft|full] [--deliver inbox|push|silent]";
   return [
-    "  cocurdex routine list [--persona <persona>] [--json]",
-    "  cocurdex routine show <routine> [--json]",
-    `  cocurdex routine create --persona <persona> --name <name> ${fields} [--json]`,
-    `  cocurdex routine update <routine> [--name <name>] ${fields} [--json]`,
-    "  cocurdex routine pause|resume <routine> [--json]",
-    "  cocurdex routine run <routine> [--wait] [--timeout <seconds>] [--json]",
-    "  cocurdex routine runs [<routine>] [--limit <n>] [--json]",
-    "  cocurdex routine delete <routine>",
+    "  windilo routine list [--persona <persona>] [--json]",
+    "  windilo routine show <routine> [--json]",
+    `  windilo routine create --persona <persona> --name <name> ${fields} [--json]`,
+    `  windilo routine update <routine> [--name <name>] ${fields} [--json]`,
+    "  windilo routine pause|resume <routine> [--json]",
+    "  windilo routine run <routine> [--wait] [--timeout <seconds>] [--json]",
+    "  windilo routine runs [<routine>] [--limit <n>] [--json]",
+    "  windilo routine delete <routine>",
   ];
 }
 
@@ -232,10 +232,7 @@ async function updateRoutine(
   const prompt = await promptFlag(parsed);
   const changes = editableFlags(parsed);
   return withDaemon(async () => {
-    const routine = await findRoutine(
-      args,
-      "cocurdex routine update <routine>",
-    );
+    const routine = await findRoutine(args, "windilo routine update <routine>");
     const payload: UpdateRoutinePayload = {
       id: routine.id,
       name: stringFlag(parsed, "name"),
@@ -250,7 +247,7 @@ async function updateRoutine(
 async function runRoutine(args: string[], parsed: ParsedArgs) {
   const timeout = positiveNumberFlag(parsed, "timeout", DEFAULT_WAIT_SECONDS);
   const run = await withDaemon(async () => {
-    const routine = await findRoutine(args, "cocurdex routine run <routine>");
+    const routine = await findRoutine(args, "windilo routine run <routine>");
     const started = await requestDaemon("routine.run", { id: routine.id });
     return parsed.flags.has("wait") ? waitForRun(started, timeout) : started;
   });
@@ -266,7 +263,7 @@ async function listRuns(args: string[], parsed: ParsedArgs) {
   const limit = positiveNumberFlag(parsed, "limit", 20);
   const runs = await withDaemon(async () => {
     const routine = args[0]
-      ? await findRoutine(args, "cocurdex routine runs [<routine>]")
+      ? await findRoutine(args, "windilo routine runs [<routine>]")
       : null;
     return requestDaemon("routine.runs", {
       routineId: routine?.id ?? null,
@@ -310,7 +307,7 @@ export async function handleRoutineCommand(
   }
   if (action === "show") {
     const routine = await withDaemon(() =>
-      findRoutine(args, "cocurdex routine show <routine>"),
+      findRoutine(args, "windilo routine show <routine>"),
     );
     printResult(routine, parsed);
     return true;
@@ -339,7 +336,7 @@ export async function handleRoutineCommand(
     const deleted = await withDaemon(async () => {
       const routine = await findRoutine(
         args,
-        "cocurdex routine delete <routine>",
+        "windilo routine delete <routine>",
       );
       await requestDaemon("routine.delete", { id: routine.id });
       return { deleted: routine.id };

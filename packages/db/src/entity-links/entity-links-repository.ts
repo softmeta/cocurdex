@@ -2,7 +2,7 @@ import type {
   EntityLink,
   EntityLinkCandidate,
   EntityRef,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface EntityLinksRepository {
   resolve(ref: EntityRef): Promise<EntityRef | null>;

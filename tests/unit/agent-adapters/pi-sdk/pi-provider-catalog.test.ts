@@ -1,17 +1,17 @@
+import type { Api, Model } from "@earendil-works/pi-ai";
 import {
   listPiProviderTemplates,
   mapPiModelsToRecords,
-} from "@cocurdex/agent-adapters/internal/pi-sdk/pi-provider-catalog";
-import { listPiProviderModels } from "@cocurdex/agent-adapters/internal/pi-sdk/pi-provider-models";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import type { Api, Model } from "@earendil-works/pi-ai";
+} from "@windilo/agent-adapters/internal/pi-sdk/pi-provider-catalog";
+import { listPiProviderModels } from "@windilo/agent-adapters/internal/pi-sdk/pi-provider-models";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 describe("Pi provider catalog", () => {
-  it("derives Cocurdex provider templates from Pi builtin providers", () => {
+  it("derives Windilo provider templates from Pi builtin providers", () => {
     const templates = listPiProviderTemplates();
     const byId = new Map(templates.map((template) => [template.id, template]));
 
@@ -50,7 +50,7 @@ describe("Pi provider catalog", () => {
     );
   });
 
-  it("maps Pi models to Cocurdex model records", async () => {
+  it("maps Pi models to Windilo model records", async () => {
     const models = await listPiProviderModels(
       await tempDirs.create("pi-catalog-"),
       "anthropic",
@@ -78,7 +78,7 @@ describe("Pi provider catalog", () => {
     );
   });
 
-  it("drops models whose api Cocurdex cannot drive", () => {
+  it("drops models whose api Windilo cannot drive", () => {
     const model = (api: string, id: string) =>
       ({ api, id, input: [], name: id }) as unknown as Model<Api>;
     const records = mapPiModelsToRecords("gateway", [
@@ -122,7 +122,7 @@ describe("Pi provider catalog", () => {
     }));
 
     const { listPiProviderTemplates: listTemplates } = await import(
-      "@cocurdex/agent-adapters/internal/pi-sdk/pi-provider-catalog"
+      "@windilo/agent-adapters/internal/pi-sdk/pi-provider-catalog"
     );
 
     expect(listTemplates()).toEqual(

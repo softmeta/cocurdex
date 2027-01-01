@@ -5,7 +5,7 @@ import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 
 const fixtureRoot = path.dirname(
   createRequire(import.meta.url).resolve(
-    "@cocurdex/test-fixtures/db/schema-v5.sql",
+    "@windilo/test-fixtures/db/schema-v5.sql",
   ),
 );
 

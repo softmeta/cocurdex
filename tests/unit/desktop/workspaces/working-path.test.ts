@@ -1,4 +1,4 @@
-import type { SessionRecord, WorkspaceRecord } from "@cocurdex/shared";
+import type { SessionRecord, WorkspaceRecord } from "@windilo/shared";
 import { createStore } from "jotai";
 import { describe, expect, it } from "vitest";
 import { bindFocusedPaneContentAtom } from "@/features/sessions/session-split/session-split-store";

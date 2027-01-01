@@ -2,10 +2,10 @@ import type {
   DaemonMethod,
   DaemonRequest,
   DaemonResultByMethod,
-} from "@cocurdex/rpc";
-import { validateSessionId } from "@cocurdex/shared";
+} from "@windilo/rpc";
+import { validateSessionId } from "@windilo/shared";
 import type { DaemonRequestContext } from "../host-access/request-context";
-import type { CocurdexDaemonService } from "../service";
+import type { WindiloDaemonService } from "../service";
 
 const SESSION_PREFIXES = [
   "session.",
@@ -28,7 +28,7 @@ export function isSessionRequest(
 }
 
 export async function handleSessionRequest(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   request: DaemonRequest<SessionMethod>,
   context: DaemonRequestContext,
 ): Promise<DaemonResultByMethod[SessionMethod]> {

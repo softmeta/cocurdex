@@ -2,7 +2,7 @@ import type {
   ContextTransferRecord,
   MessageRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   buildContextHandoffText,
   contextHandoffBudget,
@@ -10,7 +10,7 @@ import {
   isHandoffVisibleMessage,
   resolveStartContext,
   withPromptContext,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { inspectRunPolicy } from "../delegation";
 import type { MemoryService } from "../memory";
 import {

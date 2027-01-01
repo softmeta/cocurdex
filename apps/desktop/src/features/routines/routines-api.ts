@@ -1,7 +1,7 @@
 import type {
   CreateRoutinePayload,
   UpdateRoutinePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { requestDaemon } from "@/lib";
 
 export const routinesApi = {

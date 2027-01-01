@@ -1,6 +1,6 @@
-import type { CocurdexDaemonEvent } from "@cocurdex/shared";
+import type { WindiloDaemonEvent } from "@windilo/shared";
 
-const SUPERSEDED_PROGRESS_EVENTS = new Set<CocurdexDaemonEvent["type"]>([
+const SUPERSEDED_PROGRESS_EVENTS = new Set<WindiloDaemonEvent["type"]>([
   "message.delta",
   "tool.updated",
 ]);
@@ -21,7 +21,7 @@ export function normalizeWatchedSessions(value: unknown): WatchedSessions {
 }
 
 export function deliversToWatcher(
-  event: CocurdexDaemonEvent,
+  event: WindiloDaemonEvent,
   watched: WatchedSessions,
 ) {
   if (watched === null || !SUPERSEDED_PROGRESS_EVENTS.has(event.type))

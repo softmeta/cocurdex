@@ -1,9 +1,9 @@
-import { AgentRequestService } from "@cocurdex/daemon/internal/agent-requests/agent-request-service";
-import type { AgentRequestRepository } from "@cocurdex/db";
+import { AgentRequestService } from "@windilo/daemon/internal/agent-requests/agent-request-service";
+import type { AgentRequestRepository } from "@windilo/db";
 import type {
   AgentRequestRecord,
   CreateAgentRequestPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { afterEach, expect, it, vi } from "vitest";
 
 function memoryRepository(rows: AgentRequestRecord[]): AgentRequestRepository {

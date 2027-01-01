@@ -3,8 +3,8 @@ import type {
   CompatibleProviderModel,
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
-import { CODEX_BUILT_IN_PROVIDER_ID } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { CODEX_BUILT_IN_PROVIDER_ID } from "@windilo/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   clearNewSessionProviderModelCacheForTest,

@@ -3,7 +3,7 @@ import {
   linkAgentRoot,
   rootDir,
   type SkillLocationEnv,
-} from "@cocurdex/agent-adapters";
+} from "@windilo/agent-adapters";
 import type {
   InstalledSkill,
   InstalledSkillDetail,
@@ -11,8 +11,8 @@ import type {
   SkillLinkAgent,
   SkillRef,
   SkillTarget,
-} from "@cocurdex/shared";
-import { skillLinkAgentsForScope } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { skillLinkAgentsForScope } from "@windilo/shared";
 import {
   readScopeLock,
   refIn,
@@ -119,7 +119,7 @@ export class SkillLibrary {
   private assertManageable(found: ScannedSkill) {
     if (found.skill.builtin) {
       throw new Error(
-        `${found.skill.name} belongs to the Cocurdex workflow pack; manage it from the pack instead`,
+        `${found.skill.name} belongs to the Windilo workflow pack; manage it from the pack instead`,
       );
     }
   }

@@ -1,8 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
-import { createSqliteSessionRepository } from "@cocurdex/db/internal/repositories/sqlite-session-repository";
-import { createSqliteWorkspaceRepository } from "@cocurdex/db/internal/repositories/sqlite-workspace-repository";
-import { createSchemaSql } from "@cocurdex/db/internal/schema";
-import type { SessionRecord } from "@cocurdex/shared";
+import { createSqliteSessionRepository } from "@windilo/db/internal/repositories/sqlite-session-repository";
+import { createSqliteWorkspaceRepository } from "@windilo/db/internal/repositories/sqlite-workspace-repository";
+import { createSchemaSql } from "@windilo/db/internal/schema";
+import type { SessionRecord } from "@windilo/shared";
 import { afterEach, describe, expect, it } from "vitest";
 
 const databases: DatabaseSync[] = [];

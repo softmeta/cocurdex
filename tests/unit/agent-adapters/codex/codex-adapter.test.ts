@@ -1,5 +1,5 @@
-import { createCodexAdapter } from "@cocurdex/agent-adapters/internal/codex/codex-adapter";
-import { type AgentEvent, CODEX_DEFAULT_MODEL_ID } from "@cocurdex/shared";
+import { createCodexAdapter } from "@windilo/agent-adapters/internal/codex/codex-adapter";
+import { type AgentEvent, CODEX_DEFAULT_MODEL_ID } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 interface FakeLeaseOptions {
@@ -141,7 +141,7 @@ describe("createCodexAdapter", () => {
     session.dispose();
   });
 
-  it("persists Cocurdex titles in the native Codex thread", async () => {
+  it("persists Windilo titles in the native Codex thread", async () => {
     const client = {
       startThread: vi.fn(async () => ({ thread: { id: "thread-title" } })),
       startTurn: vi.fn(async () => ({
@@ -185,15 +185,15 @@ describe("createCodexAdapter", () => {
       "Local Codex title",
     );
 
-    await session.setTitle?.("Refined Cocurdex title");
+    await session.setTitle?.("Refined Windilo title");
     expect(client.setThreadName).toHaveBeenLastCalledWith(
       "thread-title",
-      "Refined Cocurdex title",
+      "Refined Windilo title",
     );
     session.dispose();
   });
 
-  it("restores the Cocurdex title when resuming a differently named thread", async () => {
+  it("restores the Windilo title when resuming a differently named thread", async () => {
     const client = {
       resumeThread: vi.fn(async () => ({
         thread: { id: "thread-resume-title", name: "Stale native title" },
@@ -211,7 +211,7 @@ describe("createCodexAdapter", () => {
         session: {
           id: "session-resume-title",
           workspaceId: "workspace-1",
-          title: "Current Cocurdex title",
+          title: "Current Windilo title",
           agentType: "codex",
           status: "idle",
           writeMode: "read-only",
@@ -240,7 +240,7 @@ describe("createCodexAdapter", () => {
     expect(client.setThreadName).toHaveBeenCalledOnce();
     expect(client.setThreadName).toHaveBeenCalledWith(
       "thread-resume-title",
-      "Current Cocurdex title",
+      "Current Windilo title",
     );
     session.dispose();
   });

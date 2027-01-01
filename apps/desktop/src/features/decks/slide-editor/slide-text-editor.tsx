@@ -1,12 +1,12 @@
+import { EditorContent, useEditor } from "@tiptap/react";
 import {
   type DeckTheme,
   LIST_INDENT_EM,
   PARAGRAPH_GAP_EM,
   type ResolvedText,
   TEXT_INSET,
-} from "@cocurdex/deck";
-import { DECK_COLORS, jsonEqual, type TextParagraph } from "@cocurdex/shared";
-import { EditorContent, useEditor } from "@tiptap/react";
+} from "@windilo/deck";
+import { DECK_COLORS, jsonEqual, type TextParagraph } from "@windilo/shared";
 import { type CSSProperties, useRef } from "react";
 import {
   fontStack,

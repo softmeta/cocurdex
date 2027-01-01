@@ -1,15 +1,15 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   type AgentThinkingLevel,
   isReasoningEffort,
   type SessionRuntimeSelection,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import { type ParsedArgs, printResult, stringFlag } from "./parse-args";
 
-const RUNTIME_COMMAND = "cocurdex session runtime <session-id> [--json]";
+const RUNTIME_COMMAND = "windilo session runtime <session-id> [--json]";
 const CONFIGURE_COMMAND =
-  "cocurdex session configure <session-id> [--provider <id> --model <id>] [--effort <level|default>] [--thinking <level|off|default>] [--fast <on|off|default>] [--service-tier <tier|default>] [--opencode-agent <name|default>] [--opencode-variant <name|default>] [--json]";
+  "windilo session configure <session-id> [--provider <id> --model <id>] [--effort <level|default>] [--thinking <level|off|default>] [--fast <on|off|default>] [--service-tier <tier|default>] [--opencode-agent <name|default>] [--opencode-variant <name|default>] [--json]";
 
 const DEFAULT_VALUE = "default";
 

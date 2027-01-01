@@ -1,7 +1,7 @@
 import type {
   AgentRateLimitsRecord,
   AgentRateLimitWindow,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const CLAUDE_USAGE_METHOD =
   "usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET";

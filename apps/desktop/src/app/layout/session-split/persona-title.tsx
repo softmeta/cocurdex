@@ -1,4 +1,4 @@
-import type { AgentRoleRecord } from "@cocurdex/shared";
+import type { AgentRoleRecord } from "@windilo/shared";
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Text } from "@/components/ui";

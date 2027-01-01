@@ -2,7 +2,7 @@ import {
   ISSUE_STATUS_CATEGORIES,
   type IssueStatusCategory,
   type ViewFilter,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const FILTER_NO_WORKSPACE = "__no_workspace__";
 export const FILTER_ALL = "__all__";

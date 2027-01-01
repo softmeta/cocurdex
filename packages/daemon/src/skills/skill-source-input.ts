@@ -1,6 +1,6 @@
 import os from "node:os";
 import path from "node:path";
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 
 export type SkillSourceInput =
   | {

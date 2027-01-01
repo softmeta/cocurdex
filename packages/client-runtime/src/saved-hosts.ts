@@ -2,7 +2,7 @@ import {
   type HostAccessScope,
   hostEndpointBase,
   isHostAccessScope,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { PairedHostEndpoint } from "./platform";
 
 export interface SavedHost {
@@ -22,7 +22,7 @@ export interface KeyValueStorage {
   setItem(key: string, value: string): void;
 }
 
-export const SAVED_HOSTS_STORAGE_KEY = "cocurdex.savedHosts";
+export const SAVED_HOSTS_STORAGE_KEY = "windilo.savedHosts";
 
 function isSavedHost(value: unknown): value is SavedHost {
   if (typeof value !== "object" || value === null) return false;

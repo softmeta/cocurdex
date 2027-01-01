@@ -2,7 +2,7 @@ import {
   DAEMON_WEBSOCKET_PROTOCOL,
   daemonWebSocketProtocols,
   readDaemonWebSocketToken,
-} from "@cocurdex/rpc/internal/websocket-protocol";
+} from "@windilo/rpc/internal/websocket-protocol";
 import { describe, expect, it } from "vitest";
 
 describe("daemon WebSocket protocols", () => {

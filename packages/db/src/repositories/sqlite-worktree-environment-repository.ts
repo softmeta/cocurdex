@@ -3,7 +3,7 @@ import {
   parseWorkspaceActionsJson,
   type WorkspaceWorktreeEnvironment,
   type WorktreeEnvironmentProposal,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import { toNullableString } from "../sqlite-types";
 import type { WorktreeEnvironmentRepository } from "./worktree-environment-repository";

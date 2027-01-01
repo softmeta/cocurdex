@@ -1,4 +1,4 @@
-import { isAgentPermissionModeSupportedForModel } from "@cocurdex/shared/internal/agent-permission-modes";
+import { isAgentPermissionModeSupportedForModel } from "@windilo/shared/internal/agent-permission-modes";
 import { describe, expect, it } from "vitest";
 
 describe("isAgentPermissionModeSupportedForModel", () => {

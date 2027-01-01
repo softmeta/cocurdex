@@ -1,7 +1,7 @@
 import {
   type MessageAttachment,
   primaryWorkspaceRootPath,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { Search } from "lucide-react";
 import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";

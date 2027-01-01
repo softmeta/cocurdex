@@ -1,6 +1,6 @@
 import path from "node:path";
-import { BuiltinMemoryProvider } from "@cocurdex/daemon/internal/memory/builtin-provider";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { BuiltinMemoryProvider } from "@windilo/daemon/internal/memory/builtin-provider";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 import { createMemoryStore } from "./helpers/memory-store";
 
@@ -70,18 +70,18 @@ describe("built-in memory provider", () => {
     await provider.remember({
       title: "Prefers tea",
       content: "Green tea in the morning",
-      project: "cocurdex/me",
+      project: "windilo/me",
     });
     await provider.remember({
       title: "Tea order for the coach",
       content: "Black tea after training",
-      project: "cocurdex/agent/coach",
+      project: "windilo/agent/coach",
     });
 
     const recalled = await provider.recall({
       query: "tea",
       limit: 8,
-      project: "cocurdex/me",
+      project: "windilo/me",
     });
     expect(recalled.items.map((item) => item.title)).toEqual(["Prefers tea"]);
   });
@@ -168,10 +168,7 @@ describe("built-in memory provider", () => {
   it("imports an exported file once, keeping ids", async () => {
     const source = createProvider();
     const { release } = await seed(source);
-    const file = path.join(
-      await temp.create("cocurdex-memory-"),
-      "export.json",
-    );
+    const file = path.join(await temp.create("windilo-memory-"), "export.json");
     await source.exportTo(file);
 
     const target = createProvider();

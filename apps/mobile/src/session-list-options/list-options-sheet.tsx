@@ -1,5 +1,5 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
-import { countActiveSessionFilters } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
+import { countActiveSessionFilters } from "@windilo/client-runtime";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useCurrentHost } from "@/hosts";

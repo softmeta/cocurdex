@@ -1,4 +1,4 @@
-import type { AgentId } from "@cocurdex/shared";
+import type { AgentId } from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import {
   Check,

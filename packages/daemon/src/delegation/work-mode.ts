@@ -1,11 +1,11 @@
-import type { AgentRunPolicy } from "@cocurdex/agent-core";
+import type { AgentRunPolicy } from "@windilo/agent-core";
 import {
   type AgentId,
   type DelegatedWorkMode,
   getAgentTraits,
   PLAN_MODE_ID,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { DelegationError } from "./work-targets";
 
 const INSPECT_TOOLS = [

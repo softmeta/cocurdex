@@ -7,7 +7,7 @@ import {
   type TeamRecord,
   type TeamRoster,
   type TeamTemplateRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type {
   TeamRoleSummary,
   TeamTaskSummary,

@@ -2,7 +2,7 @@ import {
   compareIssueColumns,
   DEFAULT_VIEW_ID,
   type IssueStatusCategory,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DaemonDataService } from "../data-service";
 import type { GoalIssues } from "./goal-service";
 

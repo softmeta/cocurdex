@@ -1,11 +1,11 @@
 # Support
 
-Cocurdex is pre-release and provided without a support SLA.
+Windilo is pre-release and provided without a support SLA.
 
 Use GitHub Issues for reproducible bugs and focused feature proposals. Search
 existing issues before opening a new one and use the provided issue forms.
 
-Include the Cocurdex commit or version, operating system, architecture, agent
+Include the Windilo commit or version, operating system, architecture, agent
 runtime, reproduction steps, and sanitized logs when relevant. Do not attach
 credentials, private source code, personal data, or user and agent transcripts.
 

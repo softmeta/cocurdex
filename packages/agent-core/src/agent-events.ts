@@ -1,3 +1,3 @@
-import type { AgentEvent } from "@cocurdex/shared";
+import type { AgentEvent } from "@windilo/shared";
 
 export type AgentEventType = AgentEvent["type"];

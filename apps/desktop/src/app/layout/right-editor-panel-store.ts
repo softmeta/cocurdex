@@ -1,4 +1,4 @@
-import { isChatSession, isPersonalSession } from "@cocurdex/shared";
+import { isChatSession, isPersonalSession } from "@windilo/shared";
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 import { openPdfsAtom } from "@/features/pdf-reader/pdf-reader-store";
@@ -54,14 +54,14 @@ function normalizeTabOrder(stored: RightPanelView[]): RightPanelView[] {
 }
 
 export const rightPanelDockedAtom = atomWithStorage(
-  "cocurdex.right-panel-docked",
+  "windilo.right-panel-docked",
   false,
   undefined,
   { getOnInit: true },
 );
 
-export const RIGHT_PANEL_TAB_ORDER_KEY = "cocurdex.right-panel-tab-order";
-export const RIGHT_PANEL_ACTIVE_VIEW_KEY = "cocurdex.right-panel-active-view";
+export const RIGHT_PANEL_TAB_ORDER_KEY = "windilo.right-panel-tab-order";
+export const RIGHT_PANEL_ACTIVE_VIEW_KEY = "windilo.right-panel-active-view";
 
 const storedTabOrderAtom = atomWithStorage<RightPanelView[]>(
   RIGHT_PANEL_TAB_ORDER_KEY,
@@ -126,8 +126,8 @@ function dropRevealOnlyStoredView(key: string, mode: RightPanelMode) {
   }
 }
 
-const PERSONAL_ACTIVE_VIEW_KEY = "cocurdex.right-panel-personal-active-view";
-const CHAT_ACTIVE_VIEW_KEY = "cocurdex.right-panel-chat-active-view";
+const PERSONAL_ACTIVE_VIEW_KEY = "windilo.right-panel-personal-active-view";
+const CHAT_ACTIVE_VIEW_KEY = "windilo.right-panel-chat-active-view";
 
 dropRevealOnlyStoredView(PERSONAL_ACTIVE_VIEW_KEY, "personal");
 dropRevealOnlyStoredView(CHAT_ACTIVE_VIEW_KEY, "chat");

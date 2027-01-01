@@ -1,4 +1,4 @@
-import type { AgentToolCallResult } from "@cocurdex/shared";
+import type { AgentToolCallResult } from "@windilo/shared";
 import { atom, type Getter, type Setter } from "jotai";
 import { desktopApi } from "@/lib";
 

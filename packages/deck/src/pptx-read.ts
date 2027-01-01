@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import type { TableData, TextParagraph, TextRun } from "@cocurdex/shared";
+import type { TableData, TextParagraph, TextRun } from "@windilo/shared";
 import JSZip from "jszip";
 import {
   child,

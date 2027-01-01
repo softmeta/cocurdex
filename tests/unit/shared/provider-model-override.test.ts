@@ -1,9 +1,9 @@
-import type { ProviderModelRecord } from "@cocurdex/shared";
+import type { ProviderModelRecord } from "@windilo/shared";
 import {
   applyProviderModelOverride,
   diffProviderModelOverride,
   parseProviderModelOverride,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const catalog: ProviderModelRecord = {

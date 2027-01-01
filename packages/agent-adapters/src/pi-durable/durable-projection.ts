@@ -1,14 +1,5 @@
 import { createHash } from "node:crypto";
 import {
-  type AgentEvent,
-  type AgentToolCallRecord,
-  type AgentUsageRecord,
-  aggregateTurnFileChanges,
-  createUnifiedDiff,
-  type MessageRecord,
-  type TurnFileChange,
-} from "@cocurdex/shared";
-import {
   AssistantEntry,
   CompactionEntry,
   type EntryId,
@@ -16,6 +7,15 @@ import {
   type LiveState,
   ToolResultEntry,
 } from "@earendil-works/pi-durable";
+import {
+  type AgentEvent,
+  type AgentToolCallRecord,
+  type AgentUsageRecord,
+  aggregateTurnFileChanges,
+  createUnifiedDiff,
+  type MessageRecord,
+  type TurnFileChange,
+} from "@windilo/shared";
 import { createContextCompactionTracker } from "../shared/context-compaction-tracker";
 import { extractPiEditSnapshot } from "../workspace-changes/native-evidence";
 
@@ -95,7 +95,7 @@ function blockText(block: AssistantBlock): {
 }
 
 /**
- * Projects one session's durable transcript and live state into Cocurdex agent events. Every
+ * Projects one session's durable transcript and live state into Windilo agent events. Every
  * entry is projected once; message and tool call IDs are stable, so projecting the same entries
  * again, in this process or after a restart, updates rows instead of adding them.
  */

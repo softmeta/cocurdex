@@ -3,7 +3,7 @@ import {
   type McpConfigFile,
   type McpServerConfig,
   type McpServerStatus,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { mutate } from "swr";

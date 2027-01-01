@@ -10,12 +10,12 @@ import {
   stat,
 } from "node:fs/promises";
 import path from "node:path";
-import { killProcessTree, spawnCommand } from "@cocurdex/agent-adapters";
+import { killProcessTree, spawnCommand } from "@windilo/agent-adapters";
 import {
   AI_MEMORY_RELEASE_BASE_URL,
   AI_MEMORY_VERSION,
   type AiMemoryAsset,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { extractArchive } from "../../archive-extract";
 import { downloadVerified } from "../../verified-download";
 
@@ -44,7 +44,7 @@ function compareVersions(left: string, right: string) {
 
 /**
  * The managed binary already on disk: the pinned release, or else the newest
- * one an earlier Cocurdex installed.
+ * one an earlier Windilo installed.
  */
 export async function findManagedAiMemory(input: {
   userDataPath: string;

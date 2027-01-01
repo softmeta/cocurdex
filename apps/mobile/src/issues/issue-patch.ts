@@ -1,4 +1,4 @@
-import type { IssueFieldOption, IssueRecord } from "@cocurdex/shared";
+import type { IssueFieldOption, IssueRecord } from "@windilo/shared";
 
 export type IssuePatch = Partial<
   Pick<

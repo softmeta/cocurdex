@@ -2,7 +2,7 @@ import {
   createContextCompactionToolCall,
   finishContextCompactionToolCall,
   readContextCompactionDetails,
-} from "@cocurdex/shared/internal/context-compaction";
+} from "@windilo/shared/internal/context-compaction";
 import { describe, expect, it } from "vitest";
 
 const START = "2026-10-10T00:00:00.000Z";

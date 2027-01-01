@@ -2,14 +2,14 @@ import {
   generateAgentConversationTitle,
   generatePiConversationTitle,
   generatePiText,
-} from "@cocurdex/agent-adapters";
+} from "@windilo/agent-adapters";
 import type {
   AgentRuntimeProviderConfig,
   ProviderConfigRecord,
   ProviderModelRecord,
   SessionRecord,
-} from "@cocurdex/shared";
-import { errorKindForLog, getAgentTraits, hostForLog } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { errorKindForLog, getAgentTraits, hostForLog } from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import {
   findConfiguredProviderModel,

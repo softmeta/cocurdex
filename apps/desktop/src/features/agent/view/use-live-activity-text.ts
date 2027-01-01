@@ -1,4 +1,4 @@
-import type { ActivityKind, ActivityState } from "@cocurdex/client-runtime";
+import type { ActivityKind, ActivityState } from "@windilo/client-runtime";
 import { useTranslation } from "react-i18next";
 import { useChatPresentation } from "../chat-display";
 import { useActiveToolCallLabel } from "../tool-call/use-tool-call-trigger-parts";

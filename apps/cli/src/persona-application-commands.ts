@@ -1,4 +1,4 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -8,10 +8,10 @@ import {
 } from "./parse-args";
 import { findPersonaByRef } from "./persona-commands";
 
-const ACTIONS_USAGE = "cocurdex persona actions [<persona>] [--json]";
-const RULE_LIST_USAGE = "cocurdex persona rule list <persona> [--json]";
+const ACTIONS_USAGE = "windilo persona actions [<persona>] [--json]";
+const RULE_LIST_USAGE = "windilo persona rule list <persona> [--json]";
 const RULE_SET_USAGE =
-  "cocurdex persona rule set <persona> --connection <application-connection-id> --tool <name> --rule allow|ask|default [--json]";
+  "windilo persona rule set <persona> --connection <application-connection-id> --tool <name> --rule allow|ask|default [--json]";
 
 const RULES = { allow: "allow", ask: "ask", default: null } as const;
 

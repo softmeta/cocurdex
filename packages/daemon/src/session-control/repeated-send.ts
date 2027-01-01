@@ -3,7 +3,7 @@ import {
   type MessageRecord,
   ReasonError,
   type SendSessionCommand,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export class MessageIdConflictError extends ReasonError<"message.idConflict"> {
   constructor(messageId: string) {

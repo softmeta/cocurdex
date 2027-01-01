@@ -1,4 +1,4 @@
-import type { ScriptRunRecord } from "@cocurdex/shared";
+import type { ScriptRunRecord } from "@windilo/shared";
 import { useState } from "react";
 import { desktopApi, useMountEffect } from "@/lib";
 

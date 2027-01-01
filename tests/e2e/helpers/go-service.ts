@@ -2,7 +2,7 @@ import type { ChildProcess } from "node:child_process";
 import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
-import { killProcessTree, spawnCommand } from "@cocurdex/agent-adapters";
+import { killProcessTree, spawnCommand } from "@windilo/agent-adapters";
 
 const BUILD_TIMEOUT_MS = 180_000;
 const START_TIMEOUT_MS = 15_000;

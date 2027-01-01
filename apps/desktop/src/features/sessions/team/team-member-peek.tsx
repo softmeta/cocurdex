@@ -1,4 +1,4 @@
-import type { MessageRecord, TeamMemberRecord } from "@cocurdex/shared";
+import type { MessageRecord, TeamMemberRecord } from "@windilo/shared";
 import { ArrowUpRight, SendHorizontal } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";

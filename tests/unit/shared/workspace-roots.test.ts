@@ -5,7 +5,7 @@ import {
   normalizeWorkspaceRootPath,
   normalizeWorkspaceRootPaths,
   workspacePathsEqual,
-} from "@cocurdex/shared/internal/workspace-roots";
+} from "@windilo/shared/internal/workspace-roots";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 afterEach(() => {

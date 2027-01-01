@@ -1,4 +1,4 @@
-import type { HostDirectoryListing } from "@cocurdex/shared";
+import type { HostDirectoryListing } from "@windilo/shared";
 import { useAtom } from "jotai";
 import { ArrowUp, Eye, EyeOff, Folder } from "lucide-react";
 import { useRef, useState } from "react";

@@ -3,7 +3,7 @@ import {
   type InboxItem,
   type PushNotificationKind,
   type SessionAttentionSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface ShownNotification {
   sessionId: string;

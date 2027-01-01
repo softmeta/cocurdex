@@ -1,12 +1,12 @@
-import type { AgentAdapter } from "@cocurdex/agent-core";
-import { createAgentRegistry, getAgentDescriptor } from "@cocurdex/agent-core";
+import type { AgentAdapter } from "@windilo/agent-core";
+import { createAgentRegistry, getAgentDescriptor } from "@windilo/agent-core";
 import {
   AGENT_CAPABILITY_CACHE_TTL_MS,
   discoverAgentSessionModes,
   discoverInstalledAgentCapabilities,
-} from "@cocurdex/daemon/internal/agents/agent-capability-discovery";
-import type { AgentCapabilityCacheRepository } from "@cocurdex/db";
-import type { AgentDescriptor } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/agents/agent-capability-discovery";
+import type { AgentCapabilityCacheRepository } from "@windilo/db";
+import type { AgentDescriptor } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 function memoryCache(): AgentCapabilityCacheRepository {

@@ -1,13 +1,13 @@
 import {
   isUnknownDaemonMethodError,
   loadPersonalAgents,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import {
   type AssistantGoalRecord,
   type DelegatedWorkRecord,
   isSupportedLocale,
   type UpdatePersonalAgentPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import i18n from "i18next";
 import { useState } from "react";
 import useSWR, { mutate } from "swr";

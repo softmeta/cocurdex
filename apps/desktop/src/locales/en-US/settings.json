@@ -33,9 +33,9 @@
       "builtin": "Built in",
       "updateRequired": "Update required"
     },
-    "description": "Pick any of these agent CLIs when starting a session. cocurdex detects the versions installed on this machine; add more from the ACP Registry.",
+    "description": "Pick any of these agent CLIs when starting a session. windilo detects the versions installed on this machine; add more from the ACP Registry.",
     "detail": {
-      "builtinNote": "Ships with Cocurdex; nothing to install.",
+      "builtinNote": "Ships with Windilo; nothing to install.",
       "disableCancel": "Cancel",
       "disableConfirm": "Disable",
       "disableConfirmDescription": "Disabling {{name}} stops its running sessions and pauses new sessions, model discovery, and usage checks. Existing session history is kept, and you can re-enable it anytime.",
@@ -103,7 +103,7 @@
         "prefetch": "Runs during install"
       },
       "remove": "Remove",
-      "removeDescription": "Removes {{name}} from Cocurdex. Existing sessions stay, and you can add it again from the ACP Registry.",
+      "removeDescription": "Removes {{name}} from Windilo. Existing sessions stay, and you can add it again from the ACP Registry.",
       "removeFailed": "Could not remove the agent",
       "removeSucceeded": "Removed {{name}}",
       "removeTitle": "Remove {{name}}?",
@@ -113,7 +113,7 @@
       "unsupported": "Not available for this platform"
     },
     "status": {
-      "builtin": "Built in — ships with cocurdex, nothing to install.",
+      "builtin": "Built in — ships with windilo, nothing to install.",
       "detecting": "Checking installation…",
       "error": "Detection failed.",
       "missing": "Not installed — {{executable}} was not found on PATH.",
@@ -169,7 +169,7 @@
       "system": "System"
     },
     "preset": {
-      "description": "Color palette applied to both light and dark modes. cocurdex is the default product look.",
+      "description": "Color palette applied to both light and dark modes. windilo is the default product look.",
       "empty": "No themes found",
       "searchPlaceholder": "Search themes...",
       "title": "Color theme"
@@ -241,7 +241,7 @@
     "open": "Open assistant",
     "prompts": {
       "chatDisplay": "Show me the chat display options and help me pick one using the settings tools.",
-      "explore": "List the Cocurdex settings you can inspect or change with the settings tools, and briefly tell me what you can help with.",
+      "explore": "List the Windilo settings you can inspect or change with the settings tools, and briefly tell me what you can help with.",
       "language": "Help me switch the interface language using the settings tools.",
       "notifications": "Review my notification settings and adjust them using the settings tools.",
       "theme": "Switch the app theme to dark mode using the settings tools."
@@ -297,21 +297,21 @@
       "reinstall": "Repair",
       "uninstall": "Uninstall"
     },
-    "description": "Install the cocurdex command so terminals and agents can call the CLI.",
+    "description": "Install the windilo command so terminals and agents can call the CLI.",
     "groupTitle": "Command line",
     "loading": "Checking CLI install…",
     "status": {
-      "foreignInstall": "Another cocurdex command exists at {{path}}. Repair to point it at this app.",
+      "foreignInstall": "Another windilo command exists at {{path}}. Repair to point it at this app.",
       "installedNotOnPath": "Installed at {{path}}, but that folder is not on PATH. Open a new terminal or add it to PATH.",
-      "notInstalled": "The cocurdex command is not installed for this user.",
-      "ready": "Ready. Terminals can run cocurdex ({{path}})."
+      "notInstalled": "The windilo command is not installed for this user.",
+      "ready": "Ready. Terminals can run windilo ({{path}})."
     },
     "title": "Shell command",
     "toast": {
-      "installed": "cocurdex command installed",
-      "installFailed": "Could not install the cocurdex command",
-      "uninstalled": "cocurdex command removed",
-      "uninstallFailed": "Could not uninstall the cocurdex command"
+      "installed": "windilo command installed",
+      "installFailed": "Could not install the windilo command",
+      "uninstalled": "windilo command removed",
+      "uninstallFailed": "Could not uninstall the windilo command"
     }
   },
   "daemon": {
@@ -321,11 +321,11 @@
       "start": "Start"
     },
     "background": {
-      "description": "Keep the daemon running after you quit Cocurdex and start it when you log in, so the CLI and paired devices keep working.",
+      "description": "Keep the daemon running after you quit Windilo and start it when you log in, so the CLI and paired devices keep working.",
       "saveFailed": "Could not change background mode",
       "title": "Keep running in the background"
     },
-    "description": "The local cocurdex daemon holds the app database and agent sessions. Restart it if notes, issues, or agents stop responding.",
+    "description": "The local windilo daemon holds the app database and agent sessions. Restart it if notes, issues, or agents stop responding.",
     "details": {
       "protocol": "Protocol version {{version}}",
       "runtime": "Runtime {{fingerprint}}",
@@ -337,7 +337,7 @@
     "status": {
       "outdated": "Running (pid {{pid}}), but the runtime does not match this app. Restart to replace it.",
       "running": "Running (pid {{pid}}).",
-      "runningBackground": "Running (pid {{pid}}) in the background; it keeps running after Cocurdex quits.",
+      "runningBackground": "Running (pid {{pid}}) in the background; it keeps running after Windilo quits.",
       "runningOwned": "Running (pid {{pid}}), managed by this app.",
       "stopped": "Not running. Start or restart to bring it back."
     },
@@ -406,14 +406,14 @@
       "groupTitle": "Browser",
       "open": {
         "action": "Open",
-        "description": "Use Cocurdex in a browser on this computer, connected to the same workspaces and sessions.",
+        "description": "Use Windilo in a browser on this computer, connected to the same workspaces and sessions.",
         "title": "Open in browser"
       },
-      "openFailed": "Could not open Cocurdex in the browser"
+      "openFailed": "Could not open Windilo in the browser"
     },
     "pair": {
       "create": "Create pairing code",
-      "createdDescription": "Scan the QR code with the Cocurdex app on your phone, or open the link on the other device. The code works once.",
+      "createdDescription": "Scan the QR code with the Windilo app on your phone, or open the link on the other device. The code works once.",
       "description": "Choose what the new device may do. You can revoke it at any time.",
       "done": "Done",
       "enableRemoteFirst": "Turn on remote access to get a link the other device can open.",
@@ -469,7 +469,7 @@
         "title": "Status"
       },
       "url": {
-        "description": "The official Cocurdex relay or a self-hosted cocurdex-relay address. Leave empty to turn the relay off.",
+        "description": "The official Windilo relay or a self-hosted windilo-relay address. Leave empty to turn the relay off.",
         "invalid": "Enter an http or https address.",
         "placeholder": "https://relay.example.com",
         "title": "Relay address",
@@ -663,7 +663,7 @@
     "chromiumTitle": "Chromium / Electron",
     "chromiumUnavailable": "Chromium license file is not available in this build.",
     "description": "Third-party notices for bundled dependencies",
-    "dialogDescription": "License texts for software bundled with Cocurdex.",
+    "dialogDescription": "License texts for software bundled with Windilo.",
     "dialogTitle": "Open source licenses",
     "empty": "Try a different name, license, or version.",
     "emptyTitle": "No matching packages",
@@ -711,9 +711,9 @@
     "agents": {
       "access": {
         "injected": "Added to new sessions. OAuth servers need a sign-in in that agent too.",
-        "native": "Connects through Cocurdex, including sign-in and project servers."
+        "native": "Connects through Windilo, including sign-in and project servers."
       },
-      "description": "Cocurdex adds this server to the selected agents when their sessions start. Their own MCP configs stay untouched.",
+      "description": "Windilo adds this server to the selected agents when their sessions start. Their own MCP configs stay untouched.",
       "managedApplication": "This connection is managed in Applications. Choose assistant access there; engine-level MCP assignment does not apply.",
       "serverUnsupported": {
         "command-value": "Only Pi can use this server: a value runs a command (!cmd).",
@@ -741,7 +741,7 @@
       "waiting": "Waiting for authorization in the browser…"
     },
     "backToForm": "Back to form",
-    "description": "Tool servers Cocurdex gives to your agents. New sessions pick up changes.",
+    "description": "Tool servers Windilo gives to your agents. New sessions pick up changes.",
     "detail": {
       "enabled": "Enabled",
       "label": "MCP server",
@@ -792,7 +792,7 @@
       "different": "Replaces existing",
       "empty": "No MCP servers found.",
       "importing": "Importing…",
-      "jsonDescription": "Choose the servers to add to the Cocurdex MCP configuration.",
+      "jsonDescription": "Choose the servers to add to the Windilo MCP configuration.",
       "jsonTitle": "Import JSON",
       "same": "Already added",
       "source": {
@@ -831,7 +831,7 @@
     "removeConfirm": {
       "cancel": "Cancel",
       "confirm": "Remove",
-      "description": "\"{{name}}\" will be removed from the Cocurdex MCP configuration. Running sessions keep their current tools.",
+      "description": "\"{{name}}\" will be removed from the Windilo MCP configuration. Running sessions keep their current tools.",
       "title": "Remove MCP server?"
     },
     "revealConfig": "Reveal in file manager",
@@ -1398,9 +1398,9 @@
       "sharedAgents": "{{agents}} read the shared folder automatically.",
       "workspace": "Workspace {{workspace}}"
     },
-    "intro": "Install cocurdex product skills so agents (Claude, OpenCode, Pi, and others) can run Notes and Issues workflows. Installation is manual — nothing is written until you install.",
+    "intro": "Install windilo product skills so agents (Claude, OpenCode, Pi, and others) can run Notes and Issues workflows. Installation is manual — nothing is written until you install.",
     "list": {
-      "builtin": "Cocurdex",
+      "builtin": "Windilo",
       "checkFailed": "Could not check {{source}}: {{error}}",
       "checkUpdates": "Check for updates",
       "empty": "No other skills installed yet.",
@@ -1415,7 +1415,7 @@
       "included_other": "Includes {{count}} skills",
       "subtitle_one": "{{count}} skill",
       "subtitle_other": "{{count}} skills",
-      "title": "Cocurdex skills"
+      "title": "Windilo skills"
     },
     "problems": {
       "brokenLinkDescription": "These links point to folders that no longer exist, so those agents cannot read this skill.",
@@ -1456,11 +1456,11 @@
       "update": "Update available"
     },
     "status": {
-      "conflict": "Unmanaged cocurdex skill folders already exist ({{skills}}). Remove or rename them under {{path}}, then install again.",
+      "conflict": "Unmanaged windilo skill folders already exist ({{skills}}). Remove or rename them under {{path}}, then install again.",
       "installed": "Up to date at {{path}}",
       "modified": "Files were edited locally. Restore puts back the built-in version at {{path}}",
       "notInstalled": "Not installed. Would write to {{path}}",
-      "sourceMissing": "This build is missing the bundled skill files ({{path}}), so they cannot be installed. Reinstall or update Cocurdex.",
+      "sourceMissing": "This build is missing the bundled skill files ({{path}}), so they cannot be installed. Reinstall or update Windilo.",
       "updateAvailable": "A newer version is available for {{path}}"
     },
     "tabs": {
@@ -1470,13 +1470,13 @@
     },
     "toast": {
       "conflict": "Could not install: conflict with existing skills ({{skills}})",
-      "installed": "cocurdex skills installed",
+      "installed": "windilo skills installed",
       "installFailed": "Could not install skills",
-      "removed": "cocurdex skills removed",
+      "removed": "windilo skills removed",
       "removeFailed": "Could not remove skills",
-      "restored": "Restored cocurdex Skills",
+      "restored": "Restored windilo Skills",
       "skipped": "Skills are already up to date",
-      "updated": "cocurdex skills updated"
+      "updated": "windilo skills updated"
     },
     "update": {
       "changes": "Changed files",
@@ -1608,7 +1608,7 @@
     "description": "Choose a workspace to manage its settings.",
     "emptyDescription": "Add a workspace from the Work group in the sidebar, then come back to configure it.",
     "emptyTitle": "No workspaces",
-    "environmentDescription": "Scripts and actions for worktrees Cocurdex creates for this workspace.",
+    "environmentDescription": "Scripts and actions for worktrees Windilo creates for this workspace.",
     "environmentTitle": "Environment",
     "noResults": "No matching workspaces",
     "search": "Search workspaces",
@@ -1624,7 +1624,7 @@
     "archivedSession": "{{title}} (archived)",
     "askAgent": "Ask agent",
     "browse": "Browse",
-    "cleanupDescription": "Runs in the worktree directory before Cocurdex removes an unused checkout.",
+    "cleanupDescription": "Runs in the worktree directory before Windilo removes an unused checkout.",
     "cleanupPlaceholder": "Optional. Example: rm -rf .turbo",
     "cleanupTitle": "Cleanup script",
     "delete": "Delete",
@@ -1634,7 +1634,7 @@
     "fetchDescription": "Fetch remotes before creating a new worktree so the start point is current.",
     "fetchTitle": "Always fetch upstream before creating worktrees",
     "groupTitle": "Managed worktrees",
-    "inventoryDescription": "Checkouts Cocurdex created for sessions. Setup and cleanup scripts stay in workspace settings.",
+    "inventoryDescription": "Checkouts Windilo created for sessions. Setup and cleanup scripts stay in workspace settings.",
     "loading": "Loading…",
     "newSession": "New session in this worktree",
     "noSessions": "No sessions are using this worktree.",
@@ -1642,12 +1642,12 @@
     "refresh": "Refresh",
     "removeAction": "Remove action",
     "riskyPatterns": "Review carefully — contains: {{patterns}}",
-    "rootDescription": "Directory where Cocurdex creates managed worktrees. Leave blank to use the default location.",
+    "rootDescription": "Directory where Windilo creates managed worktrees. Leave blank to use the default location.",
     "rootTitle": "Worktree root",
     "save": "Save",
     "saved": "Worktree environment saved",
     "saveFailed": "Could not save worktree settings. {{message}}",
-    "setupDescription": "Runs automatically after Cocurdex creates a worktree for this workspace.",
+    "setupDescription": "Runs automatically after Windilo creates a worktree for this workspace.",
     "setupPlaceholder": "pnpm install",
     "setupTitle": "Setup script"
   }

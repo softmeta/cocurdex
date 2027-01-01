@@ -1,4 +1,4 @@
-import type { AgentId, CompatibleProviderModel } from "@cocurdex/shared";
+import type { AgentId, CompatibleProviderModel } from "@windilo/shared";
 import { LogIn } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

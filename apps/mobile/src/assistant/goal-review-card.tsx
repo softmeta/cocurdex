@@ -1,5 +1,5 @@
-import { reviewLaterAt } from "@cocurdex/client-runtime";
-import type { AssistantGoalRecord } from "@cocurdex/shared";
+import { reviewLaterAt } from "@windilo/client-runtime";
+import type { AssistantGoalRecord } from "@windilo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, TextInput, View } from "react-native";

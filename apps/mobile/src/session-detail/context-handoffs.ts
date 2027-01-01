@@ -1,14 +1,14 @@
 import type {
-  CocurdexDaemonEvent,
   ContextTransferRecord,
-} from "@cocurdex/shared";
+  WindiloDaemonEvent,
+} from "@windilo/shared";
 import { useMemo } from "react";
 import useSWRSubscription from "swr/subscription";
 import { hostConnection } from "@/connection";
 
 export type HandoffsByMessage = ReadonlyMap<string, ContextTransferRecord>;
 
-function mayAddHandoff(event: CocurdexDaemonEvent) {
+function mayAddHandoff(event: WindiloDaemonEvent) {
   return event.type === "data.changed" && event.areas.includes("agent");
 }
 

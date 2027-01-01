@@ -1,4 +1,4 @@
-import type { AgentRateLimitsRecord } from "@cocurdex/shared";
+import type { AgentRateLimitsRecord } from "@windilo/shared";
 import type { AcpConnectionFactory, AcpLaunch } from "../acp/acp-connection";
 import { createSdkAcpConnection } from "../acp/sdk-acp-connection";
 import { logAdapterDiagnostic } from "../diagnostics";
@@ -92,7 +92,7 @@ async function probeGrokBuildRateLimitsIn(
           fs: { readTextFile: false, writeTextFile: false },
           terminal: false,
         },
-        clientInfo: { name: "Cocurdex", title: "Cocurdex", version: "0.0.0" },
+        clientInfo: { name: "Windilo", title: "Windilo", version: "0.0.0" },
         _meta: GROK_BUILD_INITIALIZE_META,
       });
       const authMethod = selectGrokAuthMethod(

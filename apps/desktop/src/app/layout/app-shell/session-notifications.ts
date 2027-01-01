@@ -1,5 +1,5 @@
-import { notificationSettled } from "@cocurdex/client-runtime";
-import type { AlertEvent } from "@cocurdex/shared";
+import { notificationSettled } from "@windilo/client-runtime";
+import type { AlertEvent } from "@windilo/shared";
 import { getDefaultStore } from "jotai";
 import { inboxApi, watchInbox } from "@/features/inbox";
 import {

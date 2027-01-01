@@ -5,7 +5,7 @@ import {
   getToolCallInputSummary,
   sanitizeCommand,
   truncateMiddle,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import {
   type AgentToolCallContent,
   type AgentToolCallRecord,
@@ -13,7 +13,7 @@ import {
   pathBaseName,
   toolCallResourceLinkPath,
   WORKTREE_SETUP_TOOL_KIND,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { i18n } from "@/i18n";
 import { getContextCompactionLabel } from "./context-compaction-label";
 import { getCommandDescription } from "./tool-call-command-description";

@@ -11,7 +11,7 @@ import {
   type IssueActor,
   type ListGoalsPayload,
   type UpdateGoalPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export interface GoalToolDependencies {
@@ -83,7 +83,7 @@ export const GOAL_CHECKS_SCHEMA = {
 
 const GOAL_ID = {
   type: "string",
-  description: "The goal's issue, as an identifier like COC-12 or an id",
+  description: "The goal's issue, as an identifier like WND-12 or an id",
 };
 
 const FIELD_SCHEMAS = {
@@ -131,7 +131,7 @@ function summary(goal: AssistantGoalRecord) {
     sessions: goal.work.length,
     revision: goal.revision,
     updatedAt: goal.updatedAt,
-    uri: `cocurdex://issue/${goal.issueId}`,
+    uri: `windilo://issue/${goal.issueId}`,
   };
 }
 
@@ -221,7 +221,7 @@ export function registerGoalTools(
         properties: {
           issue: {
             type: "string",
-            description: "Issue such as COC-12; leave out to create one",
+            description: "Issue such as WND-12; leave out to create one",
           },
           title: {
             type: "string",

@@ -1,7 +1,7 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import net from "node:net";
-import { applyNodeGlobalProxy } from "@cocurdex/shared/node";
+import { applyNodeGlobalProxy } from "@windilo/shared/node";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const proxied: string[] = [];

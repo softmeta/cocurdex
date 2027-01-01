@@ -1,10 +1,10 @@
-import { supportedLocales } from "@cocurdex/shared";
+import { supportedLocales } from "@windilo/shared";
 import { createInstance } from "i18next";
 import { beforeAll, describe, expect, it } from "vitest";
 
 beforeAll(async () => {
   Reflect.deleteProperty(Intl, "PluralRules");
-  await import("@cocurdex/mobile/internal/i18n/plural-rules");
+  await import("@windilo/mobile/internal/i18n/plural-rules");
 });
 
 describe("plural rules without engine support", () => {
@@ -19,7 +19,7 @@ describe("plural rules without engine support", () => {
 
   it("formats a count of one with the locale's own plural form", async () => {
     const { resources } = await import(
-      "@cocurdex/mobile/internal/i18n/resources"
+      "@windilo/mobile/internal/i18n/resources"
     );
     const i18n = createInstance();
     await i18n.init({

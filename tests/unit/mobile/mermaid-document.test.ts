@@ -3,8 +3,8 @@ import {
   mermaidRenderScript,
   mermaidViewerDocument,
   parseMermaidMessage,
-} from "@cocurdex/mobile/internal/markdown/mermaid-document";
-import { MERMAID_RUNTIME_HTML } from "@cocurdex/mobile/internal/markdown/mermaid-runtime.generated";
+} from "@windilo/mobile/internal/markdown/mermaid-document";
+import { MERMAID_RUNTIME_HTML } from "@windilo/mobile/internal/markdown/mermaid-runtime.generated";
 import { describe, expect, it } from "vitest";
 
 function policyDirectives(html: string) {

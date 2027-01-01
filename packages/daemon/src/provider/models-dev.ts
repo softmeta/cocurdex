@@ -1,7 +1,7 @@
 import type {
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const MODELS_DEV_API_URL = "https://models.dev/api.json";
 const MODELS_DEV_TIMEOUT_MS = 2500;

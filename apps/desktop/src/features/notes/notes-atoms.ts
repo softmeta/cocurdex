@@ -1,4 +1,4 @@
-import type { NoteRecord, NoteSummary } from "@cocurdex/shared";
+import type { NoteRecord, NoteSummary } from "@windilo/shared";
 import { atom } from "jotai";
 
 export type NoteSaveStatus = "idle" | "saving" | "saved" | "error";

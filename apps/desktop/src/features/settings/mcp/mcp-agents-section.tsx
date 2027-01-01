@@ -4,7 +4,7 @@ import {
   type McpConfigFile,
   type McpServerConfig,
   mcpServerAgents,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { TFunction } from "i18next";
 import { useAtomValue } from "jotai";
 import { useId, useState } from "react";

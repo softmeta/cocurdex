@@ -1,9 +1,4 @@
 import {
-  type IssueRecord,
-  sortIssueColumns,
-  type ViewFull,
-} from "@cocurdex/shared";
-import {
   DndContext,
   type DragEndEvent,
   type DragOverEvent,
@@ -15,6 +10,11 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import {
+  type IssueRecord,
+  sortIssueColumns,
+  type ViewFull,
+} from "@windilo/shared";
 import { useCallback, useMemo, useState } from "react";
 import { ScrollArea } from "@/components/ui";
 import { groupIssuesByColumn, partitionEmptyColumns } from "../group-issues";

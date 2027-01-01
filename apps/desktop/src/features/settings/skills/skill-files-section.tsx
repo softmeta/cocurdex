@@ -1,4 +1,4 @@
-import type { SkillDocument, SkillFileEntry } from "@cocurdex/shared";
+import type { SkillDocument, SkillFileEntry } from "@windilo/shared";
 import { FileCode2, FileText, FolderOpen, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
