@@ -302,6 +302,7 @@ export class PersonalAgentService {
         now,
       ),
       queueLimit: payload.queueLimit ?? row.queueLimit,
+      relayRoleIds: payload.relayRoleIds ?? row.relayRoleIds,
     });
     this.deps.announceChanged();
     return this.requireRecord(row.id);
@@ -386,6 +387,7 @@ export class PersonalAgentService {
         backgroundSessionId: null,
         queuePausedAt: null,
         queueLimit: ASSISTANT_QUEUE_LIMIT.default,
+        relayRoleIds: [],
       };
       this.deps.repository.upsert(row);
       this.deps.announceChanged();
@@ -465,6 +467,7 @@ export class PersonalAgentService {
       background: row.background,
       queuePausedAt: row.queuePausedAt,
       queueLimit: row.queueLimit,
+      relayRoleIds: row.relayRoleIds,
     };
   }
 }

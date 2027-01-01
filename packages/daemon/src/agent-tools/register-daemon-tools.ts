@@ -1,3 +1,4 @@
+import type { WorkCleanupItem } from "@cocurdex/shared";
 import type { AgentRequestService } from "../agent-requests";
 import type { ApplicationActions } from "../application-actions";
 import { resolveApplicationPrincipal } from "../application-principal";
@@ -51,6 +52,7 @@ export interface DaemonAgentToolDeps {
   askedByUser(sessionId: string): Promise<boolean>;
   personalAgents: PersonalAgentService;
   delegations: DelegationModule;
+  workCleanup(): Promise<WorkCleanupItem[]>;
   goals: GoalService;
   background: AssistantBackground;
   remoteWork: RemoteWorkHost;
@@ -186,6 +188,7 @@ export function registerDaemonAgentTools(
     list: (personaId) => deps.delegations.list(personaId),
     send: (payload, options) => deps.delegations.send(payload, options),
     stop: (target) => deps.delegations.stop(target),
+    cleanup: () => deps.workCleanup(),
     archive: (target) => deps.delegations.archive(target),
     reporting: (sessionId) =>
       deps.delegations.reporting(sessionId) ||
@@ -198,6 +201,17 @@ export function registerDaemonAgentTools(
   registerGoalTools(registry, {
     personaOf,
     list: (payload) => deps.goals.list(payload),
+    others: async (personaId) => {
+      const agents = await deps.personalAgents.list();
+      if (!agents.find((agent) => agent.id === personaId)?.isDefault) {
+        return null;
+      }
+      return new Map(
+        agents
+          .filter((agent) => agent.id !== personaId)
+          .map((agent) => [agent.id, agent.role.name]),
+      );
+    },
     read: (target) => deps.goals.read(target),
     create: (payload, actor) => deps.goals.create(payload, actor),
     update: (payload, actor) => deps.goals.update(payload, actor),

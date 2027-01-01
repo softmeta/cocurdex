@@ -3,6 +3,7 @@ import type { GoalCheckInput, GoalRef } from "./assistant-goal";
 import type { AgentId, DelegationReportOutcome, RunStatus } from "./contracts";
 import type { MessageAttachment } from "./message-attachments";
 import type { RoutineReport } from "./routine";
+import { type RunFailureKind, runFailureKind } from "./run-failure";
 import type { RunLimit } from "./run-limits";
 
 export type DelegatedWorkState = RunStatus | "idle" | "archived";
@@ -78,6 +79,8 @@ export interface DelegatedWorkRecord {
   stalledSince?: string | null;
   /** Only in the answer to a follow-up, and absent when a paired computer does not say. */
   delivered?: DelegatedWorkDelivered;
+  /** Why the last turn failed; absent from older daemons. */
+  failure?: RunFailureKind | null;
   /** What the user asked for that this work belongs to. */
   goal?: GoalRef | null;
   /** Only in the answer to a start that made a new goal: open ones with a similar title. */
@@ -115,6 +118,8 @@ export interface StartDelegatedWorkPayload {
   prompt: string;
   title?: string | null;
   agentRole?: string | null;
+  /** The user chose this agent, so the work never moves to another by itself. */
+  pinAgent?: boolean | null;
   teamTemplate?: string | null;
   isolateWorktree?: boolean;
   host?: string | null;
@@ -217,6 +222,17 @@ const OUTCOME_HEADERS: Record<DelegationReportOutcome, string> = {
   failed: "failed",
   cancelled: "was cancelled",
   interrupted: "was interrupted",
+};
+
+const FAILURE_ADVICE: Record<RunFailureKind, string> = {
+  quota:
+    "The agent's plan is used up. Another agent can go on from this session with work_start and fromSessionId, unless the user chose this one.",
+  credential:
+    "The agent's sign-in does not work. Ask the user once with request_file; trying again will not help.",
+  transient:
+    "The connection or the service failed. What the turn already did stays done, so look before repeating anything.",
+  permission: "",
+  task: "",
 };
 
 export const DELEGATED_REPLY_MAX_LENGTH = 6_000;
@@ -324,7 +340,9 @@ export function renderDelegatedWorkReport(input: {
   const header = `[Work session "${input.title}" you delegated ${OUTCOME_HEADERS[input.outcome]}. The user does not see this message. Tell them in your own words what came out of it, what they must review or decide, and how sure the result is; do not retell how the work was done or repeat an outcome you already told them. Link the session as cocurdex://session/${input.sessionId}.]`;
   const report = input.report;
   const body = [
-    input.error ? `Error: ${input.error}` : "",
+    input.error
+      ? `Error: ${input.error}\n${FAILURE_ADVICE[runFailureKind(input.error)]}`.trim()
+      : "",
     input.unsummarized
       ? "Its teammates finished after this, and the lead has not summed up their results."
       : "",

@@ -1,13 +1,14 @@
 import crypto from "node:crypto";
 import type { AssistantEventRepository, PersonalAgentRow } from "@cocurdex/db";
-import type {
-  AssistantBatch,
-  AssistantEvent,
-  BackgroundReport,
-  BackgroundSource,
-  MessageOrigin,
-  MessageRecord,
-  SendSessionCommand,
+import {
+  type AssistantBatch,
+  type AssistantEvent,
+  type BackgroundReport,
+  type BackgroundSource,
+  type MessageOrigin,
+  type MessageRecord,
+  runFailureKind,
+  type SendSessionCommand,
 } from "@cocurdex/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { SessionTurnOutcome } from "../session-control/execution-types";
@@ -17,6 +18,8 @@ export const BACKGROUND_TIMING = {
   gatherMs: 30_000,
   maxWaitMs: 150_000,
   retryMs: [60_000, 300_000],
+  /** Without quota or a sign-in the events wait; the home thread would fail the same way. */
+  exhaustedMs: 30 * 60_000,
 } as const;
 
 const MAX_ATTEMPTS = BACKGROUND_TIMING.retryMs.length + 1;
@@ -30,6 +33,9 @@ export interface AssistantBackgroundDeps {
   hasActiveRun(sessionId: string): boolean;
   send(command: SendSessionCommand): Promise<unknown>;
   awaitTurn(sessionId: string): Promise<SessionTurnOutcome | null>;
+  /** The assistant itself cannot sign in; asks the user once. */
+  onCredential(persona: PersonalAgentRow): void;
+  onTurn?(persona: PersonalAgentRow): void;
   /** Writes into the home thread and lets the user know. */
   post(
     persona: PersonalAgentRow,
@@ -101,6 +107,7 @@ export class AssistantBackground {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private running = false;
   private readonly busy = new Map<string, Promise<void>>();
+  private readonly failures = new Map<string, string>();
 
   constructor(private readonly deps: AssistantBackgroundDeps) {}
 
@@ -286,7 +293,7 @@ export class AssistantBackground {
         : null;
     if (sent) {
       if (!this.deps.hasActiveRun(sent.sessionId)) return this.current(opened);
-      await this.deps.awaitTurn(sent.sessionId);
+      this.ended(persona, await this.deps.awaitTurn(sent.sessionId));
       return this.current(opened);
     }
     const resend =
@@ -312,8 +319,17 @@ export class AssistantBackground {
         sources: backgroundSources(events.map((event) => event.origin)),
       },
     });
-    await this.deps.awaitTurn(sessionId);
+    this.deps.onTurn?.(persona);
+    this.ended(persona, await this.deps.awaitTurn(sessionId));
     return this.current(opened);
+  }
+
+  private ended(persona: PersonalAgentRow, outcome: SessionTurnOutcome | null) {
+    if (outcome?.status === "failed") {
+      this.failures.set(persona.id, outcome.error);
+    } else {
+      this.failures.delete(persona.id);
+    }
   }
 
   private current(batch: AssistantBatch) {
@@ -325,6 +341,18 @@ export class AssistantBackground {
     const batch = this.deps.repository.openBatch(persona.id);
     if (batch?.id !== batchId) return;
     const attempts = Math.max(batch.attempts, 1);
+    const error = this.failures.get(persona.id);
+    const kind = error ? runFailureKind(error) : null;
+    if (kind === "quota" || kind === "credential") {
+      if (kind === "credential") this.deps.onCredential(persona);
+      const { exhaustedMs } = this.deps.timing ?? BACKGROUND_TIMING;
+      this.deps.repository.saveBatch({
+        ...batch,
+        attempts,
+        retryAt: new Date(this.now().getTime() + exhaustedMs).toISOString(),
+      });
+      return;
+    }
     if (attempts >= MAX_ATTEMPTS) {
       await this.handOver(
         persona,

@@ -23,6 +23,7 @@ export interface AgentRequestServiceDeps {
   remind(request: AgentRequestRecord): Promise<void>;
   /** Runs before the outcome reaches the agent. */
   onResolved?(request: AgentRequestRecord): void;
+  onCreated?(request: AgentRequestRecord): void;
   announceChanged(): void;
   now?: () => Date;
 }
@@ -192,6 +193,7 @@ export class AgentRequestService {
       });
     }
     this.deps.repository.insert(request);
+    this.deps.onCreated?.(request);
     this.scheduleReminder();
     this.deps.announceChanged();
     return { request, created: true };

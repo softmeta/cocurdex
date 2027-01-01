@@ -16,7 +16,7 @@ import { findPersonaByRef } from "./persona-commands";
 
 const LIST_USAGE = "cocurdex persona work list <persona> [--json]";
 const START_USAGE =
-  "cocurdex persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> [--title <title>] [--role <role>|--team <template>] [--worktree] [--host <paired computer>] [--issue <COC-12|id>] [--mode inspect|plan|edit] [--base <ref>] [--from <session-id>] [--user-words <text>] [--attachments <id,id>] [--next-step <text>] [--goal <COC-12|id>] [--done-when <text>] [--json]";
+  "cocurdex persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> [--title <title>] [--role <role> [--pin-agent]|--team <template>] [--worktree] [--host <paired computer>] [--issue <COC-12|id>] [--mode inspect|plan|edit] [--base <ref>] [--from <session-id>] [--user-words <text>] [--attachments <id,id>] [--next-step <text>] [--goal <COC-12|id>] [--done-when <text>] [--json]";
 const SEND_USAGE =
   "cocurdex persona work send <persona> <session-id> <message> [--delivery auto|steer|queue] [--json]";
 const STOP_USAGE = "cocurdex persona work stop <persona> <session-id> [--json]";
@@ -34,6 +34,7 @@ export function personaWorkUsageLines() {
     `  ${STOP_USAGE}`,
     `  ${HAND_BACK_USAGE}`,
     `  ${ARCHIVE_USAGE}`,
+    "  cocurdex persona work cleanup [--json]",
   ];
 }
 
@@ -70,6 +71,26 @@ export async function handlePersonaWorkCommand(
   parsed: ParsedArgs,
 ) {
   const [action, personaRef, ...rest] = args;
+  if (action === "cleanup") {
+    const items = await withDaemon(() =>
+      requestDaemon("personalAgent.cleanup.list"),
+    );
+    if (parsed.flags.has("json")) {
+      printResult(items, parsed);
+      return;
+    }
+    printRows(
+      items.map((item) => ({
+        ...item,
+        suggestion: item.removable
+          ? "can be removed"
+          : `keep: ${item.blockers.join(", ")}`,
+      })),
+      ["path", "branch", "suggestion"],
+      parsed,
+    );
+    return;
+  }
   if (action === "catalog") {
     printResult(
       await withDaemon(() =>
@@ -119,6 +140,7 @@ export async function handlePersonaWorkCommand(
         prompt,
         title: stringFlag(parsed, "title") ?? null,
         agentRole: stringFlag(parsed, "role") ?? null,
+        pinAgent: parsed.flags.get("pin-agent") === true,
         teamTemplate: stringFlag(parsed, "team") ?? null,
         isolateWorktree: parsed.flags.get("worktree") === true,
         host: stringFlag(parsed, "host") ?? null,

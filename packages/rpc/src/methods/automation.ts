@@ -7,6 +7,7 @@ import type {
   ApplicationGrant,
   ApplicationTool,
   AssistantGoalRecord,
+  AssistantMetricsReport,
   AssistantQueueState,
   AssistantWait,
   Brief,
@@ -84,6 +85,7 @@ import type {
   UpdateGoalPayload,
   UpdatePersonalAgentPayload,
   UpdateRoutinePayload,
+  WorkCleanupItem,
 } from "@cocurdex/shared";
 
 export type AutomationRequests = {
@@ -173,6 +175,9 @@ export type AutomationRequests = {
   "personalAgent.actions.list": ListApplicationActionsPayload;
   "personalAgent.applicationRule.list": { personaId: string };
   "personalAgent.applicationRule.set": SetApplicationRulePayload;
+  "personalAgent.goal.assign": { goal: string; personaId: string };
+  "personalAgent.cleanup.list": undefined;
+  "personalAgent.metrics.get": { personaId: string; days?: number | null };
   "personalAgent.queue.get": undefined;
   "personalAgent.queue.setPaused": { paused: boolean };
   "personalAgent.wait.list": ListWaitsPayload;
@@ -289,6 +294,9 @@ export type AutomationResults = {
   "personalAgent.actions.list": ApplicationAction[];
   "personalAgent.applicationRule.list": ApplicationGrant[];
   "personalAgent.applicationRule.set": ApplicationGrant[];
+  "personalAgent.goal.assign": AssistantGoalRecord;
+  "personalAgent.cleanup.list": WorkCleanupItem[];
+  "personalAgent.metrics.get": AssistantMetricsReport;
   "personalAgent.queue.get": AssistantQueueState;
   "personalAgent.queue.setPaused": AssistantQueueState;
   "personalAgent.wait.list": AssistantWait[];

@@ -25,6 +25,7 @@ import {
   renderDelegatedWorkBriefing,
   renderDelegatedWorkReport,
   renderWorkPrompt,
+  runFailureKind,
   type SendDelegatedWorkPayload,
   type SendSessionCommand,
   type SessionRecord,
@@ -37,6 +38,7 @@ import type { WorkGoal, WorkGoals } from "../goals";
 import type { RemoteWorkGateway } from "./remote-work-gateway";
 import { RemoteWorkWatcher } from "./remote-work-watcher";
 import { pickAttachments, remoteAttachments } from "./work-attachments";
+import { WorkRecovery } from "./work-recovery";
 import {
   archiveWorkSession,
   claimWorkSession,
@@ -114,6 +116,14 @@ export interface DelegationModuleDependencies extends WorkSessionDependencies {
   /** Calls of the run that failed or were refused, newest last. */
   failedCalls(sessionId: string, runId: string): Promise<string[]>;
   background: ReportBackground;
+  /** Whether the run called any tool. */
+  acted(sessionId: string, runId: string): Promise<boolean>;
+  /** Agent roles the user lets the assistant's work move to. */
+  relayRoles(personaId: string): readonly string[];
+  hasOpenRequest(sessionId: string): boolean;
+  onRelayed?(personaId: string): void;
+  onStarted?(personaId: string): void;
+  retryDelaysMs?: readonly number[];
   track(work: Promise<unknown>): void;
   onReportFailed(error: unknown): void;
   onStopFailed(error: unknown): void;
@@ -152,8 +162,19 @@ export class DelegationModule {
   private readonly watcher: RemoteWorkWatcher | null;
   /** The latest result of each team lead whose team is still working. */
   private readonly interim = new Map<string, FinishedTurn>();
+  private readonly recovery: WorkRecovery;
+  private readonly timers = new Set<ReturnType<typeof setTimeout>>();
 
   constructor(private readonly deps: DelegationModuleDependencies) {
+    this.recovery = new WorkRecovery({
+      acted: deps.acted,
+      listRoles: deps.listRoles,
+      relayRoles: deps.relayRoles,
+      getSession: deps.getSession,
+      rows: (personaId) =>
+        deps.repository.listByPersona(personaId, Number.MAX_SAFE_INTEGER),
+      retryDelaysMs: deps.retryDelaysMs,
+    });
     const remote = deps.remote;
     this.watcher = remote
       ? new RemoteWorkWatcher({
@@ -216,7 +237,15 @@ export class DelegationModule {
    */
   async start(
     payload: StartDelegatedWorkPayload,
-    { turnOf = null }: { turnOf?: string | null } = {},
+    {
+      turnOf = null,
+      relayOf = null,
+      worktreePath = null,
+    }: {
+      turnOf?: string | null;
+      relayOf?: string | null;
+      worktreePath?: string | null;
+    } = {},
   ): Promise<DelegatedWorkRecord> {
     const task = requirePrompt(
       payload.prompt,
@@ -285,6 +314,7 @@ export class DelegationModule {
       title,
       isolateWorktree: payload.isolateWorktree === true,
       baseRef: payload.baseRef ?? null,
+      worktreePath,
       mode,
     });
     let goal: WorkGoal | null = null;
@@ -306,6 +336,8 @@ export class DelegationModule {
         remote: null,
         nextStep: payload.nextStep?.trim() || null,
         goalIssueId: goal.goal ? goal.ref.issueId : null,
+        relayOf,
+        agentPinned: payload.pinAgent === true,
       };
       if (template) {
         await this.deps.createTeam({
@@ -328,6 +360,7 @@ export class DelegationModule {
         delivery: "start-new-run",
         origin: this.personaOrigin(persona),
       });
+      this.deps.onStarted?.(persona.id);
       this.deps.announceChanged();
       return {
         ...(await this.describe(row, session, [workspace])),
@@ -608,6 +641,7 @@ export class DelegationModule {
     run: RunRecord,
     recovering: boolean,
   ) {
+    if (await this.recovers(row, run)) return;
     const turn = await this.localTurn(row, run);
     if (!turn) return;
     const outcome = delegationReportOutcome(run.status, turn.report);
@@ -628,6 +662,118 @@ export class DelegationModule {
       },
       recovering,
     );
+  }
+
+  /** Whether the daemon goes on with a failed turn by itself, so there is nothing to report yet. */
+  private async recovers(row: DelegationRow, run: RunRecord) {
+    if (run.status === "failed" && this.recovery.relayed(row)) return true;
+    const session = await this.deps.getSession(row.workSessionId);
+    if (!session || session.archivedAt) return false;
+    if (await sessionTakenOver(this.deps, session.id)) return false;
+    const recovery = await this.recovery.plan(row, session, run);
+    if (!recovery) return false;
+    if (recovery.kind === "retry") {
+      this.retryLater(row, session.id, run.id, recovery.delayMs);
+      return true;
+    }
+    try {
+      await this.relay(row, session, recovery.role);
+      return true;
+    } catch (error) {
+      this.deps.onReportFailed(error);
+      return false;
+    }
+  }
+
+  private retryLater(
+    row: DelegationRow,
+    sessionId: string,
+    runId: string,
+    delayMs: number,
+  ) {
+    const timer = setTimeout(() => {
+      this.timers.delete(timer);
+      this.enqueue(async () => {
+        if (this.deps.latestRun(sessionId)?.id !== runId) return;
+        if (await sessionTakenOver(this.deps, sessionId)) return;
+        const persona = await this.deps.getPersona(row.personaId);
+        if (!persona) return;
+        await this.deps.sendSessionMessage({
+          sessionId,
+          messageId: crypto.randomUUID(),
+          content:
+            "The connection failed before you got to work. Carry out the last instruction now.",
+          delivery: "start-new-run",
+          origin: this.personaOrigin(persona),
+        });
+      });
+    }, delayMs);
+    timer.unref?.();
+    this.timers.add(timer);
+  }
+
+  /** Another agent goes on in the same place, with what the first one left. */
+  private async relay(
+    row: DelegationRow,
+    session: SessionRecord,
+    role: AgentRoleRecord,
+  ) {
+    const mode = this.deps.reports.mode(session.id);
+    const next = await this.start(
+      {
+        personaId: row.personaId,
+        workspace: session.workspaceId,
+        title: session.title,
+        prompt:
+          "The agent before you ran out of quota partway. Look at what it already changed, then finish its task.",
+        userWords: await this.firstTask(session.id),
+        attachments: [],
+        fromSessionId: session.id,
+        agentRole: role.id,
+        nextStep: row.nextStep ?? null,
+        ...(mode ? { mode } : {}),
+      },
+      { relayOf: session.id, worktreePath: session.worktreePath ?? null },
+    );
+    this.deps.onRelayed?.(row.personaId);
+    await this.deps.issues
+      .comment(
+        next.sessionId,
+        `"${session.title}" ran out of quota; ${role.name} goes on with it.`,
+      )
+      .catch((error: unknown) => this.deps.onReportFailed(error));
+  }
+
+  private async firstTask(sessionId: string) {
+    const messages = await this.deps.listMessages(sessionId);
+    return messages.find((message) => message.role === "user")?.content ?? null;
+  }
+
+  /** Puts away the sessions of a goal that ended, unless the user or something open still needs them. */
+  archiveFinished(issueId: string) {
+    this.enqueue(async () => {
+      for (const row of this.deps.repository.listByGoal(issueId)) {
+        if (this.deps.hasOpenRequest(row.workSessionId)) continue;
+        await this.archive({
+          personaId: row.personaId,
+          sessionId: row.workSessionId,
+        }).catch(() => undefined);
+      }
+    });
+  }
+
+  /** What a worktree's session is to the assistants; null when none of them started it. */
+  async holding(sessionId: string) {
+    const row = this.deps.repository.get(sessionId);
+    if (!row || row.remote) return null;
+    return {
+      busy:
+        this.deps.hasActiveRun(sessionId) ||
+        this.deps.waitingFor(sessionId) !== null ||
+        this.deps.queuedBy(sessionId) !== null ||
+        (await this.deps.teamBusy(sessionId)),
+      takenOver: await sessionTakenOver(this.deps, sessionId),
+    };
   }
 
   async recoverReports() {
@@ -655,6 +801,8 @@ export class DelegationModule {
   }
 
   async dispose() {
+    for (const timer of this.timers) clearTimeout(timer);
+    this.timers.clear();
     await this.watcher?.dispose();
   }
 
@@ -985,10 +1133,12 @@ export class DelegationModule {
     const workspace = workspaces.find(
       (item) => item.id === session.workspaceId,
     );
+    const run = this.deps.latestRun(session.id);
     return {
       sessionId: session.id,
       personaId: row.personaId,
       title: session.title,
+      failure: run?.status === "failed" ? runFailureKind(run.error) : null,
       workspaceId: session.workspaceId,
       workspaceName: workspace?.name ?? session.workspaceId,
       agentType: session.agentType,
@@ -999,7 +1149,7 @@ export class DelegationModule {
         session,
         this.deps.hasActiveRun(session.id) ||
           (await this.deps.teamBusy(session.id)),
-        this.deps.latestRun(session.id),
+        run,
       ),
       waitingFor: this.deps.waitingFor(session.id),
       queuedBy: this.deps.queuedBy(session.id),

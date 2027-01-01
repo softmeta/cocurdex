@@ -34,6 +34,8 @@ function world() {
   ) => Promise<void> | void = (service) =>
     service.report("thread", { message: null });
   let active: Promise<void> | null = null;
+  let turnError: string | null = null;
+  let signInRequests = 0;
 
   function boot() {
     const service = new AssistantBackground({
@@ -56,7 +58,10 @@ function world() {
       },
       awaitTurn: async () => {
         await active;
-        return null;
+        return turnError ? { status: "failed", error: turnError } : null;
+      },
+      onCredential: () => {
+        signInRequests += 1;
       },
       post: async (_persona, message) => {
         messages.set(message.id, {
@@ -84,6 +89,10 @@ function world() {
     turns,
     posts,
     persona,
+    signInRequests: () => signInRequests,
+    failTurnsWith(error: string | null) {
+      turnError = error;
+    },
     turnDoes(next: typeof onTurn) {
       onTurn = next;
     },
@@ -170,5 +179,22 @@ describe("assistant background thread", () => {
       "home",
     ]);
     expect(turns.at(-1)).toMatchObject({ messageId: "a", content: "Event a" });
+  });
+
+  it("keeps the events while the assistant's own model is out of reach", async () => {
+    const { boot, event, turns, posts, turnDoes, ...rest } = world();
+    turnDoes(() => undefined);
+    rest.failTurnsWith("401 Invalid API key");
+    const service = boot();
+    service.add(event("a", true));
+    await vi.advanceTimersByTimeAsync(3 * 60 * 60_000);
+    expect(turns.length).toBeGreaterThan(3);
+    expect(turns.every((turn) => turn.sessionId === "thread")).toBe(true);
+    expect(rest.signInRequests()).toBeGreaterThan(0);
+
+    rest.failTurnsWith(null);
+    turnDoes((current) => current.report("thread", { message: "Done" }));
+    await vi.advanceTimersByTimeAsync(31 * 60_000);
+    expect(posts).toEqual(["Done"]);
   });
 });

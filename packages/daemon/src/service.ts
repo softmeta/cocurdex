@@ -40,6 +40,7 @@ import type {
 import {
   type AgentRequestRecord,
   ASSISTANT_QUEUE_PAUSED_SETTING_KEY,
+  type AssistantGoal,
   type AssistantQueueState,
   buildPolicy,
   type HostPrincipal,
@@ -110,7 +111,9 @@ import { DaemonPdfAnnotationsService } from "./pdf-annotations";
 import { PeerMessagingService } from "./peer-messaging";
 import {
   AssistantBackground,
+  AssistantMetrics,
   FollowUpService,
+  listWorkCleanup,
   PersonaDeliveryBridge,
   PersonalAgentService,
   personaGreetingPrompt,
@@ -248,6 +251,7 @@ export class CocurdexDaemonService {
   readonly goals: GoalService;
   readonly applicationActions: ApplicationActions;
   readonly waits: WaitService;
+  readonly assistantMetrics: AssistantMetrics;
   private readonly goalQueue: GoalQueue;
   readonly assistantBackground: AssistantBackground;
   readonly pdfAnnotationsService: DaemonPdfAnnotationsService;
@@ -411,6 +415,7 @@ export class CocurdexDaemonService {
         await this.removeRoutinesOf(agentId);
         this.followUps.deleteForAgent(agentId);
         this.waits.forgetPersona(agentId);
+        this.assistantMetrics.forgetPersona(agentId);
       },
       applyRole: (agentId, homeSessionId, role) =>
         this.applyPersonaRole(agentId, homeSessionId, role),
@@ -464,6 +469,11 @@ export class CocurdexDaemonService {
       waitForSessionTurn: (sessionId) => this.waitForSessionTurn(sessionId),
       stopSessionTurn: (sessionId) => this.stopSessionWork(sessionId),
     });
+    this.assistantMetrics = new AssistantMetrics({
+      repository: this.state.data.assistantCounters,
+      personaOfHome: (sessionId) =>
+        this.state.data.personalAgents.findByHomeSession(sessionId)?.id ?? null,
+    });
     this.assistantBackground = new AssistantBackground({
       repository: this.state.data.assistantEvents,
       persona: (id) => this.state.data.personalAgents.getById(id),
@@ -472,6 +482,19 @@ export class CocurdexDaemonService {
       hasActiveRun: (sessionId) => this.runs.hasActiveRun(sessionId),
       send: (command) => this.submitSessionMessage(command),
       awaitTurn: backgroundTurns.awaitTurn,
+      onTurn: (persona) =>
+        this.assistantMetrics.count(persona.id, "backgroundTurns"),
+      onCredential: (persona) => {
+        this.agentRequests.create({
+          sessionId: persona.homeSessionId,
+          kind: "sign-in",
+          key: "assistant-credential",
+          title: "My model needs a working sign-in",
+          detail:
+            "I cannot reach my model, so what came back from my work is waiting. Check the provider's sign-in or key in Settings; I try again every half hour.",
+          background: true,
+        });
+      },
       post: (persona, message) => this.postBackgroundResult(persona, message),
     });
     this.followUps = new FollowUpService({
@@ -488,6 +511,13 @@ export class CocurdexDaemonService {
     this.agentRequests = new AgentRequestService({
       repository: this.state.data.agentRequests,
       deliver: (request) => this.deliverAgentRequestNotice(request),
+      onCreated: (request) =>
+        this.assistantMetrics.count(
+          this.state.data.personalAgents.findByHomeSession(request.sessionId)
+            ?.id ??
+            this.state.data.delegations.get(request.sessionId)?.personaId,
+          "questions",
+        ),
       onResolved: (request) => {
         this.applicationActions.resolved(request);
         if (request.status === "done" && isWaitSignIn(request)) {
@@ -533,6 +563,8 @@ export class CocurdexDaemonService {
       gitHubToken: (personaId) => this.applications.gitHubToken(personaId),
       hasActiveRun: (sessionId) => this.runs.hasActiveRun(sessionId),
       submit: (command) => this.submitSessionMessage(command),
+      onExpired: (personaId) =>
+        this.assistantMetrics.count(personaId, "waitsExpired"),
       announceChanged: () =>
         this.events.emit("daemon.event", {
           type: "data.changed",
@@ -815,6 +847,7 @@ export class CocurdexDaemonService {
         this.agentRequests.withdrawForGoal(goal.issueId);
         this.waits.cancelForGoal(goal.issueId);
         this.followUps.cancelForGoal(goal.issueId);
+        this.onGoalClosed(goal);
       },
       announceChanged: () =>
         this.events.emit("daemon.event", {
@@ -874,6 +907,20 @@ export class CocurdexDaemonService {
       latestRun: (sessionId) => this.state.getLatestRun(sessionId),
       failedCalls: (sessionId, runId) => this.failedCalls(sessionId, runId),
       background: this.assistantBackground,
+      acted: async (sessionId, runId) =>
+        (await this.state.listToolCallsBySessionId(sessionId)).some(
+          (call) => call.runId === runId,
+        ),
+      relayRoles: (personaId) =>
+        this.state.data.personalAgents.getById(personaId)?.relayRoleIds ?? [],
+      hasOpenRequest: (sessionId) =>
+        this.agentRequests
+          .listOpen()
+          .some((request) => request.sessionId === sessionId),
+      onStarted: (personaId) =>
+        this.assistantMetrics.count(personaId, "workSessions"),
+      onRelayed: (personaId) =>
+        this.assistantMetrics.count(personaId, "relays"),
       getRunReply: (sessionId, runId) =>
         this.state.getRunReply(sessionId, runId),
       getMessage: (messageId) => this.state.getMessageById(messageId),
@@ -966,6 +1013,7 @@ export class CocurdexDaemonService {
       delegations: this.delegations,
       remoteWork: this.remoteWork,
       routines: this.routines,
+      workCleanup: () => this.workCleanup(),
       followUps: this.followUps,
       waits: this.waits,
       agentRequests: this.agentRequests,
@@ -1210,6 +1258,7 @@ export class CocurdexDaemonService {
           messageId: event.messageId,
         });
       }
+      this.assistantMetrics.onAgentEvent(event);
       await this.team.onAgentEvent(event);
       this.workStalls.onAgentEvent(event);
       await this.delegations.onAgentEvent(event);
@@ -1815,6 +1864,29 @@ export class CocurdexDaemonService {
     ];
   }
 
+  workCleanup() {
+    return listWorkCleanup({
+      worktrees: () => this.worktrees.listManagedWorktrees(),
+      workOf: (sessionId) => this.delegations.holding(sessionId),
+    });
+  }
+
+  private onGoalClosed(goal: AssistantGoal) {
+    this.delegations.archiveFinished(goal.issueId);
+    if (goal.phase !== "done") return;
+    this.assistantMetrics.count(goal.personaId, "goalsDone");
+    void this.delegations
+      .workOf(goal.issueId)
+      .then((work) => {
+        if (work.every((item) => !item.userTookOver)) {
+          this.assistantMetrics.count(goal.personaId, "goalsUnaided");
+        }
+      })
+      .catch((error: unknown) =>
+        logDaemonDiagnostic("warn", "assistantMetrics.goalFailed", { error }),
+      );
+  }
+
   async assistantQueue(): Promise<AssistantQueueState> {
     const stored = await this.state.getAppSetting(
       ASSISTANT_QUEUE_PAUSED_SETTING_KEY,
@@ -1845,6 +1917,10 @@ export class CocurdexDaemonService {
   }
 
   private alertHomeThread(sessionId: string, detail: string, at: string) {
+    this.assistantMetrics.count(
+      this.state.data.personalAgents.findByHomeSession(sessionId)?.id,
+      "notifications",
+    );
     void this.outbox
       .alert(
         { sessionId, kind: "turnCompleted", detail, requestId: null, at },
@@ -1855,8 +1931,8 @@ export class CocurdexDaemonService {
       );
   }
 
-  reopenGoal(payload: ReopenGoalPayload, actor: IssueActor) {
-    return reopenGoal(
+  async reopenGoal(payload: ReopenGoalPayload, actor: IssueActor) {
+    const goal = await reopenGoal(
       {
         goals: this.goals,
         issues: createGoalIssues(this.dataService),
@@ -1868,6 +1944,8 @@ export class CocurdexDaemonService {
       payload,
       actor,
     );
+    this.assistantMetrics.count(goal.personaId, "goalsReopened");
+    return goal;
   }
 
   /** The thread an assistant handles events in, started over once its model cache has gone cold. */

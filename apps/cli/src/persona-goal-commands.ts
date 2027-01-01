@@ -44,6 +44,8 @@ export function personaGoalUsageLines() {
     SNOOZE_USAGE,
     REOPEN_USAGE,
     DROP_USAGE,
+    ASSIGN_USAGE,
+    METRICS_USAGE,
     QUEUE_SWITCH_USAGE,
   ].map((usage) => `  ${usage}`);
 }
@@ -92,6 +94,28 @@ function goalFields(parsed: ParsedArgs): GoalFields {
     waitingFor: stringFlag(parsed, "waiting-for"),
     conclusion: stringFlag(parsed, "conclusion"),
   };
+}
+
+const ASSIGN_USAGE =
+  "cocurdex persona goal assign <goal> --to <persona> [--json]";
+const METRICS_USAGE =
+  "cocurdex persona metrics <persona> [--days <n>] [--json]";
+
+export async function handlePersonaMetricsCommand(
+  [ref]: string[],
+  parsed: ParsedArgs,
+) {
+  const persona = requiredArg(ref, METRICS_USAGE);
+  const days = stringFlag(parsed, "days");
+  printResult(
+    await withDaemon(async () =>
+      requestDaemon("personalAgent.metrics.get", {
+        personaId: (await findPersonaByRef(persona)).id,
+        days: days ? Number(days) : null,
+      }),
+    ),
+    parsed,
+  );
 }
 
 const QUEUE_SWITCH_USAGE = "cocurdex persona queue [pause|resume] [--json]";
@@ -247,6 +271,19 @@ export async function handlePersonaGoalCommand(
           requestDaemon("personalAgent.goal.reopen", {
             goal,
             feedback: stringFlag(parsed, "feedback") ?? null,
+          }),
+        ),
+        parsed,
+      );
+    }
+    case "assign": {
+      const goal = requiredArg(ref, ASSIGN_USAGE);
+      const to = getRequiredFlag(parsed, "to");
+      return printResult(
+        await withDaemon(async () =>
+          requestDaemon("personalAgent.goal.assign", {
+            goal,
+            personaId: (await findPersonaByRef(to)).id,
           }),
         ),
         parsed,

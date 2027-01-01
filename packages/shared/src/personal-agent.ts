@@ -104,6 +104,8 @@ export interface PersonalAgentRecord {
   background: boolean;
   queuePausedAt: string | null;
   queueLimit: number;
+  /** Agent roles work may move to, in this order, when its agent runs out of quota. */
+  relayRoleIds: string[];
 }
 
 export type PersonalAgentRolePayload = Omit<SaveAgentRolePayload, "id">;
@@ -138,6 +140,7 @@ export interface UpdatePersonalAgentPayload {
   background?: boolean;
   queuePaused?: boolean;
   queueLimit?: number;
+  relayRoleIds?: string[];
 }
 
 export interface DraftPersonalAgentPayload {

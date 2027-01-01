@@ -8,6 +8,7 @@ import { createDecksSchemaSql } from "./decks/deck-schema";
 import {
   createDelegationsSchemaSql,
   DELEGATION_REMOTE_COLUMNS,
+  DELEGATION_WORK_COLUMNS,
 } from "./delegation/schema";
 import { moveDurableTablesToOwnFile } from "./durable-database";
 import { createEntityLinksSchemaSql } from "./entity-links/entity-link-schema";
@@ -538,11 +539,7 @@ function addAssistantWork(database: DatabaseSync): void {
       database.exec(`ALTER TABLE work_reports ADD COLUMN ${column} TEXT`);
     }
   }
-  for (const column of ["next_step", "goal_issue_id"]) {
-    if (!hasColumn(database, "delegations", column)) {
-      database.exec(`ALTER TABLE delegations ADD COLUMN ${column} TEXT`);
-    }
-  }
+  addColumns(database, "delegations", DELEGATION_WORK_COLUMNS);
   addColumns(database, "personal_agents", PERSONAL_AGENT_WORK_COLUMNS);
   addColumns(database, "follow_ups", { goal_issue_id: "TEXT" });
   addColumns(database, "agent_requests", AGENT_REQUEST_DECISION_COLUMNS);

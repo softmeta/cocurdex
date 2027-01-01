@@ -49,6 +49,7 @@ function mapPersonalAgent(row: SqliteRow): PersonalAgentRow {
     backgroundSessionId: nullableString(row.background_session_id),
     queuePausedAt: nullableString(row.queue_paused_at),
     queueLimit: Number(row.queue_limit),
+    relayRoleIds: parseAllowedSkills(row.relay_roles_json) ?? [],
   };
 }
 
@@ -96,8 +97,9 @@ export function createSqlitePersonalAgentRepository(
              id, role_id, home_session_id, soul, user_address, tool_profile,
              allowed_skills_json, is_default, pinned_at, muted_at, sort_order,
              created_at, updated_at, autonomy, autonomy_notice_at, background,
-             background_session_id, queue_paused_at, queue_limit
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             background_session_id, queue_paused_at, queue_limit,
+             relay_roles_json
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET
              soul = excluded.soul,
              user_address = excluded.user_address,
@@ -113,7 +115,8 @@ export function createSqlitePersonalAgentRepository(
              background = excluded.background,
              background_session_id = excluded.background_session_id,
              queue_paused_at = excluded.queue_paused_at,
-             queue_limit = excluded.queue_limit`,
+             queue_limit = excluded.queue_limit,
+             relay_roles_json = excluded.relay_roles_json`,
         )
         .run(
           agent.id,
@@ -137,6 +140,7 @@ export function createSqlitePersonalAgentRepository(
           agent.backgroundSessionId,
           agent.queuePausedAt,
           agent.queueLimit,
+          JSON.stringify(agent.relayRoleIds),
         );
     },
     delete(id) {

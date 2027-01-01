@@ -10,8 +10,10 @@ import {
 } from "./agents";
 import {
   type ApplicationActionRepository,
+  type AssistantCounterRepository,
   type AssistantEventRepository,
   createSqliteApplicationActionRepository,
+  createSqliteAssistantCounterRepository,
   createSqliteAssistantEventRepository,
   createSqliteGoalRepository,
   createSqliteWaitRepository,
@@ -182,6 +184,7 @@ export interface CocurdexDatabase {
   assistantEvents: AssistantEventRepository;
   applicationActions: ApplicationActionRepository;
   waits: WaitRepository;
+  assistantCounters: AssistantCounterRepository;
   workspaceTrust: WorkspaceTrustRepository;
   transaction<T>(fn: () => T): T;
   reclaimFreePages(maxPages: number): { reclaimed: number; remaining: number };
@@ -292,6 +295,7 @@ export function createCocurdexDatabase(databasePath: string): CocurdexDatabase {
     assistantEvents: createSqliteAssistantEventRepository(database),
     applicationActions: createSqliteApplicationActionRepository(database),
     waits: createSqliteWaitRepository(database),
+    assistantCounters: createSqliteAssistantCounterRepository(database),
     workspaceTrust: createSqliteWorkspaceTrustRepository(database),
     ...createProviderRepositories(database),
     transaction(fn) {

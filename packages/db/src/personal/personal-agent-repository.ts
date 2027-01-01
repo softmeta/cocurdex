@@ -24,6 +24,7 @@ export interface PersonalAgentRow {
   backgroundSessionId: string | null;
   queuePausedAt: string | null;
   queueLimit: number;
+  relayRoleIds: string[];
 }
 
 export interface PersonalAgentRepository {

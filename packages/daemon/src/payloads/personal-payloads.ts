@@ -73,6 +73,7 @@ export const personalPayloadSchemas: PayloadSchemas = {
       autonomyNoticeSeen: z.boolean().optional(),
       background: z.boolean().optional(),
       queuePaused: z.boolean().optional(),
+      relayRoleIds: z.array(z.string().min(1).max(200)).max(20).optional(),
       queueLimit: z
         .int()
         .min(ASSISTANT_QUEUE_LIMIT.min)

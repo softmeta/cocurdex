@@ -157,6 +157,8 @@ export async function createWorkSession(
     title: string;
     isolateWorktree: boolean;
     baseRef: string | null;
+    /** Works in this existing worktree instead of a new one. */
+    worktreePath?: string | null;
     mode: DelegatedWorkMode;
   },
 ) {
@@ -177,7 +179,9 @@ export async function createWorkSession(
       ...created,
       ...workModeSettings(created.agentType, input.mode),
     };
-    if (input.isolateWorktree || baseRef) {
+    if (input.worktreePath) {
+      session = { ...session, worktreePath: input.worktreePath };
+    } else if (input.isolateWorktree || baseRef) {
       const { path } = await createWorktree(
         deps,
         created,

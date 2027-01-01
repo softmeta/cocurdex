@@ -14,6 +14,7 @@ export * from "./application-approval";
 export * from "./applications";
 export * from "./assistant-background";
 export * from "./assistant-goal";
+export * from "./assistant-metrics";
 export * from "./assistant-session";
 export * from "./assistant-wait";
 export * from "./attachment-http";
@@ -78,6 +79,7 @@ export {
 } from "./provider-snapshot";
 export * from "./push";
 export * from "./routine";
+export * from "./run-failure";
 export * from "./run-limits";
 export * from "./script-run";
 export * from "./search";
@@ -112,6 +114,7 @@ export {
   toolCallResourceLinkPath,
 } from "./tool-call";
 export * from "./unattended-execution";
+export * from "./work-cleanup";
 export * from "./workspace-change-diff";
 export * from "./workspace-change-tools";
 export * from "./workspace-changes";

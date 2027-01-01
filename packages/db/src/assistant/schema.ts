@@ -111,5 +111,13 @@ export function createAssistantSchemaSql(): string {
 
     CREATE INDEX IF NOT EXISTS idx_assistant_waits_status
       ON assistant_waits(status, created_at);
+
+    CREATE TABLE IF NOT EXISTS assistant_counters (
+      persona_id TEXT NOT NULL,
+      day TEXT NOT NULL,
+      metric TEXT NOT NULL,
+      value INTEGER NOT NULL,
+      PRIMARY KEY (persona_id, day, metric)
+    );
   `;
 }

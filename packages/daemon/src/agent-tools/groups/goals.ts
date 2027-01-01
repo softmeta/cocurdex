@@ -17,6 +17,8 @@ import type { AgentToolRegistry } from "../tool-registry";
 export interface GoalToolDependencies {
   personaOf(sessionId: string): Promise<string | null>;
   list(payload: ListGoalsPayload): Promise<AssistantGoalRecord[]>;
+  /** The other assistants by id, for the default assistant only; null for any other. */
+  others(personaId: string): Promise<ReadonlyMap<string, string> | null>;
   read(target: GoalTarget): Promise<AssistantGoalRecord>;
   create(
     payload: CreateGoalPayload,
@@ -296,6 +298,47 @@ export function registerGoalTools(
           closed: input.closed === true,
         })
       ).map(summary),
+  });
+
+  registry.register({
+    descriptor: {
+      group: "goal",
+      name: "list_others",
+      deferred: true,
+      readOnly: true,
+      description:
+        "List what the user's other assistants are responsible for: title, phase, and conclusion only. Only the default assistant can. To move something to another assistant, suggest it to the user, who can reassign it.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          closed: { type: "boolean", description: "Include finished ones" },
+        },
+        additionalProperties: false,
+      },
+    },
+    isAvailable: isPersonal,
+    execute: async (caller, input) => {
+      const others = await deps.others(await persona(caller));
+      if (!others) {
+        throw new Error("Only the default assistant sees the others' goals");
+      }
+      return (await deps.list({ closed: input.closed === true })).flatMap(
+        (goal) => {
+          const assistant = others.get(goal.personaId);
+          return assistant === undefined
+            ? []
+            : [
+                {
+                  assistant,
+                  goal: goal.identifier,
+                  title: goal.title,
+                  phase: goal.phase,
+                  conclusion: goal.conclusion,
+                },
+              ];
+        },
+      );
+    },
   });
 
   registry.register({

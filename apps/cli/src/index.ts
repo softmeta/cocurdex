@@ -71,6 +71,7 @@ import {
 } from "./persona-follow-up-commands";
 import {
   handlePersonaGoalCommand,
+  handlePersonaMetricsCommand,
   handlePersonaQueueCommand,
   personaGoalUsageLines,
 } from "./persona-goal-commands";
@@ -208,6 +209,11 @@ async function main(rawArgs: string[]) {
 
   if (resource === "persona" && action === "queue") {
     await handlePersonaQueueCommand(args, parsed);
+    return;
+  }
+
+  if (resource === "persona" && action === "metrics") {
+    await handlePersonaMetricsCommand(args, parsed);
     return;
   }
 

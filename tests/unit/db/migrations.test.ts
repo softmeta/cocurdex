@@ -2695,6 +2695,9 @@ describe("initializeDatabase", () => {
       DROP TABLE assistant_goals;
       DROP TABLE assistant_events;
       DROP TABLE assistant_waits;
+      DROP TABLE assistant_counters;
+      ALTER TABLE delegations DROP COLUMN relay_of;
+      ALTER TABLE delegations DROP COLUMN agent_pinned;
       DROP TABLE application_actions;
       DROP TABLE application_grants;
       ALTER TABLE follow_ups DROP COLUMN goal_issue_id;

@@ -56,6 +56,7 @@ export const DAEMON_NO_PARAM_METHODS = {
   "app.bootstrap": true,
   "attention.list": true,
   "daemon.status": true,
+  "personalAgent.cleanup.list": true,
   "personalAgent.queue.get": true,
   "daemon.health": true,
   "daemon.background.get": true,

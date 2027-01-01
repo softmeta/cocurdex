@@ -27,6 +27,7 @@ export interface WaitWiring {
   gitHubToken(personaId: string): Promise<string | null>;
   hasActiveRun(sessionId: string): boolean;
   submit(command: SendSessionCommand): Promise<unknown>;
+  onExpired(personaId: string): void;
   announceChanged(): void;
 }
 
@@ -78,6 +79,7 @@ export function createWaitService(wiring: WaitWiring) {
         );
     },
     async onEnded(wait, verdict) {
+      if (wait.status === "expired") wiring.onExpired(wait.personaId);
       if (!wait.goalIssueId) return;
       const open = service.openFor(wait.goalIssueId);
       await wiring.goals().progress(

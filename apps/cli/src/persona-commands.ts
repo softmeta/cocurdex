@@ -27,7 +27,7 @@ export function personaUsageLines() {
     "  cocurdex persona list [--json]",
     "  cocurdex persona show <persona> [--json]",
     "  cocurdex persona create --name <name> [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto|legacy] [--json]",
-    "  cocurdex persona update <persona> [--name <name>] [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto|legacy] [--background on|off] [--pause-queue|--resume-queue] [--queue-limit <n>] [--pin|--unpin] [--mute|--unmute] [--json]",
+    "  cocurdex persona update <persona> [--name <name>] [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto|legacy] [--background on|off] [--pause-queue|--resume-queue] [--queue-limit <n>] [--relay-roles <role,role>] [--pin|--unpin] [--mute|--unmute] [--json]",
     "  cocurdex persona duplicate <persona> --name <name> [--json]",
     "  cocurdex persona delete <persona>",
     "  cocurdex persona send <persona> <message> [--wait] [--timeout <seconds>] [--json]",
@@ -332,6 +332,10 @@ async function updatePersona(args: string[], parsed: ParsedArgs) {
   const background = backgroundFlag(parsed);
   const queuePaused = toggleFlag(parsed, "pause-queue", "resume-queue");
   const queueLimit = queueLimitFlag(parsed);
+  const relayRoles = stringFlag(parsed, "relay-roles")
+    ?.split(",")
+    .map((ref) => ref.trim())
+    .filter(Boolean);
   return withDaemon(async () => {
     const agent = await findPersona(args, "cocurdex persona update <persona>");
     const payload: UpdatePersonalAgentPayload = { id: agent.id };
@@ -348,6 +352,17 @@ async function updatePersona(args: string[], parsed: ParsedArgs) {
     if (background !== undefined) payload.background = background;
     if (queuePaused !== undefined) payload.queuePaused = queuePaused;
     if (queueLimit !== undefined) payload.queueLimit = queueLimit;
+    if (relayRoles !== undefined) {
+      const roles = await requestDaemon("agentRole.list");
+      payload.relayRoleIds = relayRoles.map((ref) => {
+        const role = roles.find(
+          (item) =>
+            item.id === ref || item.name.toLowerCase() === ref.toLowerCase(),
+        );
+        if (!role) throw new Error(`No agent role matches "${ref}"`);
+        return role.id;
+      });
+    }
     return requestDaemon("personalAgent.update", payload);
   });
 }

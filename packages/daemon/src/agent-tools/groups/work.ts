@@ -7,6 +7,7 @@ import {
   type DelegationCatalogQuery,
   type SendDelegatedWorkPayload,
   type StartDelegatedWorkPayload,
+  type WorkCleanupItem,
   type WorkReport,
 } from "@cocurdex/shared";
 import type { AgentToolRegistry } from "../tool-registry";
@@ -29,6 +30,7 @@ export interface WorkToolDependencies {
     personaId: string;
     sessionId: string;
   }): Promise<DelegatedWorkRecord>;
+  cleanup(): Promise<WorkCleanupItem[]>;
   archive(target: {
     personaId: string;
     sessionId: string;
@@ -120,6 +122,11 @@ export function registerWorkTools(
             type: "string",
             description: "Agent role id or name from work_catalog",
           },
+          pinAgent: {
+            type: "boolean",
+            description:
+              "True when the user named this agent, so the work never moves to another one when it runs out of quota",
+          },
           teamTemplate: {
             type: "string",
             description:
@@ -206,6 +213,7 @@ export function registerWorkTools(
           prompt: String(input.prompt),
           title: optionalText(input.title),
           agentRole: optionalText(input.agentRole),
+          pinAgent: input.pinAgent === true,
           teamTemplate: optionalText(input.teamTemplate),
           isolateWorktree: input.isolateWorktree === true,
           host: optionalText(input.host),
@@ -225,6 +233,24 @@ export function registerWorkTools(
         },
         { turnOf: caller.sessionId },
       ),
+  });
+
+  registry.register({
+    descriptor: {
+      group: "work",
+      name: "cleanup",
+      deferred: true,
+      readOnly: true,
+      description:
+        "List the worktrees that delegated work left behind and whether each can go: removable, or what speaks against it. Suggest it to the user; they remove them.",
+      inputSchema: {
+        type: "object",
+        properties: {},
+        additionalProperties: false,
+      },
+    },
+    isAvailable: isPersonal,
+    execute: () => deps.cleanup(),
   });
 
   registry.register({

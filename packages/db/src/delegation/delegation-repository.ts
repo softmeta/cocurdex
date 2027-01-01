@@ -9,6 +9,9 @@ export interface DelegationRow {
   remote: RemoteWorkSnapshot | null;
   nextStep?: string | null;
   goalIssueId?: string | null;
+  /** The session whose agent ran out of quota and left this work to another. */
+  relayOf?: string | null;
+  agentPinned?: boolean;
 }
 
 export interface DelegationRepository {

@@ -203,6 +203,19 @@ export async function handleAutomationRequest(
       return service.applicationActions.rules(request.params.personaId);
     case "personalAgent.applicationRule.set":
       return service.applicationActions.setRule(request.params);
+    case "personalAgent.goal.assign":
+      return service.goals.assign(
+        request.params.goal,
+        request.params.personaId,
+        USER_ACTOR,
+      );
+    case "personalAgent.cleanup.list":
+      return service.workCleanup();
+    case "personalAgent.metrics.get":
+      return service.assistantMetrics.report(
+        request.params.personaId,
+        request.params.days ?? undefined,
+      );
     case "personalAgent.queue.get":
       return service.assistantQueue();
     case "personalAgent.queue.setPaused":

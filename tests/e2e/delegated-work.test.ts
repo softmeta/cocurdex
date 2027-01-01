@@ -42,13 +42,13 @@ async function eventually<T>(
   return value;
 }
 
-async function saveModel(daemon: Daemon) {
+async function saveModel(daemon: Daemon, providerId = "e2e-stub") {
   const now = new Date().toISOString();
   await requestDaemon(
     "provider.model.save",
     {
       model: {
-        providerId: "e2e-stub",
+        providerId,
         modelId: "e2e-agent-model",
         name: "e2e-agent-model",
         api: "openai-completions",
@@ -63,13 +63,13 @@ async function saveModel(daemon: Daemon) {
   );
 }
 
-function saveRole(daemon: Daemon, name: string) {
+function saveRole(daemon: Daemon, name: string, providerId = "e2e-stub") {
   return requestDaemon(
     "agentRole.save",
     {
       name,
       agentId: "pi",
-      providerId: "e2e-stub",
+      providerId,
       modelId: "e2e-agent-model",
       modelName: "e2e-agent-model",
       permissionMode: null,
@@ -505,6 +505,72 @@ describe("delegated work", () => {
       });
     } finally {
       await dispose();
+    }
+  });
+
+  it("moves work to another allowed agent when one runs out of quota, then puts both away", async () => {
+    const { stub, daemon, builder, cli, createPersona, dispose } =
+      await setUp();
+    const spare = await startStubLlmServer();
+    try {
+      await createPersona("Coach");
+      await saveStubProvider(daemon, spare, "e2e-spare");
+      await saveModel(daemon, "e2e-spare");
+      const backup = await saveRole(daemon, "Backup", "e2e-spare");
+      await cli(["persona", "update", "Coach", "--relay-roles", "Backup"]);
+      stub.plan = {
+        kind: "fail",
+        status: 402,
+        message: "You have hit your usage limit",
+      };
+      spare.plan = {
+        kind: "script",
+        turns: [
+          {
+            toolCalls: [
+              {
+                name: "work_report",
+                arguments: { status: "ready", summary: "Totals add up" },
+              },
+            ],
+          },
+          { text: ["Done"] },
+        ],
+      };
+      const first = await cli<DelegatedWorkRecord>([
+        "persona",
+        "work",
+        "start",
+        "Coach",
+        "--workspace",
+        "Shop",
+        "--role",
+        "Builder",
+        "--prompt",
+        "Check the totals",
+      ]);
+      const done = await eventually(
+        () =>
+          cli<AssistantGoalRecord>([
+            "persona",
+            "goal",
+            "show",
+            first.goal?.identifier ?? "",
+          ]),
+        (goal) =>
+          goal.phase === "done" &&
+          goal.work.every((work) => work.state === "archived"),
+      );
+      expect(done.conclusion).toBe("Totals add up");
+      expect(done.work.map((work) => [work.agentRoleId, work.failure])).toEqual(
+        [
+          [backup.id, null],
+          [builder.id, "quota"],
+        ],
+      );
+    } finally {
+      await dispose();
+      await spare.close();
     }
   });
 

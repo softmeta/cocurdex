@@ -434,6 +434,17 @@ export class GoalService {
     return this.requireRecord(goal.issueId);
   }
 
+  /** The user gives the goal to another assistant; its sessions stay with the one that started them. */
+  async assign(goal: string, personaId: string, actor: IssueActor) {
+    if (!this.deps.personaExists(personaId)) {
+      throw new ReasonError("assistant.notFound", "Assistant was not found.");
+    }
+    const current = await this.require({ goal });
+    if (!isOpenGoalPhase(current.phase)) throw this.closed(current);
+    await this.write(current, { ...current, personaId }, actor);
+    return this.requireRecord(current.issueId);
+  }
+
   async snooze(target: GoalTarget, until: string) {
     const goal = await this.require(target);
     await this.write(goal, { ...goal, snoozedUntil: until }, null);

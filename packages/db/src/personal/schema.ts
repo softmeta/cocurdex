@@ -20,6 +20,7 @@ export function createPersonalAgentsSchemaSql(): string {
       background_session_id TEXT,
       queue_paused_at TEXT,
       queue_limit INTEGER NOT NULL DEFAULT 2,
+      relay_roles_json TEXT,
       FOREIGN KEY (role_id) REFERENCES agent_roles(id),
       FOREIGN KEY (home_session_id) REFERENCES sessions(id)
     );
@@ -37,6 +38,7 @@ export const PERSONAL_AGENT_WORK_COLUMNS: Readonly<Record<string, string>> = {
   background_session_id: "TEXT",
   queue_paused_at: "TEXT",
   queue_limit: "INTEGER NOT NULL DEFAULT 2",
+  relay_roles_json: "TEXT",
 };
 
 export const PERSONAL_AGENT_USER_ADDRESS_COLUMN = "user_address";
