@@ -1,5 +1,6 @@
-import { useAtomValue, useSetAtom } from "jotai";
-import { atomWithRefresh, loadable } from "jotai/utils";
+import type { SessionRecord } from "@cocurdex/shared";
+import { atom, useAtomValue, useSetAtom } from "jotai";
+import { atomWithRefresh, unwrap } from "jotai/utils";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,13 +23,27 @@ import {
 import { workspacesAtom } from "@/features/workspaces";
 import { desktopApi } from "@/lib";
 
+type ArchiveResult =
+  | { state: "loading" }
+  | { state: "hasError" }
+  | { state: "hasData"; data: SessionRecord[] };
+
 export function ArchivedSessionsPanel() {
   const { t, i18n } = useTranslation("settings");
   const [query, setQuery] = useState("");
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [archiveAtoms] = useState(() => {
     const source = atomWithRefresh(() => desktopApi.listArchivedSessions());
-    return { source, result: loadable(source) };
+    const settled = unwrap(source);
+    const result = atom((get): ArchiveResult => {
+      try {
+        const data = get(settled);
+        return data ? { state: "hasData", data } : { state: "loading" };
+      } catch {
+        return { state: "hasError" };
+      }
+    });
+    return { source, result };
   });
   const result = useAtomValue(archiveAtoms.result);
   const refresh = useSetAtom(archiveAtoms.source);

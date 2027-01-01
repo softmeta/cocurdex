@@ -29,7 +29,8 @@ overrides:
   es-toolkit: ^1.53.1
   esbuild: ^0.28.1
   fast-uri: ^3.1.5
-  glob@^13: ^14.0.7
+  glob@^13: ^15.0.20
+  js-yaml@^4: ^4.3.3
   hast-util-from-html: ^2.1.0
   hast-util-raw: ^9.2.2
   hono: ^4.13.26
@@ -51,13 +52,14 @@ overrides:
   semver@^6: ^6.3.2
   semver@^7: ^7.8.6
   sharp: ^0.35.4
+  supports-color@^7: ^8.1.1
   tar@^7: ^8.1.9
   tar@^8: ^8.1.9
   undici: ^8.12.3
   '@vitest/mocker>vite': ^8.3.5
   'vite-node>vite': ^8.3.5
   'vitest>vite': ^8.3.5
-  ws: ^8.23.1
+  ws: ^8.23.4
   zod: ^4.6.7
   nwsapi: 2.2.23
   'pptxgenjs>https': '-'

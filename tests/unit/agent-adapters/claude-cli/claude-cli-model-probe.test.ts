@@ -9,10 +9,10 @@ import {
   listClaudeCliProviderModels,
   resetClaudeCliProviderModelsCache,
 } from "@cocurdex/agent-adapters/internal/claude-cli/claude-cli-models";
-import spawn from "cross-spawn";
+import { spawn } from "cross-spawn";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("cross-spawn", () => ({ default: vi.fn() }));
+vi.mock("cross-spawn", () => ({ spawn: vi.fn() }));
 
 const model = {
   value: "sonnet",
