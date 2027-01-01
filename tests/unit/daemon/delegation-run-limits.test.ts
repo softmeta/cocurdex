@@ -116,6 +116,88 @@ describe("run limits of work an assistant delegated", () => {
     }
   });
 
+  it("drops a waiting instruction once the user takes the session over", async () => {
+    const { service } = await setUp(["w1", "w2"], 1);
+    const runtime = scriptRuntime(service);
+    try {
+      await brief(service, "w1");
+      await brief(service, "w2", "Update the changelog");
+      await service.sendSessionMessage({
+        sessionId: "w2",
+        messageId: "typed",
+        content: "Leave the changelog alone",
+      });
+      (await runtime.turnFor("w1")).finish("Done");
+      (await runtime.turnFor("w2")).finish("Left alone");
+
+      await vi.waitFor(() => expect(running(service)).toEqual([]), WAIT);
+      expect(await service.state.listQueuedAgentInputs("w2")).toEqual([]);
+      expect(
+        runtime.turns.filter((turn) => turn.payload.session.id === "w2"),
+      ).toHaveLength(1);
+      const kept = await service.state.listMessagesBySessionId("w2");
+      expect(kept.map((message) => message.content)).toContain(
+        "Update the changelog",
+      );
+    } finally {
+      for (const turn of runtime.turns) turn.finish("cleanup");
+      await service.shutdown();
+    }
+  });
+
+  it.each([
+    [
+      "the assistant stops it",
+      (service: CocurdexDaemonService) => service.stopSessionWork("w2"),
+    ],
+    [
+      "the assistant is deleted",
+      (service: CocurdexDaemonService) =>
+        service.delegations.forgetPersona("coach"),
+    ],
+  ])(
+    "never starts waiting work after %s, even after a restart",
+    async (_, stop) => {
+      const { service, root } = await setUp(["w1", "w2"], 1);
+      const before = scriptRuntime(service);
+      await service.sendSessionMessage({
+        sessionId: "w1",
+        messageId: "typed",
+        content: "Mine",
+      });
+      await brief(service, "w2");
+      await stop(service);
+      expect(await service.state.listQueuedAgentInputs("w2")).toEqual([]);
+      (await before.turnFor("w1")).finish("Done");
+      await vi.waitFor(() => expect(running(service)).toEqual([]), WAIT);
+      await service.shutdown();
+
+      const { service: restarted } = await createService(root);
+      const runtime = scriptRuntime(restarted);
+      try {
+        await restarted.startBackgroundRecovery();
+        expect(runtime.turns).toEqual([]);
+      } finally {
+        await restarted.shutdown();
+      }
+    },
+  );
+
+  it("refuses to archive work that waits for a slot", async () => {
+    const { service } = await setUp(["w1", "w2"], 1);
+    const runtime = scriptRuntime(service);
+    try {
+      await brief(service, "w1");
+      await brief(service, "w2");
+      await expect(
+        service.delegations.archive({ personaId: "coach", sessionId: "w2" }),
+      ).rejects.toMatchObject({ reason: "delegation.workBusy" });
+    } finally {
+      for (const turn of runtime.turns) turn.finish("cleanup");
+      await service.shutdown();
+    }
+  });
+
   it("puts waiting work back in line after a restart", async () => {
     const { service, root } = await setUp(["w1", "w2"], 1);
     const before = scriptRuntime(service);

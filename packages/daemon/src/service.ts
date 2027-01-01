@@ -601,8 +601,10 @@ export class CocurdexDaemonService {
       getRunReply: (sessionId, runId) =>
         this.state.getRunReply(sessionId, runId),
       latestRun: (sessionId) => this.state.getLatestRun(sessionId),
-      stopSession: (sessionId, options) =>
-        this.stopTeammateSession(sessionId, options),
+      stopSession: async (sessionId, options) => {
+        await this.stopTeammateSession(sessionId, options);
+        this.delegations.onTeammateStopped(sessionId);
+      },
       track: (work) => void this.runs.track(work),
       onReportFailed: (error) =>
         logDaemonDiagnostic("warn", "team.reportFailed", {
@@ -623,8 +625,8 @@ export class CocurdexDaemonService {
     });
     this.workOwnership = {
       reports: new WorkReports(this.state.data.workReports),
-      latestDirectUserMessageAt: (sessionId) =>
-        this.state.latestDirectUserMessageAt(sessionId),
+      hasDirectUserMessage: (sessionId) =>
+        this.state.hasDirectUserMessage(sessionId),
     };
     this.workStalls = new WorkStallMonitor({
       hasActiveRun: (sessionId) => this.runs.hasActiveRun(sessionId),
@@ -894,6 +896,8 @@ export class CocurdexDaemonService {
       personaIdForSession: (session) =>
         this.personalAgents.personaForSession(session)?.id ?? null,
       isAssistantWork: (sessionId) => this.isAssistantWork(sessionId),
+      endHandBack: (sessionId) =>
+        this.workOwnership.reports.endHandBack(sessionId),
       isStopping: () => this.stopping,
       dispatchSteeringMessage: (payload, userMessage, providerConfig) =>
         this.dispatchSteeringMessage(payload, userMessage, providerConfig),

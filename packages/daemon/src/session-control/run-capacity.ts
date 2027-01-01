@@ -70,7 +70,7 @@ export class RunCapacity {
     if (!this.isHeld(sessionId) || this.deps.hasActiveRun(sessionId)) {
       return null;
     }
-    return this.heldBy.get(sessionId) ?? null;
+    return this.heldBy.get(sessionId) ?? "host";
   }
 
   /** Starts held sessions that fit now, oldest first. */

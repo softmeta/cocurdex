@@ -29,7 +29,7 @@ export interface WorkSessionDependencies {
     turnEndedAt: string | null,
   ): Promise<TeamProgress | null>;
   supportsSteering(session: SessionRecord): Promise<boolean>;
-  latestDirectUserMessageAt(sessionId: string): Promise<string | null>;
+  hasDirectUserMessage(sessionId: string): Promise<boolean>;
   waitingFor(sessionId: string): DelegatedWorkWaitingFor | null;
   /** The run limit the session waits on before it can start, if any. */
   queuedBy(sessionId: string): RunLimit | null;
@@ -40,12 +40,12 @@ export interface WorkSessionDependencies {
 
 export type OwnershipDependencies = Pick<
   WorkSessionDependencies,
-  "reports" | "latestDirectUserMessageAt"
+  "reports" | "hasDirectUserMessage"
 >;
 
 type IdleCheckDependencies = Pick<
   WorkSessionDependencies,
-  "hasActiveRun" | "teamBusy" | "waitingFor"
+  "hasActiveRun" | "teamBusy" | "waitingFor" | "queuedBy"
 >;
 
 /** Briefings, follow-ups, and peers all carry an origin; only what the user typed has none. */
@@ -53,10 +53,8 @@ export async function sessionTakenOver(
   deps: OwnershipDependencies,
   sessionId: string,
 ) {
-  const typedAt = await deps.latestDirectUserMessageAt(sessionId);
-  if (!typedAt) return false;
-  const handedBackAt = deps.reports.handedBackAt(sessionId);
-  return !handedBackAt || Date.parse(typedAt) > Date.parse(handedBackAt);
+  if (deps.reports.isHandedBack(sessionId)) return false;
+  return deps.hasDirectUserMessage(sessionId);
 }
 
 export function takenOverError() {
@@ -77,6 +75,7 @@ async function requireIdle(deps: IdleCheckDependencies, sessionId: string) {
   if (
     deps.hasActiveRun(sessionId) ||
     deps.waitingFor(sessionId) ||
+    deps.queuedBy(sessionId) ||
     (await deps.teamBusy(sessionId))
   ) {
     throw new DelegationError(
@@ -91,8 +90,9 @@ export async function handBackWorkSession(
   deps: OwnershipDependencies,
   sessionId: string,
 ) {
-  const typedAt = await deps.latestDirectUserMessageAt(sessionId);
-  if (typedAt) deps.reports.handBack(sessionId, typedAt);
+  if (await deps.hasDirectUserMessage(sessionId)) {
+    deps.reports.handBack(sessionId);
+  }
 }
 
 /** Lets an instruction through to the assistant's own session, or to one it reclaims while idle. */

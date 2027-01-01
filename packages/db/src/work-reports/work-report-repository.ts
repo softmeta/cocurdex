@@ -17,8 +17,9 @@ export interface WorkReportRepository {
     now: string,
   ): void;
   latest(sessionId: string): RecordedWorkReport | null;
-  /** When the user last returned a session they had taken over to the assistant. */
+  /** When the user returned a session they took over; null again once they write in it. */
   handedBackAt(sessionId: string): string | null;
-  handBack(sessionId: string, at: string, now: string): void;
+  handBack(sessionId: string, now: string): void;
+  endHandBack(sessionId: string): void;
   delete(sessionId: string): void;
 }

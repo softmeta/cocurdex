@@ -94,6 +94,17 @@ describe("reclaiming work the user took over", () => {
       await finish("lead");
       await expect(reclaim()).resolves.toMatchObject({ userTookOver: false });
       await turnCount("lead", 2);
+
+      await service.sendSessionMessage({
+        sessionId: "lead",
+        messageId: "typed-on-a-slow-clock",
+        content: "I will finish this myself",
+        createdAt: "2020-01-01T00:00:00.000Z",
+        delivery: "queue-after-run",
+      });
+      await expect(
+        service.delegations.stop({ personaId: PERSONA, sessionId: "lead" }),
+      ).rejects.toMatchObject({ reason: "delegation.workTakenOver" });
     } finally {
       for (const turn of runtime.turns) turn.finish("cleanup");
       await service.shutdown();

@@ -405,13 +405,18 @@ export class DelegationModule {
       if (!row.remote) {
         const id = row.workSessionId;
         if (await sessionTakenOver(this.deps, id)) return;
-        if (this.deps.hasActiveRun(id) || (await this.deps.teamBusy(id))) {
+        if (
+          this.deps.hasActiveRun(id) ||
+          this.deps.queuedBy(id) ||
+          (await this.deps.teamBusy(id))
+        ) {
           await this.deps.stopSession(id);
         }
         return;
       }
       const known = this.watcher?.status(row.workSessionId);
-      if (known?.state !== "running" || known.userTookOver) return;
+      if (!known || known.userTookOver) return;
+      if (known.state !== "running" && !known.queuedBy) return;
       await this.deps.remote?.stop(row.remote.hostId, {
         sessionId: row.workSessionId,
       });
@@ -436,6 +441,11 @@ export class DelegationModule {
       }
       await this.reportIdleLead(event.sessionId);
     });
+  }
+
+  /** A teammate stopped before its turn began leaves no ended run to react to. */
+  onTeammateStopped(sessionId: string) {
+    this.enqueue(() => this.reportIdleLead(sessionId));
   }
 
   /** A teammate ended. Its lead normally wakes on that and reports; when nothing wakes it, deliver what it left. */

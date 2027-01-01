@@ -58,6 +58,9 @@ export function createSqliteWorkReportRepository(
     ON CONFLICT(session_id) DO UPDATE SET
       handed_back_at = excluded.handed_back_at
   `);
+  const endHandBack = database.prepare(
+    "UPDATE work_reports SET handed_back_at = NULL WHERE session_id = ?",
+  );
   const remove = database.prepare(
     "DELETE FROM work_reports WHERE session_id = ?",
   );
@@ -87,8 +90,11 @@ export function createSqliteWorkReportRepository(
         ? row.handed_back_at
         : null;
     },
-    handBack(sessionId, at, now) {
-      handBack.run(sessionId, now, at);
+    handBack(sessionId, now) {
+      handBack.run(sessionId, now, now);
+    },
+    endHandBack(sessionId) {
+      endHandBack.run(sessionId);
     },
     delete(sessionId) {
       remove.run(sessionId);
