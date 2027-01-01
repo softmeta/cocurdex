@@ -243,7 +243,7 @@
       "claude-bypass-permissions": "跳过所有权限确认",
       "claude-default": "编辑和命令前都会询问",
       "claude-plan": "只做计划，不编辑也不执行命令",
-      "codex-auto": "读写工作区文件并执行命令，联网或越界编辑前询问",
+      "codex-auto": "读写工作区文件并执行命令，联网或越界编辑由 Codex 自动审查，必要时询问",
       "codex-full-access": "不再询问，可编辑工作区外文件并联网",
       "codex-read-only": "只读取工作区文件，编辑和联网前询问",
       "grok-always-approve": "自动批准所有工具调用",

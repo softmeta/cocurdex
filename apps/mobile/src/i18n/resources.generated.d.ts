@@ -835,7 +835,7 @@ export default interface Resources {
         "claude-bypass-permissions": "Skips every permission prompt";
         "claude-default": "Asks before edits and commands";
         "claude-plan": "Plans only; no edits or commands";
-        "codex-auto": "Edits workspace files and runs commands; asks before network or outside edits";
+        "codex-auto": "Edits workspace files and runs commands; Codex reviews network and outside edits and asks when needed";
         "codex-full-access": "Never asks; can edit files outside the workspace and reach the network";
         "codex-read-only": "Reads workspace files; asks before edits or network access";
         "grok-always-approve": "Approves every tool call automatically";
