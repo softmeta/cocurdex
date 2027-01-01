@@ -13,9 +13,9 @@ describe("entity refs", () => {
   });
 
   it("accepts kind:id shorthand, including issue identifiers", () => {
-    expect(parseEntityRef(" issue:COC-12 ")).toEqual({
+    expect(parseEntityRef(" issue:WND-12 ")).toEqual({
       kind: "issue",
-      id: "COC-12",
+      id: "WND-12",
     });
     expect(parseEntityRef("session:s1")).toEqual({ kind: "session", id: "s1" });
   });

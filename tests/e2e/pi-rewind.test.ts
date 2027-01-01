@@ -120,7 +120,7 @@ function userMessages(messages: MessageRecord[]) {
 describe("pi rewind", () => {
   it("restarts from an earlier message, restoring its files and the conversation the model sees", async () => {
     const stub = await startStubLlmServer();
-    const rootPath = tempDirs.createSync("cocu-rewind-");
+    const rootPath = tempDirs.createSync("wnd-rewind-");
     const daemon = await spawnDaemon();
     try {
       const { id } = await startPiSession(

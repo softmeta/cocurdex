@@ -6,7 +6,7 @@ describe("buildIssueAgentPrompt", () => {
     const description =
       "    pnpm test --filter cart\n\nThe totals are off by one cent.";
     const prompt = buildIssueAgentPrompt({
-      identifier: "COC-7",
+      identifier: "WND-7",
       title: "Cart totals",
       description: `\n${description}\n\n`,
     });

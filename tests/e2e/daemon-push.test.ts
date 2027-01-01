@@ -123,6 +123,7 @@ describe("push notifications through the gateway", () => {
   it("delivers an end-to-end encrypted notification and forgets dead tokens", async () => {
     const phone = await pairPhone();
     const client = deviceClient(phone);
+    await requestDaemon("host.push.set", { url: null }, daemon.options);
     await expect(
       client.request("host.push.register", {
         platform: "apns",

@@ -38,7 +38,7 @@ describe("windilo memory CLI", () => {
   });
 
   it("browses and edits its own store and keeps rsrs in step with it", async () => {
-    const directory = await tempDirs.create("cocu-memory-");
+    const directory = await tempDirs.create("wnd-memory-");
     const statePath = path.join(directory, "rsrs-state.json");
     await writeFile(statePath, JSON.stringify(SEED), "utf8");
     const rsrsTitles = async () =>

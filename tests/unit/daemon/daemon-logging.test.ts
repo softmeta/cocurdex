@@ -10,7 +10,7 @@ afterAll(() => tempDirs.cleanup());
 
 describe("configureDaemonLogging", () => {
   it("writes daemon and captured console records to the daemon log", async () => {
-    const userDataPath = await tempDirs.create("cocu-dlog-");
+    const userDataPath = await tempDirs.create("wnd-dlog-");
     const originalWarn = console.warn;
     const logging = configureDaemonLogging({
       userDataPath,

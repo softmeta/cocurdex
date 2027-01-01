@@ -33,12 +33,12 @@ describe("issue operations", () => {
     const first = await createIssue(database, "First");
     const second = await createIssue(database, "Second");
 
-    expect([first.identifier, second.identifier]).toEqual(["COC-1", "COC-2"]);
-    for (const ref of ["COC-2", "coc-2", "#2", "2", second.id]) {
+    expect([first.identifier, second.identifier]).toEqual(["WND-1", "WND-2"]);
+    for (const ref of ["WND-2", "wnd-2", "#2", "2", second.id]) {
       expect((await database.issues.getIssue({ id: ref }))?.id).toBe(second.id);
     }
     await database.issues.deleteIssue({ id: second.id });
-    expect((await createIssue(database, "Third")).identifier).toBe("COC-2");
+    expect((await createIssue(database, "Third")).identifier).toBe("WND-2");
     database.close();
   });
 
@@ -115,14 +115,14 @@ describe("issue operations", () => {
   it("nests sub-issues and rejects parent cycles", async () => {
     const database = createTestDatabase();
     const epic = await createIssue(database, "Epic");
-    const child = await createIssue(database, "Child", { parentId: "COC-1" });
+    const child = await createIssue(database, "Child", { parentId: "WND-1" });
     const grandchild = await createIssue(database, "Grandchild", {
       parentId: child.id,
     });
 
     const detail = await database.issues.getIssueDetail({ id: epic.id });
     expect(detail?.children.map((entry) => entry.identifier)).toEqual([
-      "COC-2",
+      "WND-2",
     ]);
     await expect(
       database.issues.updateIssue({
@@ -147,7 +147,7 @@ describe("issue operations", () => {
     const detail = await database.issues.addRelation({
       id: api.id,
       kind: "blocks",
-      relatedId: "COC-2",
+      relatedId: "WND-2",
     });
     expect(detail.relations).toEqual([
       expect.objectContaining({

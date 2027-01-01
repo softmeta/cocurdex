@@ -44,6 +44,7 @@ import {
   isFeatureEnabled,
   isSessionRuntimeEvent,
   isToolCallId,
+  OFFICIAL_PUSH_GATEWAY_URL,
   PERSONAL_AGENT_RUNTIME_ID,
   PERSONAL_WORKSPACE_ID,
   toolMayMutateWorkspace,
@@ -299,6 +300,7 @@ export class WindiloDaemonService {
       signingKey: () => this.hostKeys.keys().signingPrivateKey,
       identity: () => this.hostAccess.identity(),
       crypto: daemonNoiseCrypto,
+      defaultGatewayUrl: OFFICIAL_PUSH_GATEWAY_URL,
     });
     const runtime = options.runtime ?? { kind: "source" };
     this.background = new DaemonBackgroundService({

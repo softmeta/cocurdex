@@ -14,7 +14,8 @@ import Svg, { Path } from "react-native-svg";
 import { useThemeColors } from "@/theme";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-const LENGTH = 9 + Math.PI * 3.25;
+const BODY_LENGTH = 15.11;
+const GUST_LENGTH = 21.91;
 
 export function WorkingMark() {
   const colors = useThemeColors();
@@ -31,10 +32,25 @@ export function WorkingMark() {
     },
     [progress, reduced],
   );
-  const animatedProps = useAnimatedProps(() => ({
+  const bodyProps = useAnimatedProps(() => ({
+    opacity: reduced || progress.value < 0.84 ? 1 : 0,
     strokeDashoffset: reduced
       ? 0
-      : interpolate(progress.value, [0, 0.45, 0.7, 1], [LENGTH, 0, 0, -LENGTH]),
+      : interpolate(
+          progress.value,
+          [0, 0.22, 0.7, 0.84, 1],
+          [BODY_LENGTH, 0, 0, -BODY_LENGTH, -BODY_LENGTH],
+        ),
+  }));
+  const gustProps = useAnimatedProps(() => ({
+    opacity: reduced || progress.value > 0.22 ? 1 : 0,
+    strokeDashoffset: reduced
+      ? 0
+      : interpolate(
+          progress.value,
+          [0, 0.22, 0.5, 0.8, 1],
+          [GUST_LENGTH, GUST_LENGTH, 0, 0, -GUST_LENGTH],
+        ),
   }));
   return (
     <View ref={attach} accessible={false}>
@@ -44,15 +60,20 @@ export function WorkingMark() {
         viewBox="0 0 24 24"
         fill="none"
         stroke={colors.brandMark}
-        strokeWidth={2.75}
+        strokeWidth={2.1}
         strokeLinecap="round"
+        strokeLinejoin="round"
       >
         <AnimatedPath
-          d="M16 7.25h-5.25A3.25 3.25 0 0 0 7.5 10.5v3.25a3.25 3.25 0 0 0 3.25 3.25h.5"
-          strokeDasharray={[LENGTH, LENGTH]}
-          animatedProps={animatedProps}
+          d="M5.67 10.67C4.54 14.09 4.92 16.74 7 16.74C9.28 16.74 10.8 14.09 11.75 11.05"
+          strokeDasharray={[BODY_LENGTH, BODY_LENGTH]}
+          animatedProps={bodyProps}
         />
-        <Path d="M14.25 13.5h2.25" />
+        <AnimatedPath
+          d="M11.75 11.05C10.61 14.47 10.99 16.74 13.26 16.74C16.3 16.74 18.96 13.33 18.96 10.48C18.96 8.39 17.44 7.26 15.16 7.26"
+          strokeDasharray={[GUST_LENGTH, GUST_LENGTH]}
+          animatedProps={gustProps}
+        />
       </Svg>
     </View>
   );

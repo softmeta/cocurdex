@@ -45,7 +45,7 @@ describe("native note, issue, and deck agent tools", () => {
     const issue: IssueRecord = {
       id: "i1",
       number: 1,
-      identifier: "COC-1",
+      identifier: "WND-1",
       columnId: "todo",
       columnIds: ["todo"],
       viewId: "project",
@@ -105,7 +105,7 @@ describe("native note, issue, and deck agent tools", () => {
         issues: [issue],
       })),
       resolveIssue: vi.fn(async (ref) =>
-        ref === "COC-1" ? issueDetail : null,
+        ref === "WND-1" ? issueDetail : null,
       ),
       create: vi.fn(async () => issue),
       update: vi.fn(async () => issue),
@@ -148,7 +148,7 @@ describe("native note, issue, and deck agent tools", () => {
     ).toMatchObject({ id: "n1", uri: "windilo://note/n1" });
 
     expect(
-      await registry.call(personalCaller, "issues_read", { ref: "COC-1" }),
+      await registry.call(personalCaller, "issues_read", { ref: "WND-1" }),
     ).toMatchObject({ uri: "windilo://issue/i1" });
 
     expect(

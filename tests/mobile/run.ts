@@ -325,7 +325,7 @@ async function runFlow(
 
 function flowOutputRoot(tempDirs: ReturnType<typeof createTempDirs>) {
   const artifactsDir = process.env.WINDILO_TEST_ARTIFACTS_DIR;
-  if (!artifactsDir) return tempDirs.createSync("cocu-mobile-");
+  if (!artifactsDir) return tempDirs.createSync("wnd-mobile-");
   const outputRoot = path.join(artifactsDir, `mobile-${platform}`);
   mkdirSync(outputRoot, { recursive: true });
   return outputRoot;

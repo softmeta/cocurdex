@@ -1,11 +1,37 @@
 {
-  "fill": "system-light",
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "srgb:0.73725,0.86275,1.00000,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.08235,0.09412,0.11373,1.00000"
+      }
+    }
+  ],
   "groups": [
     {
       "layers": [
         {
           "image-name": "windilo-mark-mono.svg",
-          "name": "windilo-mark-mono"
+          "name": "windilo-mark-mono",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.49020,0.70588,1.00000,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            }
+          ]
         }
       ],
       "shadow": {

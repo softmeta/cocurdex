@@ -113,13 +113,13 @@ export function registerIssueTools(
       readOnly: true,
       deferred: true,
       description:
-        "Read a Windilo issue by ID or identifier (e.g. 'COC-12'), including its description, relations, and activity.",
+        "Read a Windilo issue by ID or identifier (e.g. 'WND-12'), including its description, relations, and activity.",
       inputSchema: {
         type: "object",
         properties: {
           ref: {
             type: "string",
-            description: "Issue ID or identifier (e.g. 'COC-12')",
+            description: "Issue ID or identifier (e.g. 'WND-12')",
           },
         },
         required: ["ref"],

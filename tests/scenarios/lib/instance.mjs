@@ -311,7 +311,7 @@ export async function launchIsolatedInstance({ prepareUserData } = {}) {
   await ensureBundledDaemon();
   if (mode === "built") await ensureBuiltApp();
   const port = await freePort();
-  const userDataPath = await mkdtemp(path.join(os.tmpdir(), "cocu-"));
+  const userDataPath = await mkdtemp(path.join(os.tmpdir(), "wnd-"));
   try {
     await prepareUserData?.(userDataPath);
   } catch (error) {

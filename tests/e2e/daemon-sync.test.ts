@@ -28,7 +28,7 @@ async function startWorkSession(daemon: DaemonProcess, stub: StubLlmServer) {
       workspace: {
         id: "sync-workspace",
         name: "sync-workspace",
-        rootPaths: [tempDirs.createSync("cocu-sync-root-")],
+        rootPaths: [tempDirs.createSync("wnd-sync-root-")],
         createdAt: now,
         updatedAt: now,
         lastOpenedAt: now,
@@ -140,7 +140,7 @@ async function withStub(run: (stub: StubLlmServer) => Promise<void>) {
 describe("sync.pull across daemon restarts", () => {
   it("catches a client up with only the changes since its cursor", async () => {
     await withStub(async (stub) => {
-      const userDataPath = tempDirs.createSync("cocu-sync-");
+      const userDataPath = tempDirs.createSync("wnd-sync-");
       const first = await spawnDaemon({ userDataPath });
       const session = await startChatSession(first, stub);
       const discarded = await startChatSession(first, stub);
@@ -195,7 +195,7 @@ describe("sync.pull across daemon restarts", () => {
   it("falls back to a full pull for a cursor from another database", async () => {
     await withStub(async (stub) => {
       const daemon = await spawnDaemon({
-        userDataPath: tempDirs.createSync("cocu-sync-"),
+        userDataPath: tempDirs.createSync("wnd-sync-"),
       });
       try {
         const session = await startChatSession(daemon, stub);
@@ -210,7 +210,7 @@ describe("sync.pull across daemon restarts", () => {
 
   it("finishes a work reply that was streaming when the daemon stopped", async () => {
     await withStub(async (stub) => {
-      const userDataPath = tempDirs.createSync("cocu-sync-");
+      const userDataPath = tempDirs.createSync("wnd-sync-");
       const first = await spawnDaemon({ userDataPath });
       const session = await startWorkSession(first, stub);
       const events: WindiloDaemonEvent[] = [];
@@ -267,7 +267,7 @@ describe("sync.pull across daemon restarts", () => {
   it("announces a prompt that starts a turn so observers pull it", async () => {
     await withStub(async (stub) => {
       const daemon = await spawnDaemon({
-        userDataPath: tempDirs.createSync("cocu-sync-"),
+        userDataPath: tempDirs.createSync("wnd-sync-"),
       });
       try {
         const session = await startChatSession(daemon, stub);

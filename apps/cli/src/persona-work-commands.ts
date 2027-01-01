@@ -12,7 +12,7 @@ import { findPersonaByRef } from "./persona-commands";
 
 const LIST_USAGE = "windilo persona work list <persona> [--json]";
 const START_USAGE =
-  "windilo persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> [--title <title>] [--role <role>|--team <template>] [--worktree] [--host <paired computer>] [--issue <COC-12|id>] [--json]";
+  "windilo persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> [--title <title>] [--role <role>|--team <template>] [--worktree] [--host <paired computer>] [--issue <WND-12|id>] [--json]";
 const SEND_USAGE =
   "windilo persona work send <persona> <session-id> <message> [--json]";
 const STOP_USAGE = "windilo persona work stop <persona> <session-id> [--json]";

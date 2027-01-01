@@ -9,6 +9,7 @@ import {
   type HostRemoteAccessStatus,
   hostPairingAddresses,
   isHostAccessScope,
+  OFFICIAL_PUSH_GATEWAY_URL,
   OFFICIAL_RELAY_URL,
   parseRelayCredential,
 } from "@windilo/shared";
@@ -37,7 +38,7 @@ export function hostUsageLines() {
     "  windilo host status [--json]",
     "  windilo host remote enable [--port <port>] [--keep-awake on|off] | disable [--json]",
     "  windilo host relay set official|<url> [--relay-only on|off] [--credential <file>] | relay set --credential <file> | relay off [--json]",
-    "  windilo host push set <url> | push off | push status [--json]",
+    "  windilo host push set official|<url> | push off | push status [--json]",
     "  windilo host pair --label <name> [--scopes read,interact,approvals] [--ttl <minutes>] [--json]",
     "  windilo host pairings [--json] | host pairing cancel <pairing-id>",
     "  windilo host devices [--json] | host approve <device-id> --code <safety code> | host revoke <device-id>",
@@ -271,7 +272,8 @@ export async function handleHostCommand(
     return true;
   }
   if (action === "push" && args[0] === "set" && args[1]) {
-    await setPush(args[1], parsed);
+    const url = args[1] === "official" ? OFFICIAL_PUSH_GATEWAY_URL : args[1];
+    await setPush(url, parsed);
     return true;
   }
   if (action === "push" && args[0] === "off") {

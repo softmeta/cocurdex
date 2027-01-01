@@ -78,7 +78,7 @@ describe("parseDaemonRequest", () => {
 
   it("accepts issue identifiers and label names the CLI passes", () => {
     expect(
-      parse("issue.get", { id: "COC-12", viewId: "project" }),
+      parse("issue.get", { id: "WND-12", viewId: "project" }),
     ).not.toThrow();
     expect(parse("issue.deleteLabel", { id: "bug" })).not.toThrow();
     expect(parse("issue.get", { id: "" })).toThrow(

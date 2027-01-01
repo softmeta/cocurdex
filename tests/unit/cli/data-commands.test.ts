@@ -140,7 +140,7 @@ describe("data commands", () => {
     );
     await handleIssueCommand(
       "update",
-      ["COC-7"],
+      ["WND-7"],
       parseArgs([
         "--labels",
         "bug, agent",
@@ -152,7 +152,7 @@ describe("data commands", () => {
       ]),
     );
     expect(requestMock).toHaveBeenCalledWith("issue.get", {
-      id: "COC-7",
+      id: "WND-7",
       viewId: "project",
     });
     expect(requestMock).toHaveBeenCalledWith("issue.update", {
@@ -172,7 +172,7 @@ describe("data commands", () => {
 
   it("rejects unknown relation kinds before calling the daemon", async () => {
     await expect(
-      handleIssueCommand("relate", ["COC-1", "parent", "COC-2"], parseArgs([])),
+      handleIssueCommand("relate", ["WND-1", "parent", "WND-2"], parseArgs([])),
     ).rejects.toThrow("blocks|related|duplicate");
     expect(requestMock).not.toHaveBeenCalled();
   });

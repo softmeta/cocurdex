@@ -327,6 +327,7 @@ export function hostPairingAddresses(
 }
 
 export const OFFICIAL_RELAY_URL = "https://relay.windilo.com";
+export const OFFICIAL_PUSH_GATEWAY_URL = "https://push.windilo.com";
 
 export const RELAY_CONNECT_PATH = "/v1/connect/";
 

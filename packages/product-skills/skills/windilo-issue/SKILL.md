@@ -35,7 +35,7 @@ Pass long or multi-line Markdown with `--body-file <path>` or pipe it with
 `--body -`. An unknown flag fails the command and lists the accepted ones.
 
 Every `<id>` accepts the issue's stable id or its short identifier such as
-`COC-12`. Prefer the identifier when you mention an issue to the user.
+`WND-12`. Prefer the identifier when you mention an issue to the user.
 `--labels` replaces the issue's label set and accepts label ids or names;
 create a missing label first. `--parent none` detaches a sub-issue.
 `--agent working` lists issues whose linked agent session is running;
@@ -45,8 +45,8 @@ issues panel's Agent sections.
 Issue records include `sessionIds`, the agent sessions linked to the issue.
 `show --detail` adds the parent, sub-issues, relations, linked sessions, and
 the activity log. Relate an issue to a note, deck, or session with
-`windilo link add issue:COC-12 note:<note-id>`, and list everything connected
-to it, including notes that mention it, with `windilo link list issue:COC-12`
+`windilo link add issue:WND-12 note:<note-id>`, and list everything connected
+to it, including notes that mention it, with `windilo link list issue:WND-12`
 (see `/windilo-note` for link URIs).
 
 Descriptions and comments are Markdown. Embed an image (a screenshot of a

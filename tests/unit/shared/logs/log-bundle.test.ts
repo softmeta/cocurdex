@@ -14,8 +14,8 @@ afterAll(() => tempDirs.cleanup());
 
 describe("log bundles", () => {
   it("copies logs with session files, redacts them, and summarizes problems", async () => {
-    const source = await tempDirs.create("cocu-bundle-src-");
-    const target = path.join(await tempDirs.create("cocu-bundle-dst-"), "out");
+    const source = await tempDirs.create("wnd-bundle-src-");
+    const target = path.join(await tempDirs.create("wnd-bundle-dst-"), "out");
     const home = os.homedir();
     await fs.mkdir(path.join(source, "sessions"));
     await fs.writeFile(
@@ -56,15 +56,15 @@ describe("log bundles", () => {
   });
 
   it("returns nothing for a missing source directory", async () => {
-    const target = path.join(await tempDirs.create("cocu-bundle-dst-"), "out");
+    const target = path.join(await tempDirs.create("wnd-bundle-dst-"), "out");
     expect(
       await copyLogDirectory(path.join(target, "missing"), target, 1024),
     ).toEqual({ copied: [], omitted: 0 });
   });
 
   it("keeps the newest logs that fit the byte budget", async () => {
-    const source = await tempDirs.create("cocu-bundle-src-");
-    const target = path.join(await tempDirs.create("cocu-bundle-dst-"), "out");
+    const source = await tempDirs.create("wnd-bundle-src-");
+    const target = path.join(await tempDirs.create("wnd-bundle-dst-"), "out");
     const files = [
       { name: "main-old.log", bytes: 600, ageSeconds: 300 },
       { name: "main-mid.log", bytes: 600, ageSeconds: 200 },

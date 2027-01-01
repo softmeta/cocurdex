@@ -42,7 +42,7 @@ import {
 const card: IssueRecord = {
   id: "issue-hydration",
   number: 1,
-  identifier: "COC-1",
+  identifier: "WND-1",
   columnId: "doing",
   columnIds: ["doing"],
   viewId: "project",
