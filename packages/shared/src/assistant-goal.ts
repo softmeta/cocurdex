@@ -168,6 +168,51 @@ export function isOpenGoalPhase(phase: GoalPhase) {
   return phase !== "done" && phase !== "dropped";
 }
 
+const GOAL_PRIORITIES = ["urgent", "high", "medium", "low"];
+
+/** What starts next: by priority, then the oldest. */
+export function orderQueuedGoals<
+  T extends Pick<AssistantGoalRecord, "phase" | "priority" | "createdAt">,
+>(goals: readonly T[]): T[] {
+  const rank = (goal: T) => {
+    const index = GOAL_PRIORITIES.indexOf(goal.priority);
+    return index < 0 ? GOAL_PRIORITIES.length : index;
+  };
+  return goals
+    .filter((goal) => goal.phase === "queued")
+    .sort(
+      (left, right) =>
+        rank(left) - rank(right) ||
+        Date.parse(left.createdAt) - Date.parse(right.createdAt),
+    );
+}
+
+const STALE_GOAL_MS = 30 * 60_000;
+
+/**
+ * Whether a goal that came from the queue takes one of its places. One that waits for the user, or
+ * that nobody has touched since its work ended, does not hold up the rest.
+ */
+export function isGoalAdvancing(
+  goal: Pick<AssistantGoalRecord, "phase" | "plan" | "work" | "updatedAt">,
+  now: Date,
+) {
+  if (!goal.plan) return false;
+  if (goal.phase === "waiting_event") return true;
+  if (goal.phase !== "active") return false;
+  return (
+    goal.work.some((work) => work.state === "running" || work.queuedBy) ||
+    now.getTime() - Date.parse(goal.updatedAt) < STALE_GOAL_MS
+  );
+}
+
+/** Switches off starting queued goals for every assistant. */
+export const ASSISTANT_QUEUE_PAUSED_SETTING_KEY = "assistant.queuePaused";
+
+export interface AssistantQueueState {
+  paused: boolean;
+}
+
 const TRANSITIONS: Record<GoalPhase, readonly GoalPhase[]> = {
   queued: ["active", "waiting_user", "dropped", "done"],
   active: [

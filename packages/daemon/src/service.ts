@@ -39,6 +39,8 @@ import type {
 } from "@cocurdex/shared";
 import {
   type AgentRequestRecord,
+  ASSISTANT_QUEUE_PAUSED_SETTING_KEY,
+  type AssistantQueueState,
   buildPolicy,
   type HostPrincipal,
   handoffFiles,
@@ -77,9 +79,16 @@ import {
   WorkReports,
   WorkStallMonitor,
 } from "./delegation";
+import { isWorkWorkspace } from "./delegation/work-targets";
 import { logDaemonDiagnostic } from "./diagnostics";
 import { loadExecutionTree } from "./execution-tree";
-import { createGoalIssues, GoalService, reopenGoal, WorkGoals } from "./goals";
+import {
+  createGoalIssues,
+  GoalQueue,
+  GoalService,
+  reopenGoal,
+  WorkGoals,
+} from "./goals";
 import {
   createTrafficMeter,
   HostAccessService,
@@ -188,6 +197,9 @@ function errorMessage(error: unknown, fallback: string) {
 }
 
 /** Past this the provider has dropped its cache, so a new thread costs less than the old history. */
+/** Changes that can make room for, unblock, or add queued work. */
+const QUEUE_AREAS = new Set<string>(["personal", "issues", "workspaces"]);
+
 const BACKGROUND_THREAD_IDLE_MS = 60 * 60 * 1000;
 const CHECKPOINT_RECONCILE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
@@ -236,6 +248,7 @@ export class CocurdexDaemonService {
   readonly goals: GoalService;
   readonly applicationActions: ApplicationActions;
   readonly waits: WaitService;
+  private readonly goalQueue: GoalQueue;
   readonly assistantBackground: AssistantBackground;
   readonly pdfAnnotationsService: DaemonPdfAnnotationsService;
   readonly attachments: DaemonAttachmentStore;
@@ -875,6 +888,33 @@ export class CocurdexDaemonService {
         }),
       announceChanged: () => this.announceSessionsChanged(),
     });
+    this.goalQueue = new GoalQueue({
+      goals: this.goals,
+      persona: (id) => this.state.data.personalAgents.getById(id),
+      paused: async () => (await this.assistantQueue()).paused,
+      activeRuns: () => this.runs.activeRuns().length,
+      limits: () => this.settings.readAgentRunLimits(),
+      relations: async (issueId) =>
+        (await this.dataService.getIssueDetail({ id: issueId }))?.relations ??
+        [],
+      onlyWorkspace: async () => {
+        const known = (await this.state.listWorkspaces()).filter(
+          isWorkWorkspace,
+        );
+        return known.length === 1 ? (known[0]?.id ?? null) : null;
+      },
+      hosts: async () => (await this.delegations.catalog()).hosts ?? [],
+      start: (payload) => this.delegations.start(payload),
+      digest: (personaId, titles) => this.alertQueueDigest(personaId, titles),
+    });
+    this.events.on("daemon.event", (event: CocurdexDaemonEvent) => {
+      if (
+        event.type === "data.changed" &&
+        event.areas.some((area) => QUEUE_AREAS.has(area))
+      ) {
+        this.goalQueue.poke();
+      }
+    });
     this.scriptRuns = new ScriptRunModule({
       repository: this.state.scriptRuns,
       getSession: (sessionId) => this.state.getSession(sessionId),
@@ -945,7 +985,10 @@ export class CocurdexDaemonService {
           this.waits.poke("session", run.sessionId),
         );
       },
-      onRunEnded: (run) => this.runCapacity.onRunEnded(run),
+      onRunEnded: (run) => {
+        this.runCapacity.onRunEnded(run);
+        this.goalQueue.poke();
+      },
       now: () => new Date().toISOString(),
       createId: () => crypto.randomUUID(),
     });
@@ -1227,6 +1270,7 @@ export class CocurdexDaemonService {
         this.routines.start();
         this.followUps.start();
         this.waits.start();
+        this.goalQueue.start();
         this.agentRequests.start();
         this.assistantBackground.start();
         this.outbox.start();
@@ -1771,6 +1815,46 @@ export class CocurdexDaemonService {
     ];
   }
 
+  async assistantQueue(): Promise<AssistantQueueState> {
+    const stored = await this.state.getAppSetting(
+      ASSISTANT_QUEUE_PAUSED_SETTING_KEY,
+    );
+    return { paused: stored === "true" };
+  }
+
+  async setAssistantQueuePaused(paused: boolean) {
+    await this.state.setAppSetting(
+      ASSISTANT_QUEUE_PAUSED_SETTING_KEY,
+      String(paused),
+    );
+    this.events.emit("daemon.event", {
+      type: "data.changed",
+      areas: ["personal"],
+    });
+    return { paused };
+  }
+
+  private alertQueueDigest(personaId: string, titles: readonly string[]) {
+    const persona = this.state.data.personalAgents.getById(personaId);
+    if (!persona) return;
+    this.alertHomeThread(
+      persona.homeSessionId,
+      titles.join("\n"),
+      new Date().toISOString(),
+    );
+  }
+
+  private alertHomeThread(sessionId: string, detail: string, at: string) {
+    void this.outbox
+      .alert(
+        { sessionId, kind: "turnCompleted", detail, requestId: null, at },
+        "turn",
+      )
+      .catch((error: unknown) =>
+        logDaemonDiagnostic("warn", "outbox.alertFailed", { error }),
+      );
+  }
+
   reopenGoal(payload: ReopenGoalPayload, actor: IssueActor) {
     return reopenGoal(
       {
@@ -1813,7 +1897,12 @@ export class CocurdexDaemonService {
 
   private async postBackgroundResult(
     persona: PersonalAgentRow,
-    message: { id: string; content: string; origin: MessageOrigin },
+    message: {
+      id: string;
+      content: string;
+      origin: MessageOrigin;
+      goalIssueId?: string | null;
+    },
   ) {
     const posted = await this.inbox.postToSession(
       persona.homeSessionId,
@@ -1825,20 +1914,18 @@ export class CocurdexDaemonService {
       persona.homeSessionId,
       posted.createdAt,
     );
-    void this.outbox
-      .alert(
-        {
-          sessionId: persona.homeSessionId,
-          kind: "turnCompleted",
-          detail: message.content,
-          requestId: null,
-          at: posted.createdAt,
-        },
-        "turn",
-      )
-      .catch((error: unknown) =>
-        logDaemonDiagnostic("warn", "outbox.alertFailed", { error }),
-      );
+    const goal = message.goalIssueId
+      ? this.goals.get(message.goalIssueId)
+      : null;
+    if (goal?.plan) {
+      this.goalQueue.finished(persona.id, message.content);
+      return;
+    }
+    this.alertHomeThread(
+      persona.homeSessionId,
+      message.content,
+      posted.createdAt,
+    );
   }
 
   private isBackgroundThread(sessionId: string) {
@@ -1990,6 +2077,7 @@ export class CocurdexDaemonService {
     this.routines.stop();
     await this.followUps.stop();
     await this.waits.stop();
+    await this.goalQueue.stop();
     this.agentRequests.stop();
     await this.assistantBackground.stop();
     this.outbox.stop();

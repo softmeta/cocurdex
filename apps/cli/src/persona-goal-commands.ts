@@ -1,11 +1,13 @@
 import { requestDaemon } from "@cocurdex/daemon/client";
 import {
+  DELEGATED_WORK_MODES,
   GOAL_CHECK_STATES,
   type GoalCheckInput,
   type GoalFields,
 } from "@cocurdex/shared";
 import { withDaemon } from "./daemon-command";
 import {
+  getRequiredFlag,
   type ParsedArgs,
   printResult,
   printRows,
@@ -19,6 +21,10 @@ const LIST_USAGE = "cocurdex persona goal list [<persona>] [--all] [--json]";
 const SHOW_USAGE = "cocurdex persona goal show <goal> [--json]";
 const CREATE_USAGE = `cocurdex persona goal create <persona> (--title <title>|--issue <COC-12|id>) ${FIELD_FLAGS} [--json]`;
 const UPDATE_USAGE = `cocurdex persona goal update <goal> [--title <title>] ${FIELD_FLAGS} [--conclusion <text>] [--phase active|waiting_user|waiting_event] [--expected-revision <n>] [--json]`;
+const QUEUE_USAGE =
+  "cocurdex persona goal queue <persona> (--title <title>|--issue <COC-12|id>) [--prompt <text>] [--workspace <id|name>] [--role <id|name>] [--host <id|name>] [--worktree] [--base <ref>] [--mode edit|inspect|plan] [--priority urgent|high|medium|low|none] [--done-when <text>] [--constraints <json array>] [--checks <json array>] [--json]";
+const SNOOZE_USAGE =
+  "cocurdex persona goal snooze <goal> --until <ISO time with offset> [--json]";
 const ACCEPT_USAGE = "cocurdex persona goal accept <goal> [--json]";
 const REOPEN_USAGE =
   "cocurdex persona goal reopen <goal> [--feedback <text>] [--json]";
@@ -33,9 +39,12 @@ export function personaGoalUsageLines() {
     SHOW_USAGE,
     CREATE_USAGE,
     UPDATE_USAGE,
+    QUEUE_USAGE,
     ACCEPT_USAGE,
+    SNOOZE_USAGE,
     REOPEN_USAGE,
     DROP_USAGE,
+    QUEUE_SWITCH_USAGE,
   ].map((usage) => `  ${usage}`);
 }
 
@@ -83,6 +92,27 @@ function goalFields(parsed: ParsedArgs): GoalFields {
     waitingFor: stringFlag(parsed, "waiting-for"),
     conclusion: stringFlag(parsed, "conclusion"),
   };
+}
+
+const QUEUE_SWITCH_USAGE = "cocurdex persona queue [pause|resume] [--json]";
+
+export async function handlePersonaQueueCommand(
+  [action]: string[],
+  parsed: ParsedArgs,
+) {
+  if (action && action !== "pause" && action !== "resume") {
+    throw new Error(`Usage: ${QUEUE_SWITCH_USAGE}`);
+  }
+  printResult(
+    await withDaemon(() =>
+      action
+        ? requestDaemon("personalAgent.queue.setPaused", {
+            paused: action === "pause",
+          })
+        : requestDaemon("personalAgent.queue.get"),
+    ),
+    parsed,
+  );
 }
 
 async function listGoals(ref: string | undefined, parsed: ParsedArgs) {
@@ -154,6 +184,48 @@ export async function handlePersonaGoalCommand(
             goal,
             phase: known ?? null,
             expectedRevision: revision ? Number(revision) : null,
+          }),
+        ),
+        parsed,
+      );
+    }
+    case "queue": {
+      const persona = requiredArg(ref, QUEUE_USAGE);
+      const wanted = stringFlag(parsed, "mode") ?? "edit";
+      const mode = DELEGATED_WORK_MODES.find((item) => item === wanted);
+      if (!mode) {
+        throw new Error(`--mode must be ${DELEGATED_WORK_MODES.join(", ")}`);
+      }
+      return printResult(
+        await withDaemon(async () =>
+          requestDaemon("personalAgent.goal.create", {
+            ...goalFields(parsed),
+            personaId: (await findPersonaByRef(persona)).id,
+            issue: stringFlag(parsed, "issue") ?? null,
+            priority: stringFlag(parsed, "priority") ?? null,
+            queue: {
+              prompt: stringFlag(parsed, "prompt") ?? null,
+              workspace: stringFlag(parsed, "workspace") ?? null,
+              agentRole: stringFlag(parsed, "role") ?? null,
+              host: stringFlag(parsed, "host") ?? null,
+              isolateWorktree: parsed.flags.get("worktree") === true,
+              baseRef: stringFlag(parsed, "base") ?? null,
+              mode,
+            },
+          }),
+        ),
+        parsed,
+      );
+    }
+    case "snooze": {
+      const goal = requiredArg(ref, SNOOZE_USAGE);
+      const until = Date.parse(getRequiredFlag(parsed, "until"));
+      if (Number.isNaN(until)) throw new Error("--until takes an ISO time");
+      return printResult(
+        await withDaemon(() =>
+          requestDaemon("personalAgent.goal.snooze", {
+            goal,
+            until: new Date(until).toISOString(),
           }),
         ),
         parsed,

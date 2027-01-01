@@ -7,6 +7,7 @@ import type {
   ApplicationGrant,
   ApplicationTool,
   AssistantGoalRecord,
+  AssistantQueueState,
   AssistantWait,
   Brief,
   CreateFollowUpPayload,
@@ -172,6 +173,8 @@ export type AutomationRequests = {
   "personalAgent.actions.list": ListApplicationActionsPayload;
   "personalAgent.applicationRule.list": { personaId: string };
   "personalAgent.applicationRule.set": SetApplicationRulePayload;
+  "personalAgent.queue.get": undefined;
+  "personalAgent.queue.setPaused": { paused: boolean };
   "personalAgent.wait.list": ListWaitsPayload;
   "personalAgent.wait.create": CreateWaitPayload;
   "personalAgent.wait.cancel": { id: string };
@@ -286,6 +289,8 @@ export type AutomationResults = {
   "personalAgent.actions.list": ApplicationAction[];
   "personalAgent.applicationRule.list": ApplicationGrant[];
   "personalAgent.applicationRule.set": ApplicationGrant[];
+  "personalAgent.queue.get": AssistantQueueState;
+  "personalAgent.queue.setPaused": AssistantQueueState;
   "personalAgent.wait.list": AssistantWait[];
   "personalAgent.wait.create": AssistantWait;
   "personalAgent.wait.cancel": AssistantWait;

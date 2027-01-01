@@ -307,7 +307,12 @@ export class GoalService {
     actor: IssueActor,
   ) {
     this.requireOwner(goal, payload.personaId);
-    if (payload.queue && goal.phase !== "active" && isOpenGoalPhase(goal.phase))
+    if (
+      payload.queue &&
+      goal.phase !== "active" &&
+      goal.phase !== "queued" &&
+      isOpenGoalPhase(goal.phase)
+    )
       throw new GoalError(
         "goal.badPhase",
         `This is already being handled (${goal.phase}).`,

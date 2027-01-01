@@ -33,7 +33,12 @@ export interface AssistantBackgroundDeps {
   /** Writes into the home thread and lets the user know. */
   post(
     persona: PersonalAgentRow,
-    message: { id: string; content: string; origin: MessageOrigin },
+    message: {
+      id: string;
+      content: string;
+      origin: MessageOrigin;
+      goalIssueId?: string | null;
+    },
   ): Promise<void>;
   now?: () => Date;
   timing?: typeof BACKGROUND_TIMING;
@@ -141,6 +146,7 @@ export class AssistantBackground {
         kind: "background",
         sources: backgroundSources([event.origin]),
       },
+      goalIssueId: event.goalIssueId,
     });
     this.deps.repository.insert(
       { ...event, urgent: false, createdAt: this.now().toISOString() },
@@ -355,7 +361,12 @@ export class AssistantBackground {
 
   private async postOnce(
     persona: PersonalAgentRow,
-    message: { id: string; content: string; origin: MessageOrigin },
+    message: {
+      id: string;
+      content: string;
+      origin: MessageOrigin;
+      goalIssueId?: string | null;
+    },
   ) {
     if (await this.deps.getMessage(message.id)) return;
     await this.deps.post(persona, message);

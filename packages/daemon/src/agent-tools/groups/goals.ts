@@ -2,6 +2,7 @@ import {
   type AgentToolCallerContext,
   type AssistantGoalRecord,
   type CreateGoalPayload,
+  DELEGATED_WORK_MODES,
   type FinishGoalPayload,
   GOAL_CHECK_STATES,
   type GoalCheckInput,
@@ -121,6 +122,7 @@ function summary(goal: AssistantGoalRecord) {
     goal: goal.identifier,
     title: goal.title,
     phase: goal.phase,
+    ...(goal.hold ? { hold: goal.hold } : {}),
     nextAction: goal.nextAction,
     waitingFor: goal.waitingFor,
     openChecks: goal.checks.filter((check) => check.state === "todo").length,
@@ -204,6 +206,71 @@ export function registerGoalTools(
         actor(caller),
       );
     },
+  });
+
+  registry.register({
+    descriptor: {
+      group: "goal",
+      name: "queue",
+      description:
+        "Line something up to start by itself when there is room, for work the user wants done but not right now. Pass an issue that exists or a title; the work session starts with the prompt, or with the issue's text. It starts by priority, then age, waits for issues that block it, and ends in review. Only queue what the user handed you: a backlog issue is not a request.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          issue: {
+            type: "string",
+            description: "Issue such as COC-12; leave out to create one",
+          },
+          title: {
+            type: "string",
+            description: "Short title; required without an issue",
+          },
+          prompt: {
+            type: "string",
+            description: "The whole task for the work session",
+          },
+          workspace: {
+            type: "string",
+            description: "Workspace id or name from work_catalog",
+          },
+          agentRole: { type: "string", description: "Agent role id or name" },
+          host: { type: "string", description: "Paired computer, if not here" },
+          isolateWorktree: { type: "boolean" },
+          mode: { type: "string", enum: [...DELEGATED_WORK_MODES] },
+          priority: {
+            type: "string",
+            enum: ["urgent", "high", "medium", "low", "none"],
+          },
+          doneWhen: FIELD_SCHEMAS.doneWhen,
+          constraints: FIELD_SCHEMAS.constraints,
+          checks: FIELD_SCHEMAS.checks,
+        },
+        additionalProperties: false,
+      },
+    },
+    isAvailable: isPersonal,
+    execute: async (caller, input) =>
+      summary(
+        await deps.create(
+          {
+            ...fields(input),
+            personaId: await persona(caller),
+            issue: optionalText(input.issue),
+            priority: optionalText(input.priority),
+            queue: {
+              prompt: optionalText(input.prompt),
+              workspace: optionalText(input.workspace),
+              agentRole: optionalText(input.agentRole),
+              host: optionalText(input.host),
+              isolateWorktree: input.isolateWorktree === true,
+              mode:
+                DELEGATED_WORK_MODES.find((mode) => mode === input.mode) ??
+                "edit",
+            },
+          },
+          actor(caller),
+        ),
+      ),
   });
 
   registry.register({

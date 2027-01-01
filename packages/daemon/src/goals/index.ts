@@ -1,5 +1,6 @@
 export { type GoalFeedbackDeps, reopenGoal } from "./goal-feedback";
 export { createGoalIssues } from "./goal-issues";
+export { GoalQueue } from "./goal-queue";
 export {
   GoalError,
   type GoalIssues,

@@ -463,6 +463,51 @@ describe("delegated work", () => {
     }
   });
 
+  it("starts a queued issue by itself once the queue is not paused", async () => {
+    const { stub, cli, createPersona, dispose } = await setUp();
+    try {
+      await createPersona("Coach");
+      stub.plan = { kind: "hang" };
+      await cli(["persona", "queue", "pause"]);
+      const issue = await cli<{ identifier: string }>([
+        "issue",
+        "create",
+        "--title",
+        "Add a footer",
+      ]);
+      await cli([
+        "persona",
+        "goal",
+        "queue",
+        "Coach",
+        "--issue",
+        issue.identifier,
+        "--workspace",
+        "Shop",
+        "--role",
+        "Builder",
+      ]);
+      const goal = () =>
+        cli<AssistantGoalRecord>(["persona", "goal", "show", issue.identifier]);
+      const held = await eventually(goal, (item) => item.hold !== null);
+      expect(held).toMatchObject({
+        phase: "queued",
+        hold: { reason: "paused" },
+        work: [],
+      });
+
+      await cli(["persona", "queue", "resume"]);
+      const started = await eventually(goal, (item) => item.work.length > 0);
+      expect(started).toMatchObject({
+        phase: "active",
+        hold: null,
+        work: [{ title: "Add a footer" }],
+      });
+    } finally {
+      await dispose();
+    }
+  });
+
   it("tells the assistant when an issue it waits for closes", async () => {
     const { stub, daemon, cli, createPersona, messages, dispose } =
       await setUp();
