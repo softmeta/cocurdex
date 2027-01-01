@@ -96,6 +96,25 @@ const quickjsWasmBesideDaemon = {
   },
 };
 
+const unicodeTrieInsideDaemon = {
+  name: "cocurdex-unicode-trie-inside-daemon",
+  async transform(code, id) {
+    if (!id.replaceAll("\\", "/").endsWith("/binaryTrie.node.js")) return null;
+    const read = "readFileSync(new URL('./data.trie', import.meta.url))";
+    if (!code.includes(read)) {
+      throw new Error(`unicode-properties no longer contains: ${read}`);
+    }
+    const trie = await readFile(path.join(path.dirname(id), "data.trie"));
+    return {
+      code: code.replace(
+        read,
+        () => `Buffer.from("${trie.toString("base64")}", "base64")`,
+      ),
+      map: null,
+    };
+  },
+};
+
 const alias = {
   "@cocurdex/daemon/background-launch": path.join(
     repoRoot,
@@ -207,7 +226,11 @@ await build({
   publicDir: false,
   logLevel: "warn",
   resolve: { alias },
-  plugins: [quickjsWasmBesideDaemon, piPackageBesideBundle()],
+  plugins: [
+    quickjsWasmBesideDaemon,
+    unicodeTrieInsideDaemon,
+    piPackageBesideBundle(),
+  ],
   define: buildPolicyDefine(),
   build: {
     outDir,
