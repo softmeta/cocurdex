@@ -29,6 +29,7 @@ import {
   mergeUsageRecords,
   ReasonError,
   type SessionRecord,
+  withPromptContext,
   workspacePathsEqual,
 } from "@cocurdex/shared";
 import type { AgentToolSessionBinding } from "./agent-tools";
@@ -70,7 +71,7 @@ function deliverContextHandoff(
 ) {
   if (!handoff) return { content };
   if (injects) return { content, contextHandoff: handoff };
-  return { content: `${handoff.text}\n\n${content}` };
+  return { content: withPromptContext(handoff.text, content) };
 }
 
 export interface AgentToolsProvider {

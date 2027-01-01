@@ -93,6 +93,7 @@ export * from "./settings-changes";
 export * from "./skill-library";
 export * from "./skills";
 export * from "./subagent-session";
+export * from "./switch-session-agent";
 export type {
   SendSessionCommand,
   SessionConfiguration,

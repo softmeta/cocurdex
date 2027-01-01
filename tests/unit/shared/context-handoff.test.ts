@@ -5,6 +5,7 @@ import {
   handoffFiles,
   selectHandoffItems,
   toolCallHandoffItem,
+  withPromptContext,
 } from "@cocurdex/shared/internal/context-handoff";
 import type { AgentToolCallRecord } from "@cocurdex/shared/internal/contracts";
 import { describe, expect, it } from "vitest";
@@ -57,6 +58,21 @@ describe("selectHandoffItems", () => {
     const { selected, omittedCount } = selectHandoffItems(items, 200);
     expect(ids(selected)).toEqual(["u1", "u3", "a3"]);
     expect(omittedCount).toBe(3);
+  });
+
+  it("keeps what the user asked ahead of long replies, reports, and tool output", () => {
+    const items = [
+      item("u1", "user", "first request"),
+      item("run", "assistant", "x".repeat(300), "command"),
+      item("u2", "user", "latest request"),
+      { ...item("report", "user", "r".repeat(300)), automated: true },
+      item("a2", "assistant", "a".repeat(300)),
+    ];
+    const picked = (budget: number) =>
+      ids(selectHandoffItems(items, budget).selected);
+    expect(picked(100)).toEqual(["u1", "u2"]);
+    expect(picked(450)).toEqual(["u1", "u2", "report"]);
+    expect(picked(800)).toEqual(["u1", "u2", "report", "a2"]);
   });
 
   it("skips an oversized item whole and keeps filling with smaller older ones", () => {
@@ -167,6 +183,22 @@ describe("buildContextHandoffText", () => {
   });
 });
 
+describe("withPromptContext", () => {
+  it("keeps a command at the start of the prompt and puts context before anything else", () => {
+    expect(withPromptContext("ctx", "fix it")).toBe("ctx\n\nfix it");
+    expect(withPromptContext("ctx", "/skill:review")).toBe(
+      "/skill:review \n\nctx",
+    );
+    expect(withPromptContext("ctx", "/review the diff")).toBe(
+      "/review the diff \n\nctx",
+    );
+    expect(withPromptContext("ctx", "/src/app.ts is broken")).toBe(
+      "ctx\n\n/src/app.ts is broken",
+    );
+    expect(withPromptContext("", "/review")).toBe("/review");
+  });
+});
+
 describe("contextHandoffBudget", () => {
   it("caps the budget on large windows", () => {
     expect(
@@ -175,7 +207,7 @@ describe("contextHandoffBudget", () => {
         currentText: "hi",
         currentAttachments: [],
       }),
-    ).toBe(24_000);
+    ).toBe(64_000);
   });
 
   it("shrinks with the room left after the reserve, usage, and the new input", () => {

@@ -1154,6 +1154,7 @@ export class CocurdexDaemonService {
     this.sessionLifecycle = new SessionLifecycleService({
       state: this.state,
       agents: this.agents,
+      sessionConfig: this.sessionConfig,
       personalAgents: this.personalAgents,
       team: this.team,
       scriptRuns: this.scriptRuns,

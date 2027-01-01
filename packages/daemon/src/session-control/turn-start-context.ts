@@ -9,6 +9,7 @@ import {
   isChatSession,
   isHandoffVisibleMessage,
   resolveStartContext,
+  withPromptContext,
 } from "@cocurdex/shared";
 import { inspectRunPolicy } from "../delegation";
 import type { MemoryService } from "../memory";
@@ -120,8 +121,7 @@ export class TurnStartContext {
       : null;
     const turnContext = [memoryContext?.brief, assistantState]
       .filter(Boolean)
-      .map((part) => `${part}\n\n`)
-      .join("");
+      .join("\n\n");
     if (resolution.kind === "native") {
       if (pending?.kind === "fork") {
         this.consumeNativeFork(pending, session, userMessage, priorMessages);
@@ -133,7 +133,7 @@ export class TurnStartContext {
           )
         : userMessage.content;
       return {
-        content: `${turnContext}${content}`,
+        content: withPromptContext(turnContext, content),
         history: persona
           ? history.filter((message) => !isPostedMessage(message))
           : history,
@@ -199,7 +199,7 @@ export class TurnStartContext {
     }
     this.deps.announceAgentChange();
     return {
-      content: `${turnContext}${userMessage.content}`,
+      content: withPromptContext(turnContext, userMessage.content),
       history: resolution.freshProviderThread ? [userMessage] : history,
       contextHandoff: {
         text: handoff.text,

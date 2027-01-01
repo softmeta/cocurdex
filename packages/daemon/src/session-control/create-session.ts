@@ -66,7 +66,10 @@ async function resolveModel(
   agentId: AgentId,
   requested: CreateSessionPayload["model"],
   preset: ModelSelection | null,
-  context: NewSessionContext,
+  context: Pick<
+    NewSessionContext,
+    "compatibleModels" | "defaultModel" | "workspaceSessions"
+  >,
 ) {
   const models = await context.compatibleModels(agentId);
   const find = (selection: ModelSelection | null) =>
@@ -205,6 +208,21 @@ async function resolveChoices(
   );
   const runtime = { ...preset.runtime, ...input.runtime };
   return { agent, model, permissionModes, permissionMode, runtime };
+}
+
+/**
+ * What a session runs on right after it switches to `agent`. The permission mode is the agent's
+ * first one: a mode picked for another session must not carry over into this conversation.
+ */
+export async function resolveSwitchedAgent(
+  agent: AgentDescriptor,
+  context: Parameters<typeof resolveModel>[3],
+): Promise<Pick<SessionRecord, "providerSnapshot" | "permissionMode">> {
+  const model = await resolveModel(agent.id, undefined, null, context);
+  return {
+    providerSnapshot: providerSnapshot(agent.id, model, {}),
+    permissionMode: allowedPermissionModes(agent, model)[0],
+  };
 }
 
 export async function resolveNewSessionDefaults(
