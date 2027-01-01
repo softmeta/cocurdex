@@ -1,5 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
-import { createAgentRequestsSchemaSql } from "./agent-requests/schema";
+import {
+  AGENT_REQUEST_DECISION_COLUMNS,
+  createAgentRequestsSchemaSql,
+} from "./agent-requests/schema";
 import { createAssistantSchemaSql } from "./assistant/schema";
 import { createDecksSchemaSql } from "./decks/deck-schema";
 import {
@@ -30,6 +33,7 @@ import {
   PERSONAL_AGENT_ALLOWED_SKILLS_COLUMN,
   PERSONAL_AGENT_TOOL_PROFILE_COLUMN,
   PERSONAL_AGENT_USER_ADDRESS_COLUMN,
+  PERSONAL_AGENT_WORK_COLUMNS,
 } from "./personal/schema";
 import {
   createRoutinesSchemaSql,
@@ -515,6 +519,18 @@ function addPersonalAgentCapabilities(database: DatabaseSync): void {
   }
 }
 
+function addColumns(
+  database: DatabaseSync,
+  table: string,
+  columns: Readonly<Record<string, string>>,
+) {
+  for (const [column, type] of Object.entries(columns)) {
+    if (!hasColumn(database, table, column)) {
+      database.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+    }
+  }
+}
+
 function addAssistantWork(database: DatabaseSync): void {
   database.exec(createWorkReportsSchemaSql());
   for (const column of ["handed_back_at", "mode"]) {
@@ -527,6 +543,8 @@ function addAssistantWork(database: DatabaseSync): void {
       database.exec(`ALTER TABLE delegations ADD COLUMN ${column} TEXT`);
     }
   }
+  addColumns(database, "personal_agents", PERSONAL_AGENT_WORK_COLUMNS);
+  addColumns(database, "agent_requests", AGENT_REQUEST_DECISION_COLUMNS);
   database.exec(createAssistantSchemaSql());
 }
 

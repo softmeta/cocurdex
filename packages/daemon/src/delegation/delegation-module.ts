@@ -3,6 +3,7 @@ import type { DelegationRepository, DelegationRow } from "@cocurdex/db";
 import {
   type AgentEvent,
   type AgentRoleRecord,
+  type AssistantEvent,
   type ContinuedWork,
   DELEGATED_REPLY_MAX_LENGTH,
   type DelegatedWorkRecord,
@@ -110,11 +111,25 @@ export interface DelegationModuleDependencies extends WorkSessionDependencies {
   changedFiles(sessionId: string): Promise<string[]>;
   remote?: RemoteWorkGateway;
   remotePollIntervalMs?: number;
+  /** Calls of the run that failed or were refused, newest last. */
+  failedCalls(sessionId: string, runId: string): Promise<string[]>;
+  background: ReportBackground;
   track(work: Promise<unknown>): void;
   onReportFailed(error: unknown): void;
   onStopFailed(error: unknown): void;
   announceChanged(): void;
   now?(): string;
+}
+
+/** Takes reports out of the conversation with the user. */
+export interface ReportBackground {
+  knows(reportId: string): boolean;
+  handles(personaId: string): boolean;
+  add(event: Omit<AssistantEvent, "createdAt">): void;
+  tell(
+    event: Omit<AssistantEvent, "createdAt" | "urgent">,
+    message: string,
+  ): Promise<void>;
 }
 
 interface FinishedTurn {
@@ -126,6 +141,7 @@ interface FinishedTurn {
   changedFiles: boolean;
   host: { id: string; name: string } | null;
   unsummarized: boolean;
+  problems: string[];
 }
 
 const LIST_LIMIT = 50;
@@ -161,6 +177,7 @@ export class DelegationModule {
                   ? { id: row.remote.hostId, name: row.remote.hostName }
                   : null,
                 unsummarized: status.unsummarized === true,
+                problems: [],
               },
               false,
             ),
@@ -784,6 +801,9 @@ export class DelegationModule {
       changedFiles: (await this.deps.changedFiles(work.id)).length > 0,
       host: null,
       unsummarized: false,
+      problems: reply?.content
+        ? []
+        : await this.deps.failedCalls(work.id, run.id),
     };
   }
 
@@ -795,6 +815,7 @@ export class DelegationModule {
     if (!turn.run.id) return;
     const messageId = delegatedWorkReportMessageId(turn.run.id);
     if (await this.deps.getMessage(messageId)) return;
+    if (this.deps.background.knows(messageId)) return;
     const outcome = delegationReportOutcome(turn.run.status, turn.report);
     if (!outcome) return;
     const home = await this.deps.getSession(row.requesterSessionId);
@@ -807,8 +828,9 @@ export class DelegationModule {
         : false,
       recovering,
     });
+    let settled = false;
     if (row.goalIssueId) {
-      await this.deps.goals.ended(
+      const ended = await this.deps.goals.ended(
         row.goalIssueId,
         {
           outcome,
@@ -819,28 +841,51 @@ export class DelegationModule {
         },
         { kind: "session", sessionId: row.requesterSessionId },
       );
+      settled = ended.settled;
     }
     if (decision.kind === "skip") return;
+    const origin = this.reportOrigin(turn, outcome);
+    const content = renderDelegatedWorkReport({
+      title: turn.title,
+      sessionId: turn.workSessionId,
+      outcome,
+      error: turn.run.error,
+      report: turn.report,
+      reply: turn.reply,
+      unsummarized: turn.unsummarized,
+      nextStep: row.nextStep,
+      problems: turn.problems,
+      readMore: turn.host
+        ? `The whole reply is in the session on ${turn.host.name}.`
+        : `Read the whole reply with history_read sessionId=${turn.workSessionId}.`,
+    });
+    if (this.deps.background.handles(row.personaId)) {
+      const event = {
+        id: messageId,
+        personaId: row.personaId,
+        content,
+        origin,
+        goalIssueId: row.goalIssueId ?? null,
+      };
+      if (settled && turn.report) {
+        await this.deps.background.tell(event, turn.report.summary);
+      } else {
+        this.deps.background.add({
+          ...event,
+          urgent: outcome !== "ready" && outcome !== "finished",
+        });
+      }
+      await this.commentOnIssues(row, turn);
+      return;
+    }
     await this.deps.submitReport(
       {
         sessionId: row.requesterSessionId,
         messageId,
-        content: renderDelegatedWorkReport({
-          title: turn.title,
-          sessionId: turn.workSessionId,
-          outcome,
-          error: turn.run.error,
-          report: turn.report,
-          reply: turn.reply,
-          unsummarized: turn.unsummarized,
-          nextStep: row.nextStep,
-          readMore: turn.host
-            ? `The whole reply is in the session on ${turn.host.name}.`
-            : `Read the whole reply with history_read sessionId=${turn.workSessionId}.`,
-        }),
+        content,
         delivery:
           decision.delivery === "hold" ? "queue-after-run" : decision.delivery,
-        origin: this.reportOrigin(turn, outcome),
+        origin,
       },
       { hold: decision.delivery === "hold" },
     );

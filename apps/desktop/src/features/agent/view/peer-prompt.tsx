@@ -33,6 +33,7 @@ const ORIGIN_ICONS = {
   greeting: Bot,
   remoteHost: Laptop,
   delegation: Bot,
+  background: Bot,
 } satisfies Record<MessageOrigin["kind"], unknown>;
 
 function PeerOriginAvatar({ origin }: { origin: MessageOrigin }) {

@@ -1,4 +1,13 @@
+export {
+  AssistantBackground,
+  backgroundSources,
+} from "./assistant-background";
 export { renderAssistantTurnState } from "./assistant-turn-state";
+export {
+  BACKGROUND_SECTION,
+  backgroundRunPolicy,
+  backgroundSection,
+} from "./background-run-policy";
 export {
   FollowUpService,
   followUpMessageId,

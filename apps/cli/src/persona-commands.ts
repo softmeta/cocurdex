@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { requestDaemon } from "@cocurdex/daemon/client";
 import {
+  ASSISTANT_AUTONOMY,
   type MessageRecord,
   type PersonalAgentRecord,
   type PersonalAgentRolePayload,
@@ -25,8 +26,8 @@ export function personaUsageLines() {
   return [
     "  cocurdex persona list [--json]",
     "  cocurdex persona show <persona> [--json]",
-    "  cocurdex persona create --name <name> [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--json]",
-    "  cocurdex persona update <persona> [--name <name>] [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--pin|--unpin] [--mute|--unmute] [--json]",
+    "  cocurdex persona create --name <name> [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto] [--json]",
+    "  cocurdex persona update <persona> [--name <name>] [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto] [--background on|off] [--pause-queue|--resume-queue] [--queue-limit <n>] [--pin|--unpin] [--mute|--unmute] [--json]",
     "  cocurdex persona duplicate <persona> --name <name> [--json]",
     "  cocurdex persona delete <persona>",
     "  cocurdex persona send <persona> <message> [--wait] [--timeout <seconds>] [--json]",
@@ -263,6 +264,26 @@ function toolProfileFlag(parsed: ParsedArgs) {
   throw new Error("--tool-profile must be 'full' or 'delegated'");
 }
 
+function autonomyFlag(parsed: ParsedArgs) {
+  const value = parsed.flags.get("autonomy");
+  if (value === undefined) return undefined;
+  const level = ASSISTANT_AUTONOMY.find((item) => item === value);
+  if (level) return level;
+  throw new Error(`--autonomy must be ${ASSISTANT_AUTONOMY.join(", ")}`);
+}
+
+function backgroundFlag(parsed: ParsedArgs) {
+  const value = parsed.flags.get("background");
+  if (value === undefined) return undefined;
+  if (value === "on" || value === "off") return value === "on";
+  throw new Error("--background must be 'on' or 'off'");
+}
+
+function queueLimitFlag(parsed: ParsedArgs) {
+  const value = stringFlag(parsed, "queue-limit");
+  return value === undefined ? undefined : Number(value);
+}
+
 function allowedSkillsFlag(parsed: ParsedArgs): string[] | null | undefined {
   const value = parsed.flags.get("allowed-skills");
   if (value === undefined) return undefined;
@@ -286,6 +307,7 @@ async function createPersona(parsed: ParsedArgs) {
   const userAddress = userAddressFlag(parsed);
   const toolProfile = toolProfileFlag(parsed);
   const allowedSkills = allowedSkillsFlag(parsed);
+  const autonomy = autonomyFlag(parsed);
   return withDaemon(() =>
     requestDaemon("personalAgent.create", {
       role: { ...personalAgentRoleDraft(name), ...changes },
@@ -293,6 +315,7 @@ async function createPersona(parsed: ParsedArgs) {
       ...(userAddress === undefined ? {} : { userAddress }),
       ...(toolProfile === undefined ? {} : { toolProfile }),
       ...(allowedSkills === undefined ? {} : { allowedSkills }),
+      ...(autonomy === undefined ? {} : { autonomy }),
     }),
   );
 }
@@ -303,8 +326,12 @@ async function updatePersona(args: string[], parsed: ParsedArgs) {
   const userAddress = userAddressFlag(parsed);
   const toolProfile = toolProfileFlag(parsed);
   const allowedSkills = allowedSkillsFlag(parsed);
+  const autonomy = autonomyFlag(parsed);
   const pinned = toggleFlag(parsed, "pin", "unpin");
   const muted = toggleFlag(parsed, "mute", "unmute");
+  const background = backgroundFlag(parsed);
+  const queuePaused = toggleFlag(parsed, "pause-queue", "resume-queue");
+  const queueLimit = queueLimitFlag(parsed);
   return withDaemon(async () => {
     const agent = await findPersona(args, "cocurdex persona update <persona>");
     const payload: UpdatePersonalAgentPayload = { id: agent.id };
@@ -317,6 +344,10 @@ async function updatePersona(args: string[], parsed: ParsedArgs) {
     if (allowedSkills !== undefined) payload.allowedSkills = allowedSkills;
     if (pinned !== undefined) payload.pinned = pinned;
     if (muted !== undefined) payload.muted = muted;
+    if (autonomy !== undefined) payload.autonomy = autonomy;
+    if (background !== undefined) payload.background = background;
+    if (queuePaused !== undefined) payload.queuePaused = queuePaused;
+    if (queueLimit !== undefined) payload.queueLimit = queueLimit;
     return requestDaemon("personalAgent.update", payload);
   });
 }

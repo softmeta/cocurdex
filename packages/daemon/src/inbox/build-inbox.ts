@@ -21,6 +21,8 @@ export interface InboxPendingEntry {
 export interface InboxSources {
   sessions: readonly SessionRecord[];
   delegatedSessionIds: ReadonlySet<string>;
+  /** What these end with reaches the user through the home thread. */
+  backgroundSessionIds: ReadonlySet<string>;
   attention: readonly SessionAttentionSnapshot[];
   pending: {
     permissions: readonly InboxPendingEntry[];
@@ -108,6 +110,7 @@ export function buildInbox(sources: InboxSources): InboxItem[] {
       continue;
     }
     if (routineSessions.has(session.id)) continue;
+    if (sources.backgroundSessionIds.has(session.id)) continue;
     const state = attention.get(session.id);
     if (!state) continue;
     const at = state.latestResultAt ?? session.updatedAt;

@@ -11,6 +11,7 @@ export * from "./agent-traits";
 export * from "./agent-versions";
 export * from "./alert";
 export * from "./applications";
+export * from "./assistant-background";
 export * from "./assistant-goal";
 export * from "./assistant-session";
 export * from "./attachment-http";

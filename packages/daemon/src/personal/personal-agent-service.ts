@@ -2,6 +2,8 @@ import crypto from "node:crypto";
 import type { PersonalAgentRepository, PersonalAgentRow } from "@cocurdex/db";
 import {
   type AgentRoleRecord,
+  ASSISTANT_QUEUE_LIMIT,
+  type AssistantAutonomy,
   assertPersonalAgentRuntime,
   type CompatibleProviderModel,
   type CreatePersonalAgentPayload,
@@ -119,6 +121,11 @@ export class PersonalAgentService {
     return this.deps.repository.findByHomeSession(sessionId) !== null;
   }
 
+  setBackgroundSession(id: string, sessionId: string) {
+    const row = this.require(id);
+    this.deps.repository.upsert({ ...row, backgroundSessionId: sessionId });
+  }
+
   personaForSession(
     session: Pick<SessionRecord, "id" | "sessionKind" | "agentRoleId">,
   ): {
@@ -184,8 +191,9 @@ export class PersonalAgentService {
         payload.userAddress === undefined
           ? this.knownUserAddress()
           : payload.userAddress,
-      toolProfile: normalizePersonalAgentToolProfile(payload.toolProfile),
+      toolProfile: payload.toolProfile ?? "delegated",
       allowedSkills: normalizePersonalAgentAllowedSkills(payload.allowedSkills),
+      autonomy: payload.autonomy ?? "balanced",
     });
   }
 
@@ -281,6 +289,19 @@ export class PersonalAgentService {
       mutedAt,
       sortOrder: payload.sortOrder ?? row.sortOrder,
       updatedAt: now,
+      autonomy: payload.autonomy ?? row.autonomy,
+      autonomyNoticeAt: this.toggleStamp(
+        row.autonomyNoticeAt,
+        payload.autonomyNoticeSeen,
+        now,
+      ),
+      background: payload.background ?? row.background,
+      queuePausedAt: this.toggleStamp(
+        row.queuePausedAt,
+        payload.queuePaused,
+        now,
+      ),
+      queueLimit: payload.queueLimit ?? row.queueLimit,
     });
     this.deps.announceChanged();
     return this.requireRecord(row.id);
@@ -300,6 +321,7 @@ export class PersonalAgentService {
       userAddress: row.userAddress,
       toolProfile: row.toolProfile,
       allowedSkills: row.allowedSkills,
+      autonomy: row.autonomy,
     });
   }
 
@@ -333,6 +355,7 @@ export class PersonalAgentService {
       userAddress: string | null;
       toolProfile: PersonalAgentToolProfile;
       allowedSkills: string[] | null;
+      autonomy: AssistantAutonomy;
     },
   ) {
     assertPersonalAgentRuntime(rolePayload.agentId);
@@ -357,6 +380,12 @@ export class PersonalAgentService {
         sortOrder: this.nextSortOrder(),
         createdAt: now,
         updatedAt: now,
+        autonomy: persona.autonomy,
+        autonomyNoticeAt: null,
+        background: true,
+        backgroundSessionId: null,
+        queuePausedAt: null,
+        queueLimit: ASSISTANT_QUEUE_LIMIT.default,
       };
       this.deps.repository.upsert(row);
       this.deps.announceChanged();
@@ -431,6 +460,11 @@ export class PersonalAgentService {
       sortOrder: row.sortOrder,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      autonomy: row.autonomy,
+      autonomyNoticeAt: row.autonomyNoticeAt,
+      background: row.background,
+      queuePausedAt: row.queuePausedAt,
+      queueLimit: row.queueLimit,
     };
   }
 }

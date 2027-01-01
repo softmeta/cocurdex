@@ -24,5 +24,35 @@ export function createAssistantSchemaSql(): string {
 
     CREATE INDEX IF NOT EXISTS idx_assistant_goals_persona
       ON assistant_goals(persona_id, phase);
+
+    CREATE TABLE IF NOT EXISTS assistant_events (
+      id TEXT PRIMARY KEY,
+      persona_id TEXT NOT NULL,
+      urgent INTEGER NOT NULL DEFAULT 0,
+      content TEXT NOT NULL,
+      origin_json TEXT,
+      goal_issue_id TEXT,
+      status TEXT NOT NULL DEFAULT 'pending',
+      batch_id TEXT,
+      created_at TEXT NOT NULL,
+      handled_at TEXT
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_assistant_events_open
+      ON assistant_events(status, persona_id, created_at);
+
+    CREATE TABLE IF NOT EXISTS assistant_batches (
+      id TEXT PRIMARY KEY,
+      persona_id TEXT NOT NULL,
+      session_id TEXT,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      retry_at TEXT,
+      report_json TEXT,
+      created_at TEXT NOT NULL,
+      finished_at TEXT
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_assistant_batches_open
+      ON assistant_batches(persona_id, finished_at);
   `;
 }

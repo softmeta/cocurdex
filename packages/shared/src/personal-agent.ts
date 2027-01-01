@@ -13,6 +13,18 @@ export const PERSONAL_AGENT_TOOL_PROFILES = ["full", "delegated"] as const;
 export type PersonalAgentToolProfile =
   (typeof PERSONAL_AGENT_TOOL_PROFILES)[number];
 
+export const ASSISTANT_AUTONOMY = ["ask", "balanced", "auto"] as const;
+/** `legacy` marks assistants from before levels existed; they act as they always did. */
+export type AssistantAutonomy = (typeof ASSISTANT_AUTONOMY)[number] | "legacy";
+
+export function normalizeAssistantAutonomy(
+  value: string | null | undefined,
+): AssistantAutonomy {
+  return ASSISTANT_AUTONOMY.find((level) => level === value) ?? "legacy";
+}
+
+export const ASSISTANT_QUEUE_LIMIT = { min: 1, max: 10, default: 2 } as const;
+
 /** Product skills that rely on work-session-only tools (`team_*`, `script_run_*`, `settings_*`). */
 export const WORK_SESSION_ONLY_SKILL_NAMES = [
   "cocurdex-team",
@@ -78,6 +90,12 @@ export interface PersonalAgentRecord {
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
+  autonomy: AssistantAutonomy;
+  /** Set once the user has seen that levels exist; only matters while `autonomy` is `legacy`. */
+  autonomyNoticeAt: string | null;
+  background: boolean;
+  queuePausedAt: string | null;
+  queueLimit: number;
 }
 
 export type PersonalAgentRolePayload = Omit<SaveAgentRolePayload, "id">;
@@ -88,6 +106,7 @@ export interface CreatePersonalAgentPayload {
   userAddress?: string | null;
   toolProfile?: PersonalAgentToolProfile;
   allowedSkills?: string[] | null;
+  autonomy?: AssistantAutonomy;
 }
 
 export interface GreetPersonalAgentPayload {
@@ -105,6 +124,12 @@ export interface UpdatePersonalAgentPayload {
   pinned?: boolean;
   muted?: boolean;
   sortOrder?: number;
+  autonomy?: AssistantAutonomy;
+  /** The user saw the note about levels and keeps the assistant as it is. */
+  autonomyNoticeSeen?: boolean;
+  background?: boolean;
+  queuePaused?: boolean;
+  queueLimit?: number;
 }
 
 export interface DraftPersonalAgentPayload {

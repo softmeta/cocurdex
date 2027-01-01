@@ -8,7 +8,7 @@ import type { DelegationModule, RemoteWorkHost } from "../delegation";
 import type { GoalService } from "../goals";
 import type { MemoryService } from "../memory";
 import type { PeerMessagingService } from "../peer-messaging";
-import type { FollowUpService } from "../personal";
+import type { AssistantBackground, FollowUpService } from "../personal";
 import { type PersonalAgentService, personaWritePartition } from "../personal";
 import type { RoutineService } from "../routines";
 import type { ScriptRunModule } from "../script-run";
@@ -18,6 +18,7 @@ import type { TeamModule } from "../team";
 import type { WorkspaceHost } from "../workspace-host";
 import { registerApplicationTools } from "./groups/applications";
 import { registerAssistantTools } from "./groups/assistant";
+import { registerBackgroundTools } from "./groups/background";
 import { registerDeckTools } from "./groups/decks";
 import { registerFollowUpTools } from "./groups/follow-ups";
 import { registerGoalTools } from "./groups/goals";
@@ -45,6 +46,7 @@ export interface DaemonAgentToolDeps {
   personalAgents: PersonalAgentService;
   delegations: DelegationModule;
   goals: GoalService;
+  background: AssistantBackground;
   remoteWork: RemoteWorkHost;
   routines: RoutineService;
   followUps: FollowUpService;
@@ -71,7 +73,16 @@ export function registerDaemonAgentTools(
         deps.turnStart.activityReader(),
         caller.sessionId,
         sessionId,
-        (id) => deps.state.data.delegations.get(id)?.requesterSessionId ?? null,
+        (id) => {
+          const home = deps.state.data.personalAgents.findByBackgroundSession(
+            caller.sessionId,
+          )?.homeSessionId;
+          const requester =
+            deps.state.data.delegations.get(id)?.requesterSessionId ?? null;
+          return home && (id === home || requester === home)
+            ? caller.sessionId
+            : requester;
+        },
       ),
   });
   registerMemoryTools(registry, {
@@ -169,10 +180,36 @@ export function registerDaemonAgentTools(
     create: (payload) => deps.followUps.create(payload),
     cancel: (id) => deps.followUps.cancel(id),
   });
+  // The user meets a background thread's requests in the home thread, which outlives it.
+  const requestOwner = (sessionId: string) => {
+    const persona =
+      deps.state.data.personalAgents.findByBackgroundSession(sessionId);
+    return {
+      sessionId: persona?.homeSessionId ?? sessionId,
+      background: persona !== null,
+    };
+  };
+  registerBackgroundTools(registry, {
+    reporting: (sessionId) => deps.background.reporting(sessionId),
+    report: (sessionId, report) => deps.background.report(sessionId, report),
+  });
   registerRequestTools(registry, {
-    create: (payload) => deps.agentRequests.create(payload),
-    withdraw: (id, sessionId) => deps.agentRequests.withdraw(id, sessionId),
-    listForSession: (sessionId) => deps.agentRequests.listForSession(sessionId),
+    create: (payload) =>
+      deps.agentRequests.create({
+        ...payload,
+        ...requestOwner(payload.sessionId),
+      }),
+    withdraw: (id, sessionId) =>
+      deps.agentRequests.withdraw(id, requestOwner(sessionId).sessionId),
+    resolveGoal: async (goal, caller) =>
+      (
+        await deps.goals.require({
+          goal,
+          personaId: await personaOf(caller.sessionId),
+        })
+      ).issueId,
+    listForSession: (sessionId) =>
+      deps.agentRequests.listForSession(requestOwner(sessionId).sessionId),
   });
   registerSettingsTools(registry, {
     getWorktreeEnvironment: (workspaceId) =>

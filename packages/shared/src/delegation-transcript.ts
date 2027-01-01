@@ -68,6 +68,12 @@ export function foldDelegationReports(
       pending.push({ id: message.id, source });
       continue;
     }
+    if (message.role === "assistant" && message.origin?.kind === "background") {
+      if (message.origin.sources.length > 0) {
+        sourcesByReplyId.set(message.id, uniqueSources(message.origin.sources));
+      }
+      continue;
+    }
     if (pending.length === 0 || !isReply(message)) continue;
     for (const entry of pending) hiddenMessageIds.add(entry.id);
     sourcesByReplyId.set(

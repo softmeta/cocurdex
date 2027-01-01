@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import os, { homedir } from "node:os";
 import { closeDurableHosts } from "@cocurdex/agent-adapters";
 import { loginPiProvider } from "@cocurdex/agent-adapters/provider-auth";
+import type { PersonalAgentRow } from "@cocurdex/db";
 import { DAEMON_PROTOCOL_VERSION } from "@cocurdex/rpc";
 import type {
   AgentEvent,
@@ -46,6 +47,7 @@ import {
   isFeatureEnabled,
   isSessionRuntimeEvent,
   isToolCallId,
+  type MessageOrigin,
   PERSONAL_AGENT_RUNTIME_ID,
   PERSONAL_WORKSPACE_ID,
   type ReopenGoalPayload,
@@ -97,6 +99,7 @@ import { getDefaultUserDataPath } from "./paths";
 import { DaemonPdfAnnotationsService } from "./pdf-annotations";
 import { PeerMessagingService } from "./peer-messaging";
 import {
+  AssistantBackground,
   FollowUpService,
   PersonaDeliveryBridge,
   PersonalAgentService,
@@ -176,6 +179,8 @@ function errorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
 
+/** Past this the provider has dropped its cache, so a new thread costs less than the old history. */
+const BACKGROUND_THREAD_IDLE_MS = 60 * 60 * 1000;
 const CHECKPOINT_RECONCILE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 export class CocurdexDaemonService {
@@ -221,6 +226,7 @@ export class CocurdexDaemonService {
   readonly mcp: DaemonMcpService;
   readonly applications: ApplicationService;
   readonly goals: GoalService;
+  readonly assistantBackground: AssistantBackground;
   readonly pdfAnnotationsService: DaemonPdfAnnotationsService;
   readonly attachments: DaemonAttachmentStore;
   readonly workspaces: WorkspaceHost;
@@ -375,6 +381,9 @@ export class CocurdexDaemonService {
       removeDependents: async (agentId) => {
         await this.delegations.forgetPersona(agentId);
         this.goals.forgetPersona(agentId);
+        const threads = this.assistantBackground.sessionIds(agentId);
+        this.assistantBackground.forgetPersona(agentId);
+        for (const sessionId of threads) await this.removeSession(sessionId);
         await this.removeRoutinesOf(agentId);
         this.followUps.deleteForAgent(agentId);
       },
@@ -422,6 +431,24 @@ export class CocurdexDaemonService {
           areas: ["routines"],
         }),
     });
+    const backgroundTurns = createRoutineSessions({
+      getPersona: (id) => this.state.data.personalAgents.getById(id),
+      createSession: (input) => this.createSession(input),
+      archiveSession: (sessionId) => this.archiveSession(sessionId),
+      sendSessionMessage: (command) => this.sendSessionMessage(command),
+      waitForSessionTurn: (sessionId) => this.waitForSessionTurn(sessionId),
+      stopSessionTurn: (sessionId) => this.stopSessionWork(sessionId),
+    });
+    this.assistantBackground = new AssistantBackground({
+      repository: this.state.data.assistantEvents,
+      persona: (id) => this.state.data.personalAgents.getById(id),
+      ensureSession: (persona) => this.backgroundSession(persona),
+      getMessage: (id) => this.state.getMessageById(id),
+      hasActiveRun: (sessionId) => this.runs.hasActiveRun(sessionId),
+      send: (command) => this.submitSessionMessage(command),
+      awaitTurn: backgroundTurns.awaitTurn,
+      post: (persona, message) => this.postBackgroundResult(persona, message),
+    });
     this.followUps = new FollowUpService({
       repository: this.state.data.followUps,
       personaExists: (id) =>
@@ -436,6 +463,17 @@ export class CocurdexDaemonService {
     this.agentRequests = new AgentRequestService({
       repository: this.state.data.agentRequests,
       deliver: (request) => this.deliverAgentRequestNotice(request),
+      remind: (request) =>
+        this.outbox.alert(
+          {
+            sessionId: request.sessionId,
+            kind: "question",
+            detail: request.title,
+            requestId: null,
+            at: new Date().toISOString(),
+          },
+          "turn",
+        ),
       announceChanged: () =>
         this.events.emit("daemon.event", {
           type: "data.changed",
@@ -501,6 +539,8 @@ export class CocurdexDaemonService {
       routines: this.routines,
       assistantState: (personaId, sessionId) =>
         this.assistantState(personaId, sessionId),
+      handlingEvents: (sessionId) =>
+        this.assistantBackground.reporting(sessionId),
       announceAgentChange: () =>
         this.events.emit("daemon.event", {
           type: "data.changed",
@@ -712,7 +752,7 @@ export class CocurdexDaemonService {
         this.state.data.personalAgents.getById(id) !== null,
       workOf,
       openWaits,
-      onClosed: () => undefined,
+      onClosed: (goal) => this.agentRequests.withdrawForGoal(goal.issueId),
       announceChanged: () =>
         this.events.emit("daemon.event", {
           type: "data.changed",
@@ -768,6 +808,8 @@ export class CocurdexDaemonService {
         this.submitSessionMessage(command, options),
       stopSession: (sessionId) => this.stopSessionWork(sessionId),
       latestRun: (sessionId) => this.state.getLatestRun(sessionId),
+      failedCalls: (sessionId, runId) => this.failedCalls(sessionId, runId),
+      background: this.assistantBackground,
       getRunReply: (sessionId, runId) =>
         this.state.getRunReply(sessionId, runId),
       getMessage: (messageId) => this.state.getMessageById(messageId),
@@ -819,6 +861,7 @@ export class CocurdexDaemonService {
     );
     registerDaemonAgentTools(this.agentTools.registry, {
       goals: this.goals,
+      background: this.assistantBackground,
       state: this.state,
       peerMessaging: this.peerMessaging,
       team: this.team,
@@ -1023,6 +1066,7 @@ export class CocurdexDaemonService {
         this.applySessionRuntime(payload, principal),
       removeSession: (sessionId) => this.removeSession(sessionId),
       submitSessionMessage: (command) => this.submitSessionMessage(command),
+      background: this.assistantBackground,
     });
     void this.reconcileWorkspaceChanges();
     this.checkpointReconcileTimer = setInterval(
@@ -1100,7 +1144,8 @@ export class CocurdexDaemonService {
       alert.kind === "turnCompleted" || alert.kind === "turnFailed";
     return (
       turnEnd &&
-      (this.delegations.reporting(alert.sessionId) ||
+      (this.isBackgroundThread(alert.sessionId) ||
+        this.delegations.reporting(alert.sessionId) ||
         this.remoteWork.reporting(alert.sessionId))
     );
   }
@@ -1126,6 +1171,7 @@ export class CocurdexDaemonService {
         this.routines.start();
         this.followUps.start();
         this.agentRequests.start();
+        this.assistantBackground.start();
         this.outbox.start();
         this.workStalls.start();
       }
@@ -1658,7 +1704,10 @@ export class CocurdexDaemonService {
     );
     return this.agentRequests
       .listOpen()
-      .filter((request) => sessions.has(request.sessionId))
+      .filter(
+        (request) =>
+          request.goalIssueId === issueId || sessions.has(request.sessionId),
+      )
       .map((request) => request.title);
   }
 
@@ -1675,6 +1724,80 @@ export class CocurdexDaemonService {
       payload,
       actor,
     );
+  }
+
+  /** The thread an assistant handles events in, started over once its model cache has gone cold. */
+  private async backgroundSession(persona: PersonalAgentRow) {
+    const current = persona.backgroundSessionId
+      ? await this.state.getSession(persona.backgroundSessionId)
+      : null;
+    const role = await this.state.getAgentRole(persona.roleId);
+    const fresh =
+      current &&
+      !current.archivedAt &&
+      current.agentType === role?.agentId &&
+      Date.now() - Date.parse(current.lastMessageAt ?? current.createdAt) <
+        BACKGROUND_THREAD_IDLE_MS;
+    if (current && fresh) return current.id;
+    const session = await this.createSession({
+      workspaceId: PERSONAL_WORKSPACE_ID,
+      agentRoleId: persona.roleId,
+      title: role?.name ?? "Assistant",
+    });
+    this.personalAgents.setBackgroundSession(persona.id, session.id);
+    if (current && !current.archivedAt) {
+      await this.archiveSession(current.id).catch(() => undefined);
+    }
+    return session.id;
+  }
+
+  private async postBackgroundResult(
+    persona: PersonalAgentRow,
+    message: { id: string; content: string; origin: MessageOrigin },
+  ) {
+    const posted = await this.inbox.postToSession(
+      persona.homeSessionId,
+      message.content,
+      message.origin,
+      message.id,
+    );
+    await this.state.sessionAttention.recordPosted(
+      persona.homeSessionId,
+      posted.createdAt,
+    );
+    void this.outbox
+      .alert(
+        {
+          sessionId: persona.homeSessionId,
+          kind: "turnCompleted",
+          detail: message.content,
+          requestId: null,
+          at: posted.createdAt,
+        },
+        "turn",
+      )
+      .catch((error: unknown) =>
+        logDaemonDiagnostic("warn", "outbox.alertFailed", { error }),
+      );
+  }
+
+  private isBackgroundThread(sessionId: string) {
+    return (
+      this.state.data.personalAgents.findByBackgroundSession(sessionId) !== null
+    );
+  }
+
+  private async failedCalls(sessionId: string, runId: string) {
+    return (await this.state.listToolCallsBySessionId(sessionId))
+      .filter((call) => call.runId === runId && call.status === "failed")
+      .slice(-5)
+      .map((call) => {
+        const output =
+          typeof call.rawOutput === "string"
+            ? call.rawOutput
+            : JSON.stringify(call.rawOutput ?? "");
+        return `${call.title}: ${output.slice(0, 300)}`;
+      });
   }
 
   private async tellAssistant(personaId: string, content: string) {
@@ -1794,6 +1917,7 @@ export class CocurdexDaemonService {
     this.routines.stop();
     await this.followUps.stop();
     this.agentRequests.stop();
+    await this.assistantBackground.stop();
     this.outbox.stop();
     this.workStalls.stop();
     clearInterval(this.checkpointReconcileTimer);

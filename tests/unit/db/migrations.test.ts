@@ -9,6 +9,7 @@ import {
   initializeDatabase,
   UnsupportedDatabaseVersionError,
 } from "@cocurdex/db/internal/migrations";
+import { createSqlitePersonalAgentRepository } from "@cocurdex/db/internal/personal/sqlite-personal-agent-repository";
 import { createSqliteMessageTurnStatsRepository } from "@cocurdex/db/internal/repositories/sqlite-message-turn-stats-repository";
 import { createSqliteWorkReportRepository } from "@cocurdex/db/internal/work-reports/sqlite-work-report-repository";
 import { createSqliteWorkspaceTrustRepository } from "@cocurdex/db/internal/workspace-trust/sqlite-workspace-trust-repository";
@@ -1395,6 +1396,15 @@ describe("initializeDatabase", () => {
       createdAt: now,
       resolvedAt: null,
       notifiedAt: null,
+      options: [],
+      recommended: null,
+      reason: null,
+      answer: null,
+      goalIssueId: null,
+      expiresAt: null,
+      remindedAt: null,
+      supersededBy: null,
+      background: false,
     };
     requests.insert(request);
     expect(() => requests.insert({ ...request, id: "q2" })).toThrow();
@@ -2677,11 +2687,19 @@ describe("initializeDatabase", () => {
     ]);
   });
 
-  it("migrates v59 to v60 adding the work hand-back time while preserving existing rows", () => {
+  it("migrates v59 to v60 adding goals and background work while existing assistants keep acting as they did", () => {
     const database = new DatabaseSync(":memory:");
     initializeDatabase(database);
     const now = "2026-12-30T00:00:00.000Z";
     database.exec(`
+      DROP TABLE assistant_goals;
+      DROP TABLE assistant_events;
+      DROP TABLE assistant_batches;
+      ALTER TABLE personal_agents DROP COLUMN autonomy;
+      ALTER TABLE personal_agents DROP COLUMN background;
+      ALTER TABLE delegations DROP COLUMN goal_issue_id;
+      ALTER TABLE agent_requests DROP COLUMN options_json;
+      ALTER TABLE agent_requests DROP COLUMN background;
       DROP TABLE work_reports;
       CREATE TABLE work_reports (
         session_id TEXT PRIMARY KEY,
@@ -2702,6 +2720,14 @@ describe("initializeDatabase", () => {
       VALUES ('i1', 'Bug', 'w1', '${now}', '${now}');
       INSERT INTO work_reports (session_id, run_id, report_json, updated_at)
       VALUES ('s1', 'r1', '{"status":"ready","summary":"Fixed"}', '${now}');
+      INSERT INTO agent_roles (id, name, agent_id, created_at, updated_at)
+      VALUES ('r1', 'Coach', 'pi', '${now}', '${now}');
+      INSERT INTO personal_agents (id, role_id, home_session_id, tool_profile, created_at, updated_at)
+      VALUES ('p1', 'r1', 's1', 'full', '${now}', '${now}');
+      INSERT INTO delegations (work_session_id, persona_id, requester_session_id, created_at)
+      VALUES ('s1', 'p1', 's1', '${now}');
+      INSERT INTO agent_requests (id, session_id, kind, request_key, title, detail, created_at)
+      VALUES ('q1', 's1', 'sign-in', 'mcp:linear', 'Sign in', '', '${now}');
       PRAGMA user_version = 59;
     `);
 
@@ -2717,6 +2743,20 @@ describe("initializeDatabase", () => {
         mode: null,
       },
     ]);
+    expect(
+      createSqlitePersonalAgentRepository(database).getById("p1"),
+    ).toMatchObject({
+      autonomy: "legacy",
+      toolProfile: "full",
+      background: true,
+      queueLimit: 2,
+    });
+    expect(
+      createSqliteAgentRequestRepository(database).getById("q1"),
+    ).toMatchObject({ status: "open", options: [], background: false });
+    expect(
+      database.prepare("SELECT goal_issue_id FROM delegations").all(),
+    ).toEqual([{ goal_issue_id: null }]);
     for (const [table, id] of [
       ["workspaces", "w1"],
       ["sessions", "s1"],

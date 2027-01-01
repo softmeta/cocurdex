@@ -361,6 +361,24 @@ export interface AgentRequestMessageOrigin {
   outcome: "done" | "declined";
 }
 
+/** One thing that reached an assistant while the user was not talking about it. */
+export interface BackgroundSource {
+  sessionId: string;
+  title: string;
+  outcome: DelegationReportOutcome | null;
+  hostId?: string;
+  hostName?: string;
+}
+
+/**
+ * From an assistant's background thread: as the user role, events it handles there; as the
+ * assistant role in the home thread, what it tells the user about them.
+ */
+export interface BackgroundMessageOrigin {
+  kind: "background";
+  sources: BackgroundSource[];
+}
+
 export type MessageOrigin =
   | PeerMessageOrigin
   | DelegationMessageOrigin
@@ -370,7 +388,8 @@ export type MessageOrigin =
   | BriefMessageOrigin
   | GreetingMessageOrigin
   | FollowUpMessageOrigin
-  | AgentRequestMessageOrigin;
+  | AgentRequestMessageOrigin
+  | BackgroundMessageOrigin;
 
 export interface MessageRecord {
   id: string;

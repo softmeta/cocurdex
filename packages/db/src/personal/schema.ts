@@ -14,6 +14,12 @@ export function createPersonalAgentsSchemaSql(): string {
       sort_order REAL NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
+      autonomy TEXT NOT NULL DEFAULT 'legacy',
+      autonomy_notice_at TEXT,
+      background INTEGER NOT NULL DEFAULT 1,
+      background_session_id TEXT,
+      queue_paused_at TEXT,
+      queue_limit INTEGER NOT NULL DEFAULT 2,
       FOREIGN KEY (role_id) REFERENCES agent_roles(id),
       FOREIGN KEY (home_session_id) REFERENCES sessions(id)
     );
@@ -22,6 +28,16 @@ export function createPersonalAgentsSchemaSql(): string {
       ON personal_agents(is_default) WHERE is_default = 1;
   `;
 }
+
+/** Columns added with background handling, autonomy, and the goal queue. */
+export const PERSONAL_AGENT_WORK_COLUMNS: Readonly<Record<string, string>> = {
+  autonomy: "TEXT NOT NULL DEFAULT 'legacy'",
+  autonomy_notice_at: "TEXT",
+  background: "INTEGER NOT NULL DEFAULT 1",
+  background_session_id: "TEXT",
+  queue_paused_at: "TEXT",
+  queue_limit: "INTEGER NOT NULL DEFAULT 2",
+};
 
 export const PERSONAL_AGENT_USER_ADDRESS_COLUMN = "user_address";
 export const PERSONAL_AGENT_TOOL_PROFILE_COLUMN = "tool_profile";

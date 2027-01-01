@@ -17,6 +17,7 @@ export const agentToolGroupIds = [
   "work",
   "applications",
   "assistant",
+  "background",
   "follow_up",
   "goal",
   "request",

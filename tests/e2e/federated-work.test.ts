@@ -216,6 +216,7 @@ describe("federated work", () => {
         "--model",
         "e2e-agent-model",
       ]);
+      await cli(["persona", "update", "Coach", "--background", "off"]);
       stub.plan = {
         kind: "script",
         turns: [

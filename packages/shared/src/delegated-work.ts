@@ -317,6 +317,8 @@ export function renderDelegatedWorkReport(input: {
   readMore: string | null;
   unsummarized?: boolean;
   nextStep?: string | null;
+  /** Calls that failed or were refused, for a turn that said nothing about itself. */
+  problems?: readonly string[];
 }) {
   const header = `[Work session "${input.title}" you delegated ${OUTCOME_HEADERS[input.outcome]}. The user does not see this message. Tell them in your own words what came out of it, what they must review or decide, and how sure the result is; do not retell how the work was done or repeat an outcome you already told them. Link the session as cocurdex://session/${input.sessionId}.]`;
   const report = input.report;
@@ -328,6 +330,9 @@ export function renderDelegatedWorkReport(input: {
     report ? `Summary: ${report.summary}` : "",
     report?.question ? `Question for the user: ${report.question}` : "",
     !report && input.reply ? shortenedReply(input.reply, input.readMore) : "",
+    !report && !input.reply && input.problems?.length
+      ? `It ended without a reply. Calls that did not work:\n${input.problems.map((problem) => `- ${problem}`).join("\n")}`
+      : "",
     input.nextStep
       ? `Next step you planned for this result: ${input.nextStep}`
       : "",

@@ -182,6 +182,21 @@ export class SessionAttentionProjection {
     }
   }
 
+  /** Something was written into the thread for the user outside of a turn. */
+  async recordPosted(sessionId: string, at: string) {
+    const session = await this.sessions.getById(sessionId);
+    if (!session) return;
+    const current =
+      (await this.attention.getBySessionId(sessionId)) ??
+      createDefaultAttention(session);
+    await this.attention.upsert({
+      ...current,
+      latestResultAt: at,
+      resultDisposition: "automatic",
+      updatedAt: at,
+    });
+  }
+
   private async recordNewActivity(sessionId: string, at: string) {
     const session = await this.sessions.getById(sessionId);
     if (!session) {

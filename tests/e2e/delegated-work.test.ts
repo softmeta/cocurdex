@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { requestDaemon } from "@cocurdex/daemon/client";
 import type {
+  AgentRequestRecord,
   AgentRoleRecord,
   AssistantGoalRecord,
   DelegatedWorkRecord,
@@ -145,6 +146,7 @@ describe("delegated work", () => {
       await setUp();
     try {
       const coach = await createPersona("Coach");
+      await cli(["persona", "update", "Coach", "--background", "off"]);
       stub.plan = {
         kind: "script",
         turns: [
@@ -255,6 +257,7 @@ describe("delegated work", () => {
     } = await setUp();
     try {
       const coach = await createPersona("Coach");
+      await cli(["persona", "update", "Coach", "--background", "off"]);
       const target = path.join(workspace.rootPaths[0] ?? "", "changed.txt");
       const write = {
         name: "write",
@@ -454,6 +457,87 @@ describe("delegated work", () => {
       expect((await goalOf(ref)).phase).toBe("done");
       const accepted = await run(["persona", "goal", "drop", ref]);
       expect(accepted.code).not.toBe(0);
+    } finally {
+      await dispose();
+    }
+  });
+
+  it("works out a question in the background and carries on with the user's answer", async () => {
+    const { stub, cli, createPersona, messages, dispose } = await setUp();
+    try {
+      const coach = await createPersona("Coach");
+      const call = (name: string, args: Record<string, unknown>) => ({
+        toolCalls: [{ name, arguments: args }],
+      });
+      stub.plan = {
+        kind: "script",
+        turns: [
+          call("work_report", {
+            status: "needs_you",
+            summary: "Two ways to round",
+            question: "Per line or per order?",
+          }),
+          { text: ["Waiting"] },
+          call("request_decide", {
+            key: "rounding",
+            question: "How should totals round?",
+            options: [{ label: "Per line" }, { label: "Per order" }],
+            recommended: "Per order",
+          }),
+          call("background_report", { message: "I need one decision" }),
+          { text: ["Reported"] },
+        ],
+      };
+      await cli([
+        "persona",
+        "work",
+        "start",
+        "Coach",
+        "--workspace",
+        "Shop",
+        "--prompt",
+        "Fix rounding",
+        "--role",
+        "Builder",
+      ]);
+      const thread = await eventually(
+        () => messages(coach.homeSessionId),
+        (items) => items.length > 0,
+      );
+      expect(thread).toHaveLength(1);
+      expect(thread[0]).toMatchObject({
+        role: "assistant",
+        content: "I need one decision",
+        origin: { kind: "background" },
+      });
+      const [request] = await cli<AgentRequestRecord[]>(["inbox", "requests"]);
+      expect(request).toMatchObject({
+        kind: "decision",
+        sessionId: coach.homeSessionId,
+      });
+
+      stub.plan = {
+        kind: "script",
+        turns: [
+          call("background_report", { message: "Rounding per order now" }),
+          { text: ["Reported"] },
+        ],
+      };
+      await cli([
+        "inbox",
+        "resolve",
+        request?.id ?? "",
+        "--answer",
+        "Per order",
+      ]);
+      const answered = await eventually(
+        () => messages(coach.homeSessionId),
+        (items) => items.length > 1,
+      );
+      expect(answered.map((item) => item.content)).toEqual([
+        "I need one decision",
+        "Rounding per order now",
+      ]);
     } finally {
       await dispose();
     }
@@ -697,7 +781,7 @@ describe("delegated work", () => {
     }
   });
 
-  it("wakes the assistant only for reported outcomes and tracks them on the issue", async () => {
+  it("posts a reported result without waking a model and tracks it on the issue", async () => {
     const { stub, cli, createPersona, messages, dispose } = await setUp();
     try {
       const coach = await createPersona("Coach");
@@ -733,7 +817,6 @@ describe("delegated work", () => {
             ],
           },
           { text: ["Long worker transcript"] },
-          { text: ["Totals are fixed"] },
         ],
       };
       const work = await cli<DelegatedWorkRecord>([
@@ -764,23 +847,17 @@ describe("delegated work", () => {
       ]);
       const thread = await eventually(
         () => messages(coach.homeSessionId),
-        (items) =>
-          items.some(
-            (item) => item.role === "assistant" && item.kind === "response",
-          ),
+        (items) => items.some((item) => item.origin?.kind === "background"),
       );
-      const reports = thread.filter(
-        (item) => item.origin?.kind === "delegation",
-      );
-      expect(reports).toHaveLength(1);
-      expect(reports[0]?.origin).toMatchObject({
-        sessionId: work.sessionId,
-        outcome: "ready",
+      expect(thread).toHaveLength(1);
+      expect(thread[0]).toMatchObject({
+        role: "assistant",
+        content: "Totals fixed; rounding untested on refunds",
+        origin: {
+          kind: "background",
+          sources: [{ sessionId: work.sessionId, outcome: "ready" }],
+        },
       });
-      expect(reports[0]?.content).toContain(
-        "Summary: Totals fixed; rounding untested on refunds",
-      );
-      expect(reports[0]?.content).not.toContain("Long worker transcript");
 
       const detail = await cli<{
         issue: { statusCategory: string | null };
