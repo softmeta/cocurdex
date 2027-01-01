@@ -1,8 +1,8 @@
 diff --git a/android/src/main/java/expo/modules/ui/ModalBottomSheetView.kt b/android/src/main/java/expo/modules/ui/ModalBottomSheetView.kt
-index 9ca09321e7068ced9a490fdd06dac7a2d8ec3949..db62152a1f1ee056117c823739647b007bac7189 100644
+index d43f4db808c2c61427a3b425241db4e7d5bb33c9..2bbbe720d2c0dfa863aa7e8e04591f2548381c57 100644
 --- a/android/src/main/java/expo/modules/ui/ModalBottomSheetView.kt
 +++ b/android/src/main/java/expo/modules/ui/ModalBottomSheetView.kt
-@@ -13,13 +13,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
+@@ -14,13 +14,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
  import androidx.compose.material3.MaterialTheme
  import androidx.compose.material3.ModalBottomSheet
  import androidx.compose.material3.ModalBottomSheetProperties
@@ -18,8 +18,8 @@ index 9ca09321e7068ced9a490fdd06dac7a2d8ec3949..db62152a1f1ee056117c823739647b00
 +import androidx.compose.ui.graphics.graphicsLayer
  import androidx.compose.ui.graphics.luminance
  import androidx.compose.ui.graphics.takeOrElse
- import androidx.compose.ui.platform.LocalView
-@@ -175,6 +178,11 @@ fun FunctionalComposableScope.ModalBottomSheetContent(
+ import androidx.compose.ui.platform.LocalLayoutDirection
+@@ -188,6 +191,11 @@ fun FunctionalComposableScope.ModalBottomSheetContent(
        shouldDismissOnClickOutside = props.properties.shouldDismissOnClickOutside
      ),
      modifier = ModifierRegistry.applyModifiers(props.modifiers, appContext, composableScope, globalEventDispatcher)
