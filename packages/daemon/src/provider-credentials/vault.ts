@@ -1,13 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { loadNativeKeyring } from "../packaged-module";
-import {
-  getDefaultUserDataPath,
-  getLegacyDefaultUserDataPath,
-  LEGACY_DATABASE_FILENAME,
-} from "../paths";
 
 export const CREDENTIAL_FILE_NAME = "credentials.json";
 
@@ -45,59 +40,32 @@ export function credentialStoreUnavailableMessage(
 }
 
 function keyringVault(userDataPath: string) {
-  const resolvedPath = realpathSync(userDataPath);
-  const scope = createHash("sha256").update(resolvedPath).digest("hex");
+  const scope = createHash("sha256")
+    .update(realpathSync(userDataPath))
+    .digest("hex");
   const service = `com.windilo.credentials.${scope}`;
-  const legacyServices = existsSync(
-    path.join(userDataPath, LEGACY_DATABASE_FILENAME),
-  )
-    ? [`com.cocurdex.credentials.${scope}`]
-    : [];
-  if (
-    legacyServices.length > 0 &&
-    path.resolve(userDataPath) === path.resolve(getDefaultUserDataPath())
-  ) {
-    const legacyScope = createHash("sha256")
-      .update(path.resolve(getLegacyDefaultUserDataPath()))
-      .digest("hex");
-    if (legacyScope !== scope) {
-      legacyServices.push(`com.cocurdex.credentials.${legacyScope}`);
-    }
-  }
-  const entry = async (serviceName: string, id: string) => {
+  const entry = async (id: string) => {
     const { AsyncEntry } = await loadNativeKeyring();
-    return new AsyncEntry(serviceName, id);
+    return new AsyncEntry(service, id);
   };
   return {
     async read(id: string) {
       try {
-        const value = await (await entry(service, id)).getPassword();
-        if (value !== null && value !== undefined) {
-          return value;
-        }
-        for (const legacyService of legacyServices) {
-          const legacyValue = await (
-            await entry(legacyService, id)
-          ).getPassword();
-          if (legacyValue !== null && legacyValue !== undefined) {
-            return legacyValue;
-          }
-        }
-        return null;
+        return (await (await entry(id)).getPassword()) ?? null;
       } catch {
         throw new Error(credentialStoreUnavailableMessage());
       }
     },
     async write(id: string, value: string) {
       try {
-        await (await entry(service, id)).setPassword(value);
+        await (await entry(id)).setPassword(value);
       } catch {
         throw new Error(credentialStoreUnavailableMessage());
       }
     },
     async remove(id: string) {
       try {
-        await (await entry(service, id)).deleteCredential();
+        await (await entry(id)).deleteCredential();
       } catch {
         throw new Error(credentialStoreUnavailableMessage());
       }

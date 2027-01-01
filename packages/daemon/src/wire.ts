@@ -55,7 +55,6 @@ import {
   getDaemonMetadataPath,
   getDaemonSocketPath,
   getDatabasePath,
-  migrateLegacyUserDataDirectory,
 } from "./paths";
 import { createPdfHttpHandler, isPdfHttpRequest } from "./pdf-http";
 import { createRemoteDeltaBatcher } from "./remote-delta-batcher";
@@ -188,12 +187,10 @@ async function isIncumbentServing(userDataPath: string) {
 }
 
 export async function startDaemonServer(options: StartDaemonServerOptions) {
-  const targetUserDataPath =
-    options.userDataPath ?? getConfiguredUserDataPath();
-  migrateLegacyUserDataDirectory(targetUserDataPath);
-  const ownership = await acquireDaemonOwnership(targetUserDataPath, {
-    isIncumbentServing,
-  });
+  const ownership = await acquireDaemonOwnership(
+    options.userDataPath ?? getConfiguredUserDataPath(),
+    { isIncumbentServing },
+  );
   const userDataPath = ownership.userDataPath;
   let socketPath: string;
   try {

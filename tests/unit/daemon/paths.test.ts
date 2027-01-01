@@ -1,17 +1,11 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   createSessionWorktreePath,
-  getConfiguredUserDataPath,
   getDaemonSocketPath,
-  getDatabasePath,
   getDefaultUserDataPath,
   isAppManagedWorktreePath,
-  LEGACY_DATABASE_FILENAME,
-  migrateLegacyUserDataDirectory,
 } from "@windilo/daemon/internal/paths";
-import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 describe("getDefaultUserDataPath", () => {
   it("matches the Electron userData directory named after productName", () => {
@@ -130,52 +124,5 @@ describe("session worktree paths", () => {
     expect(isAppManagedWorktreePath(legacy, userDataPath, customRootPath)).toBe(
       true,
     );
-  });
-});
-
-describe("legacy Cocurdex compatibility", () => {
-  const tempDirs = createTempDirs();
-  afterAll(async () => {
-    await tempDirs.cleanup();
-  });
-
-  it("falls back to COCURDEX_USER_DATA_PATH when WINDILO_USER_DATA_PATH is unset", () => {
-    expect(
-      getConfiguredUserDataPath({ COCURDEX_USER_DATA_PATH: "/tmp/legacy" }),
-    ).toBe("/tmp/legacy");
-    expect(
-      getConfiguredUserDataPath({
-        WINDILO_USER_DATA_PATH: "/tmp/windilo",
-        COCURDEX_USER_DATA_PATH: "/tmp/legacy",
-      }),
-    ).toBe("/tmp/windilo");
-  });
-
-  it("opens an existing cocurdex.sqlite when windilo.sqlite does not exist", () => {
-    const dir = tempDirs.createSync("windilo-legacy-db-");
-    const legacyDb = path.join(dir, LEGACY_DATABASE_FILENAME);
-    writeFileSync(legacyDb, "");
-    expect(getDatabasePath(dir)).toBe(legacyDb);
-  });
-
-  it("migrates the legacy default Cocurdex directory to Windilo on first run", () => {
-    const fakeHome = tempDirs.createSync("windilo-home-");
-    const legacyDir = path.join(
-      fakeHome,
-      "Library",
-      "Application Support",
-      "Cocurdex",
-    );
-    mkdirSync(legacyDir, { recursive: true });
-    writeFileSync(path.join(legacyDir, LEGACY_DATABASE_FILENAME), "db");
-
-    const targetDir = getDefaultUserDataPath("darwin", {}, fakeHome);
-    expect(
-      migrateLegacyUserDataDirectory(targetDir, "darwin", {}, fakeHome),
-    ).toBe(true);
-    expect(existsSync(path.join(targetDir, LEGACY_DATABASE_FILENAME))).toBe(
-      true,
-    );
-    expect(existsSync(legacyDir)).toBe(false);
   });
 });

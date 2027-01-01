@@ -10,23 +10,10 @@ const file = "3f1c2a9e-4b7d-4e2a-9c1f-0a1b2c3d4e5f.png";
 describe("doc image references", () => {
   it("accepts only stored image file names", () => {
     expect(parseDocImageUri(`windilo://image/${file}`)).toBe(file);
-    expect(parseDocImageUri(`cocurdex://image/${file}`)).toBe(file);
     expect(parseDocImageUri("windilo://image/../windilo.sqlite")).toBeNull();
     expect(parseDocImageUri("windilo://image/a.svg")).toBeNull();
     expect(parseDocImageUri("windilo://note/n1")).toBeNull();
     expect(parseDocImageUri("https://example.invalid/a.png")).toBeNull();
-  });
-
-  it("finds legacy cocurdex://image references in markdown", () => {
-    const legacy = `![Legacy](cocurdex://image/${file})`;
-    expect(findDocImages(legacy)).toEqual([
-      {
-        index: 0,
-        length: legacy.length,
-        alt: "Legacy",
-        fileName: file,
-      },
-    ]);
   });
 
   it("round-trips alt text with brackets through markdown", () => {

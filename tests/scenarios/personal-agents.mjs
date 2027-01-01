@@ -52,7 +52,7 @@ let stub;
 const state = {};
 
 function rowName(name) {
-  return new RegExp(`^${name}\\s`);
+  return new RegExp(`^${RegExp.escape(name)}\\s`);
 }
 
 async function personas(session) {

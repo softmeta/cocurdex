@@ -1,36 +1,12 @@
 import { createHash } from "node:crypto";
-import { existsSync, realpathSync, renameSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { ReasonError } from "@windilo/shared/errors";
 
 export const DATABASE_FILENAME = "windilo.sqlite";
-export const LEGACY_DATABASE_FILENAME = "cocurdex.sqlite";
 export const DAEMON_METADATA_FILENAME = "daemon.json";
 export const WINDILO_USER_DATA_PATH_ENV = "WINDILO_USER_DATA_PATH";
-export const LEGACY_USER_DATA_PATH_ENV = "COCURDEX_USER_DATA_PATH";
-
-export function getLegacyDefaultUserDataPath(
-  platform = process.platform,
-  env: NodeJS.ProcessEnv = process.env,
-  home = homedir(),
-) {
-  if (platform === "darwin") {
-    return path.join(home, "Library", "Application Support", "Cocurdex");
-  }
-
-  if (platform === "win32") {
-    return path.join(
-      env.APPDATA ?? path.join(home, "AppData", "Roaming"),
-      "Cocurdex",
-    );
-  }
-
-  return path.join(
-    env.XDG_CONFIG_HOME ?? path.join(home, ".config"),
-    "Cocurdex",
-  );
-}
 
 export function getDefaultUserDataPath(
   platform = process.platform,
@@ -57,35 +33,8 @@ export function getDefaultUserDataPath(
 export function getConfiguredUserDataPath(
   env: NodeJS.ProcessEnv = process.env,
 ): string {
-  const configuredPath =
-    env[WINDILO_USER_DATA_PATH_ENV]?.trim() ||
-    env[LEGACY_USER_DATA_PATH_ENV]?.trim();
+  const configuredPath = env[WINDILO_USER_DATA_PATH_ENV]?.trim();
   return configuredPath || getDefaultUserDataPath();
-}
-
-export function migrateLegacyUserDataDirectory(
-  targetUserDataPath: string,
-  platform = process.platform,
-  env: NodeJS.ProcessEnv = process.env,
-  home = homedir(),
-): boolean {
-  const defaultPath = getDefaultUserDataPath(platform, env, home);
-  if (path.resolve(targetUserDataPath) !== path.resolve(defaultPath)) {
-    return false;
-  }
-  if (existsSync(targetUserDataPath)) {
-    return false;
-  }
-  const legacyPath = getLegacyDefaultUserDataPath(platform, env, home);
-  if (!existsSync(path.join(legacyPath, LEGACY_DATABASE_FILENAME))) {
-    return false;
-  }
-  try {
-    renameSync(legacyPath, targetUserDataPath);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 export function getDaemonSocketPath(
@@ -132,15 +81,7 @@ export function getDiagnosticsDirectory(
 }
 
 export function getDatabasePath(userDataPath = getDefaultUserDataPath()) {
-  const primary = path.join(userDataPath, DATABASE_FILENAME);
-  if (existsSync(primary)) {
-    return primary;
-  }
-  const legacy = path.join(userDataPath, LEGACY_DATABASE_FILENAME);
-  if (existsSync(legacy)) {
-    return legacy;
-  }
-  return primary;
+  return path.join(userDataPath, DATABASE_FILENAME);
 }
 
 export function getWorktreeBasePath(

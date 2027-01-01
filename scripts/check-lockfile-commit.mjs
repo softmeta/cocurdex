@@ -3,10 +3,7 @@
 import { execFileSync } from "node:child_process";
 
 // biome-ignore lint/suspicious/noUndeclaredEnvVars: pre-commit hook variable, not a Turborepo task
-const windiloAllow = process.env.WINDILO_ALLOW_LOCKFILE_CHANGE;
-// biome-ignore lint/suspicious/noUndeclaredEnvVars: legacy pre-commit hook variable, not a Turborepo task
-const legacyAllow = process.env.COCURDEX_ALLOW_LOCKFILE_CHANGE;
-const allowValue = (windiloAllow ?? legacyAllow)?.toLowerCase();
+const allowValue = process.env.WINDILO_ALLOW_LOCKFILE_CHANGE?.toLowerCase();
 const allowed =
   allowValue === "1" || allowValue === "true" || allowValue === "yes";
 

@@ -7,7 +7,7 @@ import { openAssistantsTab, showPanelView, translate } from "./navigate.mjs";
 const UI_TIMEOUT_MS = 30_000;
 
 function rowName(name) {
-  return new RegExp(`^${name}\\s`);
+  return new RegExp(`^${RegExp.escape(name)}\\s`);
 }
 
 export function assistantPanelsStep() {

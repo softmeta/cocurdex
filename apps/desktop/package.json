@@ -153,8 +153,7 @@
       {
         "name": "Windilo",
         "schemes": [
-          "windilo",
-          "cocurdex"
+          "windilo"
         ],
         "role": "Viewer"
       }

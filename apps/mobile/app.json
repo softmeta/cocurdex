@@ -2,7 +2,7 @@
   "expo": {
     "name": "Windilo",
     "slug": "windilo",
-    "scheme": ["windilo", "cocurdex"],
+    "scheme": "windilo",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

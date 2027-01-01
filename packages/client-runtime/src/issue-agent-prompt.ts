@@ -5,7 +5,6 @@ export interface IssueAgentPromptSource {
 }
 
 const EMBEDDED_IMAGE_SCHEME = "windilo://image/";
-const LEGACY_EMBEDDED_IMAGE_SCHEME = "cocurdex://image/";
 
 export function buildIssueAgentPrompt(issue: IssueAgentPromptSource): string {
   const id = issue.identifier;
@@ -19,10 +18,7 @@ export function buildIssueAgentPrompt(issue: IssueAgentPromptSource): string {
     `- When the acceptance criteria are met and the checks pass: \`windilo issue update ${id} --status review\`, then record what you verified with \`windilo issue comment ${id} --body-file <path>\``,
     `- \`windilo issue statuses --json\` lists the status ids when \`doing\` or \`review\` has been renamed`,
   ];
-  if (
-    description.includes(EMBEDDED_IMAGE_SCHEME) ||
-    description.includes(LEGACY_EMBEDDED_IMAGE_SCHEME)
-  ) {
+  if (description.includes(EMBEDDED_IMAGE_SCHEME)) {
     tracking.push(
       `- Read an embedded \`${EMBEDDED_IMAGE_SCHEME}…\` image from the file path that \`windilo image locate <uri> --json\` prints`,
     );
