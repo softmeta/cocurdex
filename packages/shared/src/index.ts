@@ -45,6 +45,7 @@ export * from "./files";
 export * from "./follow-up";
 export * from "./git";
 export * from "./git-worktree";
+export * from "./goal-check";
 export * from "./host-access";
 export * from "./inbox";
 export * from "./issue-agent-activity";

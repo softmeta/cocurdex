@@ -1,4 +1,5 @@
 import type { DelegatedWorkMode, DelegatedWorkRecord } from "./delegated-work";
+import type { GoalCheck, GoalCheckInput } from "./goal-check";
 import type { IssueStatusCategory } from "./issues";
 
 /** One thing the user asked an assistant for. Its issue holds the title, discussion, and links. */
@@ -13,18 +14,6 @@ export const GOAL_PHASES = [
 ] as const;
 
 export type GoalPhase = (typeof GOAL_PHASES)[number];
-
-export const GOAL_CHECK_STATES = ["todo", "done", "blocked"] as const;
-
-export type GoalCheckState = (typeof GOAL_CHECK_STATES)[number];
-
-export interface GoalCheck {
-  id: string;
-  text: string;
-  state: GoalCheckState;
-  /** What was actually run and how it came out, or why it could not be. */
-  result: string | null;
-}
 
 /** How a queued goal starts once there is room for it. */
 export interface GoalWorkPlan {
@@ -88,19 +77,6 @@ export interface AssistantGoalRecord extends AssistantGoal {
   statusCategory: IssueStatusCategory | null;
   /** Newest first. */
   work: DelegatedWorkRecord[];
-}
-
-export interface GoalRef {
-  issueId: string;
-  identifier: string;
-  title: string;
-}
-
-export interface GoalCheckInput {
-  id?: string | null;
-  text?: string | null;
-  state?: GoalCheckState | null;
-  result?: string | null;
 }
 
 export interface GoalFields {

@@ -39,6 +39,7 @@ import {
   usePersonalAgents,
 } from "./assistant-queries";
 import { greetPersonalAgent } from "./persona-greeting";
+import { assistantPolicy, PolicySections } from "./policy-section";
 
 interface AssistantDraft {
   name: string;
@@ -184,6 +185,8 @@ function Editor({ host, subject }: { host: SavedHost; subject: Subject }) {
   const avatarChanged =
     agent !== null && !jsonEqual(avatar, agent.role.avatar ?? null);
   const models = useCompatibleModels(host.hostId, PERSONAL_AGENT_RUNTIME_ID);
+  const [initialPolicy] = useState(() => assistantPolicy(agent));
+  const [policy, setPolicy] = useState(initialPolicy);
   const open = useOptionSheet();
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<"failed" | "nameTaken" | null>(null);
@@ -194,6 +197,7 @@ function Editor({ host, subject }: { host: SavedHost; subject: Subject }) {
     (agent === null ||
       !sameDraft(initial, draft) ||
       avatarChanged ||
+      !jsonEqual(policy, initialPolicy) ||
       model.providerId !== agent.role.providerId ||
       model.modelId !== agent.role.modelId);
   const field = (key: keyof AssistantDraft) => (value: string) =>
@@ -214,6 +218,7 @@ function Editor({ host, subject }: { host: SavedHost; subject: Subject }) {
             role,
             soul,
             userAddress,
+            ...policy,
           })
         : await connection.request("personalAgent.create", {
             role,
@@ -363,6 +368,17 @@ function Editor({ host, subject }: { host: SavedHost; subject: Subject }) {
             onChangeText={field("soul")}
           />
         </FieldSection>
+        {agent && policy ? (
+          <PolicySections
+            hostId={host.hostId}
+            onChange={(patch) =>
+              setPolicy((current) => current && { ...current, ...patch })
+            }
+            open={open}
+            ownRoleId={agent.role.id}
+            policy={policy}
+          />
+        ) : null}
       </Form>
     </>
   );

@@ -24,6 +24,12 @@ import {
   usePersonaOfSession,
 } from "@/assistant";
 import { hostConnection } from "@/connection";
+import {
+  AgentRequestStrip,
+  type InteractionActions,
+  InteractionDock,
+  pendingInteraction,
+} from "@/interactions";
 import { usePreferences } from "@/preferences";
 import {
   ChatSessionRuntime,
@@ -38,11 +44,9 @@ import {
   useHeaderOverlap,
   useTransitionSettled,
 } from "@/ui";
-import { AgentRequestStrip } from "./agent-request-strip";
 import { Composer } from "./composer";
 import { conversationTranscript } from "./conversation-transcript";
 import { pickImages, uploadImage } from "./image-attachments";
-import { type InteractionActions, InteractionDock } from "./interaction-dock";
 import {
   observedMessages,
   observedPhase,
@@ -63,7 +67,7 @@ import {
 import { SessionTitle } from "./session-title";
 import { sessionWorkspace, sessionWorkspacePath } from "./session-workspace";
 import { StatusLine } from "./status-line";
-import { buildTranscript, pendingInteraction } from "./transcript";
+import { buildTranscript } from "./transcript";
 import { condenseTranscript } from "./transcript-activity";
 import { type TranscriptHandle, TranscriptView } from "./transcript-view";
 import { useResponseStall } from "./use-response-stall";

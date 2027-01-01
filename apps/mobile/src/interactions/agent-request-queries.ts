@@ -1,11 +1,23 @@
-import type { AgentRequestOutcome, AgentRequestRecord } from "@cocurdex/shared";
+import {
+  type AgentRequestRecord,
+  errorReason,
+  type ResolveAgentRequestPayload,
+} from "@cocurdex/shared";
 import useSWRSubscription, {
   type SWRSubscriptionOptions,
 } from "swr/subscription";
 import { hostConnection } from "@/connection";
 
-/** The open requests a session filed, reloaded whenever the daemon reports an agent change. */
-export function useOpenAgentRequests(hostId: string, sessionId: string) {
+/** Hosts from before decisions existed send requests without options. */
+function withOptions(request: AgentRequestRecord): AgentRequestRecord {
+  return { ...request, options: request.options ?? [] };
+}
+
+/**
+ * What agents asked the user for and still wait on, of one session or of all without one, reloaded
+ * whenever the daemon reports an agent change.
+ */
+export function useOpenAgentRequests(hostId: string, sessionId: string | null) {
   const { data } = useSWRSubscription(
     ["agentRequest.list", hostId, sessionId] as const,
     (
@@ -18,7 +30,9 @@ export function useOpenAgentRequests(hostId: string, sessionId: string) {
           (requests) =>
             next(
               null,
-              requests.filter((request) => request.status === "open"),
+              requests
+                .filter((request) => request.status === "open")
+                .map(withOptions),
             ),
           (error: unknown) => next(error as Error),
         );
@@ -40,13 +54,14 @@ export function useOpenAgentRequests(hostId: string, sessionId: string) {
   return data ?? [];
 }
 
-export function resolveAgentRequest(
+export async function resolveAgentRequest(
   hostId: string,
-  id: string,
-  outcome: AgentRequestOutcome,
+  payload: ResolveAgentRequestPayload,
 ) {
-  return hostConnection(hostId).request("agentRequest.resolve", {
-    id,
-    outcome,
-  });
+  try {
+    await hostConnection(hostId).request("agentRequest.resolve", payload);
+  } catch (error) {
+    // Answered on another device in the meantime: the next reload drops it.
+    if (errorReason(error) !== "agentRequest.notOpen") throw error;
+  }
 }

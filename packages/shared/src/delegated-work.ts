@@ -1,6 +1,6 @@
 import { fenceExternalContent } from "./application-approval";
-import type { GoalCheckInput, GoalRef } from "./assistant-goal";
 import type { AgentId, DelegationReportOutcome, RunStatus } from "./contracts";
+import type { GoalCheckInput, GoalRef } from "./goal-check";
 import type { MessageAttachment } from "./message-attachments";
 import type { RoutineReport } from "./routine";
 import { type RunFailureKind, runFailureKind } from "./run-failure";

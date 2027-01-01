@@ -11,8 +11,8 @@ import {
   type ActionButtonVariant,
   useScrollIndicatorWhileScrolling,
 } from "@/ui";
+import type { PendingInteraction } from "./pending-interaction";
 import { PermissionPrompt } from "./permission-prompt";
-import type { PendingInteraction } from "./transcript";
 
 export interface InteractionActions {
   resolvePermission(requestId: string, optionId: string): Promise<void>;
@@ -101,7 +101,8 @@ function QuestionAnswer({
   );
 }
 
-function DockBody({
+/** What a session waits on, with the buttons to answer it. */
+export function InteractionBody({
   pending,
   actions,
 }: {
@@ -217,7 +218,7 @@ export function InteractionDock({
       ]}
     >
       {canApprove ? (
-        <DockBody pending={pending} actions={actions} />
+        <InteractionBody pending={pending} actions={actions} />
       ) : (
         <>
           <DockTitle>{t("approvalsUnavailable.title")}</DockTitle>

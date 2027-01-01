@@ -1,7 +1,5 @@
-import {
-  buildTranscript,
-  pendingInteraction,
-} from "@cocurdex/mobile/internal/session-detail/transcript";
+import { pendingInteraction } from "@cocurdex/mobile/internal/interactions/pending-interaction";
+import { buildTranscript } from "@cocurdex/mobile/internal/session-detail/transcript";
 import type {
   AgentToolCallRecord,
   ImageAttachment,

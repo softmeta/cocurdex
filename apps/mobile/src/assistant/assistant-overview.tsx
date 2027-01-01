@@ -1,29 +1,33 @@
 import {
-  isActiveDelegatedWork,
+  assistantOverviewSections,
   type SavedHost,
 } from "@cocurdex/client-runtime";
-import {
-  INBOX_FAILURE_KINDS,
-  INBOX_NEEDS_YOU_KINDS,
-  type PersonalAgentRecord,
-  type RoutineRecord,
-} from "@cocurdex/shared";
+import type { PersonalAgentRecord, RoutineRecord } from "@cocurdex/shared";
 import { type Href, Stack, useRouter } from "expo-router";
 import { type AndroidSymbol, type SFSymbol, SymbolView } from "expo-symbols";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { RoleAvatar } from "@/agents";
+import { useOpenAgentRequests } from "@/interactions";
 import { layout, space, useThemeColors } from "@/theme";
-import { Form, FormRow, FormSection, PendingIndicator } from "@/ui";
+import { Form, FormRow, FormSection, PendingIndicator, RowValue } from "@/ui";
+import { ApplicationRules } from "./application-rules";
 import { AssistantFollowUps } from "./assistant-follow-ups";
 import {
   useInbox,
   usePersonalAgents,
+  usePersonalGoals,
   usePersonalWork,
   useRoutines,
 } from "./assistant-queries";
 import { AssistantWorkRow } from "./assistant-work-row";
-import { inboxKindLabel } from "./inbox-kind";
+import { AutonomyNotice } from "./autonomy-notice";
+import { GoalReviewCard } from "./goal-review-card";
+import { GoalRow } from "./goal-row";
+import { NeedsYouSection } from "./needs-you-section";
+import { QueueSection } from "./queue-section";
+import { useAssistantRevalidation } from "./use-assistant-revalidation";
 
 type Symbol = { ios: SFSymbol; android: AndroidSymbol };
 
@@ -74,37 +78,33 @@ function Overview({
   const { t } = useTranslation("assistant");
   const router = useRouter();
   const colors = useThemeColors();
+  useAssistantRevalidation(host.hostId);
+  const [showFinished, setShowFinished] = useState(false);
   const work = usePersonalWork(host.hostId, persona.id);
+  const goals = usePersonalGoals(host.hostId, persona.id);
+  const requests = useOpenAgentRequests(host.hostId, null);
   const routines = useRoutines(host.hostId, persona.id);
   const inbox = useInbox(host.hostId).data ?? [];
   const routineDetail = useRoutineDetail();
-  const items = work.data ?? [];
   const ownRoutines = routines.data ?? [];
-  const sessionIds = new Set([
-    persona.homeSessionId,
-    ...items.map((item) => item.sessionId),
-    ...ownRoutines.flatMap((routine) =>
-      routine.sessionId ? [routine.sessionId] : [],
-    ),
-  ]);
-  const routineIds = new Set(ownRoutines.map((routine) => routine.id));
-  const needsYou = inbox.filter(
-    (item) =>
-      ((item.sessionId !== null && sessionIds.has(item.sessionId)) ||
-        (item.routineId !== null && routineIds.has(item.routineId))) &&
-      (INBOX_NEEDS_YOU_KINDS.includes(item.kind) ||
-        INBOX_FAILURE_KINDS.includes(item.kind)),
-  );
-  const activeWork = items.filter(isActiveDelegatedWork);
-  const results = items
-    .filter((item) => !isActiveDelegatedWork(item))
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const canInteract = host.scopes.includes("interact");
+  const loaded = work.data !== undefined && goals.data !== undefined;
+  const sections = assistantOverviewSections({
+    homeSessionId: persona.homeSessionId,
+    goals: goals.data ?? [],
+    work: loaded ? (work.data ?? []) : [],
+    requests,
+    inbox,
+    routines: ownRoutines,
+    now: new Date(),
+  });
+  const nothingOpen =
+    sections.active.length === 0 && sections.looseWork.length === 0;
+  const finished = sections.recent.length + sections.looseResults.length;
 
   let workFooter: string | undefined;
-  if (work.error) workFooter = t("overview.workFailed");
-  else if (work.data && activeWork.length === 0) {
-    workFooter = t("overview.noWork");
-  }
+  if (work.error || goals.error) workFooter = t("overview.workFailed");
+  else if (loaded && nothingOpen) workFooter = t("overview.noWork");
 
   const openSession = (sessionId: string) =>
     router.push({
@@ -119,7 +119,7 @@ function Overview({
   return (
     <>
       <Stack.Screen options={{ title: t("overview.title") }} />
-      <Form>
+      <Form adjustsForKeyboard>
         <View style={styles.header}>
           <RoleAvatar role={persona.role} size={layout.avatarTile} />
           <View style={styles.headerText}>
@@ -137,52 +137,98 @@ function Overview({
             </Text>
           </View>
         </View>
-        {needsYou.length > 0 ? (
-          <FormSection title={t("overview.needsYou")}>
-            {needsYou.map((item) => (
-              <FormRow
-                key={item.id}
-                testID={`assistant-overview-inbox-${item.id}`}
-                supporting={inboxKindLabel(t, item.kind)}
-                leading={
-                  <View
-                    style={[
-                      styles.dot,
-                      { backgroundColor: colors.chatStatusPendingText },
-                    ]}
-                  />
-                }
-                onPress={
-                  item.sessionId
-                    ? () => openSession(item.sessionId as string)
-                    : undefined
-                }
-              >
-                {item.title}
-              </FormRow>
+        {canInteract ? (
+          <AutonomyNotice hostId={host.hostId} persona={persona} />
+        ) : null}
+        <NeedsYouSection
+          host={host}
+          needs={sections.needsYou}
+          onOpenSession={openSession}
+        />
+        {sections.review.length > 0 ? (
+          <FormSection title={t("overview.review")}>
+            {sections.review.map((goal) => (
+              <GoalReviewCard
+                key={goal.issueId}
+                canInteract={canInteract}
+                goal={goal}
+                hostId={host.hostId}
+                onOpenSession={openSession}
+              />
             ))}
           </FormSection>
         ) : null}
         <FormSection title={t("overview.work")} footer={workFooter}>
-          {activeWork.map((item) => (
-            <AssistantWorkRow
-              key={item.sessionId}
-              hostId={host.hostId}
-              item={item}
-              onPress={() => openSession(item.sessionId)}
-            />
-          ))}
-        </FormSection>
-        {results.length > 0 ? (
-          <FormSection title={t("overview.results")}>
-            {results.map((item) => (
+          {[
+            ...sections.active.map((goal) => (
+              <GoalRow
+                key={goal.issueId}
+                canInteract={canInteract}
+                goal={goal}
+                hostId={host.hostId}
+                onOpenSession={openSession}
+              />
+            )),
+            ...sections.looseWork.map((item) => (
               <AssistantWorkRow
                 key={item.sessionId}
                 hostId={host.hostId}
                 item={item}
                 onPress={() => openSession(item.sessionId)}
               />
+            )),
+          ]}
+        </FormSection>
+        <QueueSection
+          canInteract={canInteract}
+          goals={sections.queued}
+          hostId={host.hostId}
+          onOpenSession={openSession}
+          persona={persona}
+        />
+        {sections.snoozed.length > 0 ? (
+          <FormSection title={t("overview.snoozed")}>
+            {sections.snoozed.map((goal) => (
+              <GoalRow
+                key={goal.issueId}
+                canInteract={canInteract}
+                goal={goal}
+                hostId={host.hostId}
+                onOpenSession={openSession}
+              />
             ))}
+          </FormSection>
+        ) : null}
+        {finished > 0 ? (
+          <FormSection>
+            <FormRow
+              onPress={() => setShowFinished((current) => !current)}
+              testID="assistant-overview-finished"
+              trailing={<RowValue value={String(finished)} />}
+            >
+              {t("overview.results")}
+            </FormRow>
+            {showFinished
+              ? [
+                  ...sections.recent.map((goal) => (
+                    <GoalRow
+                      key={goal.issueId}
+                      canInteract={canInteract}
+                      goal={goal}
+                      hostId={host.hostId}
+                      onOpenSession={openSession}
+                    />
+                  )),
+                  ...sections.looseResults.map((item) => (
+                    <AssistantWorkRow
+                      key={item.sessionId}
+                      hostId={host.hostId}
+                      item={item}
+                      onPress={() => openSession(item.sessionId)}
+                    />
+                  )),
+                ]
+              : null}
           </FormSection>
         ) : null}
         <AssistantFollowUps hostId={host.hostId} personaId={persona.id} />
@@ -208,6 +254,11 @@ function Overview({
             </FormRow>
           ))}
         </FormSection>
+        <ApplicationRules
+          canChange={host.scopes.includes("approvals")}
+          hostId={host.hostId}
+          personaId={persona.id}
+        />
         <FormSection title={t("overview.resources")}>
           <FormRow
             leading={<RowIcon name={NOTES_ICON} />}
@@ -242,5 +293,4 @@ const styles = StyleSheet.create({
   headerText: { flex: 1, gap: 2 },
   name: { fontSize: 17, fontWeight: "600" },
   description: { fontSize: 14, lineHeight: 19 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
 });

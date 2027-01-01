@@ -277,8 +277,19 @@
     "saving": "正在保存"
   },
   "request": {
+    "answerBy": "请在 {{time}} 前答复",
+    "approveAlways": "始终允许",
+    "approveGoal": "这件事内都允许",
+    "approveOnce": "允许一次",
+    "cancel": "取消",
     "decline": "不做",
-    "done": "已完成"
+    "deny": "拒绝",
+    "done": "已完成",
+    "other": "其他答案",
+    "otherPlaceholder": "写下你的答案",
+    "reason": "推荐理由：{{reason}}",
+    "recommended": "推荐",
+    "send": "发送"
   },
   "runtime": {
     "default": "默认",

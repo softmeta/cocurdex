@@ -293,8 +293,19 @@
     "saving": "Saving"
   },
   "request": {
+    "answerBy": "Answer by {{time}}",
+    "approveAlways": "Always allow",
+    "approveGoal": "Allow for this goal",
+    "approveOnce": "Allow once",
+    "cancel": "Cancel",
     "decline": "Decline",
-    "done": "Done"
+    "deny": "Deny",
+    "done": "Done",
+    "other": "Other answer",
+    "otherPlaceholder": "Your answer",
+    "reason": "Recommendation: {{reason}}",
+    "recommended": "Recommended",
+    "send": "Send"
   },
   "runtime": {
     "default": "Default",

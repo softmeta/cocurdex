@@ -5,7 +5,7 @@ import { hostConnection } from "@/connection";
 import { revalidateAssistant } from "./assistant-queries";
 
 const REFRESH_DELAY_MS = 250;
-const WATCHED_AREAS = ["routines", "personal"];
+const WATCHED_AREAS = ["routines", "personal", "agent"];
 const WATCHED_EVENTS = new Set<CocurdexDaemonEvent["type"]>([
   "session.upserted",
   "state.changed",
