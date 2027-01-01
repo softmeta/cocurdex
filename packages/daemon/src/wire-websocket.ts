@@ -37,6 +37,9 @@ export function attachDaemonWebSocketServer(
     handleProtocols: (protocols) =>
       protocols.has(protocol) ? protocol : false,
   });
+  // ws re-emits every HTTP server error on itself, where an unhandled one ends
+  // the process. Whoever calls listen() handles the original.
+  wss.on("error", () => undefined);
   wss.on("connection", (socket, request) => {
     socket.on("error", () => socket.terminate());
     options.onConnection(socket, request);
