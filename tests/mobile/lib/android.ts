@@ -109,6 +109,9 @@ export async function startAndroidTarget(
     if (install) {
       await runCommand(adb(sdk), ["-s", serial, "install", "-r", apkPath]);
     }
+    // A stalled System UI on a loaded runner otherwise covers the app with a
+    // "not responding" dialog that no flow can dismiss.
+    await shell("settings", "put", "global", "hide_error_dialogs", "1");
     await disableInputMethods(shell);
     await buildCompleteWebViewAccessibilityTrees(shell);
     return {
