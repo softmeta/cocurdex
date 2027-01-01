@@ -98,7 +98,9 @@ describe("legacy provider secrets", () => {
     seeded.close();
     writeFileSync(recent(1), "damaged");
 
-    createWindiloDatabase(databasePath).close();
+    const upgraded = createWindiloDatabase(databasePath);
+    expect(readFileSync(databasePath).includes(key)).toBe(false);
+    upgraded.close();
 
     const files = readdirSync(directory).filter((name) =>
       name.startsWith(database),

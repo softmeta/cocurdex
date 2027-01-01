@@ -223,7 +223,10 @@ function ensureIncrementalAutoVacuum(database: DatabaseSync): void {
   database.exec("VACUUM");
 }
 
-function openDatabase(databasePath: string): DatabaseSync {
+function openDatabase(databasePath: string): {
+  database: DatabaseSync;
+  migrating: boolean;
+} {
   let database = new DatabaseSync(databasePath);
   if (shouldRecreateDatabase(database)) {
     database.close();
@@ -238,17 +241,21 @@ function openDatabase(databasePath: string): DatabaseSync {
   if (migrating) {
     clearSnapshotProviderSecrets(databasePath);
   }
-  return database;
+  return { database, migrating };
 }
 
 export function createWindiloDatabase(databasePath: string): WindiloDatabase {
-  const database = openDatabase(databasePath);
+  const { database, migrating } = openDatabase(databasePath);
   database.exec("PRAGMA journal_mode = WAL");
   database.exec("PRAGMA synchronous = NORMAL");
   database.exec("PRAGMA busy_timeout = 5000");
   database.exec("PRAGMA foreign_keys = ON");
   initializeDatabase(database);
   ensureIncrementalAutoVacuum(database);
+  if (migrating) {
+    // Until a checkpoint, the main file still holds the pages a migration erased.
+    database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+  }
 
   return {
     durableDatabasePath:
