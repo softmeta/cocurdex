@@ -87,6 +87,7 @@ import {
   useSettingsChangeBridge,
 } from "./app-shell-settings-bridge";
 import type { SettingsSectionId } from "./app-shell-types";
+import { sessionNotifications } from "./session-notifications";
 import { useShellIntents } from "./shell-intents";
 import { useSystemLocale, useSystemPrefersDark } from "./use-system-prefs";
 
@@ -219,7 +220,7 @@ export function AppShell() {
     persistChatDockVisibility("open");
     setActiveScreen("app");
   }, synchronizeAgentState);
-  useCompletionNotifier(notificationSettings);
+  useCompletionNotifier(notificationSettings, sessionNotifications);
 
   const toggleLeftSidebar = () => {
     if (activeApp) {

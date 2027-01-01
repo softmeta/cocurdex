@@ -1,35 +1,31 @@
-import type { PushNotificationKind } from "@cocurdex/shared";
+import type { AlertEvent, PushNotificationKind } from "@cocurdex/shared";
 import type { TFunction } from "i18next";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { onDaemonAlert } from "@/lib";
 import type { NotificationSettings } from "./notifications";
 
-export function showCompletionNotification(title: string, body: string) {
-  if (typeof Notification === "undefined") {
-    return;
-  }
+export interface AlertNotifications {
+  /** Whether the user is looking at what the alert tells about. */
+  isWatching(alert: AlertEvent): boolean;
+  onShown(alert: AlertEvent, notification: Notification): void;
+}
 
-  const fire = () => {
-    try {
-      new Notification(title, { body });
-    } catch {}
-  };
-
-  if (Notification.permission === "granted") {
-    fire();
-    return;
-  }
-
-  if (Notification.permission === "denied") {
-    return;
-  }
-
-  void Notification.requestPermission().then((permission) => {
-    if (permission === "granted") {
-      fire();
-    }
-  });
+async function showAlertNotification(
+  alert: AlertEvent,
+  title: string,
+  body: string,
+  notifications: AlertNotifications,
+) {
+  if (typeof Notification === "undefined") return;
+  const permission =
+    Notification.permission === "default"
+      ? await Notification.requestPermission()
+      : Notification.permission;
+  if (permission !== "granted") return;
+  try {
+    notifications.onShown(alert, new Notification(title, { body }));
+  } catch {}
 }
 
 let sharedAudioContext: AudioContext | null = null;
@@ -123,7 +119,10 @@ function alertCopy(kind: PushNotificationKind, t: TFunction<"settings">) {
   }
 }
 
-export function useCompletionNotifier(settings: NotificationSettings) {
+export function useCompletionNotifier(
+  settings: NotificationSettings,
+  notifications: AlertNotifications,
+) {
   const { t } = useTranslation("settings");
   const settingsRef = useRef(settings);
   const translateRef = useRef(t);
@@ -137,16 +136,18 @@ export function useCompletionNotifier(settings: NotificationSettings) {
         const current = settingsRef.current;
         const translate = translateRef.current;
         const copy = alertCopy(alert.kind, translate);
-        if (current.systemNotifications) {
-          showCompletionNotification(
+        if (current.systemNotifications && !notifications.isWatching(alert)) {
+          void showAlertNotification(
+            alert,
             copy.title,
             alert.detail ?? (alert.title || copy.body),
+            notifications,
           );
         }
         if (alert.kind === "turnCompleted" && current.completionSound) {
           playCompletionSound();
         }
       }),
-    [],
+    [notifications],
   );
 }

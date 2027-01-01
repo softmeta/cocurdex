@@ -233,6 +233,8 @@ export class CocurdexDaemonService {
   readonly agentAuth: AgentAuthService;
   readonly providerCredentials: ProviderCredentials;
   readonly providerLogins: ProviderLoginSessions;
+  /** Sessions whose running turn already asked the user; its end is not announced on top. */
+  private readonly askedThisTurn = new Set<string>();
   private startupRecovery: Promise<void> | null = null;
   private stopping = false;
   readonly commitMessageService: DaemonCommitMessageService;
@@ -511,13 +513,24 @@ export class CocurdexDaemonService {
     this.agentRequests = new AgentRequestService({
       repository: this.state.data.agentRequests,
       deliver: (request) => this.deliverAgentRequestNotice(request),
-      onCreated: (request) =>
+      onCreated: (request) => {
         this.assistantMetrics.count(
           this.state.data.personalAgents.findByHomeSession(request.sessionId)
             ?.id ??
             this.state.data.delegations.get(request.sessionId)?.personaId,
           "questions",
-        ),
+        );
+        if (this.runs.hasActiveRun(request.sessionId)) {
+          this.askedThisTurn.add(request.sessionId);
+        }
+        this.raiseAlert({
+          sessionId: request.sessionId,
+          kind: request.kind === "approval" ? "approval" : "question",
+          detail: request.title,
+          requestId: request.id,
+          at: request.createdAt,
+        });
+      },
       onResolved: (request) => {
         this.applicationActions.resolved(request);
         if (request.status === "done" && isWaitSignIn(request)) {
@@ -1263,12 +1276,15 @@ export class CocurdexDaemonService {
       this.workStalls.onAgentEvent(event);
       await this.delegations.onAgentEvent(event);
       const alert = pushTriggerForEvent(event, new Date());
-      if (alert && !this.reportedByAssistant(alert)) {
-        void this.outbox
-          .alert(alert, "turn")
-          .catch((error: unknown) =>
-            logDaemonDiagnostic("warn", "outbox.alertFailed", { error }),
-          );
+      const asked =
+        event.type === "turn.completed" &&
+        this.askedThisTurn.delete(event.sessionId);
+      if (
+        alert &&
+        !(asked && alert.kind === "turnCompleted") &&
+        !this.reportedByAssistant(alert)
+      ) {
+        this.raiseAlert(alert);
       }
       if (event.type === "state.changed" && event.status === "error") {
         await this.workspaceChanges.failTurn(event.sessionId, "failed");
@@ -1285,6 +1301,14 @@ export class CocurdexDaemonService {
           }),
         );
     }
+  }
+
+  private raiseAlert(alert: PushTrigger) {
+    void this.outbox
+      .alert(alert, "turn")
+      .catch((error: unknown) =>
+        logDaemonDiagnostic("warn", "outbox.alertFailed", { error }),
+      );
   }
 
   private reportedByAssistant(alert: PushTrigger) {

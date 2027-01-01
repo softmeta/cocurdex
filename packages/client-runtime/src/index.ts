@@ -52,6 +52,7 @@ export {
   type MermaidAppearance,
   type MermaidThemeVariables,
 } from "./mermaid-theme";
+export * from "./notification-settled";
 export {
   describePermissionRequest,
   filterDetailsCoveredByText,
