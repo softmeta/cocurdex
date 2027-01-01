@@ -84,6 +84,24 @@ describe("readGrokBuildRateLimits", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  it("never starts the browser sign-in when Grok is signed out", async () => {
+    const connection = {
+      initialize: vi.fn(async () => ({
+        protocolVersion: 1,
+        authMethods: [{ id: "grok.com", name: "Grok" }],
+      })),
+      authenticate: vi.fn(async () => ({})),
+      extRequest: vi.fn(async () => ({})),
+      close: vi.fn(),
+    } as unknown as AcpConnection;
+
+    await expect(
+      readGrokBuildRateLimits(TEST_GROK_LAUNCH, async () => connection),
+    ).resolves.toBeNull();
+    expect(connection.authenticate).not.toHaveBeenCalled();
+    expect(connection.close).toHaveBeenCalledOnce();
+  });
+
   it("returns null when billing is unavailable", async () => {
     const connection = {
       initialize: vi.fn(async () => ({ protocolVersion: 1 })),

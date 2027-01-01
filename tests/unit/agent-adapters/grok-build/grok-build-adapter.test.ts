@@ -29,6 +29,52 @@ function createSessionRecord(): SessionRecord {
   };
 }
 
+describe("GrokBuildAdapter signed out", () => {
+  function createSignedOutConnection() {
+    return {
+      initialize: vi.fn(async () => ({
+        protocolVersion: 1,
+        agentCapabilities: {},
+        authMethods: [{ id: "grok.com", name: "Grok" }],
+      })),
+      authenticate: vi.fn(async () => ({})),
+      newSession: vi.fn(async () => ({ sessionId: "grok-session-1" })),
+      close: vi.fn(),
+    } as unknown as AcpConnection;
+  }
+
+  it("asks for sign-in on send instead of opening the browser", async () => {
+    const connection = createSignedOutConnection();
+    const session = createGrokBuildAdapter(
+      TEST_GROK_LAUNCH,
+      async () => connection,
+    ).createSession(
+      { session: createSessionRecord(), workspaceRootPath: "/workspace" },
+      vi.fn(),
+    );
+
+    await expect(
+      session.sendMessage({ content: "Hi", attachments: [], history: [] }),
+    ).rejects.toMatchObject({ reason: "agent.signInRequired" });
+    expect(connection.authenticate).not.toHaveBeenCalled();
+    expect(connection.newSession).not.toHaveBeenCalled();
+  });
+
+  it("does not open the browser while discovering session modes", async () => {
+    const connection = createSignedOutConnection();
+    const adapter = createGrokBuildAdapter(
+      TEST_GROK_LAUNCH,
+      async () => connection,
+    );
+
+    await expect(
+      adapter.discoverSessionModes?.({ executablePath: "grok" }),
+    ).rejects.toMatchObject({ reason: "agent.signInRequired" });
+    expect(connection.authenticate).not.toHaveBeenCalled();
+    expect(connection.close).toHaveBeenCalledOnce();
+  });
+});
+
 describe("GrokBuildAdapter steering", () => {
   it("injects a follow-up and reports unsupported Grok versions", async () => {
     const extRequest = vi.fn(async () => ({ status: "queued" }));

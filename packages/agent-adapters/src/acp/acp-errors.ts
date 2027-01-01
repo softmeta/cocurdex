@@ -56,7 +56,7 @@ export function createAcpConnectionLostError(
 
 export function createAcpSignInRequiredError(
   agentLabel: string,
-  cause: unknown,
+  cause?: unknown,
 ) {
   return new ReasonError(
     "agent.signInRequired",

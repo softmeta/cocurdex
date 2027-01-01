@@ -1,4 +1,5 @@
 import type { AgentRateLimitsRecord } from "@windilo/shared";
+import { selectAcpAuthMethod } from "../acp/acp-auth-method";
 import type { AcpConnectionFactory, AcpLaunch } from "../acp/acp-connection";
 import { createSdkAcpConnection } from "../acp/sdk-acp-connection";
 import { logAdapterDiagnostic } from "../diagnostics";
@@ -48,15 +49,6 @@ export function parseGrokBuildRateLimits(
 
 export const GROK_BUILD_BILLING_METHOD = "x.ai/billing";
 
-function selectGrokAuthMethod(available: string[]) {
-  for (const method of getGrokBuildAuthMethodPriority()) {
-    if (available.includes(method)) {
-      return method;
-    }
-  }
-  return available[0];
-}
-
 async function probeGrokBuildRateLimits(
   launch: AcpLaunch,
   connectionFactory: AcpConnectionFactory,
@@ -95,10 +87,14 @@ async function probeGrokBuildRateLimitsIn(
         clientInfo: { name: "Windilo", title: "Windilo", version: "0.0.0" },
         _meta: GROK_BUILD_INITIALIZE_META,
       });
-      const authMethod = selectGrokAuthMethod(
-        response.authMethods?.map((method) => method.id) ?? [],
-      );
-      if (authMethod) {
+      if (response.authMethods?.length) {
+        const authMethod = selectAcpAuthMethod(
+          getGrokBuildAuthMethodPriority(),
+          response.authMethods,
+        );
+        if (!authMethod) {
+          return null;
+        }
         await connection.authenticate({ methodId: authMethod });
       }
       return parseGrokBuildRateLimits(
