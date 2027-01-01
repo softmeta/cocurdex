@@ -1621,6 +1621,11 @@ export class CocurdexDaemonService {
     return this.sessionTurns.getSessionExecutionContext(sessionId);
   }
 
+  getSessionInteractions(sessionId: string) {
+    validateSessionId(sessionId);
+    return this.runtime.getSessionInteractions(sessionId);
+  }
+
   getSessionRuntimeState(sessionId: string) {
     validateSessionId(sessionId);
     return this.sessionRuntimeStates.get(sessionId);

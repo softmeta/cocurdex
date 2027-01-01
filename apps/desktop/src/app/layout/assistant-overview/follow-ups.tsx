@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { IconButton, Text } from "@/components/ui";
 import { usePendingFollowUps } from "@/features/personal";
 import { requestDaemon } from "@/lib";
-import { OverviewSection } from "./assistant-overview-sections";
+import { OverviewSection } from "./overview-section";
 
 export function AssistantFollowUps({ personaId }: { personaId: string }) {
   const { t, i18n } = useTranslation("personal");

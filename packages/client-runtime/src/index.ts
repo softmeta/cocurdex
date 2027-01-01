@@ -1,4 +1,5 @@
 export * from "./agent-brand-icons";
+export * from "./assistant-overview";
 export { type BackoffPolicy, backoffDelay } from "./backoff";
 export * from "./chat-elapsed";
 export * from "./chat-jump-button";

@@ -71,6 +71,8 @@ export async function handleSessionRequest(
       return service.getLatestSessionReply(request.params.sessionId);
     case "session.runtimeState":
       return service.getSessionRuntimeState(request.params.sessionId);
+    case "session.interactions":
+      return service.getSessionInteractions(request.params.sessionId);
     case "session.listPeers":
       return service.peerMessaging.listPeers(request.params.sessionId);
     case "session.sendPeerMessage":

@@ -9,5 +9,11 @@ export {
   usePersonaOfRole,
   usePersonaRole,
 } from "./personal-queries";
-
-export { usePersonalWork } from "./personal-work-queries";
+export {
+  useApplicationRules,
+  useAssistantMetrics,
+  useAssistantQueue,
+  usePersonalGoals,
+  usePersonalWork,
+  useWorkCleanup,
+} from "./personal-work-queries";

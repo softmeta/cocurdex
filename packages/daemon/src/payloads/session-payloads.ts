@@ -132,6 +132,8 @@ export const sessionPayloadSchemas = {
     exact<Payload<"session.lastMessage">>()(sessionIdPayload),
   "session.runtimeState":
     exact<Payload<"session.runtimeState">>()(sessionIdPayload),
+  "session.interactions":
+    exact<Payload<"session.interactions">>()(sessionIdPayload),
   "session.configure": loose<Payload<"session.configure">>()(
     z.looseObject({ id: idSchema, workspaceId: idSchema }),
   ),

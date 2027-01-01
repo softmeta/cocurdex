@@ -22,6 +22,7 @@ import {
 import { assistantApplicationsStep } from "./lib/personal-applications.mjs";
 import {
   assistantFilesStep,
+  assistantGoalsStep,
   assistantPanelsStep,
   assistantWorkStep,
 } from "./lib/personal-overview.mjs";
@@ -546,6 +547,7 @@ runScenario("personal-agents", {
       },
     ],
     assistantWorkStep(state, () => stub),
+    assistantGoalsStep(state, () => stub),
     [
       "a new assistant is named in the edit dialog",
       async ({ session }) => {

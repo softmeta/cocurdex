@@ -1,9 +1,5 @@
-import { isActiveDelegatedWork } from "@cocurdex/client-runtime";
-import {
-  INBOX_FAILURE_KINDS,
-  INBOX_NEEDS_YOU_KINDS,
-  type PersonalAgentRecord,
-} from "@cocurdex/shared";
+import { assistantOverviewSections } from "@cocurdex/client-runtime";
+import type { PersonalAgentRecord } from "@cocurdex/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   AlarmClock,
@@ -19,9 +15,14 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button, EmptyState, Text } from "@/components/ui";
+import { useOpenAgentRequests } from "@/features/agent/agent-requests";
 import { fileTreeVisibleAtom } from "@/features/editor";
-import { inboxKindLabel, useInbox } from "@/features/inbox";
-import { usePersonalAgents, usePersonalWork } from "@/features/personal";
+import { useInbox } from "@/features/inbox";
+import {
+  usePersonalAgents,
+  usePersonalGoals,
+  usePersonalWork,
+} from "@/features/personal";
 import {
   routineScopeAtom,
   routineSelectionAtom,
@@ -36,14 +37,22 @@ import {
 } from "@/features/sessions";
 import { openSettings } from "@/features/settings";
 import { requestDaemon } from "@/lib";
-import { AssistantFollowUps } from "./assistant-follow-ups";
-import { OverviewRow, OverviewSection } from "./assistant-overview-sections";
-import { AssistantWorkRow } from "./assistant-work-row";
 import {
   type RightPanelView,
   rightPanelResolvedActiveViewAtom,
-} from "./right-editor-panel-store";
-import { sidebarTabAtom, sidebarTabOf } from "./sidebar/sidebar-tab-store";
+} from "../right-editor-panel-store";
+import { sidebarTabAtom, sidebarTabOf } from "../sidebar/sidebar-tab-store";
+import { ApplicationRules } from "./application-rules";
+import { AssistantMetrics } from "./assistant-metrics";
+import { AutonomyNotice } from "./autonomy-notice";
+import { AssistantFollowUps } from "./follow-ups";
+import { GoalReview } from "./goal-review";
+import { GoalRow } from "./goal-row";
+import { NeedsYou } from "./needs-you";
+import { OverviewRow, OverviewSection } from "./overview-section";
+import { QueueSection } from "./queue-section";
+import { WorkCleanup } from "./work-cleanup";
+import { AssistantWorkRow } from "./work-row";
 
 function AssistantOverviewContent({
   persona,
@@ -61,6 +70,8 @@ function AssistantOverviewContent({
   const selectRoutine = useSetAtom(routineSelectionAtom);
   const selectRoutineScope = useSetAtom(routineScopeAtom);
   const { data: work, error, mutate } = usePersonalWork(persona.id);
+  const goals = usePersonalGoals(persona.id);
+  const requests = useOpenAgentRequests(null);
   const {
     routines,
     error: routineError,
@@ -70,24 +81,23 @@ function AssistantOverviewContent({
   const ownRoutines = routines.filter(
     (routine) => routine.agentId === persona.id,
   );
-  const routineIds = new Set(ownRoutines.map((routine) => routine.id));
-  const sessionIds = new Set([
-    persona.homeSessionId,
-    ...(work ?? []).map((item) => item.sessionId),
-  ]);
-  for (const routine of ownRoutines)
-    if (routine.sessionId) sessionIds.add(routine.sessionId);
-  const needsYou = inbox.filter(
-    (item) =>
-      ((item.sessionId !== null && sessionIds.has(item.sessionId)) ||
-        (item.routineId !== null && routineIds.has(item.routineId))) &&
-      (INBOX_NEEDS_YOU_KINDS.includes(item.kind) ||
-        INBOX_FAILURE_KINDS.includes(item.kind)),
-  );
-  const activeWork = (work ?? []).filter(isActiveDelegatedWork);
-  const results = (work ?? [])
-    .filter((item) => !isActiveDelegatedWork(item))
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const sections = assistantOverviewSections({
+    homeSessionId: persona.homeSessionId,
+    goals: goals.data ?? [],
+    work: work ?? [],
+    requests,
+    inbox,
+    routines: ownRoutines,
+    now: new Date(),
+  });
+  const reload = () => {
+    void mutate();
+    void goals.mutate();
+  };
+  const loaded = work !== undefined && goals.data !== undefined;
+  const failed = Boolean(error || goals.error);
+  const nothingOpen =
+    sections.active.length === 0 && sections.looseWork.length === 0;
   const openSession = async (id: string) => {
     try {
       const session =
@@ -111,9 +121,6 @@ function AssistantOverviewContent({
     selectRoutine(id);
     selectView("routines");
   };
-  const emptyWork = t("overview.noWork", {
-    defaultValue: "Work delegated by this assistant will appear here.",
-  });
   const tools: { view: RightPanelView; title: string; icon: ReactNode }[] = [
     {
       view: "memory",
@@ -160,61 +167,88 @@ function AssistantOverviewContent({
       </header>
       <div className="min-h-0 flex-1 overflow-auto px-5 pb-5">
         <div className="flex flex-col gap-5">
-          {needsYou.length > 0 ? (
-            <OverviewSection
-              title={t("overview.needsYou", { defaultValue: "Needs you" })}
-            >
-              {needsYou.map((item) => (
-                <OverviewRow
-                  key={item.id}
-                  title={item.title}
-                  detail={inboxKindLabel(t, item.kind)}
-                  icon={
-                    <span className="size-1.5 shrink-0 rounded-full bg-chat-status-pending-fg" />
-                  }
-                  onClick={() =>
-                    item.sessionId
-                      ? openSession(item.sessionId)
-                      : openRoutine(item.routineId)
-                  }
+          <AutonomyNotice persona={persona} />
+          <NeedsYou
+            needs={sections.needsYou}
+            onOpenRoutine={openRoutine}
+            onOpenSession={(id) => void openSession(id)}
+          />
+          {sections.review.length > 0 ? (
+            <OverviewSection title={t("overview.review")}>
+              {sections.review.map((goal) => (
+                <GoalReview
+                  goal={goal}
+                  key={goal.issueId}
+                  onChanged={reload}
+                  onOpenSession={(id) => void openSession(id)}
                 />
               ))}
             </OverviewSection>
           ) : null}
-          <OverviewSection
-            title={t("overview.work", { defaultValue: "Delegated work" })}
-          >
-            {error ? (
-              <Button variant="ghost" onClick={() => void mutate()}>
+          <OverviewSection title={t("overview.work")}>
+            {failed ? (
+              <Button variant="ghost" onClick={reload}>
                 <RefreshCw className="size-3.5" />
-                {t("overview.retryWork", {
-                  defaultValue: "Work could not load. Retry",
-                })}
+                {t("overview.retryWork")}
               </Button>
             ) : null}
-            {!error && work !== undefined && activeWork.length === 0 ? (
+            {!failed && loaded && nothingOpen ? (
               <Text className="px-2 py-3" size="meta" tone="muted">
-                {emptyWork}
+                {t("overview.noWork")}
               </Text>
             ) : null}
-            {activeWork.map((item) => (
-              <AssistantWorkRow
-                item={item}
-                key={item.sessionId}
-                onChanged={() => void mutate()}
-                onOpenLocal={(id) => void openSession(id)}
+            {sections.active.map((goal) => (
+              <GoalRow
+                goal={goal}
+                key={goal.issueId}
+                onChanged={reload}
+                onOpenSession={(id) => void openSession(id)}
               />
             ))}
+            {loaded
+              ? sections.looseWork.map((item) => (
+                  <AssistantWorkRow
+                    item={item}
+                    key={item.sessionId}
+                    onChanged={reload}
+                    onOpenLocal={(id) => void openSession(id)}
+                  />
+                ))
+              : null}
           </OverviewSection>
-          {results.length > 0 ? (
-            <OverviewSection
-              title={t("overview.results", { defaultValue: "Recent results" })}
-            >
-              {results.map((item) => (
+          <QueueSection
+            goals={sections.queued}
+            onChanged={reload}
+            onOpenSession={(id) => void openSession(id)}
+            persona={persona}
+          />
+          {sections.snoozed.length > 0 ? (
+            <OverviewSection collapsed title={t("overview.snoozed")}>
+              {sections.snoozed.map((goal) => (
+                <GoalReview
+                  goal={goal}
+                  key={goal.issueId}
+                  onChanged={reload}
+                  onOpenSession={(id) => void openSession(id)}
+                />
+              ))}
+            </OverviewSection>
+          ) : null}
+          {sections.recent.length + sections.looseResults.length > 0 ? (
+            <OverviewSection collapsed title={t("overview.results")}>
+              {sections.recent.map((goal) => (
+                <GoalRow
+                  goal={goal}
+                  key={goal.issueId}
+                  onChanged={reload}
+                  onOpenSession={(id) => void openSession(id)}
+                />
+              ))}
+              {sections.looseResults.map((item) => (
                 <AssistantWorkRow
                   item={item}
                   key={item.sessionId}
-                  onChanged={() => void mutate()}
+                  onChanged={reload}
                   onOpenLocal={(id) => void openSession(id)}
                 />
               ))}
@@ -299,6 +333,13 @@ function AssistantOverviewContent({
               icon={<Plug className="size-3.5" />}
               onClick={() => openSettings("apps")}
             />
+            <ApplicationRules personaId={persona.id} />
+          </OverviewSection>
+          <OverviewSection collapsed title={t("cleanup.title")}>
+            <WorkCleanup />
+          </OverviewSection>
+          <OverviewSection collapsed title={t("metrics.title")}>
+            <AssistantMetrics personaId={persona.id} />
           </OverviewSection>
         </div>
       </div>

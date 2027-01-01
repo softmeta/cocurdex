@@ -25,6 +25,7 @@ import type {
   SessionConfiguration,
   SessionExecutionTree,
   SessionIdsPayload,
+  SessionInteractionSnapshot,
   SessionMessagesResult,
   SessionObservationSnapshot,
   SessionRecord,
@@ -63,6 +64,7 @@ export type SessionsRequests = {
   "session.get": { sessionId: string };
   "session.lastMessage": { sessionId: string };
   "session.runtimeState": { sessionId: string };
+  "session.interactions": { sessionId: string };
   "session.listPeers": { sessionId: string };
   "session.sendPeerMessage": SendPeerMessagePayload;
   "session.setPeerInbound": { sessionId: string; policy: PeerInboundPolicy };
@@ -130,6 +132,7 @@ export type SessionsResults = {
   "session.get": SessionRecord | null;
   "session.lastMessage": MessageRecord | null;
   "session.runtimeState": AgentSessionRuntimeState;
+  "session.interactions": SessionInteractionSnapshot;
   "session.listPeers": PeerSessionSummary[];
   "session.sendPeerMessage": SendPeerMessageResult;
   "session.setPeerInbound": SessionRecord;

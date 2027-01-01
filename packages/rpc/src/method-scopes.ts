@@ -24,6 +24,7 @@ export const DAEMON_METHOD_SCOPES: Record<DaemonMethod, HostAccessScope> = {
   "session.get": "read",
   "session.lastMessage": "read",
   "session.runtimeState": "read",
+  "session.interactions": "read",
   "session.listPeers": "read",
   "team.get": "read",
   "teamTemplate.list": "read",

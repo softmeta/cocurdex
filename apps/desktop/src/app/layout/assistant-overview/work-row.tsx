@@ -1,47 +1,12 @@
-import { canHandBackWork, delegatedWorkStatus } from "@cocurdex/client-runtime";
+import { canHandBackWork } from "@cocurdex/client-runtime";
 import type { DelegatedWorkRecord } from "@cocurdex/shared";
 import { Briefcase, Laptop } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/ui";
 import { desktopApi, requestDaemon } from "@/lib";
-import { OverviewRow } from "./assistant-overview-sections";
-
-function useWorkStatus(item: DelegatedWorkRecord) {
-  const { t, i18n } = useTranslation("personal");
-  const host = item.host?.name ?? "";
-  switch (delegatedWorkStatus(item)) {
-    case "hostOffline":
-      return t("overview.hostOffline", { host });
-    case "waitingOnHost":
-      return t("overview.waitingOnHost", { host });
-    case "waitingForYou":
-      return t("overview.waitingForYou");
-    case "queued":
-      return t("overview.queued", { defaultValue: "Waiting for a free slot" });
-    case "stalled":
-      return t("overview.stalled", {
-        defaultValue: "No activity since {{time}}",
-        time: new Intl.DateTimeFormat(i18n.language, {
-          timeStyle: "short",
-        }).format(new Date(item.stalledSince ?? item.updatedAt)),
-      });
-    case "running":
-      return t("overview.running", { defaultValue: "Running" });
-    case "idle":
-      return t("overview.idle", { defaultValue: "Idle" });
-    case "completed":
-      return t("overview.completed", { defaultValue: "Turn completed" });
-    case "failed":
-      return t("overview.failed", { defaultValue: "Failed" });
-    case "cancelled":
-      return t("overview.cancelled", { defaultValue: "Cancelled" });
-    case "interrupted":
-      return t("overview.interrupted", { defaultValue: "Interrupted" });
-    case "archived":
-      return t("overview.archived", { defaultValue: "Archived" });
-  }
-}
+import { OverviewRow } from "./overview-section";
+import { useWorkStatusLabel } from "./use-status-labels";
 
 export function AssistantWorkRow({
   item,
@@ -53,7 +18,7 @@ export function AssistantWorkRow({
   onChanged(): void;
 }) {
   const { t } = useTranslation("personal");
-  const status = useWorkStatus(item);
+  const status = useWorkStatusLabel()(item);
   const host = item.host;
   const place = host
     ? `${host.name} · ${item.workspaceName}`
