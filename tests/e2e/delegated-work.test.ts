@@ -893,6 +893,7 @@ describe("delegated work", () => {
   it("stops a deleted assistant's running work, keeps the session, and leaves the user's own turn running", async () => {
     const { stub, daemon, cli, createPersona, dispose } = await setUp();
     try {
+      await createPersona("Chief");
       await createPersona("Coach");
       const never = new Promise<void>(() => {});
       stub.plan = {

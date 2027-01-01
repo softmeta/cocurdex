@@ -68,21 +68,17 @@ async function seedStubModel(session) {
 }
 
 async function setUpAssistant(session) {
-  const assistant = await daemonRequest(session, "personalAgent.create", {
+  const roster = await daemonRequest(session, "personalAgent.ensureDefault", {
+    locale: "en-US",
+  });
+  const chief = roster.find((agent) => agent.isDefault);
+  const assistant = await daemonRequest(session, "personalAgent.update", {
+    id: chief.id,
     role: {
-      name: "Morning",
-      agentId: "pi",
+      ...chief.role,
       providerId: "personal-scenario",
       modelId: "personal-model",
       modelName: "Personal model",
-      permissionMode: null,
-      sessionModeId: null,
-      reasoningEffort: null,
-      serviceTier: null,
-      fastMode: null,
-      thinkingLevel: null,
-      openCodeAgent: null,
-      openCodeVariant: null,
     },
   });
   await openAssistantsTab(session);

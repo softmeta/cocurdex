@@ -74,7 +74,7 @@ async function startPiSession(
       agentType: "pi",
       writeMode: "read-only",
       sessionModeId: null,
-      permissionMode,
+      permissionMode: permissionMode ?? undefined,
       providerSnapshot,
     },
     daemon.options,
