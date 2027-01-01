@@ -13,10 +13,7 @@ const SUPPORTED_APIS = new Set<string>(providerApis);
 const DEFAULT_MAX_TOKENS = 16_384;
 
 export type ProviderImportWarningCode =
-  | "envApiKey"
-  | "commandApiKey"
-  | "oauthIgnored"
-  | "authHeaderNoKey";
+  "envApiKey" | "commandApiKey" | "oauthIgnored" | "authHeaderNoKey";
 
 export interface ProviderImportWarning {
   code: ProviderImportWarningCode;

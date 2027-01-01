@@ -33,8 +33,7 @@ export interface PdfHighlightSelectionState {
 }
 
 export type PdfSelectionState =
-  | PdfTextSelectionState
-  | PdfHighlightSelectionState;
+  PdfTextSelectionState | PdfHighlightSelectionState;
 
 function isSelectionActionable(text: string): boolean {
   return [...text.replace(/\s+/g, "")].length >= MIN_SELECTION_ACTIONABLE_CHARS;

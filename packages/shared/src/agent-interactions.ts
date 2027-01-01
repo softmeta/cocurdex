@@ -2,11 +2,7 @@ import type { AgentId } from "./agent-identity";
 import type { AgentToolCallLocation } from "./agent-tool-call-contracts";
 
 export type AgentPermissionDecision =
-  | "allow_once"
-  | "allow_always"
-  | "reject_once"
-  | "reject_always"
-  | "cancelled";
+  "allow_once" | "allow_always" | "reject_once" | "reject_always" | "cancelled";
 export type AgentPermissionOptionKind = Exclude<
   AgentPermissionDecision,
   "cancelled"

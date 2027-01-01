@@ -3,13 +3,7 @@ export class AgentToolInputError extends Error {
 }
 
 type SchemaType =
-  | "string"
-  | "number"
-  | "integer"
-  | "boolean"
-  | "array"
-  | "object"
-  | "null";
+  "string" | "number" | "integer" | "boolean" | "array" | "object" | "null";
 
 function matchesType(value: unknown, type: SchemaType) {
   switch (type) {

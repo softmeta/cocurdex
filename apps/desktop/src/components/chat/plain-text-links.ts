@@ -1,6 +1,5 @@
 export type PlainTextSegment =
-  | { kind: "text"; text: string }
-  | { kind: "link"; url: string };
+  { kind: "text"; text: string } | { kind: "link"; url: string };
 
 const URL_PATTERN = /(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
 

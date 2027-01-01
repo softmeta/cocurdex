@@ -8,9 +8,7 @@ import {
 import { validateAgentToolInput } from "./tool-input";
 
 export type AgentToolErrorCode =
-  | "UNKNOWN_TOOL"
-  | "TOOL_UNAVAILABLE"
-  | "UNAUTHORIZED_AGENT_TOOL";
+  "UNKNOWN_TOOL" | "TOOL_UNAVAILABLE" | "UNAUTHORIZED_AGENT_TOOL";
 
 export class AgentToolError extends Error {
   override readonly name = "AgentToolError";

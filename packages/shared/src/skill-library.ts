@@ -10,12 +10,7 @@ export interface SkillRef extends SkillTarget {
 }
 
 export type SkillRootId =
-  | "agents"
-  | "claude"
-  | "codex"
-  | "opencode"
-  | "cursor"
-  | "antigravity";
+  "agents" | "claude" | "codex" | "opencode" | "cursor" | "antigravity";
 
 export const SKILL_LINK_AGENTS = ["claude-code", "antigravity"] as const;
 

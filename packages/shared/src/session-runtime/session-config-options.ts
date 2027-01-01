@@ -2,13 +2,7 @@ import { supportsInSessionRuntimeAxis } from "../agent-runtime-capabilities";
 import type { AgentId, AgentSessionConfigOption } from "../contracts";
 
 export type OccupiedSessionConfigAxis =
-  | "model"
-  | "thinking"
-  | "mode"
-  | "permission"
-  | "speed"
-  | "agent"
-  | "variant";
+  "model" | "thinking" | "mode" | "permission" | "speed" | "agent" | "variant";
 
 const CONFIG_AXIS_ALIASES: Record<
   OccupiedSessionConfigAxis,

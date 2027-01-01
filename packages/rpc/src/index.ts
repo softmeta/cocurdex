@@ -147,6 +147,4 @@ export interface DaemonEventEnvelope {
 }
 
 export type DaemonWireMessage =
-  | DaemonRequest
-  | DaemonResponse
-  | DaemonEventEnvelope;
+  DaemonRequest | DaemonResponse | DaemonEventEnvelope;

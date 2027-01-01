@@ -15,9 +15,7 @@ import {
 } from "./relay-pairing-link";
 
 type PairFailure =
-  | RelayPairingLinkProblem
-  | Exclude<HostAccessFailure, "pending">
-  | "storage";
+  RelayPairingLinkProblem | Exclude<HostAccessFailure, "pending"> | "storage";
 
 function pairFailure(error: unknown): PairFailure {
   if (!(error instanceof HostAccessError)) return "storage";

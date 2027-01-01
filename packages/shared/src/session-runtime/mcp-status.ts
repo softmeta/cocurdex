@@ -1,9 +1,5 @@
 export type McpStatusKind =
-  | "connected"
-  | "connecting"
-  | "disabled"
-  | "failed"
-  | "unknown";
+  "connected" | "connecting" | "disabled" | "failed" | "unknown";
 
 export function getMcpStatusKind(status: string): McpStatusKind {
   const normalized = status.toLowerCase();

@@ -17,12 +17,7 @@ export type DaemonEventSubscriber = (
 ) => Promise<DaemonEventSubscription>;
 
 export type ConnectionStatus =
-  | "idle"
-  | "connecting"
-  | "live"
-  | "retrying"
-  | "waiting"
-  | "disposed";
+  "idle" | "connecting" | "live" | "retrying" | "waiting" | "disposed";
 
 export type WaitReason = "offline" | "unauthorized";
 

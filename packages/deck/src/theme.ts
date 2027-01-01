@@ -104,10 +104,7 @@ export interface PageNumberDecoration {
 }
 
 export type DecorationSpec =
-  | ShapeDecoration
-  | PageNumberDecoration
-  | TextDecoration
-  | PatternDecoration;
+  ShapeDecoration | PageNumberDecoration | TextDecoration | PatternDecoration;
 
 export interface SlotStyle {
   color?: DeckColor;

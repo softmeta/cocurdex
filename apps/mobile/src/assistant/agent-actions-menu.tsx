@@ -13,13 +13,7 @@ import {
 import { revalidateAssistant } from "./assistant-queries";
 
 type AgentAction =
-  | "edit"
-  | "pin"
-  | "unpin"
-  | "mute"
-  | "unmute"
-  | "duplicate"
-  | "delete";
+  "edit" | "pin" | "unpin" | "mute" | "unmute" | "duplicate" | "delete";
 
 const ACTION_ICONS: Record<
   AgentAction,

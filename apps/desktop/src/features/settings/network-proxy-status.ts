@@ -5,12 +5,7 @@ import {
 } from "@cocurdex/shared";
 
 export type NetworkProxyStatusTone =
-  | "unknown"
-  | "off"
-  | "incomplete"
-  | "ok"
-  | "error"
-  | "checking";
+  "unknown" | "off" | "incomplete" | "ok" | "error" | "checking";
 
 export function resolveNetworkProxyStatusTone(params: {
   settings: NetworkProxySettings | null;

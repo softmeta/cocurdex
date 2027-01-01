@@ -28,8 +28,7 @@ export const APPLICATION_CATALOG = [
 export const CUSTOM_APPLICATION_ID = "custom" as const;
 
 export type ApplicationId =
-  | (typeof APPLICATION_CATALOG)[number]["id"]
-  | typeof CUSTOM_APPLICATION_ID;
+  (typeof APPLICATION_CATALOG)[number]["id"] | typeof CUSTOM_APPLICATION_ID;
 
 export function isKnownApplicationId(value: unknown): value is ApplicationId {
   return (

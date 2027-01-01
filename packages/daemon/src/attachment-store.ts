@@ -41,8 +41,7 @@ export class AttachmentImportError extends Error {
 }
 
 export type AttachmentSource =
-  | AsyncIterable<Uint8Array>
-  | NodeJS.ReadableStream;
+  AsyncIterable<Uint8Array> | NodeJS.ReadableStream;
 
 function byteLimit(maxBytes: number, onTooLarge: () => Error) {
   let total = 0;

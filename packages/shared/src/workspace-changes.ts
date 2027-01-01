@@ -8,25 +8,15 @@ export type WorkspaceChangeSource =
   | "filesystem-checkpoint";
 
 export type WorkspaceChangeCoverage =
-  | "workspace"
-  | "provider-file-tools"
-  | "tool-call";
+  "workspace" | "provider-file-tools" | "tool-call";
 
 export type TurnFileOperation = "add" | "modify" | "delete" | "rename";
 
 export type TurnFileReviewKind =
-  | "text"
-  | "document"
-  | "spreadsheet"
-  | "image"
-  | "binary";
+  "text" | "document" | "spreadsheet" | "image" | "binary";
 
 export type TurnChangeSetStatus =
-  | "collecting"
-  | "ready"
-  | "partial"
-  | "error"
-  | "undone";
+  "collecting" | "ready" | "partial" | "error" | "undone";
 
 export type TurnChangeOutcome = "completed" | "interrupted" | "failed";
 
@@ -123,10 +113,7 @@ export interface AgentTurnChangesUpdatedEvent {
 }
 
 export type UndoFileResultStatus =
-  | "restored"
-  | "conflict"
-  | "failed"
-  | "skipped";
+  "restored" | "conflict" | "failed" | "skipped";
 
 export interface UndoFileResult {
   path: string;

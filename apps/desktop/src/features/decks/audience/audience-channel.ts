@@ -1,13 +1,10 @@
 import type { DeckContent } from "@cocurdex/shared";
 
 export type PresenterMessage =
-  | { type: "show"; content: DeckContent; index: number }
-  | { type: "end" };
+  { type: "show"; content: DeckContent; index: number } | { type: "end" };
 
 export type AudienceMessage =
-  | { type: "ready" }
-  | { type: "navigate"; index: number }
-  | { type: "closed" };
+  { type: "ready" } | { type: "navigate"; index: number } | { type: "closed" };
 
 const CHANNEL_PREFIX = "cocurdex-deck-audience:";
 

@@ -420,9 +420,7 @@ export function parseHostPairingLink(link: string) {
 }
 
 export type HostDeviceApprovalFailure =
-  | "notPending"
-  | "codeMismatch"
-  | "tooManyAttempts";
+  "notPending" | "codeMismatch" | "tooManyAttempts";
 
 export type HostDeviceApproval =
   | { ok: true; device: PairedDeviceRecord }
@@ -438,11 +436,7 @@ export interface RemoteHostEndpoint {
 }
 
 export type RemoteHostStatus =
-  | "unknown"
-  | "connected"
-  | "pending"
-  | "offline"
-  | "rejected";
+  "unknown" | "connected" | "pending" | "offline" | "rejected";
 
 export interface RemoteHostRecord {
   hostId: string;

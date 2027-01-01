@@ -1,9 +1,7 @@
 import type { WriteMode } from "./contracts";
 
 export type WorkspaceIsolationMode =
-  | "shared-read"
-  | "patch-sandbox"
-  | "git-worktree";
+  "shared-read" | "patch-sandbox" | "git-worktree";
 export interface WorkspaceIsolationDecision {
   mode: WorkspaceIsolationMode;
   allowed: boolean;

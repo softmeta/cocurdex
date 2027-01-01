@@ -21,8 +21,7 @@ export interface WorkRecoveryDeps {
 }
 
 export type Recovery =
-  | { kind: "retry"; delayMs: number }
-  | { kind: "relay"; role: AgentRoleRecord };
+  { kind: "retry"; delayMs: number } | { kind: "relay"; role: AgentRoleRecord };
 
 function sameSupply(
   role: Pick<AgentRoleRecord, "agentId" | "providerId">,

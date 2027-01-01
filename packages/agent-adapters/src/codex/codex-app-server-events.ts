@@ -92,10 +92,7 @@ export type CodexToolItem =
   | WebSearchItem;
 
 export type CodexThreadItem =
-  | AgentMessageItem
-  | ReasoningItem
-  | CodexToolItem
-  | ThreadItemBase;
+  AgentMessageItem | ReasoningItem | CodexToolItem | ThreadItemBase;
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;

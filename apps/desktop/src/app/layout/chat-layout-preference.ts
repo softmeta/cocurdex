@@ -73,10 +73,7 @@ export function isPinnedChatLayout(mode: ChatLayoutMode): boolean {
 }
 
 export type ChatLayoutApplySource =
-  | "settings"
-  | "maximize"
-  | "pin"
-  | "panel-close";
+  "settings" | "maximize" | "pin" | "panel-close";
 
 export function shouldOpenDockWhenApplyingLayout(
   mode: ChatLayoutMode,

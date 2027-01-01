@@ -75,8 +75,7 @@ export interface ScriptRunModuleDeps extends ScriptAgentDeps {
 }
 
 type ScriptRunOutcome =
-  | { kind: "completed"; result: unknown }
-  | ScriptRunAbortReason;
+  { kind: "completed"; result: unknown } | ScriptRunAbortReason;
 
 type AbortRequest = Deferred.Deferred<ScriptRunOutcome>;
 
