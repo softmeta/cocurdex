@@ -61,6 +61,7 @@ import {
   type PersonalAgentRepository,
 } from "./personal";
 import {
+  clearSnapshotProviderSecrets,
   preMigrationSnapshotPath,
   prunePreMigrationSnapshots,
   snapshotSuffix,
@@ -164,9 +165,6 @@ export interface WindiloDatabase {
   providerModels: ReturnType<
     typeof createProviderRepositories
   >["providerModels"];
-  providerSecrets: ReturnType<
-    typeof createProviderRepositories
-  >["providerSecrets"];
   agentProviderDefaults: ReturnType<
     typeof createProviderRepositories
   >["agentProviderDefaults"];
@@ -225,28 +223,39 @@ function ensureIncrementalAutoVacuum(database: DatabaseSync): void {
   database.exec("VACUUM");
 }
 
-function openDatabase(databasePath: string): DatabaseSync {
+function openDatabase(databasePath: string): {
+  database: DatabaseSync;
+  migrating: boolean;
+} {
   let database = new DatabaseSync(databasePath);
   if (shouldRecreateDatabase(database)) {
     database.close();
     backUpPreReleaseDatabase(databasePath);
     database = new DatabaseSync(databasePath);
   }
-  if (hasPendingMigration(database)) {
+  const migrating = hasPendingMigration(database);
+  if (migrating) {
     snapshotBeforeMigration(database, databasePath);
   }
   prunePreMigrationSnapshots(databasePath);
-  return database;
+  if (migrating) {
+    clearSnapshotProviderSecrets(databasePath);
+  }
+  return { database, migrating };
 }
 
 export function createWindiloDatabase(databasePath: string): WindiloDatabase {
-  const database = openDatabase(databasePath);
+  const { database, migrating } = openDatabase(databasePath);
   database.exec("PRAGMA journal_mode = WAL");
   database.exec("PRAGMA synchronous = NORMAL");
   database.exec("PRAGMA busy_timeout = 5000");
   database.exec("PRAGMA foreign_keys = ON");
   initializeDatabase(database);
   ensureIncrementalAutoVacuum(database);
+  if (migrating) {
+    // Until a checkpoint, the main file still holds the pages a migration erased.
+    database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+  }
 
   return {
     durableDatabasePath:

@@ -3,7 +3,6 @@ import {
   createSqliteAgentProviderDefaultRepository,
   createSqliteProviderConfigRepository,
   createSqliteProviderModelRepository,
-  createSqliteProviderSecretRepository,
 } from "./repositories";
 
 export function createProviderRepositories(database: DatabaseSync) {
@@ -11,6 +10,5 @@ export function createProviderRepositories(database: DatabaseSync) {
     agentProviderDefaults: createSqliteAgentProviderDefaultRepository(database),
     providerConfigs: createSqliteProviderConfigRepository(database),
     providerModels: createSqliteProviderModelRepository(database),
-    providerSecrets: createSqliteProviderSecretRepository(database),
   };
 }
