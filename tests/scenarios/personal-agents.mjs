@@ -10,6 +10,7 @@ import {
   clickByRole,
   clickPoint,
   queryAllByRole,
+  rowName,
   waitForNoRole,
   waitForRole,
 } from "./lib/locate.mjs";
@@ -51,10 +52,6 @@ const FIRST_GREETING =
 const args = readScenarioArgs();
 let stub;
 const state = {};
-
-function rowName(name) {
-  return new RegExp(`^${name}\\s`);
-}
 
 async function personas(session) {
   return daemonRequest(session, "personalAgent.list");

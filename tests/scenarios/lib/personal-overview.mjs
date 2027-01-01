@@ -4,16 +4,13 @@ import { daemonRequest } from "./daemon-rpc.mjs";
 import {
   clickByRole,
   queryAllByRole,
+  rowName,
   waitForNoRole,
   waitForRole,
 } from "./locate.mjs";
 import { openAssistantsTab, showPanelView, translate } from "./navigate.mjs";
 
 const UI_TIMEOUT_MS = 30_000;
-
-function rowName(name) {
-  return new RegExp(`^${name}\\s`);
-}
 
 export function assistantPanelsStep() {
   return [

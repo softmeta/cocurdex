@@ -6,6 +6,7 @@ import {
   centerOf,
   clickByRole,
   clickPoint,
+  rowName,
   waitForRole,
 } from "./lib/locate.mjs";
 import {
@@ -28,10 +29,6 @@ const REPLY = "Two meetings today.";
 const args = readScenarioArgs();
 let stub;
 const state = {};
-
-function rowName(name) {
-  return new RegExp(`^${name}\\s`);
-}
 
 async function typeInto(session, field, text) {
   await clickPoint(session, await centerOf(session, field.backendNodeId));
