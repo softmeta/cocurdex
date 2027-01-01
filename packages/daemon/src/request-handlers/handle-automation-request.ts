@@ -22,6 +22,8 @@ const AUTOMATION_PREFIXES = [
   "teamTemplate.",
 ] as const;
 
+const USER_ACTOR = { kind: "user" } as const;
+
 type AutomationMethod = Extract<
   DaemonMethod,
   `${(typeof AUTOMATION_PREFIXES)[number]}${string}`
@@ -195,6 +197,22 @@ export async function handleAutomationRequest(
       return service.delegations.handBack(request.params);
     case "personalAgent.work.archive":
       return service.delegations.archive(request.params);
+    case "personalAgent.goal.list":
+      return service.goals.list(request.params);
+    case "personalAgent.goal.get":
+      return service.goals.read(request.params);
+    case "personalAgent.goal.create":
+      return service.goals.create(request.params, USER_ACTOR);
+    case "personalAgent.goal.update":
+      return service.goals.update(request.params, USER_ACTOR);
+    case "personalAgent.goal.accept":
+      return service.goals.accept(request.params, USER_ACTOR);
+    case "personalAgent.goal.reopen":
+      return service.reopenGoal(request.params, USER_ACTOR);
+    case "personalAgent.goal.drop":
+      return service.goals.drop(request.params, USER_ACTOR);
+    case "personalAgent.goal.snooze":
+      return service.goals.snooze(request.params, request.params.until);
     case "delegation.remote.catalog":
       return service.remoteWork.catalog();
     case "delegation.remote.start":

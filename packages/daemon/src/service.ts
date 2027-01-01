@@ -41,12 +41,14 @@ import {
   buildPolicy,
   type HostPrincipal,
   handoffFiles,
+  type IssueActor,
   isAgentEvent,
   isFeatureEnabled,
   isSessionRuntimeEvent,
   isToolCallId,
   PERSONAL_AGENT_RUNTIME_ID,
   PERSONAL_WORKSPACE_ID,
+  type ReopenGoalPayload,
   toolMayMutateWorkspace,
   untrustedPermissionMode,
   validateSessionId,
@@ -74,6 +76,7 @@ import {
 } from "./delegation";
 import { logDaemonDiagnostic } from "./diagnostics";
 import { loadExecutionTree } from "./execution-tree";
+import { createGoalIssues, GoalService, reopenGoal, WorkGoals } from "./goals";
 import {
   createTrafficMeter,
   HostAccessService,
@@ -217,6 +220,7 @@ export class CocurdexDaemonService {
   private readonly personaDelivery: PersonaDeliveryBridge;
   readonly mcp: DaemonMcpService;
   readonly applications: ApplicationService;
+  readonly goals: GoalService;
   readonly pdfAnnotationsService: DaemonPdfAnnotationsService;
   readonly attachments: DaemonAttachmentStore;
   readonly workspaces: WorkspaceHost;
@@ -370,6 +374,7 @@ export class CocurdexDaemonService {
       },
       removeDependents: async (agentId) => {
         await this.delegations.forgetPersona(agentId);
+        this.goals.forgetPersona(agentId);
         await this.removeRoutinesOf(agentId);
         this.followUps.deleteForAgent(agentId);
       },
@@ -679,6 +684,7 @@ export class CocurdexDaemonService {
         this.workStalls.stalledSince(sessionId),
       supportsSteering: (session: SessionRecord) =>
         this.agents.supportsSteering(session),
+      changedFiles: (sessionId: string) => this.changedFiles(sessionId),
       archiveSession: (sessionId: string) => this.archiveSession(sessionId),
       deleteSession: (sessionId: string) =>
         this.sessionLifecycle.deleteSession(sessionId),
@@ -696,16 +702,39 @@ export class CocurdexDaemonService {
         this.state.getRunReply(sessionId, runId),
       announceChanged: () => this.announceSessionsChanged(),
     });
+    const goalIssues = createGoalIssues(this.dataService);
+    const workOf = (issueId: string) => this.delegations.workOf(issueId);
+    const openWaits = (issueId: string) => this.goalWaits(issueId);
+    this.goals = new GoalService({
+      repository: this.state.data.goals,
+      issues: goalIssues,
+      personaExists: (id) =>
+        this.state.data.personalAgents.getById(id) !== null,
+      workOf,
+      openWaits,
+      onClosed: () => undefined,
+      announceChanged: () =>
+        this.events.emit("daemon.event", {
+          type: "data.changed",
+          areas: ["personal"],
+        }),
+    });
+    this.dataService.onIssueChanged = (issue, actor) => {
+      if (actor?.kind !== "session") this.goals.onIssueChanged(issue);
+    };
     this.delegations = new DelegationModule({
       ...workSessions,
+      goals: new WorkGoals({
+        goals: this.goals,
+        workOf,
+        openWaits,
+        deleteIssue: (id) => goalIssues.delete(id),
+      }),
       leadOf: async (sessionId) =>
         (await this.team.findForSession(sessionId))?.team.leadSessionId ?? null,
       userTurnMessage: (sessionId) => this.userTurnMessage(sessionId),
       listMessages: (sessionId) =>
         this.state.listMessagesBySessionId(sessionId),
-      changedFiles: async (sessionId) =>
-        handoffFiles(await this.state.listToolCallsBySessionId(sessionId))
-          .changed,
       issues: {
         resolve: async (ref) => {
           const issue = await this.dataService.resolveIssue(ref);
@@ -715,6 +744,8 @@ export class CocurdexDaemonService {
           this.dataService.startIssueWork(issueId, sessionId),
         comment: (sessionId, body) =>
           this.dataService.commentSessionIssues(sessionId, body),
+        commentOn: (issueId, body, sessionId) =>
+          goalIssues.comment(issueId, body, { kind: "session", sessionId }),
       },
       remote: remoteWorkGateway(this.remoteHosts),
       repository: this.state.data.delegations,
@@ -787,6 +818,7 @@ export class CocurdexDaemonService {
         }),
     );
     registerDaemonAgentTools(this.agentTools.registry, {
+      goals: this.goals,
       state: this.state,
       peerMessaging: this.peerMessaging,
       team: this.team,
@@ -1589,6 +1621,7 @@ export class CocurdexDaemonService {
       return renderAssistantTurnState({
         now: new Date(),
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        goals: await this.goals.list({ personaId }),
         work,
         requests: this.agentRequests
           .listOpen()
@@ -1599,6 +1632,60 @@ export class CocurdexDaemonService {
       logDaemonDiagnostic("warn", "persona.turnStateFailed", { error });
       return null;
     }
+  }
+
+  private async changedFiles(sessionId: string) {
+    const [toolCalls, changes] = await Promise.all([
+      this.state.listToolCallsBySessionId(sessionId),
+      this.state.turnChangeSets.listBySessionId(sessionId),
+    ]);
+    return [
+      ...new Set([
+        ...handoffFiles(toolCalls).changed,
+        ...Object.values(changes).flatMap((change) =>
+          change.files.map((file) => file.path),
+        ),
+      ]),
+    ];
+  }
+
+  /** What a goal waits for besides its running sessions. */
+  private goalWaits(issueId: string): string[] {
+    const sessions = new Set(
+      this.state.data.delegations
+        .listByGoal(issueId)
+        .map((row) => row.workSessionId),
+    );
+    return this.agentRequests
+      .listOpen()
+      .filter((request) => sessions.has(request.sessionId))
+      .map((request) => request.title);
+  }
+
+  reopenGoal(payload: ReopenGoalPayload, actor: IssueActor) {
+    return reopenGoal(
+      {
+        goals: this.goals,
+        issues: createGoalIssues(this.dataService),
+        delegations: this.delegations,
+        restoreSession: (sessionId) => this.restoreSession(sessionId),
+        tellAssistant: (personaId, content) =>
+          this.tellAssistant(personaId, content),
+      },
+      payload,
+      actor,
+    );
+  }
+
+  private async tellAssistant(personaId: string, content: string) {
+    const persona = this.state.data.personalAgents.getById(personaId);
+    if (!persona) return;
+    await this.submitSessionMessage({
+      sessionId: persona.homeSessionId,
+      messageId: crypto.randomUUID(),
+      content,
+      delivery: "queue-after-run",
+    });
   }
 
   private async userTurnMessage(sessionId: string) {

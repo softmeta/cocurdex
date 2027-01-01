@@ -5,6 +5,7 @@ import type { DaemonSettingsService } from "../daemon-settings";
 import type { DaemonDataService } from "../data-service";
 import type { DaemonDeckService } from "../decks";
 import type { DelegationModule, RemoteWorkHost } from "../delegation";
+import type { GoalService } from "../goals";
 import type { MemoryService } from "../memory";
 import type { PeerMessagingService } from "../peer-messaging";
 import type { FollowUpService } from "../personal";
@@ -19,6 +20,7 @@ import { registerApplicationTools } from "./groups/applications";
 import { registerAssistantTools } from "./groups/assistant";
 import { registerDeckTools } from "./groups/decks";
 import { registerFollowUpTools } from "./groups/follow-ups";
+import { registerGoalTools } from "./groups/goals";
 import { registerHistoryTools } from "./groups/history";
 import { registerIssueTools } from "./groups/issues";
 import { registerMemoryTools } from "./groups/memory";
@@ -42,6 +44,7 @@ export interface DaemonAgentToolDeps {
   applications: ApplicationService;
   personalAgents: PersonalAgentService;
   delegations: DelegationModule;
+  goals: GoalService;
   remoteWork: RemoteWorkHost;
   routines: RoutineService;
   followUps: FollowUpService;
@@ -132,6 +135,14 @@ export function registerDaemonAgentTools(
       deps.delegations.reporting(sessionId)
         ? deps.delegations.recordReport(sessionId, report)
         : deps.remoteWork.recordReport(sessionId, report),
+  });
+  registerGoalTools(registry, {
+    personaOf,
+    list: (payload) => deps.goals.list(payload),
+    read: (target) => deps.goals.read(target),
+    create: (payload, actor) => deps.goals.create(payload, actor),
+    update: (payload, actor) => deps.goals.update(payload, actor),
+    finish: (payload, actor) => deps.goals.finish(payload, actor),
   });
   registerAssistantTools(registry, {
     personaOf,

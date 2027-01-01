@@ -8,12 +8,16 @@ export interface DelegationRow {
   createdAt: string;
   remote: RemoteWorkSnapshot | null;
   nextStep?: string | null;
+  goalIssueId?: string | null;
 }
 
 export interface DelegationRepository {
   insert(row: DelegationRow): void;
   get(workSessionId: string): DelegationRow | null;
   listByPersona(personaId: string, limit: number): DelegationRow[];
+  /** Newest first. */
+  listByGoal(issueId: string): DelegationRow[];
+  setNextStep(workSessionId: string, nextStep: string | null): void;
   list(): DelegationRow[];
   listRemote(): DelegationRow[];
   deleteByRemoteHost(hostId: string): void;

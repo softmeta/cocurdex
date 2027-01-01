@@ -16,7 +16,7 @@ import { findPersonaByRef } from "./persona-commands";
 
 const LIST_USAGE = "cocurdex persona work list <persona> [--json]";
 const START_USAGE =
-  "cocurdex persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> [--title <title>] [--role <role>|--team <template>] [--worktree] [--host <paired computer>] [--issue <COC-12|id>] [--mode inspect|plan|edit] [--base <ref>] [--from <session-id>] [--user-words <text>] [--attachments <id,id>] [--next-step <text>] [--json]";
+  "cocurdex persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> [--title <title>] [--role <role>|--team <template>] [--worktree] [--host <paired computer>] [--issue <COC-12|id>] [--mode inspect|plan|edit] [--base <ref>] [--from <session-id>] [--user-words <text>] [--attachments <id,id>] [--next-step <text>] [--goal <COC-12|id>] [--done-when <text>] [--json]";
 const SEND_USAGE =
   "cocurdex persona work send <persona> <session-id> <message> [--delivery auto|steer|queue] [--json]";
 const STOP_USAGE = "cocurdex persona work stop <persona> <session-id> [--json]";
@@ -130,6 +130,8 @@ export async function handlePersonaWorkCommand(
         attachments:
           stringFlag(parsed, "attachments")?.split(",").filter(Boolean) ?? null,
         nextStep: stringFlag(parsed, "next-step") ?? null,
+        goal: stringFlag(parsed, "goal") ?? null,
+        doneWhen: stringFlag(parsed, "done-when") ?? null,
       }),
     );
     printResult(work, parsed);

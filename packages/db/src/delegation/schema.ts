@@ -8,7 +8,8 @@ export function createDelegationsSchemaSql(): string {
       created_at TEXT NOT NULL,
       remote_host_id TEXT,
       remote_json TEXT,
-      next_step TEXT
+      next_step TEXT,
+      goal_issue_id TEXT
     );
 
     CREATE INDEX IF NOT EXISTS idx_delegations_persona

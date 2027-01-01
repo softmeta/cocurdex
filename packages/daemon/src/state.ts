@@ -314,6 +314,7 @@ export class DaemonState {
       pushOutbox: this.database.pushOutbox,
       delegations: this.database.delegations,
       workReports: this.database.workReports,
+      goals: this.database.goals,
       search: this.database.search,
     };
   }

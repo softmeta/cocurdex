@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { createAgentRequestsSchemaSql } from "./agent-requests/schema";
+import { createAssistantSchemaSql } from "./assistant/schema";
 import { createDecksSchemaSql } from "./decks/deck-schema";
 import {
   createDelegationsSchemaSql,
@@ -521,9 +522,12 @@ function addAssistantWork(database: DatabaseSync): void {
       database.exec(`ALTER TABLE work_reports ADD COLUMN ${column} TEXT`);
     }
   }
-  if (!hasColumn(database, "delegations", "next_step")) {
-    database.exec("ALTER TABLE delegations ADD COLUMN next_step TEXT");
+  for (const column of ["next_step", "goal_issue_id"]) {
+    if (!hasColumn(database, "delegations", column)) {
+      database.exec(`ALTER TABLE delegations ADD COLUMN ${column} TEXT`);
+    }
   }
+  database.exec(createAssistantSchemaSql());
 }
 
 function createFollowUpsTable(database: DatabaseSync): void {

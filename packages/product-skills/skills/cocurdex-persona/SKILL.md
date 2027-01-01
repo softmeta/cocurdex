@@ -106,7 +106,7 @@ cocurdex persona work list <persona> --json
 cocurdex persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> \
   [--title <title>] [--role <role>|--team <template>] [--worktree] [--issue <COC-12|id>] [--host <computer>] \
   [--mode inspect|plan|edit] [--base <ref>] [--from <session-id>] \
-  [--user-words <text>] [--attachments <id,id>] [--next-step <text>] --json
+  [--user-words <text>] [--attachments <id,id>] [--next-step <text>] [--goal <COC-12|id>] [--done-when <text>] --json
 cocurdex persona work send <persona> <session-id> <message> [--delivery auto|steer|queue] --json
 cocurdex persona work stop <persona> <session-id> --json
 cocurdex persona work hand-back <persona> <session-id> --json
@@ -119,8 +119,9 @@ cocurdex persona work archive <persona> <session-id> --json
 - `--base <ref>` starts a new worktree from that branch, tag, or commit; a ref that does not exist is refused with `base_ref_unusable` and leaves no session behind.
 - `--from <session-id>` passes on the result and changed files of earlier work of the same persona. `--user-words` quotes the user apart from the prompt. `--attachments` names attachments from the persona's home thread by id, never file paths. Inside a thread, `work_start` passes the user's current message and its attachments along by itself. `--next-step` comes back with each report.
 - `send` answers with `delivered`: `started`, `steered` (into the running turn), or `queued`. `--delivery queue` always waits for the turn to end; `steer` queues when the agent cannot be steered.
-- `--issue` ties the session to an issue: it is linked as working on the issue, an issue that has not started moves to the first started status, and each report is added to the issue as a comment from the session. It is refused with `--host`.
-- The task arrives in the session marked as coming from the persona. The session can end a turn with `work_report` (`status` `ready`, `dropped`, `needs_you` with a `question`, `blocked`, or `failed`, and a `summary`). When the turn ends, a report with `origin.kind` `delegation` and its `outcome` is posted into the persona's home thread and the persona takes a new turn; a `dropped` turn wakes no one. The report carries the summary and question when the session reported, otherwise its reply, shortened past 6000 characters.
+- `--issue` ties the session to an issue: it is linked as working on the issue, an issue that has not started moves to the first started status, and each report is added to the issue as a comment from the session. With `--host` the issue is tracked here while the session runs there.
+- Every start belongs to a goal (see [Goals](#goals)): `--goal`, the issue, or the goal of `--from`; otherwise a new one is made. `goal` in the answer names it, and `similarGoals` lists open goals with a similar title that may be the same thing.
+- The task arrives in the session marked as coming from the persona. The session can end a turn with `work_report` (`status` `ready`, `dropped`, `needs_you` with a `question`, `blocked`, or `failed`, a `summary`, and optionally results for the goal's `checks`, `verify` steps, and `deliverable`). When the turn ends, a report with `origin.kind` `delegation` and its `outcome` is posted into the persona's home thread and the persona takes a new turn; a `dropped` turn wakes no one. The report carries the summary and question when the session reported, otherwise its reply, shortened past 6000 characters.
 - The user never reads the report itself: the thread hides each report once the persona answers it and shows the work session as the reply's source. The persona states the result, what the user must decide, and how sure it is in its own words, links the session as `cocurdex://session/<id>`, and reads more of a local session with `history_read`, which may read the sessions it delegated.
 - The session runs with the workspace's usual permission mode; approvals and questions reach the user through the assistant overview and notifications, never the persona. A delegated session's finished or failed turn sends no notification and adds no unread inbox item of its own: the persona's answer does.
 - `send` delivers a follow-up into the session's current turn when its agent supports it, otherwise after it. A persona can only see, message, stop, and archive the sessions it delegated.
@@ -129,8 +130,32 @@ cocurdex persona work archive <persona> <session-id> --json
 - While a session leads a team, its finished turns are reported only once its teammates are done; `needs_you`, `blocked`, and `failed` are reported at once.
 - Delegated work shares the run limits in the settings: work past them waits with `queuedBy` `host` (the limit of all agents on that computer) or `agent` (the limit of that one agent) and starts in order as slots free. What the user writes in a session always runs at once. `stalledSince` is set when a running turn has shown no output or tool activity for 30 minutes; the user is notified once after an hour. Time spent waiting for the user does not count.
 - `archive` takes a finished session out of the work sidebar once its result is handled. It is refused with `work_busy` while the session runs or waits for the user, and with `work_taken_over` once the user took it over. The session's worktree and branch stay; removing them is the user's call.
-- Each of the persona's turns starts with an `<assistant_state>` block: the local time, its delegated work, open requests, and scheduled follow-ups. It is not part of the stored message. State of work on a paired computer is the last one known.
+- Each of the persona's turns starts with an `<assistant_state>` block: the local time, its open goals, its delegated work, open requests, and scheduled follow-ups. It is not part of the stored message. State of work on a paired computer is the last one known.
 - Inside a persona's thread, the `work` tool group (`work_catalog`, `work_start`, `work_list`, `work_send`, `work_stop`, `work_archive`) does the same; `work_report` exists only inside a delegated session. A routine can delegate only with `full` access.
+
+### Goals
+
+A goal is one thing the user asked a persona for, however many sessions, questions, and days it takes. It is an ordinary issue plus what the persona tracks about it: what counts as done, constraints, checks with their results, the conclusion so far, the next action, and its phase.
+
+```bash
+cocurdex persona goal list [<persona>] [--all] --json
+cocurdex persona goal show <goal> --json
+cocurdex persona goal create <persona> (--title <title>|--issue <COC-12|id>) [--done-when <text>] \
+  [--constraints <json array>] [--checks <json array>] [--next-action <text>] [--waiting-for <text>] --json
+cocurdex persona goal update <goal> [same fields] [--conclusion <text>] \
+  [--phase active|waiting_user|waiting_event] [--expected-revision <n>] --json
+cocurdex persona goal accept <goal> --json
+cocurdex persona goal reopen <goal> [--feedback <text>] --json
+cocurdex persona goal drop <goal> [--reason <text>] --json
+```
+
+- `<goal>` is the issue, as an identifier or id. Delegating work creates and links a goal by itself; create one by hand only for something with several steps or waits. Questions and things done at once need none.
+- Phases: `queued`, `active`, `waiting_user`, `waiting_event`, `review`, `done`, `dropped`. Work that changed files or produced something else, and goals with a `blocked` check, go to `review`, where the user decides; plain answers are `done` at once.
+- `--checks` takes texts for new checks, or objects with `id`, `state` (`todo`, `done`, `blocked`), and `result`. `done` and `blocked` need a result that says what was run and how it came out. A goal cannot finish while a check has no result, its work runs, or it waits for an answer.
+- `accept` and `reopen` are the user's decisions: run them only when the user says so. `--feedback` goes back to the session that did the work, word for word.
+- When the user closes or reopens the issue, the goal follows. Statuses are the user's own: rely on the phase, not on a status named `review` or `done`.
+- Updates with `--expected-revision` fail with `goal.changed` when someone else changed the goal since.
+- Inside a persona's thread, the `goal` tool group (`goal_upsert`, `goal_list`, `goal_read`, `goal_finish`) does the same.
 
 ### Work on another computer
 

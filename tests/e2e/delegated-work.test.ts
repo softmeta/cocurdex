@@ -3,6 +3,7 @@ import path from "node:path";
 import { requestDaemon } from "@cocurdex/daemon/client";
 import type {
   AgentRoleRecord,
+  AssistantGoalRecord,
   DelegatedWorkRecord,
   MessageRecord,
   PersonalAgentRecord,
@@ -322,6 +323,137 @@ describe("delegated work", () => {
       expect(await requestDaemon("session.list", daemon.options)).toHaveLength(
         sessionsBefore.length,
       );
+    } finally {
+      await dispose();
+    }
+  });
+
+  it("keeps several sessions, their checks, and the user's feedback in one goal", async () => {
+    const {
+      stub,
+      daemon,
+      workspace,
+      run,
+      cli,
+      createPersona,
+      messages,
+      dispose,
+    } = await setUp();
+    try {
+      await createPersona("Coach");
+      const start = (...args: string[]) =>
+        cli<DelegatedWorkRecord>([
+          "persona",
+          "work",
+          "start",
+          "Coach",
+          "--workspace",
+          "Shop",
+          "--role",
+          "Builder",
+          ...args,
+        ]);
+      const goalOf = (ref: string) =>
+        cli<AssistantGoalRecord>(["persona", "goal", "show", ref]);
+      const report = (input: Record<string, unknown>) => ({
+        toolCalls: [{ name: "work_report", arguments: input }],
+      });
+      const done = { text: ["Done"] };
+
+      stub.plan = { kind: "stream", chunks: ["Looked around"] };
+      const first = await start(
+        "--prompt",
+        "Find why totals are off",
+        "--title",
+        "Totals are off",
+      );
+      const ref = first.goal?.identifier ?? "";
+      expect(first.goal?.title).toBe("Totals are off");
+      await eventually(
+        () => goalOf(ref),
+        (goal) => goal.work[0]?.state === "completed",
+      );
+      await cli([
+        "persona",
+        "goal",
+        "update",
+        ref,
+        "--checks",
+        '["Run the totals tests"]',
+      ]);
+
+      stub.plan = {
+        kind: "script",
+        turns: [
+          {
+            toolCalls: [
+              {
+                name: "write",
+                arguments: {
+                  path: path.join(workspace.rootPaths[0] ?? "", "totals.txt"),
+                  content: "fixed",
+                },
+              },
+            ],
+          },
+          report({
+            status: "ready",
+            summary: "Totals fixed",
+            checks: [{ id: "c1", state: "done", result: "12 tests passed" }],
+          }),
+          done,
+          done,
+        ],
+      };
+      const second = await start(
+        "--prompt",
+        "Fix it",
+        "--from",
+        first.sessionId,
+      );
+      expect(second.goal?.identifier).toBe(ref);
+      const reviewed = await eventually(
+        () => goalOf(ref),
+        (goal) => goal.phase === "review",
+      );
+      expect(reviewed).toMatchObject({
+        conclusion: "Totals fixed",
+        checks: [{ id: "c1", state: "done", result: "12 tests passed" }],
+      });
+      expect(reviewed.work.map((work) => work.sessionId)).toEqual([
+        second.sessionId,
+        first.sessionId,
+      ]);
+      expect(
+        await cli<AssistantGoalRecord[]>(["persona", "goal", "list", "Coach"]),
+      ).toHaveLength(1);
+
+      stub.plan = { kind: "stream", chunks: ["Changing it"] };
+      const reopened = await cli<AssistantGoalRecord>([
+        "persona",
+        "goal",
+        "reopen",
+        ref,
+        "--feedback",
+        "Round per order instead",
+      ]);
+      expect(reopened.phase).toBe("active");
+      expect(
+        (await messages(second.sessionId)).some(
+          (message) =>
+            message.role === "user" &&
+            message.content.includes("Round per order instead"),
+        ),
+      ).toBe(true);
+
+      await requestDaemon(
+        "issue.update",
+        { viewId: "project", id: reopened.issueId, status: "done" },
+        daemon.options,
+      );
+      expect((await goalOf(ref)).phase).toBe("done");
+      const accepted = await run(["persona", "goal", "drop", ref]);
+      expect(accepted.code).not.toBe(0);
     } finally {
       await dispose();
     }

@@ -9,9 +9,9 @@ import type {
   RemoteWorkStarted,
   RemoteWorkStartPayload,
   RemoteWorkStatus,
-  RoutineReport,
   RunRecord,
   SessionRecord,
+  WorkReport,
   WorkspaceRecord,
 } from "@cocurdex/shared";
 import {
@@ -51,6 +51,7 @@ export interface RemoteWorkHostDependencies extends WorkSessionDependencies {
   listRoles(): Promise<AgentRoleRecord[]>;
   getSession(sessionId: string): Promise<SessionRecord | null>;
   stopSession(sessionId: string): Promise<unknown>;
+  changedFiles(sessionId: string): Promise<string[]>;
   /** Refuses attachments another computer names that are not files it uploaded here. */
   assertUploaded(attachments: readonly MessageAttachment[]): void;
   latestRun(sessionId: string): RunRecord | null;
@@ -75,7 +76,7 @@ export class RemoteWorkHost {
     return this.deps.reports.isEnrolled(sessionId);
   }
 
-  recordReport(sessionId: string, report: RoutineReport) {
+  recordReport(sessionId: string, report: WorkReport) {
     const run = this.deps.latestRun(sessionId);
     this.deps.reports.record(sessionId, run?.id ?? null, report);
   }
@@ -262,6 +263,11 @@ export class RemoteWorkHost {
         ? this.deps.reports.forRun(session.id, finished.id)
         : null,
       unsummarized: finished !== null && team?.unsummarized === true,
+      ...(finished
+        ? {
+            changedFiles: (await this.deps.changedFiles(session.id)).length > 0,
+          }
+        : {}),
     };
   }
 }

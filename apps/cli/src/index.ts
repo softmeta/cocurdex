@@ -65,6 +65,10 @@ import {
   personaFollowUpUsageLines,
 } from "./persona-follow-up-commands";
 import {
+  handlePersonaGoalCommand,
+  personaGoalUsageLines,
+} from "./persona-goal-commands";
+import {
   handlePersonaWorkCommand,
   personaWorkUsageLines,
 } from "./persona-work-commands";
@@ -175,6 +179,11 @@ async function main(rawArgs: string[]) {
     if (handled) {
       return;
     }
+  }
+
+  if (resource === "persona" && action === "goal") {
+    await handlePersonaGoalCommand(args, parsed);
+    return;
   }
 
   if (resource === "persona" && action === "follow-up") {
@@ -580,6 +589,7 @@ function usageLines(): string[] {
     "  cocurdex session stop <session-id>",
     ...personaUsageLines(),
     ...personaWorkUsageLines(),
+    ...personaGoalUsageLines(),
     ...personaFollowUpUsageLines(),
     ...routineUsageLines(),
     ...inboxUsageLines(),

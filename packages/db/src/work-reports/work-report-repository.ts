@@ -1,8 +1,8 @@
-import type { DelegatedWorkMode, RoutineReport } from "@cocurdex/shared";
+import type { DelegatedWorkMode, WorkReport } from "@cocurdex/shared";
 
 export interface RecordedWorkReport {
   runId: string | null;
-  report: RoutineReport;
+  report: WorkReport;
 }
 
 /** Work sessions that report to an assistant, with the last report each one made. */
@@ -13,7 +13,7 @@ export interface WorkReportRepository {
   record(
     sessionId: string,
     runId: string | null,
-    report: RoutineReport,
+    report: WorkReport,
     now: string,
   ): void;
   latest(sessionId: string): RecordedWorkReport | null;

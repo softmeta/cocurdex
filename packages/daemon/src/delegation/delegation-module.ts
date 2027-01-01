@@ -19,7 +19,6 @@ import {
   type MessageOrigin,
   type MessageRecord,
   type RemoteWorkFeature,
-  type RoutineReport,
   type RunRecord,
   type RunStatus,
   renderDelegatedWorkBriefing,
@@ -30,8 +29,10 @@ import {
   type SessionRecord,
   type StartDelegatedWorkPayload,
   type TeamTemplateRecord,
+  type WorkReport,
   type WorkspaceRecord,
 } from "@cocurdex/shared";
+import type { WorkGoal, WorkGoals } from "../goals";
 import type { RemoteWorkGateway } from "./remote-work-gateway";
 import { RemoteWorkWatcher } from "./remote-work-watcher";
 import { pickAttachments, remoteAttachments } from "./work-attachments";
@@ -76,11 +77,14 @@ export interface DelegationIssues {
   resolve(ref: string): Promise<DelegationIssue | null>;
   attach(issueId: string, sessionId: string): Promise<void>;
   comment(sessionId: string, body: string): Promise<void>;
+  /** For work on a paired computer, which no local session stands for. */
+  commentOn(issueId: string, body: string, sessionId: string): Promise<void>;
 }
 
 export interface DelegationModuleDependencies extends WorkSessionDependencies {
   repository: DelegationRepository;
   issues: DelegationIssues;
+  goals: WorkGoals;
   getPersona(personaId: string): Promise<DelegationPersona | null>;
   getSession(sessionId: string): Promise<SessionRecord | null>;
   listWorkspaces(): Promise<WorkspaceRecord[]>;
@@ -118,7 +122,8 @@ interface FinishedTurn {
   title: string;
   run: { id: string; status: RunStatus; error: string | null };
   reply: string | null;
-  report: RoutineReport | null;
+  report: WorkReport | null;
+  changedFiles: boolean;
   host: { id: string; name: string } | null;
   unsummarized: boolean;
 }
@@ -151,6 +156,7 @@ export class DelegationModule {
                 },
                 reply: status.reply,
                 report: status.report ?? null,
+                changedFiles: status.changedFiles ?? true,
                 host: row.remote
                   ? { id: row.remote.hostId, name: row.remote.hostName }
                   : null,
@@ -213,12 +219,6 @@ export class DelegationModule {
       );
     }
     const persona = await this.requirePersona(payload.personaId);
-    if (payload.host && payload.issue) {
-      throw new DelegationError(
-        "remote_issue",
-        "Issues track work on this computer only; leave out the issue for a paired computer.",
-      );
-    }
     const asked = turnOf ? await this.deps.userTurnMessage(turnOf) : null;
     const attachments = payload.attachments
       ? pickAttachments(
@@ -234,15 +234,24 @@ export class DelegationModule {
         ? await this.continuedWork(persona.id, payload.fromSessionId)
         : null,
     });
+    const issueId = payload.issue
+      ? (await this.requireIssue(payload.issue)).id
+      : await this.deps.goals.find(
+          payload,
+          payload.fromSessionId
+            ? (this.deps.repository.get(payload.fromSessionId)?.goalIssueId ??
+                null)
+            : null,
+        );
     if (payload.host) {
       return this.startRemote(
         { ...payload, title },
         persona,
         prompt,
         attachments,
+        issueId,
       );
     }
-    const issue = payload.issue ? await this.requireIssue(payload.issue) : null;
     const workspace = resolveWorkspace(
       await this.deps.listWorkspaces(),
       payload.workspace,
@@ -261,17 +270,26 @@ export class DelegationModule {
       baseRef: payload.baseRef ?? null,
       mode,
     });
-    const row: DelegationRow = {
-      workSessionId: session.id,
-      personaId: persona.id,
-      requesterSessionId: persona.homeSessionId,
-      teamTemplateId: template?.id ?? null,
-      createdAt: this.now(),
-      remote: null,
-      nextStep: payload.nextStep?.trim() || null,
-    };
+    let goal: WorkGoal | null = null;
     let inserted = false;
     try {
+      goal = await this.deps.goals.begin({
+        payload,
+        issueId,
+        title,
+        workspaceId: workspace.id,
+        actor: assistantActor(persona),
+      });
+      const row: DelegationRow = {
+        workSessionId: session.id,
+        personaId: persona.id,
+        requesterSessionId: persona.homeSessionId,
+        teamTemplateId: template?.id ?? null,
+        createdAt: this.now(),
+        remote: null,
+        nextStep: payload.nextStep?.trim() || null,
+        goalIssueId: goal.goal ? goal.ref.issueId : null,
+      };
       if (template) {
         await this.deps.createTeam({
           leadSessionId: session.id,
@@ -280,22 +298,30 @@ export class DelegationModule {
       }
       this.deps.repository.insert(row);
       inserted = true;
-      if (issue) await this.deps.issues.attach(issue.id, session.id);
+      await this.deps.issues.attach(goal.ref.issueId, session.id);
       await this.deps.sendSessionMessage({
         sessionId: session.id,
         messageId: crypto.randomUUID(),
-        content: renderDelegatedWorkBriefing(persona.name, prompt, true),
+        content: renderDelegatedWorkBriefing(
+          persona.name,
+          withBriefing(prompt, goal),
+          true,
+        ),
         attachments,
         delivery: "start-new-run",
         origin: this.personaOrigin(persona),
       });
+      this.deps.announceChanged();
+      return {
+        ...(await this.describe(row, session, [workspace])),
+        ...similarTo(goal),
+      };
     } catch (error) {
       if (inserted) this.deps.repository.delete(session.id);
       await this.deps.deleteSession?.(session.id).catch(() => undefined);
+      if (goal) await this.deps.goals.undo(goal).catch(() => undefined);
       throw error;
     }
-    this.deps.announceChanged();
-    return await this.describe(row, session, [workspace]);
   }
 
   async list(personaId: string): Promise<DelegatedWorkRecord[]> {
@@ -306,14 +332,20 @@ export class DelegationModule {
 
   /** The persona's work as this computer knows it now, without asking paired computers. */
   async known(personaId: string): Promise<DelegatedWorkRecord[]> {
-    const workspaces = await this.deps.listWorkspaces();
+    return this.describeRows(
+      this.deps.repository.listByPersona(personaId, LIST_LIMIT),
+      await this.deps.listWorkspaces(),
+    );
+  }
+
+  private async describeRows(
+    rows: readonly DelegationRow[],
+    workspaces: readonly WorkspaceRecord[],
+  ) {
     const records: DelegatedWorkRecord[] = [];
-    for (const row of this.deps.repository.listByPersona(
-      personaId,
-      LIST_LIMIT,
-    )) {
+    for (const row of rows) {
       if (row.remote) {
-        records.push(this.describeRemote(row));
+        records.push(await this.describeRemote(row));
         continue;
       }
       const session = await this.deps.getSession(row.workSessionId);
@@ -326,18 +358,30 @@ export class DelegationModule {
     return records;
   }
 
+  async workOf(issueId: string): Promise<DelegatedWorkRecord[]> {
+    const rows = this.deps.repository.listByGoal(issueId);
+    if (rows.length === 0) return [];
+    return this.describeRows(rows, await this.deps.listWorkspaces());
+  }
+
   /**
    * `reclaimFrom` is the assistant session whose turn asks to continue work the user took over;
-   * only a turn the user started may do that.
+   * only a turn the user started may do that. `byUser` passes on what the user said elsewhere.
    */
   async send(
     payload: SendDelegatedWorkPayload,
-    { reclaimFrom = null }: { reclaimFrom?: string | null } = {},
+    {
+      reclaimFrom = null,
+      byUser = false,
+    }: { reclaimFrom?: string | null; byUser?: boolean } = {},
   ): Promise<DelegatedWorkRecord> {
     const message = requirePrompt(payload.message, "The message is empty.");
     const row = this.requireRow(payload);
-    const reclaim = reclaimFrom !== null;
-    if (reclaim && !(await this.deps.userTurnMessage(reclaimFrom))) {
+    const reclaim = reclaimFrom !== null || byUser;
+    if (
+      reclaimFrom !== null &&
+      !(await this.deps.userTurnMessage(reclaimFrom))
+    ) {
       throw new DelegationError(
         "reclaim_needs_user",
         "Only the user can return a session they took over, by asking for it in this conversation.",
@@ -361,8 +405,9 @@ export class DelegationModule {
         }),
       );
       this.watcher?.remember(status);
+      await this.followedUp(row, persona, payload.nextStep);
       return {
-        ...this.describeRemote(row),
+        ...(await this.describeRemote(row)),
         ...(status.delivered ? { delivered: status.delivered } : {}),
       };
     }
@@ -380,10 +425,27 @@ export class DelegationModule {
       delivery,
       origin: this.personaOrigin(persona),
     });
+    await this.followedUp(row, persona, payload.nextStep);
     return {
       ...(await this.describe(row, session, await this.deps.listWorkspaces())),
       delivered: workDelivered(this.deps, session.id, delivery),
     };
+  }
+
+  private async followedUp(
+    row: DelegationRow,
+    persona: DelegationPersona,
+    nextStep: string | null | undefined,
+  ) {
+    if (nextStep !== undefined && nextStep !== null) {
+      this.deps.repository.setNextStep(
+        row.workSessionId,
+        nextStep.trim() || null,
+      );
+    }
+    if (row.goalIssueId) {
+      await this.deps.goals.resumed(row.goalIssueId, assistantActor(persona));
+    }
   }
 
   async stop(target: {
@@ -450,7 +512,7 @@ export class DelegationModule {
     return Boolean(row && !row.remote);
   }
 
-  recordReport(sessionId: string, report: RoutineReport) {
+  recordReport(sessionId: string, report: WorkReport) {
     const run = this.deps.latestRun(sessionId);
     this.deps.reports.record(sessionId, run?.id ?? null, report);
   }
@@ -628,6 +690,7 @@ export class DelegationModule {
     persona: DelegationPersona,
     prompt: string,
     attachments: readonly MessageAttachment[],
+    issueId: string | null,
   ) {
     if (payload.teamTemplate) {
       throw new DelegationError(
@@ -649,10 +712,17 @@ export class DelegationModule {
           remote.upload(host.hostId, attachment),
         ),
     );
+    const goal = await this.deps.goals.begin({
+      payload,
+      issueId,
+      title: workTitle(prompt, payload.title),
+      workspaceId: null,
+      actor: assistantActor(persona),
+    });
     const started = await this.remoteCall(host, (remote) =>
       remote.start(host.hostId, {
         workspace: payload.workspace,
-        prompt,
+        prompt: withBriefing(prompt, goal),
         requesterName: persona.name,
         title: payload.title,
         agentRole: payload.agentRole,
@@ -661,7 +731,10 @@ export class DelegationModule {
         ...(payload.baseRef ? { baseRef: payload.baseRef } : {}),
         ...(mode === "edit" ? {} : { mode }),
       }),
-    );
+    ).catch(async (error: unknown) => {
+      await this.deps.goals.undo(goal).catch(() => undefined);
+      throw error;
+    });
     const { sessionId, ...snapshot } = started;
     const row: DelegationRow = {
       workSessionId: sessionId,
@@ -671,6 +744,7 @@ export class DelegationModule {
       createdAt: this.now(),
       remote: { ...snapshot, hostId: host.hostId, hostName: host.name },
       nextStep: payload.nextStep?.trim() || null,
+      goalIssueId: goal.goal ? goal.ref.issueId : null,
     };
     this.deps.repository.insert(row);
     this.watcher?.remember({
@@ -683,7 +757,7 @@ export class DelegationModule {
       reply: null,
     });
     this.deps.announceChanged();
-    return this.describeRemote(row);
+    return { ...(await this.describeRemote(row)), ...similarTo(goal) };
   }
 
   private enqueue(work: () => Promise<void>) {
@@ -707,6 +781,7 @@ export class DelegationModule {
       run: { id: run.id, status: run.status, error: run.error ?? null },
       reply: reply?.content ?? null,
       report: this.deps.reports.forRun(work.id, run.id),
+      changedFiles: (await this.deps.changedFiles(work.id)).length > 0,
       host: null,
       unsummarized: false,
     };
@@ -732,6 +807,19 @@ export class DelegationModule {
         : false,
       recovering,
     });
+    if (row.goalIssueId) {
+      await this.deps.goals.ended(
+        row.goalIssueId,
+        {
+          outcome,
+          report: turn.report,
+          error: turn.run.error,
+          changedFiles: turn.changedFiles,
+          nextStep: row.nextStep ?? null,
+        },
+        { kind: "session", sessionId: row.requesterSessionId },
+      );
+    }
     if (decision.kind === "skip") return;
     await this.deps.submitReport(
       {
@@ -756,14 +844,22 @@ export class DelegationModule {
       },
       { hold: decision.delivery === "hold" },
     );
-    if (!turn.host) await this.commentOnIssues(turn);
+    await this.commentOnIssues(row, turn);
   }
 
-  private async commentOnIssues(turn: FinishedTurn) {
+  private async commentOnIssues(row: DelegationRow, turn: FinishedTurn) {
     const body = issueComment(turn);
     if (!body) return;
     try {
-      await this.deps.issues.comment(turn.workSessionId, body);
+      if (!turn.host) {
+        await this.deps.issues.comment(turn.workSessionId, body);
+      } else if (row.goalIssueId) {
+        await this.deps.issues.commentOn(
+          row.goalIssueId,
+          body,
+          row.requesterSessionId,
+        );
+      }
     } catch (error) {
       this.deps.onReportFailed(error);
     }
@@ -864,13 +960,21 @@ export class DelegationModule {
       queuedBy: this.deps.queuedBy(session.id),
       stalledSince: this.deps.stalledSince(session.id),
       userTookOver: await sessionTakenOver(this.deps, session.id),
+      goal: await this.goalOf(row),
       host: null,
       createdAt: row.createdAt,
       updatedAt: session.updatedAt,
     };
   }
 
-  private describeRemote(row: DelegationRow): DelegatedWorkRecord {
+  private async goalOf(row: DelegationRow) {
+    if (!row.goalIssueId) return null;
+    return this.deps.goals.ref(row.goalIssueId).catch(() => null);
+  }
+
+  private async describeRemote(
+    row: DelegationRow,
+  ): Promise<DelegatedWorkRecord> {
     const remote = row.remote;
     if (!remote) throw this.workNotFound();
     const status = this.watcher?.status(row.workSessionId) ?? null;
@@ -892,6 +996,7 @@ export class DelegationModule {
       queuedBy: status?.queuedBy ?? null,
       stalledSince: status?.stalledSince ?? null,
       userTookOver: status?.userTookOver ?? false,
+      goal: await this.goalOf(row),
       host: {
         id: remote.hostId,
         name: known?.name ?? remote.hostName,
@@ -939,6 +1044,18 @@ export class DelegationModule {
   private now() {
     return this.deps.now?.() ?? new Date().toISOString();
   }
+}
+
+function assistantActor(persona: DelegationPersona) {
+  return { kind: "session" as const, sessionId: persona.homeSessionId };
+}
+
+function withBriefing(prompt: string, goal: WorkGoal) {
+  return goal.briefing ? `${prompt}\n\n${goal.briefing}` : prompt;
+}
+
+function similarTo(goal: WorkGoal) {
+  return goal.similar.length > 0 ? { similarGoals: goal.similar } : {};
 }
 
 function issueComment(turn: FinishedTurn) {

@@ -5,11 +5,12 @@ import {
   type DelegatedWorkRecord,
   type DelegationCatalog,
   type DelegationCatalogQuery,
-  type RoutineReport,
   type SendDelegatedWorkPayload,
   type StartDelegatedWorkPayload,
+  type WorkReport,
 } from "@cocurdex/shared";
 import type { AgentToolRegistry } from "../tool-registry";
+import { GOAL_CHECKS_SCHEMA, parseGoalChecks } from "./goals";
 import { parseReport, reportStatusSchema } from "./report-input";
 
 export interface WorkToolDependencies {
@@ -33,11 +34,15 @@ export interface WorkToolDependencies {
     sessionId: string;
   }): Promise<DelegatedWorkRecord>;
   reporting(sessionId: string): boolean;
-  report(sessionId: string, report: RoutineReport): void;
+  report(sessionId: string, report: WorkReport): void;
 }
 
 function optionalText(value: unknown) {
   return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function textList(value: unknown) {
+  return Array.isArray(value) ? value.map(String) : null;
 }
 
 function oneOf<T extends string>(options: readonly T[], value: unknown) {
@@ -160,7 +165,27 @@ export function registerWorkTools(
           nextStep: {
             type: "string",
             description:
-              "What you will do when the result is back; it is returned to you with the report",
+              "What you will do when the result is back; it is returned to you with the report. Leave it out when the result itself is all the user wants: then it reaches them without you.",
+          },
+          goal: {
+            type: "string",
+            description:
+              "The goal this work belongs to (its issue identifier) when it continues something you already track. Without it a new goal is made; similarGoals in the answer lists open ones that may be the same thing.",
+          },
+          doneWhen: {
+            type: "string",
+            description: "What must be true for the user to consider it done",
+          },
+          constraints: {
+            type: "array",
+            items: { type: "string" },
+            description: "What the user ruled out or insists on",
+          },
+          checks: {
+            type: "array",
+            items: { type: "string" },
+            description:
+              "What must be verified before it counts as done; the work session reports what it ran for each",
           },
           host: {
             type: "string",
@@ -193,6 +218,10 @@ export function registerWorkTools(
             ? input.attachments.map(String)
             : null,
           nextStep: optionalText(input.nextStep),
+          goal: optionalText(input.goal),
+          doneWhen: optionalText(input.doneWhen),
+          constraints: textList(input.constraints),
+          checks: textList(input.checks),
         },
         { turnOf: caller.sessionId },
       ),
@@ -233,6 +262,11 @@ export function registerWorkTools(
             description:
               "While the session runs: queue waits for the turn to end, steer goes into it when the agent can take it. auto (default) steers when possible.",
           },
+          nextStep: {
+            type: "string",
+            description:
+              "Replaces what you planned to do with the result; empty clears it",
+          },
           reclaim: {
             type: "boolean",
             description:
@@ -251,6 +285,7 @@ export function registerWorkTools(
           sessionId: String(input.sessionId),
           message: String(input.message),
           delivery: oneOf(DELEGATED_WORK_DELIVERIES, input.delivery),
+          nextStep: typeof input.nextStep === "string" ? input.nextStep : null,
         },
         { reclaimFrom: input.reclaim === true ? caller.sessionId : null },
       ),
@@ -319,6 +354,21 @@ export function registerWorkTools(
             type: "string",
             description: "Required with needs_you: what the user has to answer",
           },
+          checks: {
+            ...GOAL_CHECKS_SCHEMA,
+            description:
+              "For the checks you were given, by id: done or blocked, with the command or step you ran and its outcome. Never mark done what you did not run.",
+          },
+          deliverable: {
+            type: "boolean",
+            description:
+              "True when you produced something beyond changed files, such as a note, deck, or pull request",
+          },
+          verify: {
+            type: "array",
+            items: { type: "string" },
+            description: "How the user can see for themselves that it works",
+          },
         },
         required: ["status", "summary"],
         additionalProperties: false,
@@ -326,7 +376,14 @@ export function registerWorkTools(
     },
     isAvailable: (caller) => deps.reporting(caller.sessionId),
     execute: async (caller, input) => {
-      const report = parseReport(input);
+      const checks = parseGoalChecks(input.checks);
+      const verify = textList(input.verify);
+      const report: WorkReport = {
+        ...parseReport(input),
+        ...(checks ? { checks } : {}),
+        ...(verify ? { verify } : {}),
+        ...(input.deliverable === true ? { deliverable: true } : {}),
+      };
       deps.report(caller.sessionId, report);
       return { recorded: report.status };
     },

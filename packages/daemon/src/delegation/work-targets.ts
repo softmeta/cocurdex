@@ -27,7 +27,6 @@ export type DelegationErrorCode =
   | "host_ambiguous"
   | "host_unreachable"
   | "remote_team"
-  | "remote_issue"
   | "issue_not_found"
   | "work_taken_over"
   | "reclaim_needs_user"

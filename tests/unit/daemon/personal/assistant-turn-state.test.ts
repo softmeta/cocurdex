@@ -37,6 +37,7 @@ function render(
   return renderAssistantTurnState({
     now: NOW,
     timeZone: "Asia/Shanghai",
+    goals: [],
     work: [],
     requests: [],
     followUps: [],

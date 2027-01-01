@@ -8,6 +8,7 @@ import {
   type AgentCapabilityCacheRepository,
   createSqliteAgentCapabilityCacheRepository,
 } from "./agents";
+import { createSqliteGoalRepository, type GoalRepository } from "./assistant";
 import { createSqliteDecksRepository, type DecksRepository } from "./decks";
 import {
   createSqliteDelegationRepository,
@@ -168,6 +169,7 @@ export interface CocurdexDatabase {
   pushOutbox: PushOutboxRepository;
   delegations: DelegationRepository;
   workReports: WorkReportRepository;
+  goals: GoalRepository;
   workspaceTrust: WorkspaceTrustRepository;
   transaction<T>(fn: () => T): T;
   reclaimFreePages(maxPages: number): { reclaimed: number; remaining: number };
@@ -274,6 +276,7 @@ export function createCocurdexDatabase(databasePath: string): CocurdexDatabase {
     pushOutbox: createSqlitePushOutboxRepository(database),
     delegations: createSqliteDelegationRepository(database),
     workReports: createSqliteWorkReportRepository(database),
+    goals: createSqliteGoalRepository(database),
     workspaceTrust: createSqliteWorkspaceTrustRepository(database),
     ...createProviderRepositories(database),
     transaction(fn) {

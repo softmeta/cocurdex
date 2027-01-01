@@ -20,6 +20,8 @@ import {
   type GetIssuePayload,
   type GetNoteDocPayload,
   type GetNotePayload,
+  type IssueActor,
+  type IssueRecord,
   type IssueRelationPayload,
   type IssueStatusCategory,
   isContextItemAttachment,
@@ -109,6 +111,9 @@ export class DaemonDataService {
     this.emitChanged("notes");
   }
 
+  /** Told about status changes, so what hangs on an issue can follow it. */
+  onIssueChanged?: (issue: IssueRecord, actor: IssueActor | undefined) => void;
+
   listNoteTags(noteId?: string) {
     return this.state.data.notes.listTags(noteId);
   }
@@ -181,12 +186,14 @@ export class DaemonDataService {
 
   async updateIssue(payload: UpdateIssuePayload) {
     const issue = await this.state.data.issues.updateIssue(payload);
+    this.onIssueChanged?.(issue, payload.actor);
     this.emitChanged("issues");
     return issue;
   }
 
   async moveIssue(payload: MoveIssuePayload) {
     const issue = await this.state.data.issues.moveIssue(payload);
+    this.onIssueChanged?.(issue, payload.actor);
     this.emitChanged("issues");
     return issue;
   }

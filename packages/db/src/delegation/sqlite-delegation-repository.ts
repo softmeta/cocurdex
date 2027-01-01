@@ -16,6 +16,8 @@ function toRow(row: SqliteRow): DelegationRow {
     createdAt: String(row.created_at),
     remote: parseRemote(row),
     nextStep: typeof row.next_step === "string" ? row.next_step : null,
+    goalIssueId:
+      typeof row.goal_issue_id === "string" ? row.goal_issue_id : null,
   };
 }
 
@@ -40,8 +42,8 @@ export function createSqliteDelegationRepository(
 ): DelegationRepository {
   const insert = database.prepare(`
     INSERT INTO delegations
-      (work_session_id, persona_id, requester_session_id, team_template_id, created_at, remote_host_id, remote_json, next_step)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      (work_session_id, persona_id, requester_session_id, team_template_id, created_at, remote_host_id, remote_json, next_step, goal_issue_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const get = database.prepare(
     "SELECT * FROM delegations WHERE work_session_id = ?",
@@ -52,6 +54,12 @@ export function createSqliteDelegationRepository(
     ORDER BY created_at DESC
     LIMIT +?
   `);
+  const listByGoal = database.prepare(
+    "SELECT * FROM delegations WHERE goal_issue_id = ? ORDER BY created_at DESC",
+  );
+  const setNextStep = database.prepare(
+    "UPDATE delegations SET next_step = ? WHERE work_session_id = ?",
+  );
   const list = database.prepare(
     "SELECT * FROM delegations ORDER BY created_at",
   );
@@ -79,6 +87,7 @@ export function createSqliteDelegationRepository(
         row.remote?.hostId ?? null,
         remoteJson(row.remote),
         row.nextStep ?? null,
+        row.goalIssueId ?? null,
       );
     },
     get(workSessionId) {
@@ -87,6 +96,12 @@ export function createSqliteDelegationRepository(
     },
     listByPersona(personaId, limit) {
       return (listByPersona.all(personaId, limit) as SqliteRow[]).map(toRow);
+    },
+    listByGoal(issueId) {
+      return (listByGoal.all(issueId) as SqliteRow[]).map(toRow);
+    },
+    setNextStep(workSessionId, nextStep) {
+      setNextStep.run(nextStep, workSessionId);
     },
     list() {
       return (list.all() as SqliteRow[]).map(toRow);

@@ -1,8 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
 import {
   DELEGATED_WORK_MODES,
-  type RoutineReport,
   type RoutineReportStatus,
+  type WorkReport,
 } from "@cocurdex/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type {
@@ -18,7 +18,7 @@ const REPORT_STATUSES: ReadonlySet<string> = new Set<RoutineReportStatus>([
   "failed",
 ]);
 
-function parseReport(json: unknown): RoutineReport | null {
+function parseReport(json: unknown): WorkReport | null {
   if (typeof json !== "string") return null;
   try {
     const value = JSON.parse(json) as Record<string, unknown>;
@@ -28,6 +28,13 @@ function parseReport(json: unknown): RoutineReport | null {
       status: value.status as RoutineReportStatus,
       summary: typeof value.summary === "string" ? value.summary : "",
       question: typeof value.question === "string" ? value.question : null,
+      ...(Array.isArray(value.checks)
+        ? { checks: value.checks as WorkReport["checks"] }
+        : {}),
+      ...(value.deliverable === true ? { deliverable: true } : {}),
+      ...(Array.isArray(value.verify)
+        ? { verify: value.verify.map(String) }
+        : {}),
     };
   } catch {
     return null;

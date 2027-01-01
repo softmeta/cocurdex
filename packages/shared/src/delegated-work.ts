@@ -1,3 +1,4 @@
+import type { GoalCheckInput, GoalRef } from "./assistant-goal";
 import type { AgentId, DelegationReportOutcome, RunStatus } from "./contracts";
 import type { MessageAttachment } from "./message-attachments";
 import type { RoutineReport } from "./routine";
@@ -47,6 +48,15 @@ export interface RemoteWorkSnapshot {
   worktreePath: string | null;
 }
 
+/** A turn's outcome from the agent that did the work, with the evidence for the goal's checks. */
+export interface WorkReport extends RoutineReport {
+  checks?: GoalCheckInput[];
+  /** It produced something for the user beyond file changes, such as a note or a pull request. */
+  deliverable?: boolean;
+  /** How the user can see for themselves that it works. */
+  verify?: string[];
+}
+
 export interface DelegatedWorkRecord {
   sessionId: string;
   personaId: string;
@@ -67,6 +77,10 @@ export interface DelegatedWorkRecord {
   stalledSince?: string | null;
   /** Only in the answer to a follow-up, and absent when a paired computer does not say. */
   delivered?: DelegatedWorkDelivered;
+  /** What the user asked for that this work belongs to. */
+  goal?: GoalRef | null;
+  /** Only in the answer to a start that made a new goal: open ones with a similar title. */
+  similarGoals?: GoalRef[];
   host: DelegatedWorkHost | null;
   createdAt: string;
   updatedAt: string;
@@ -115,6 +129,12 @@ export interface StartDelegatedWorkPayload {
   mode?: DelegatedWorkMode | null;
   /** What the assistant still has to do once the result is back. */
   nextStep?: string | null;
+  /** The goal (by its issue) this work belongs to; without one a new goal is made. */
+  goal?: string | null;
+  doneWhen?: string | null;
+  constraints?: string[] | null;
+  /** What must be checked before the goal counts as done. */
+  checks?: string[] | null;
 }
 
 export interface RemoteWorkStartPayload {
@@ -154,7 +174,9 @@ export interface RemoteWorkStatus {
   updatedAt: string;
   latestRun: { id: string; status: RunStatus; error: string | null } | null;
   reply: string | null;
-  report?: RoutineReport | null;
+  report?: WorkReport | null;
+  /** Whether its turns changed files; hosts before this field leave it out. */
+  changedFiles?: boolean;
   /** Hosts before this field never report it; treat a missing value as false. */
   userTookOver?: boolean;
   unsummarized?: boolean;
@@ -168,6 +190,8 @@ export interface SendDelegatedWorkPayload {
   sessionId: string;
   message: string;
   delivery?: DelegatedWorkDelivery | null;
+  /** Replaces what the assistant planned to do with the result; empty clears it. */
+  nextStep?: string | null;
 }
 
 export interface DelegatedWorkTarget {

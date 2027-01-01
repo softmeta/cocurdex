@@ -1,5 +1,6 @@
 import { createAgentRequestsSchemaSql } from "./agent-requests/schema";
 import { createAgentCapabilityCacheSchemaSql } from "./agents/schema";
+import { createAssistantSchemaSql } from "./assistant/schema";
 import { createDecksSchemaSql } from "./decks/deck-schema";
 import { createDelegationsSchemaSql } from "./delegation/schema";
 import { createEntityLinksSchemaSql } from "./entity-links/entity-link-schema";
@@ -610,6 +611,7 @@ export function createSchemaSql() {
     ${createOutboxSchemaSql()}
     ${createDelegationsSchemaSql()}
     ${createWorkReportsSchemaSql()}
+    ${createAssistantSchemaSql()}
     ${createWorkspaceTrustSchemaSql()}
     ${createMemoryEntriesSchemaSql()}
   `;

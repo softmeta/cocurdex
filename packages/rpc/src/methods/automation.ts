@@ -4,8 +4,10 @@ import type {
   AgentRoleRecord,
   ApplicationConnection,
   ApplicationTool,
+  AssistantGoalRecord,
   Brief,
   CreateFollowUpPayload,
+  CreateGoalPayload,
   CreatePersonalAgentPayload,
   CreateRoutinePayload,
   CreateScriptRunPayload,
@@ -15,11 +17,14 @@ import type {
   DelegationCatalog,
   DelegationCatalogQuery,
   DraftPersonalAgentPayload,
+  DropGoalPayload,
   DuplicatePersonalAgentPayload,
   FollowUpRecord,
   FollowUpStatus,
+  GoalTarget,
   GreetPersonalAgentPayload,
   InboxItem,
+  ListGoalsPayload,
   McpLoginOutcome,
   McpLoginStartResult,
   MemoryDoctorReport,
@@ -47,6 +52,7 @@ import type {
   RemoteWorkStartPayload,
   RemoteWorkStatus,
   RemoteWorkTarget,
+  ReopenGoalPayload,
   ResolveAgentRequestPayload,
   RoutineRecord,
   RoutineRunRecord,
@@ -67,6 +73,7 @@ import type {
   TeamSnapshot,
   TeamTemplateRecord,
   UpdateApplicationPayload,
+  UpdateGoalPayload,
   UpdatePersonalAgentPayload,
   UpdateRoutinePayload,
 } from "@cocurdex/shared";
@@ -155,6 +162,14 @@ export type AutomationRequests = {
   "personalAgent.work.stop": DelegatedWorkTarget;
   "personalAgent.work.handBack": DelegatedWorkTarget;
   "personalAgent.work.archive": DelegatedWorkTarget;
+  "personalAgent.goal.list": ListGoalsPayload;
+  "personalAgent.goal.get": GoalTarget;
+  "personalAgent.goal.create": CreateGoalPayload;
+  "personalAgent.goal.update": UpdateGoalPayload;
+  "personalAgent.goal.accept": GoalTarget;
+  "personalAgent.goal.reopen": ReopenGoalPayload;
+  "personalAgent.goal.drop": DropGoalPayload;
+  "personalAgent.goal.snooze": GoalTarget & { until: string };
   "delegation.remote.catalog": undefined;
   "delegation.remote.start": RemoteWorkStartPayload;
   "delegation.remote.status": { sessionIds: string[] };
@@ -255,6 +270,14 @@ export type AutomationResults = {
   "personalAgent.work.stop": DelegatedWorkRecord;
   "personalAgent.work.handBack": DelegatedWorkRecord;
   "personalAgent.work.archive": DelegatedWorkRecord;
+  "personalAgent.goal.list": AssistantGoalRecord[];
+  "personalAgent.goal.get": AssistantGoalRecord;
+  "personalAgent.goal.create": AssistantGoalRecord;
+  "personalAgent.goal.update": AssistantGoalRecord;
+  "personalAgent.goal.accept": AssistantGoalRecord;
+  "personalAgent.goal.reopen": AssistantGoalRecord;
+  "personalAgent.goal.drop": AssistantGoalRecord;
+  "personalAgent.goal.snooze": AssistantGoalRecord;
   "delegation.remote.catalog": DelegationCatalog;
   "delegation.remote.start": RemoteWorkStarted;
   "delegation.remote.status": RemoteWorkStatus[];
