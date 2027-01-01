@@ -115,7 +115,7 @@ export function AssistantWorkRow({
   return (
     <div className="flex items-center gap-1">
       <div className="min-w-0 flex-1">{row}</div>
-      <Button size="xs" variant="secondary" onClick={() => void handBack()}>
+      <Button size="xs" variant="outline" onClick={() => void handBack()}>
         {t("overview.handBack", { defaultValue: "Hand back" })}
       </Button>
     </div>
