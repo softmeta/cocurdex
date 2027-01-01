@@ -20,7 +20,7 @@ function usePermissionSummaryText(summary: PermissionRequestSummary) {
   const { t } = useTranslation("agent");
   if (summary.kind === "command") return t("permissions.runCommand");
   if (summary.kind === "file") {
-    return t("permissions.claudeAction", {
+    return t("permissions.fileAction", {
       action: t(`permissions.actions.${summary.action}`),
       target: summary.target,
     });

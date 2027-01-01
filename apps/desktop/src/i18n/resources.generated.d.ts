@@ -153,10 +153,10 @@ export default interface Resources {
       allowOnce: "Allow once";
       allowed: "Allowed";
       alwaysAllow: "Always allow";
-      claudeAction: "Allow Claude to {{action}} {{target}}?";
       command: "Command";
       denied: "Denied";
       deny: "Deny";
+      fileAction: "Allow the agent to {{action}} {{target}}?";
       files: "Files";
       path: "Path";
       pattern: "Pattern";
