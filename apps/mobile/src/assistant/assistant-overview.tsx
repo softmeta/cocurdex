@@ -1,6 +1,8 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
 import {
-  type DelegatedWorkRecord,
+  isActiveDelegatedWork,
+  type SavedHost,
+} from "@cocurdex/client-runtime";
+import {
   INBOX_FAILURE_KINDS,
   INBOX_NEEDS_YOU_KINDS,
   type PersonalAgentRecord,
@@ -20,6 +22,7 @@ import {
   usePersonalWork,
   useRoutines,
 } from "./assistant-queries";
+import { AssistantWorkRow } from "./assistant-work-row";
 import { inboxKindLabel } from "./inbox-kind";
 
 type Symbol = { ios: SFSymbol; android: AndroidSymbol };
@@ -29,21 +32,6 @@ function RowIcon({ name }: { name: Symbol }) {
   return (
     <SymbolView name={name} size={18} tintColor={colors.mutedForeground} />
   );
-}
-
-function useStateLabel() {
-  const { t } = useTranslation("assistant");
-  const labels: Record<DelegatedWorkRecord["state"], string> = {
-    running: t("overview.state.running"),
-    idle: t("overview.state.idle"),
-    completed: t("overview.state.completed"),
-    failed: t("overview.state.failed"),
-    cancelled: t("overview.state.cancelled"),
-    interrupted: t("overview.state.interrupted"),
-    archived: t("overview.state.archived"),
-  };
-  return (item: DelegatedWorkRecord) =>
-    `${item.workspaceName} · ${labels[item.state]}`;
 }
 
 function useRoutineDetail() {
@@ -61,10 +49,6 @@ function useRoutineDetail() {
     }).format(new Date(routine.nextRunAt));
     return t("overview.nextRun", { time: next });
   };
-}
-
-function isActive(item: DelegatedWorkRecord) {
-  return item.state === "running" || item.state === "idle";
 }
 
 export function AssistantOverview({
@@ -93,7 +77,6 @@ function Overview({
   const work = usePersonalWork(host.hostId, persona.id);
   const routines = useRoutines(host.hostId, persona.id);
   const inbox = useInbox(host.hostId).data ?? [];
-  const stateLabel = useStateLabel();
   const routineDetail = useRoutineDetail();
   const items = work.data ?? [];
   const ownRoutines = routines.data ?? [];
@@ -112,9 +95,9 @@ function Overview({
       (INBOX_NEEDS_YOU_KINDS.includes(item.kind) ||
         INBOX_FAILURE_KINDS.includes(item.kind)),
   );
-  const activeWork = items.filter(isActive);
+  const activeWork = items.filter(isActiveDelegatedWork);
   const results = items
-    .filter((item) => !isActive(item))
+    .filter((item) => !isActiveDelegatedWork(item))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
   let workFooter: string | undefined;
@@ -182,28 +165,23 @@ function Overview({
         ) : null}
         <FormSection title={t("overview.work")} footer={workFooter}>
           {activeWork.map((item) => (
-            <FormRow
+            <AssistantWorkRow
               key={item.sessionId}
-              testID={`assistant-overview-work-${item.sessionId}`}
-              supporting={stateLabel(item)}
-              leading={<RowIcon name={WORK_ICON} />}
+              hostId={host.hostId}
+              item={item}
               onPress={() => openSession(item.sessionId)}
-            >
-              {item.title}
-            </FormRow>
+            />
           ))}
         </FormSection>
         {results.length > 0 ? (
           <FormSection title={t("overview.results")}>
             {results.map((item) => (
-              <FormRow
+              <AssistantWorkRow
                 key={item.sessionId}
-                supporting={stateLabel(item)}
-                leading={<RowIcon name={WORK_ICON} />}
+                hostId={host.hostId}
+                item={item}
                 onPress={() => openSession(item.sessionId)}
-              >
-                {item.title}
-              </FormRow>
+              />
             ))}
           </FormSection>
         ) : null}
@@ -249,7 +227,6 @@ function Overview({
   );
 }
 
-const WORK_ICON: Symbol = { ios: "briefcase", android: "work" };
 const ROUTINE_ICON: Symbol = { ios: "alarm", android: "alarm" };
 const NOTES_ICON: Symbol = { ios: "note.text", android: "description" };
 const ISSUES_ICON: Symbol = { ios: "checklist", android: "checklist" };

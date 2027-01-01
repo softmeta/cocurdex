@@ -30,6 +30,7 @@ export const PUSH_NOTIFICATION_KINDS = [
   "plan",
   "turnCompleted",
   "turnFailed",
+  "stalled",
 ] as const;
 export type PushNotificationKind = (typeof PUSH_NOTIFICATION_KINDS)[number];
 

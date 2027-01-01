@@ -52,7 +52,8 @@ function setup(limits: Partial<AgentRunLimits> = {}) {
       delegatedRunTimeoutMinutes: 5,
       ...limits,
     }),
-    activeAgentTypes: async () => [...active.values()],
+    activeRuns: () =>
+      [...active].map(([sessionId, agentType]) => ({ sessionId, agentType })),
     getSession: async (id) => sessions.get(id) ?? null,
     hasActiveRun: (id) => active.has(id),
     dispatchQueued: async (id) => {
@@ -87,8 +88,8 @@ describe("RunCapacity", () => {
     active.set("busy", "codex");
 
     await expect(
-      capacity.mustWait(session("mine", "codex", "main")),
-    ).resolves.toBe(false);
+      capacity.admit(session("mine", "codex"), "user"),
+    ).resolves.toEqual({ admit: true });
   });
 
   it("holds delegated runs past a limit and starts them in arrival order as slots free", async () => {
@@ -100,8 +101,11 @@ describe("RunCapacity", () => {
     for (const id of ["b", "c"]) {
       const record = session(id, "codex");
       add(record);
-      expect(await capacity.mustWait(record)).toBe(true);
-      capacity.hold(id);
+      expect(await capacity.admit(record, "childAgent")).toEqual({
+        admit: false,
+        limit: "host",
+      });
+      capacity.hold(id, "host");
     }
     const bStarted = capacity.whenAdmitted("b");
 
@@ -112,6 +116,26 @@ describe("RunCapacity", () => {
     expect(capacity.isHeld("c")).toBe(true);
   });
 
+  it("does not let runs that start together share the last slot", async () => {
+    const { capacity } = setup({ maxConcurrentRunsPerAgent: 8 });
+
+    const verdicts = await Promise.all(
+      ["a", "b", "c"].map((id) =>
+        capacity.admit(session(id, "codex", "main"), "assistant"),
+      ),
+    );
+
+    expect(verdicts.map((verdict) => verdict.admit)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    capacity.settle("a");
+    await expect(
+      capacity.admit(session("c", "codex", "main"), "assistant"),
+    ).resolves.toEqual({ admit: true });
+  });
+
   it("does not let one agent's backlog block another agent", async () => {
     const { capacity, active, add, end, dispatched } = setup({
       maxConcurrentRuns: 3,
@@ -120,8 +144,8 @@ describe("RunCapacity", () => {
     active.set("claude-1", "claude-agent");
     add(session("codex-2", "codex"));
     add(session("claude-2", "claude-agent"));
-    capacity.hold("codex-2");
-    capacity.hold("claude-2");
+    capacity.hold("codex-2", "agent");
+    capacity.hold("claude-2", "agent");
 
     await end("claude-1");
 
@@ -131,7 +155,7 @@ describe("RunCapacity", () => {
 
   it("drops a held session that was stopped", async () => {
     const { capacity } = setup();
-    capacity.hold("a");
+    capacity.hold("a", "agent");
     const waiting = capacity.whenAdmitted("a");
 
     capacity.release("a", new Error("stopped"));

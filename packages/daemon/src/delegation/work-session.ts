@@ -3,6 +3,7 @@ import type {
   CreateSessionPayload,
   DelegatedWorkWaitingFor,
   MessageRecord,
+  RunLimit,
   SendSessionCommand,
   SessionRecord,
 } from "@cocurdex/shared";
@@ -30,11 +31,14 @@ export interface WorkSessionDependencies {
   supportsSteering(session: SessionRecord): Promise<boolean>;
   latestDirectUserMessageAt(sessionId: string): Promise<string | null>;
   waitingFor(sessionId: string): DelegatedWorkWaitingFor | null;
+  /** The run limit the session waits on before it can start, if any. */
+  queuedBy(sessionId: string): RunLimit | null;
+  stalledSince(sessionId: string): string | null;
   archiveSession(sessionId: string): Promise<unknown>;
   deleteSession?(sessionId: string): Promise<unknown>;
 }
 
-type OwnershipDependencies = Pick<
+export type OwnershipDependencies = Pick<
   WorkSessionDependencies,
   "reports" | "latestDirectUserMessageAt"
 >;

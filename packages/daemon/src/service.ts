@@ -64,9 +64,12 @@ import { DaemonDataService } from "./data-service";
 import { DaemonDeckService, DeckAssetStore } from "./decks";
 import {
   DelegationModule,
+  type OwnershipDependencies,
   pendingInteractionKind,
   RemoteWorkHost,
+  sessionTakenOver,
   WorkReports,
+  WorkStallMonitor,
 } from "./delegation";
 import { logDaemonDiagnostic } from "./diagnostics";
 import { loadExecutionTree } from "./execution-tree";
@@ -94,6 +97,7 @@ import {
   PersonaDeliveryBridge,
   PersonalAgentService,
   personaGreetingPrompt,
+  renderAssistantTurnState,
 } from "./personal";
 import { DaemonProviderService } from "./provider";
 import { generateSessionText } from "./provider/session-title";
@@ -178,6 +182,8 @@ export class CocurdexDaemonService {
   readonly peerMessaging: PeerMessagingService;
   readonly team: TeamModule;
   readonly delegations: DelegationModule;
+  private readonly workOwnership: OwnershipDependencies;
+  private readonly workStalls: WorkStallMonitor;
   readonly remoteHosts: RemoteHosts;
   readonly remoteWork: RemoteWorkHost;
   readonly scriptRuns: ScriptRunModule;
@@ -487,6 +493,8 @@ export class CocurdexDaemonService {
       personalAgents: this.personalAgents,
       memory: this.memory,
       routines: this.routines,
+      assistantState: (personaId, sessionId) =>
+        this.assistantState(personaId, sessionId),
       announceAgentChange: () =>
         this.events.emit("daemon.event", {
           type: "data.changed",
@@ -613,6 +621,36 @@ export class CocurdexDaemonService {
         });
       },
     });
+    this.workOwnership = {
+      reports: new WorkReports(this.state.data.workReports),
+      latestDirectUserMessageAt: (sessionId) =>
+        this.state.latestDirectUserMessageAt(sessionId),
+    };
+    this.workStalls = new WorkStallMonitor({
+      hasActiveRun: (sessionId) => this.runs.hasActiveRun(sessionId),
+      waitingFor: (sessionId) =>
+        pendingInteractionKind(
+          this.runtime.getPendingInteractions(),
+          sessionId,
+        ),
+      watches: async (sessionId) =>
+        this.isAssistantWork(sessionId) &&
+        !(await sessionTakenOver(this.workOwnership, sessionId)),
+      announceChanged: () => this.announceSessionsChanged(),
+      notify: (sessionId, since) =>
+        this.outbox.alert(
+          {
+            sessionId,
+            kind: "stalled",
+            detail: null,
+            requestId: null,
+            at: since,
+          },
+          "turn",
+        ),
+      onFailed: (error) =>
+        logDaemonDiagnostic("warn", "delegation.stallCheckFailed", { error }),
+    });
     const workSessions = {
       createSession: (input: CreateSessionPayload) => this.createSession(input),
       saveSession: (session: SessionRecord) => this.state.saveSession(session),
@@ -629,11 +667,12 @@ export class CocurdexDaemonService {
           this.runtime.getPendingInteractions(),
           sessionId,
         ),
-      reports: new WorkReports(this.state.data.workReports),
+      ...this.workOwnership,
+      queuedBy: (sessionId: string) => this.runCapacity.limitOn(sessionId),
+      stalledSince: (sessionId: string) =>
+        this.workStalls.stalledSince(sessionId),
       supportsSteering: (session: SessionRecord) =>
         this.agents.supportsSteering(session),
-      latestDirectUserMessageAt: (sessionId: string) =>
-        this.state.latestDirectUserMessageAt(sessionId),
       archiveSession: (sessionId: string) => this.archiveSession(sessionId),
       deleteSession: (sessionId: string) =>
         this.sessionLifecycle.deleteSession(sessionId),
@@ -760,7 +799,7 @@ export class CocurdexDaemonService {
       emit: (event) => this.runtime.emitAgentEvent(event),
       afterPersistedEvents: (work) => this.runtime.withEventPersistence(work),
       onRunSettled: (run) => {
-        void this.startNextQueuedFollowUp(run.sessionId);
+        void this.continueQueue(run.sessionId);
       },
       onRunEnded: (run) => this.runCapacity.onRunEnded(run),
       now: () => new Date().toISOString(),
@@ -768,10 +807,10 @@ export class CocurdexDaemonService {
     });
     this.runCapacity = new RunCapacity({
       readLimits: () => this.settings.readAgentRunLimits(),
-      activeAgentTypes: () => this.activeAgentTypes(),
+      activeRuns: () => this.runs.activeRuns(),
       getSession: (sessionId) => this.state.getSession(sessionId),
       hasActiveRun: (sessionId) => this.runs.hasActiveRun(sessionId),
-      dispatchQueued: (sessionId) => this.startNextQueuedFollowUp(sessionId),
+      dispatchQueued: (sessionId) => this.resumeQueuedSession(sessionId),
       expireRun: (sessionId, runId, reason) =>
         this.expireRun(sessionId, runId, reason),
       track: (work) => void this.runs.track(work),
@@ -854,6 +893,7 @@ export class CocurdexDaemonService {
       queuedFollowUps: this.queuedFollowUps,
       personaIdForSession: (session) =>
         this.personalAgents.personaForSession(session)?.id ?? null,
+      isAssistantWork: (sessionId) => this.isAssistantWork(sessionId),
       isStopping: () => this.stopping,
       dispatchSteeringMessage: (payload, userMessage, providerConfig) =>
         this.dispatchSteeringMessage(payload, userMessage, providerConfig),
@@ -981,6 +1021,7 @@ export class CocurdexDaemonService {
         });
       }
       await this.team.onAgentEvent(event);
+      this.workStalls.onAgentEvent(event);
       await this.delegations.onAgentEvent(event);
       const alert = pushTriggerForEvent(event, new Date());
       if (alert && !this.reportedByAssistant(alert)) {
@@ -1031,6 +1072,7 @@ export class CocurdexDaemonService {
       await this.scriptRuns.resumeInterrupted();
       await this.team.recoverReports();
       await this.delegations.recoverReports();
+      if (!this.stopping) await this.requeueHeldWork();
       await this.decks.collectUnusedImages();
       await this.personalAgents.reconcileRoles();
       if (!this.stopping) {
@@ -1038,6 +1080,7 @@ export class CocurdexDaemonService {
         this.followUps.start();
         this.agentRequests.start();
         this.outbox.start();
+        this.workStalls.start();
       }
     } catch {
       logDaemonDiagnostic("warn", "daemon.recoveryUnavailable");
@@ -1483,15 +1526,64 @@ export class CocurdexDaemonService {
     return this.sessionTurns.waitForSessionTurn(sessionId);
   }
 
-  private async activeAgentTypes() {
-    const sessions = await Promise.all(
-      this.runs.activeRuns().map((run) => this.state.getSession(run.sessionId)),
+  private isAssistantWork(sessionId: string) {
+    return (
+      this.delegations.reporting(sessionId) ||
+      this.remoteWork.reporting(sessionId)
     );
-    return sessions.flatMap((session) => (session ? [session.agentType] : []));
+  }
+
+  /** The next queued input runs at once, except an assistant's, which waits its turn for a slot. */
+  private async continueQueue(sessionId: string) {
+    const next = this.queuedFollowUps.peek(sessionId);
+    if (next?.payload.origin && this.isAssistantWork(sessionId)) {
+      this.runCapacity.hold(sessionId, null);
+      this.runCapacity.startWaiting();
+      return;
+    }
+    await this.startNextQueuedFollowUp(sessionId);
+  }
+
+  /** Delegated work that waited for a slot when the daemon stopped gets back in line. */
+  private async requeueHeldWork() {
+    for (const sessionId of await this.state.listSessionsWithQueuedInputs()) {
+      if (!this.isAssistantWork(sessionId)) continue;
+      if (this.runs.hasActiveRun(sessionId)) continue;
+      const status = this.state.getLatestRun(sessionId)?.status ?? "completed";
+      if (status !== "completed") continue;
+      if (await sessionTakenOver(this.workOwnership, sessionId)) continue;
+      this.runCapacity.hold(sessionId, null);
+    }
+    this.runCapacity.startWaiting();
   }
 
   private expireRun(sessionId: string, runId: string, reason: string) {
     return this.sessionTurns.expireRun(sessionId, runId, reason);
+  }
+
+  private async assistantState(personaId: string, sessionId: string) {
+    try {
+      const work = await this.delegations.known(personaId);
+      const home =
+        this.state.data.personalAgents.getById(personaId)?.homeSessionId;
+      const sessionIds = new Set([
+        sessionId,
+        home,
+        ...work.map((item) => item.sessionId),
+      ]);
+      return renderAssistantTurnState({
+        now: new Date(),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        work,
+        requests: this.agentRequests
+          .listOpen()
+          .filter((request) => sessionIds.has(request.sessionId)),
+        followUps: this.followUps.list(personaId, "pending"),
+      });
+    } catch (error) {
+      logDaemonDiagnostic("warn", "persona.turnStateFailed", { error });
+      return null;
+    }
   }
 
   private async userStartedTurn(sessionId: string) {
@@ -1601,6 +1693,7 @@ export class CocurdexDaemonService {
     await this.followUps.stop();
     this.agentRequests.stop();
     this.outbox.stop();
+    this.workStalls.stop();
     clearInterval(this.checkpointReconcileTimer);
     this.keepAwake.dispose();
     await this.scriptRuns.shutdown();

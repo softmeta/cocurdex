@@ -2,10 +2,12 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import {
   type AgentRuntimeProviderConfig,
+  isDelegatedSession,
   type MessageRecord,
   normalizeWorkspaceRootPaths,
   primaryWorkspaceRootPath,
   ReasonError,
+  type RunSource,
   resolveSessionWorkingPath,
   type SendSessionCommand,
   type SessionRecord,
@@ -58,6 +60,8 @@ export interface SessionTurnServiceDeps {
   runs: SessionRunCoordinator;
   runCapacity: RunCapacity;
   queuedFollowUps: SessionFollowUpQueue;
+  /** Whether an assistant delegated the session, here or from a paired computer. */
+  isAssistantWork(sessionId: string): boolean;
   personaIdForSession?(session: SessionRecord): string | null;
   isStopping(): boolean;
   dispatchSteeringMessage(
@@ -153,10 +157,26 @@ export class SessionTurnService {
     if (decision.kind === "start") {
       payload = { ...payload, delivery: "start-new-run" };
     }
-    const heldForCapacity =
+    const source = this.runSource(payload);
+    const { runCapacity, queuedFollowUps } = this.deps;
+    // Earlier instructions still waiting for a slot come first.
+    const behindQueue =
       decision.kind === "start" &&
       !dequeued &&
-      (await this.deps.runCapacity.mustWait(payload.session));
+      source === "assistant" &&
+      (await queuedFollowUps.load(sessionId));
+    const admission =
+      decision.kind === "start" && !dequeued && !behindQueue
+        ? await runCapacity.admit(payload.session, source)
+        : null;
+    if (admission?.admit) {
+      try {
+        return await this.startAcceptedMessage(payload, providerConfig, false);
+      } finally {
+        runCapacity.settle(sessionId);
+      }
+    }
+    const heldForCapacity = behindQueue || admission !== null;
 
     if (decision.kind === "steer") {
       const agent = await this.deps.agents.ensureAvailable(
@@ -203,16 +223,37 @@ export class SessionTurnService {
         },
         { onlyIfLoaded: hold },
       );
-      if (heldForCapacity) this.deps.runCapacity.hold(sessionId);
+      if (heldForCapacity) {
+        runCapacity.hold(
+          sessionId,
+          admission?.limit ?? runCapacity.limitOn(sessionId),
+        );
+        if (behindQueue) runCapacity.startWaiting();
+      }
       this.deps.announceSessionsChanged();
       return userMessage;
     }
 
-    await this.deps.agents.ensureAvailable(payload.session.agentType);
+    return this.startAcceptedMessage(payload, providerConfig, dequeued);
+  }
+
+  private runSource(payload: SessionRuntimeMessage): RunSource {
+    if (!payload.origin) return "user";
+    if (isDelegatedSession(payload.session)) return "childAgent";
+    return this.deps.isAssistantWork(payload.session.id) ? "assistant" : "user";
+  }
+
+  private async startAcceptedMessage(
+    accepted: SessionRuntimeMessage,
+    providerConfig: RuntimePersistence["providerConfig"],
+    dequeued: boolean,
+  ) {
+    const sessionId = accepted.session.id;
+    await this.deps.agents.ensureAvailable(accepted.session.agentType);
     if (!dequeued) {
       await this.deps.queuedFollowUps.load(sessionId);
     }
-    payload = await this.refreshSessionWorkingPath(payload);
+    const payload = await this.refreshSessionWorkingPath(accepted);
     const createdMessage = this.createUserMessage(payload);
     if (dequeued) {
       await this.deps.state.moveMessageToEnd(createdMessage.id, sessionId);

@@ -30,6 +30,8 @@ function sameStatus(
     left !== undefined &&
     left.state === right.state &&
     left.waitingFor === right.waitingFor &&
+    (left.queuedBy ?? null) === (right.queuedBy ?? null) &&
+    (left.stalledSince ?? null) === (right.stalledSince ?? null) &&
     Boolean(left.userTookOver) === Boolean(right.userTookOver) &&
     left.title === right.title &&
     left.latestRun?.id === right.latestRun?.id &&

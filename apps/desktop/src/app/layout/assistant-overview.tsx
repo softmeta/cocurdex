@@ -1,3 +1,4 @@
+import { isActiveDelegatedWork } from "@cocurdex/client-runtime";
 import {
   INBOX_FAILURE_KINDS,
   INBOX_NEEDS_YOU_KINDS,
@@ -83,21 +84,10 @@ function AssistantOverviewContent({
       (INBOX_NEEDS_YOU_KINDS.includes(item.kind) ||
         INBOX_FAILURE_KINDS.includes(item.kind)),
   );
-  const activeWork = (work ?? []).filter(
-    (item) => item.state === "running" || item.state === "idle",
-  );
+  const activeWork = (work ?? []).filter(isActiveDelegatedWork);
   const results = (work ?? [])
-    .filter((item) => item.state !== "running" && item.state !== "idle")
+    .filter((item) => !isActiveDelegatedWork(item))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const stateLabels = {
-    running: t("overview.running", { defaultValue: "Running" }),
-    idle: t("overview.idle", { defaultValue: "Idle" }),
-    completed: t("overview.completed", { defaultValue: "Turn completed" }),
-    failed: t("overview.failed", { defaultValue: "Failed" }),
-    cancelled: t("overview.cancelled", { defaultValue: "Cancelled" }),
-    interrupted: t("overview.interrupted", { defaultValue: "Interrupted" }),
-    archived: t("overview.archived", { defaultValue: "Archived" }),
-  };
   const openSession = async (id: string) => {
     try {
       const session =
@@ -211,7 +201,7 @@ function AssistantOverviewContent({
               <AssistantWorkRow
                 item={item}
                 key={item.sessionId}
-                stateLabel={stateLabels[item.state]}
+                onChanged={() => void mutate()}
                 onOpenLocal={(id) => void openSession(id)}
               />
             ))}
@@ -224,7 +214,7 @@ function AssistantOverviewContent({
                 <AssistantWorkRow
                   item={item}
                   key={item.sessionId}
-                  stateLabel={stateLabels[item.state]}
+                  onChanged={() => void mutate()}
                   onOpenLocal={(id) => void openSession(id)}
                 />
               ))}

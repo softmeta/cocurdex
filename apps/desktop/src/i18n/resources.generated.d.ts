@@ -1835,6 +1835,8 @@ export default interface Resources {
       description: "Coordinate work, keep context, and follow through.";
       failed: "Failed";
       followUps: "Follow-ups";
+      handBack: "Hand back";
+      handBackFailed: "The session could not be handed back";
       host: "Runs on the connected host while its background service is online.";
       hostOffline: "{{host}} is offline";
       idle: "Idle";
@@ -1847,6 +1849,7 @@ export default interface Resources {
       paused: "Paused";
       pausedFailures: "Paused after failures";
       pickAssistant: "Select an assistant to see its work";
+      queued: "Waiting for a free slot";
       remoteWindowUnavailable: "Open Cocurdex on this computer's desktop app to see work on {{host}}.";
       resources: "Context and resources";
       results: "Recent results";
@@ -1854,6 +1857,8 @@ export default interface Resources {
       retryRoutines: "Routines could not load. Retry";
       retryWork: "Work could not load. Retry";
       running: "Running";
+      stalled: "No activity since {{time}}";
+      tookOver: "You took over";
       unscheduled: "No next run scheduled";
       waitingForYou: "Waiting for you";
       waitingOnHost: "Waiting for you on {{host}}";
@@ -3497,6 +3502,10 @@ export default interface Resources {
         body: "An agent is waiting for your answer.";
         title: "Agent needs input";
       };
+      stalled: {
+        body: "An agent has shown no activity for an hour.";
+        title: "Agent has gone quiet";
+      };
       systemNotifications: {
         description: "Show a system notification when an agent finishes or needs your attention.";
         title: "System notifications";
@@ -4073,7 +4082,7 @@ export default interface Resources {
       roleMissing: "Role was deleted";
       rolePlaceholder: "Choose a role";
       runLimits: {
-        description: "Runs that teammates and script agents start. Past a limit they wait in order; runs you start yourself never wait, but they count toward the limits.";
+        description: "Runs that assistants, teammates, and script agents start. Past a limit they wait in order; runs you start yourself never wait, but they count toward the limits.";
         invalid: "Enter whole numbers within the allowed range.";
         maxConcurrentRuns: {
           description: "Agent runs at once across all sessions, including yours (1–64).";

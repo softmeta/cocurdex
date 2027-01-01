@@ -89,7 +89,7 @@ export function registerWorkTools(
       group: "work",
       name: "start",
       description:
-        "Delegate coding or other repository work to a work session in one of the user's workspaces. It runs on the user's coding agents (Claude Code, Codex, and others) with the workspace's usual agent and model unless you pick an agent role, or as a team when you pick a team template. The session appears in the user's work sidebar, where they can follow and take it over. Each time it finishes a turn with something for the user, its report comes back to you in this thread; turns with nothing to tell do not. Ask the user which workspace when it is unclear. Write the prompt as a complete task: goal, context the user gave you, and what done looks like.",
+        "Delegate coding or other repository work to a work session in one of the user's workspaces. It runs on the user's coding agents (Claude Code, Codex, and others) with the workspace's usual agent and model unless you pick an agent role, or as a team when you pick a team template. The session appears in the user's work sidebar, where they can follow and take it over. Each time it finishes a turn with something for the user, its report comes back to you in this thread; turns with nothing to tell do not. When too many runs are active it waits for a slot (queuedBy) and starts by itself; do not start it again. Ask the user which workspace when it is unclear. Write the prompt as a complete task: goal, context the user gave you, and what done looks like.",
       inputSchema: {
         type: "object",
         properties: {
@@ -152,7 +152,7 @@ export function registerWorkTools(
       name: "list",
       readOnly: true,
       description:
-        "List the work sessions you delegated, newest first, with their state (running, completed, failed, cancelled, interrupted, idle, archived), what each waits for (permission, question, plan) when the user must answer in it, whether the user took it over by writing in it themselves (userTookOver: then it is theirs, so send, stop, and archive are refused until they hand it back), and the paired computer (host) it runs on, if any.",
+        "List the work sessions you delegated, newest first, with their state (running, completed, failed, cancelled, interrupted, idle, archived), what each waits for (permission, question, plan) when the user must answer in it, whether the user took it over by writing in it themselves (userTookOver: then it is theirs, so send, stop, and archive are refused until they hand it back), whether it waits for a free run slot (queuedBy: the limit of the whole computer, host, or of its agent) or has been silent for long (stalledSince), and the paired computer (host) it runs on, if any.",
       inputSchema: {
         type: "object",
         properties: {},

@@ -1,4 +1,4 @@
-import { isSupportedLocale } from "@cocurdex/shared";
+import { type DelegatedWorkRecord, isSupportedLocale } from "@cocurdex/shared";
 import i18n from "i18next";
 import { useState } from "react";
 import useSWR, { mutate } from "swr";
@@ -107,5 +107,21 @@ export async function cancelFollowUp(hostId: string, id: string) {
   await mutate(
     (key) =>
       Array.isArray(key) && key[0] === "followUp.list" && key[1] === hostId,
+  );
+}
+
+export async function handBackWork(
+  hostId: string,
+  work: Pick<DelegatedWorkRecord, "personaId" | "sessionId">,
+) {
+  await hostConnection(hostId).request("personalAgent.work.handBack", {
+    personaId: work.personaId,
+    sessionId: work.sessionId,
+  });
+  await mutate(
+    (key) =>
+      Array.isArray(key) &&
+      key[0] === "personalAgent.work.list" &&
+      key[1] === hostId,
   );
 }

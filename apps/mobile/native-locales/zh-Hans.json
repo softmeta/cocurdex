@@ -10,7 +10,8 @@
       "PUSH_QUESTION": "有问题要问你",
       "PUSH_PLAN": "计划等你审阅",
       "PUSH_TURN_COMPLETED": "已完成",
-      "PUSH_TURN_FAILED": "出错停止"
+      "PUSH_TURN_FAILED": "出错停止",
+      "PUSH_STALLED": "长时间没有进展"
     }
   }
 }

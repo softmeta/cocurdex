@@ -587,6 +587,11 @@ export class DaemonState {
     );
   }
 
+  async listSessionsWithQueuedInputs() {
+    const inputs = await this.database.queuedAgentInputs.list();
+    return [...new Set(inputs.map((input) => input.sessionId))];
+  }
+
   listQueuedAgentInputs(sessionId: string) {
     return this.database.queuedAgentInputs.listBySessionId(sessionId);
   }

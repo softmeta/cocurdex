@@ -65,6 +65,7 @@ struct PushPayload: Decodable {
     "plan": "PUSH_PLAN",
     "turnCompleted": "PUSH_TURN_COMPLETED",
     "turnFailed": "PUSH_TURN_FAILED",
+    "stalled": "PUSH_STALLED",
   ]
 
   static func decodeBase64Url(_ value: String) -> Data? {

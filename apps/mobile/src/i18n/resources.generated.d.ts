@@ -89,6 +89,7 @@ export default interface Resources {
       cancelFollowUp: "Cancel follow-up";
       description: "Coordinate work, keep context, and follow through.";
       followUps: "Follow-ups";
+      handBack: "Hand back";
       host: "Routines run on the connected computer while its background service is online.";
       issues: "Issues";
       needsYou: "Needs you";
@@ -106,11 +107,17 @@ export default interface Resources {
         cancelled: "Cancelled";
         completed: "Turn completed";
         failed: "Failed";
+        hostOffline: "{{host}} is offline";
         idle: "Idle";
         interrupted: "Interrupted";
+        queued: "Waiting for a free slot";
         running: "Running";
+        stalled: "No activity since {{time}}";
+        waitingForYou: "Waiting for you";
+        waitingOnHost: "Waiting for you on {{host}}";
       };
       title: "Overview";
+      tookOver: "You took over";
       unscheduled: "No next run scheduled";
       work: "Delegated work";
       workFailed: "Work couldn't load.";

@@ -217,6 +217,21 @@ describe("delegated work", () => {
       expect(report?.origin).toMatchObject({ outcome: "finished" });
       expect(report?.content).toContain('Work session "Fix checkout"');
       expect(report?.content).toContain("Checkout fixed");
+
+      stub.plan = { kind: "stream", chunks: ["It is done"] };
+      await cli(["persona", "send", "Coach", "How is checkout?", "--wait"]);
+      const asked = stub.requests
+        .map((request) => JSON.stringify(request.body.messages))
+        .findLast((text) => text.includes("How is checkout?"));
+      expect(asked).toMatch(
+        new RegExp(
+          `<assistant_state [^]*\\[${work.sessionId}\\] Fix checkout[^]*</assistant_state>[^]*How is checkout\\?`,
+        ),
+      );
+      const stored = (await messages(coach.homeSessionId)).filter((item) =>
+        item.content.includes("How is checkout?"),
+      );
+      expect(stored.map((item) => item.content)).toEqual(["How is checkout?"]);
     } finally {
       await dispose();
     }

@@ -115,6 +115,11 @@ function alertCopy(kind: PushNotificationKind, t: TFunction<"settings">) {
         title: t("notifications.failed.title"),
         body: t("notifications.failed.body"),
       };
+    case "stalled":
+      return {
+        title: t("notifications.stalled.title"),
+        body: t("notifications.stalled.body"),
+      };
   }
 }
 

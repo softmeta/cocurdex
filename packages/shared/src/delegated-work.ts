@@ -1,5 +1,6 @@
 import type { AgentId, DelegationReportOutcome, RunStatus } from "./contracts";
 import type { RoutineReport } from "./routine";
+import type { RunLimit } from "./run-limits";
 
 export type DelegatedWorkState = RunStatus | "idle" | "archived";
 
@@ -36,6 +37,10 @@ export interface DelegatedWorkRecord {
   waitingFor: DelegatedWorkWaitingFor | null;
   /** The user wrote in the session themselves, so it is theirs now and the assistant leaves it be. */
   userTookOver: boolean;
+  /** Waiting for a free run slot: the whole computer's or its agent's. Older daemons leave it out. */
+  queuedBy?: RunLimit | null;
+  /** When a running turn last showed any output or tool activity, once it has been quiet for long. */
+  stalledSince?: string | null;
   host: DelegatedWorkHost | null;
   createdAt: string;
   updatedAt: string;
@@ -111,6 +116,8 @@ export interface RemoteWorkStatus {
   /** Hosts before this field never report it; treat a missing value as false. */
   userTookOver?: boolean;
   unsummarized?: boolean;
+  queuedBy?: RunLimit | null;
+  stalledSince?: string | null;
 }
 
 export interface SendDelegatedWorkPayload {

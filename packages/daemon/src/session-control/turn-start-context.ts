@@ -38,6 +38,8 @@ export interface TurnStartContextDeps {
   personalAgents: PersonalAgentService;
   memory: MemoryService;
   routines: RoutineService;
+  /** What the assistant has under way, rendered for the start of its turn. */
+  assistantState(personaId: string, sessionId: string): Promise<string | null>;
   announceAgentChange(): void;
 }
 
@@ -98,7 +100,13 @@ export class TurnStartContext {
         }
       : undefined;
     const runPolicy = routine ? routineRunPolicy(routine.access) : null;
-    const memoryText = memoryContext?.brief ? `${memoryContext.brief}\n\n` : "";
+    const assistantState = persona
+      ? await this.deps.assistantState(persona.id, session.id)
+      : null;
+    const turnContext = [memoryContext?.brief, assistantState]
+      .filter(Boolean)
+      .map((part) => `${part}\n\n`)
+      .join("");
     if (resolution.kind === "native") {
       if (pending?.kind === "fork") {
         this.consumeNativeFork(pending, session, userMessage, priorMessages);
@@ -110,7 +118,7 @@ export class TurnStartContext {
           )
         : userMessage.content;
       return {
-        content: `${memoryText}${content}`,
+        content: `${turnContext}${content}`,
         history: persona
           ? history.filter((message) => !isPostedMessage(message))
           : history,
@@ -176,7 +184,7 @@ export class TurnStartContext {
     }
     this.deps.announceAgentChange();
     return {
-      content: `${memoryText}${userMessage.content}`,
+      content: `${turnContext}${userMessage.content}`,
       history: resolution.freshProviderThread ? [userMessage] : history,
       contextHandoff: {
         text: handoff.text,

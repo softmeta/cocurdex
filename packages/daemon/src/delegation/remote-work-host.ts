@@ -225,6 +225,8 @@ export class RemoteWorkHost {
       title: session.title,
       state: workState(session, active || team?.working === true, run),
       waitingFor: this.deps.waitingFor(session.id),
+      queuedBy: this.deps.queuedBy(session.id),
+      stalledSince: this.deps.stalledSince(session.id),
       userTookOver: await sessionTakenOver(this.deps, session.id),
       updatedAt: session.updatedAt,
       latestRun: run

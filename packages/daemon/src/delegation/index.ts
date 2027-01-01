@@ -6,4 +6,6 @@ export {
 export type { RemoteWorkGateway } from "./remote-work-gateway";
 export { RemoteWorkHost, type RemoteWorkSender } from "./remote-work-host";
 export { WorkReports } from "./work-reports";
+export { type OwnershipDependencies, sessionTakenOver } from "./work-session";
+export { WorkStallMonitor } from "./work-stall-monitor";
 export { DelegationError, pendingInteractionKind } from "./work-targets";

@@ -5,6 +5,7 @@ export * from "./chat-jump-button";
 export * from "./chat-thinking-level";
 export * from "./compact-relative-time";
 export * from "./conversation-time";
+export * from "./delegated-work-status";
 export * from "./file-path-candidates";
 export {
   type ForegroundWakeup,

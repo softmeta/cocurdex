@@ -283,6 +283,33 @@ describe("federated work", () => {
         ),
       ).toBeNull();
 
+      await requestDaemon(
+        "session.send",
+        {
+          sessionId: work.sessionId,
+          messageId: crypto.randomUUID(),
+          content: "I will take it from here",
+        },
+        remote.options,
+      );
+      const target = { personaId: coach.id, sessionId: work.sessionId };
+      const sendMore = () =>
+        requestDaemon(
+          "personalAgent.work.send",
+          { ...target, message: "Also support Safari" },
+          local.options,
+        );
+      await expect(sendMore()).rejects.toMatchObject({
+        reason: "delegation.workTakenOver",
+      });
+      await expect(
+        requestDaemon("personalAgent.work.stop", target, local.options),
+      ).rejects.toMatchObject({ reason: "delegation.workTakenOver" });
+      await expect(
+        requestDaemon("personalAgent.work.handBack", target, local.options),
+      ).resolves.toMatchObject({ userTookOver: false });
+      await expect(sendMore()).resolves.toMatchObject({ userTookOver: false });
+
       const removed = await run([
         "host",
         "remotes",

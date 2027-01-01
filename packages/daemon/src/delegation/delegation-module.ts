@@ -252,6 +252,11 @@ export class DelegationModule {
   async list(personaId: string): Promise<DelegatedWorkRecord[]> {
     await this.requirePersona(personaId);
     await this.refreshRemote();
+    return this.known(personaId);
+  }
+
+  /** The persona's work as this computer knows it now, without asking paired computers. */
+  async known(personaId: string): Promise<DelegatedWorkRecord[]> {
     const workspaces = await this.deps.listWorkspaces();
     const records: DelegatedWorkRecord[] = [];
     for (const row of this.deps.repository.listByPersona(
@@ -718,6 +723,8 @@ export class DelegationModule {
         this.deps.latestRun(session.id),
       ),
       waitingFor: this.deps.waitingFor(session.id),
+      queuedBy: this.deps.queuedBy(session.id),
+      stalledSince: this.deps.stalledSince(session.id),
       userTookOver: await sessionTakenOver(this.deps, session.id),
       host: null,
       createdAt: row.createdAt,
@@ -744,6 +751,8 @@ export class DelegationModule {
       worktreePath: remote.worktreePath,
       state: status?.state ?? "idle",
       waitingFor: status?.waitingFor ?? null,
+      queuedBy: status?.queuedBy ?? null,
+      stalledSince: status?.stalledSince ?? null,
       userTookOver: status?.userTookOver ?? false,
       host: {
         id: remote.hostId,
