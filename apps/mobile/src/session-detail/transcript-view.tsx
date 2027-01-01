@@ -16,6 +16,8 @@ export type { TranscriptHandle } from "./transcript-list";
 
 import { RemoteImage } from "@/connection";
 import { type MenuAnchor, menuAnchor } from "@/ui";
+import { ContextHandoffLine } from "./context-handoff-line";
+import type { HandoffsByMessage } from "./context-handoffs";
 import { ConversationRow } from "./conversation-rows";
 import { DelegationReportLine } from "./delegation-line";
 import { imageAttachmentRequest } from "./image-attachments";
@@ -53,6 +55,7 @@ export interface TranscriptActions {
   onAsk: ((message: PointedMessage) => void) | null;
   onRewind: ((messageId: string) => void) | null;
   assistantRole?: RoleAvatarSource | null;
+  handoffs?: HandoffsByMessage;
 }
 
 const IMAGE_ASPECT = { min: 0.5, max: 2 } as const;
@@ -350,8 +353,12 @@ const TranscriptRow = memo(function TranscriptRow({
       background: colors.muted,
       foreground: colors.foreground,
     };
+    const handoff = actions.handoffs?.get(item.id);
     return (
       <View style={styles.userTurn} testID={`transcript-user-${item.id}`}>
+        {handoff ? (
+          <ContextHandoffLine hostId={actions.hostId} transfer={handoff} />
+        ) : null}
         {item.separatorTime === undefined ? null : (
           <TimeSeparator time={item.separatorTime} />
         )}
@@ -458,7 +465,7 @@ const TranscriptRow = memo(function TranscriptRow({
 function useStableActions(actions: TranscriptActions): TranscriptActions {
   const latest = useRef(actions);
   latest.current = actions;
-  const { hostId, fileRoot, assistantRole } = actions;
+  const { hostId, fileRoot, assistantRole, handoffs } = actions;
   const canFork = actions.onFork !== null;
   const canAsk = actions.onAsk !== null;
   const canRewind = actions.onRewind !== null;
@@ -467,6 +474,7 @@ function useStableActions(actions: TranscriptActions): TranscriptActions {
       hostId,
       fileRoot,
       assistantRole,
+      handoffs,
       onOpenImage: (attachment) => latest.current.onOpenImage(attachment),
       onOpenTool: (toolCallId) => latest.current.onOpenTool(toolCallId),
       onFork: canFork
@@ -479,7 +487,7 @@ function useStableActions(actions: TranscriptActions): TranscriptActions {
         ? (messageId: string) => latest.current.onRewind?.(messageId)
         : null,
     }),
-    [hostId, fileRoot, assistantRole, canFork, canAsk, canRewind],
+    [hostId, fileRoot, assistantRole, handoffs, canFork, canAsk, canRewind],
   );
 }
 

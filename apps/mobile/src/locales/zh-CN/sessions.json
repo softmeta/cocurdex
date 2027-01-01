@@ -92,6 +92,12 @@
     "description": "在 {{host}} 上开始的会话会显示在这里。",
     "title": "没有会话"
   },
+  "handoff": {
+    "delta_other": "已将 {{sources}} 的 {{count}} 条新消息交接给 {{target}}",
+    "fork_other": "分叉会话，已将 {{count}} 条消息交接给 {{target}}",
+    "full_other": "已将 {{sources}} 的 {{count}} 条消息交接给 {{target}}",
+    "native_other": "沿用 {{target}} 的原生会话分叉，包含 {{count}} 条消息"
+  },
   "image": {
     "close": "关闭"
   },
@@ -327,6 +333,8 @@
   },
   "search": "搜索会话",
   "sessionConfig": {
+    "agentHandoff": "发送下一条消息时，会把当前对话交接给新的 Agent。模型和模式会恢复为该 Agent 的默认值。",
+    "agentWhileRunning": "先停止会话，再切换 Agent。",
     "close": "关闭",
     "mcp": "MCP 服务器",
     "mcpNone": "此会话没有报告 MCP 服务器。",

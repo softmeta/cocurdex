@@ -103,6 +103,16 @@
     "description": "Sessions you start on {{host}} appear here.",
     "title": "No Sessions"
   },
+  "handoff": {
+    "delta_one": "Handed {{count}} new message from {{sources}} to {{target}}",
+    "delta_other": "Handed {{count}} new messages from {{sources}} to {{target}}",
+    "fork_one": "Forked with {{count}} message handed to {{target}}",
+    "fork_other": "Forked with {{count}} messages handed to {{target}}",
+    "full_one": "Handed {{count}} message from {{sources}} to {{target}}",
+    "full_other": "Handed {{count}} messages from {{sources}} to {{target}}",
+    "native_one": "Forked {{target}}'s own thread with {{count}} message",
+    "native_other": "Forked {{target}}'s own thread with {{count}} messages"
+  },
   "image": {
     "close": "Close"
   },
@@ -343,6 +353,8 @@
   },
   "search": "Search sessions",
   "sessionConfig": {
+    "agentHandoff": "Your next message hands this conversation to the new agent. Model and mode go back to that agent's defaults.",
+    "agentWhileRunning": "Stop the session before switching its agent.",
     "close": "Close",
     "mcp": "MCP servers",
     "mcpNone": "This session reports no MCP servers.",
