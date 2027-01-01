@@ -18,7 +18,6 @@ import {
   type SessionRecord,
   type WorkspaceRecord,
 } from "@cocurdex/shared";
-import type { ProviderSecretRecord } from "./repositories";
 import {
   parseJson,
   type SqliteRow,
@@ -231,15 +230,6 @@ export function mapProviderModel(row: SqliteRow): ProviderModelRecord {
     thinkingLevelMapJson: toNullableString(row.thinking_level_map_json),
     costJson: toNullableString(row.cost_json),
     compatJson: toNullableString(row.compat_json),
-    createdAt: String(row.created_at),
-    updatedAt: String(row.updated_at),
-  };
-}
-
-export function mapProviderSecret(row: SqliteRow): ProviderSecretRecord {
-  return {
-    id: String(row.id),
-    encryptedValue: String(row.encrypted_value),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
   };

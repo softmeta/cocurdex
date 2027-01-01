@@ -61,6 +61,7 @@ import {
   type PersonalAgentRepository,
 } from "./personal";
 import {
+  clearSnapshotProviderSecrets,
   preMigrationSnapshotPath,
   prunePreMigrationSnapshots,
   snapshotSuffix,
@@ -164,9 +165,6 @@ export interface CocurdexDatabase {
   providerModels: ReturnType<
     typeof createProviderRepositories
   >["providerModels"];
-  providerSecrets: ReturnType<
-    typeof createProviderRepositories
-  >["providerSecrets"];
   agentProviderDefaults: ReturnType<
     typeof createProviderRepositories
   >["agentProviderDefaults"];
@@ -232,10 +230,14 @@ function openDatabase(databasePath: string): DatabaseSync {
     backUpPreReleaseDatabase(databasePath);
     database = new DatabaseSync(databasePath);
   }
-  if (hasPendingMigration(database)) {
+  const migrating = hasPendingMigration(database);
+  if (migrating) {
     snapshotBeforeMigration(database, databasePath);
   }
   prunePreMigrationSnapshots(databasePath);
+  if (migrating) {
+    clearSnapshotProviderSecrets(databasePath);
+  }
   return database;
 }
 

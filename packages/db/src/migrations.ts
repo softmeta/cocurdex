@@ -25,6 +25,7 @@ import {
   ensureIssueIndexes,
   migrateIssuesToAgentCore,
 } from "./issues/issue-schema";
+import { clearLegacyProviderSecrets } from "./legacy-provider-secrets";
 import { createMemoryEntriesSchemaSql } from "./memory/schema";
 import { migrateNotesToCollaborativeDocs } from "./notes/note-schema";
 import { createOutboxSchemaSql } from "./outbox/schema";
@@ -54,7 +55,7 @@ import { createWorkspaceTrustSchemaSql } from "./workspace-trust/schema";
 
 export const COCURDEX_APPLICATION_ID = 0x434f4355;
 export const FIRST_MIGRATABLE_SCHEMA_VERSION = 5;
-export const CURRENT_SCHEMA_VERSION = 60;
+export const CURRENT_SCHEMA_VERSION = 61;
 
 interface PragmaNumberRow {
   application_id?: number;
@@ -863,6 +864,7 @@ const MIGRATION_STEPS = new Map<number, MigrationStep>([
   [57, rebuildPaginationIndexes],
   [58, addPersonalAgentCapabilities],
   [59, addAssistantWork],
+  [60, clearLegacyProviderSecrets],
 ]);
 
 function runMigrationStep(database: DatabaseSync, step: MigrationStep): void {
