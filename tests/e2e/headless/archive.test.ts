@@ -25,7 +25,7 @@ const launcher = path.join(
   process.platform === "win32" ? "windilo.cmd" : "windilo",
 );
 const tempDirs = createTempDirs();
-const userDataPath = tempDirs.createSync("cocu-hl-");
+const userDataPath = tempDirs.createSync("wnd-hl-");
 const options = { userDataPath };
 
 function cli(args: string[]) {
@@ -104,7 +104,7 @@ describe("headless archive", () => {
   });
 
   it("loads its native modules and bundled tools", async () => {
-    const root = tempDirs.createSync("cocu-hl-ws-");
+    const root = tempDirs.createSync("wnd-hl-ws-");
     await writeFile(path.join(root, "readme.md"), "headless\n");
     const now = "2026-11-11T00:00:00.000Z";
     await requestDaemon(

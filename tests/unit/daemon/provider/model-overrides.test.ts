@@ -66,7 +66,7 @@ async function listModels() {
 beforeEach(async () => {
   clearBuiltInProviderModelsCache();
   listPiProviderModelsMock.mockReset().mockResolvedValue([catalogModel]);
-  state = new DaemonState(await temp.create("cocu-override-"));
+  state = new DaemonState(await temp.create("wnd-override-"));
   await state.saveProviderConfig(provider);
   service = new DaemonProviderService(state, {
     readApiKey: vi.fn(async () => "key"),

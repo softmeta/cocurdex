@@ -78,13 +78,13 @@ reverse direction with `note backlinks <target-id>`.
 
 Every session, note, issue, and deck has a link URI, `windilo://<kind>/<id>`
 (kind `session`, `note`, `issue`, or `deck`). A Markdown link to that URI in a
-note body, such as `[COC-12](windilo://issue/<issue-id>)`, opens the item in
+note body, such as `[WND-12](windilo://issue/<issue-id>)`, opens the item in
 the app and shows the note as "mentioned by" on the item. To relate two items
 without writing the link into a body, use the link commands; refs are
 `<kind>:<id>` or the URI, and issues also accept their identifier:
 
 ```bash
-windilo link add note:<note-id> issue:COC-12 --json
+windilo link add note:<note-id> issue:WND-12 --json
 windilo link list note:<note-id> --json
 windilo link remove note:<note-id> deck:<deck-id> --json
 ```

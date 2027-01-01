@@ -12,7 +12,7 @@ const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 it("serves bounded ranges and keeps RPC responsive while a large download is paused", async () => {
-  const root = await realpath(tempDirs.createSync("cocu-stream-"));
+  const root = await realpath(tempDirs.createSync("wnd-stream-"));
   const filePath = path.join(root, "large.pdf");
   const fileSize = 128 * 1024 * 1024;
   const tail = Buffer.from("last PDF bytes");

@@ -110,7 +110,7 @@ describe("desktop app boot", () => {
             throw new Error(`Missing desktop build output: ${required}`);
         }
       }
-      userDataPath = tempDirs.createSync("cocu-smoke-");
+      userDataPath = tempDirs.createSync("wnd-smoke-");
       const env: Record<string, string> = {};
       for (const [key, value] of Object.entries(process.env)) {
         if (value !== undefined) env[key] = value;

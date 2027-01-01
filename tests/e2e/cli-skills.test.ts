@@ -42,9 +42,9 @@ describe("windilo skills against a running daemon", () => {
   let source: string;
 
   beforeAll(async () => {
-    home = tempDirs.createSync("cocu-skill-home-");
-    workspace = tempDirs.createSync("cocu-skill-ws-");
-    source = tempDirs.createSync("cocu-skill-src-");
+    home = tempDirs.createSync("wnd-skill-home-");
+    workspace = tempDirs.createSync("wnd-skill-ws-");
+    source = tempDirs.createSync("wnd-skill-src-");
     writeSkill(source, "deploy", "Ship the app");
     writeSkill(source, "triage", "Sort incoming bugs");
     daemon = await spawnDaemon({ env: isolatedHome(home) });
@@ -120,7 +120,7 @@ describe("windilo skills against a running daemon", () => {
     expect(JSON.parse(removed.stdout)).toMatchObject({ removed: true });
     expect(existsSync(skillFile)).toBe(false);
 
-    const outside = tempDirs.createSync("cocu-skill-outside-");
+    const outside = tempDirs.createSync("wnd-skill-outside-");
     const refused = await cli([
       "skills",
       "pack",

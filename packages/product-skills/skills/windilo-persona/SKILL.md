@@ -104,7 +104,7 @@ A persona does not write code itself. It hands repository work to an ordinary wo
 windilo persona work catalog [--host <computer>] --json
 windilo persona work list <persona> --json
 windilo persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> \
-  [--title <title>] [--role <role>|--team <template>] [--worktree] [--issue <COC-12|id>] [--host <computer>] --json
+  [--title <title>] [--role <role>|--team <template>] [--worktree] [--issue <WND-12|id>] [--host <computer>] --json
 windilo persona work send <persona> <session-id> <message> --json
 windilo persona work stop <persona> <session-id> --json
 windilo persona work archive <persona> <session-id> --json

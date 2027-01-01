@@ -42,7 +42,7 @@ describe("hostForLog", () => {
   });
 
   it("handles custom schemes", () => {
-    expect(hostForLog("cocu-pdf://local/file.pdf")).toBe("local");
+    expect(hostForLog("wnd-pdf://local/file.pdf")).toBe("local");
   });
 
   it("marks unparsable input without echoing it", () => {

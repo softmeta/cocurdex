@@ -48,7 +48,7 @@ describe("bundled daemon", () => {
       { markdown: MARKDOWN },
       daemon.options,
     );
-    const dir = tempDirs.createSync("cocu-bundle-");
+    const dir = tempDirs.createSync("wnd-bundle-");
     for (const [format, signature] of [
       ["pptx", "PK\u0003\u0004"],
       ["pdf", "%PDF"],

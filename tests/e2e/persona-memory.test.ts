@@ -91,7 +91,7 @@ describe("personal assistant memory", () => {
   });
 
   it("scopes recall and writes to the persona and keeps its persona in the system prompt", async () => {
-    const directory = await tempDirs.create("cocu-persona-memory-");
+    const directory = await tempDirs.create("wnd-persona-memory-");
     const statePath = path.join(directory, "rsrs-state.json");
     await writeFile(statePath, JSON.stringify(SEED), "utf8");
     const readState = async () =>
@@ -243,7 +243,7 @@ describe("personal assistant memory", () => {
       );
       expect(secondSystem).toContain("Track the training plan");
 
-      const injectedDirectory = await tempDirs.create("cocu-persona-hosted-");
+      const injectedDirectory = await tempDirs.create("wnd-persona-hosted-");
       await writeFile(
         statePath,
         JSON.stringify({

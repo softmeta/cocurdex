@@ -16,7 +16,7 @@ const device = {
 };
 
 async function observability() {
-  const userDataPath = await tempDirs.create("cocu-obs-");
+  const userDataPath = await tempDirs.create("wnd-obs-");
   let level: "debug" | "info" = "info";
   const health = createDaemonHealthMonitor({
     pid: process.pid,

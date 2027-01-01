@@ -32,7 +32,7 @@ function issue(
   return {
     id,
     number: 1,
-    identifier: `COC-${id}`,
+    identifier: `WND-${id}`,
     columnId: "backlog",
     columnIds: ["backlog"],
     viewId: "project",

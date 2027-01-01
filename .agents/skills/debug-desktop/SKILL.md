@@ -202,7 +202,7 @@ rtk node tests/scenarios/stop-instance.mjs --pid <pid> --user-data <path> --work
 rtk node tests/scenarios/pdf-reader.mjs --port 9222 --pdf <path in a user workspace>
 ```
 
-`launchIsolatedInstance` creates a short `mkdtemp(os.tmpdir(), "cocu-")`
+`launchIsolatedInstance` creates a short `mkdtemp(os.tmpdir(), "wnd-")`
 profile, picks a free CDP port, runs this checkout's own `electron-vite dev`
 (Vite moves to the next free port), parses the renderer URL from the log, and
 waits for the CDP target. `openScenarioApp` copies fixtures into a temporary

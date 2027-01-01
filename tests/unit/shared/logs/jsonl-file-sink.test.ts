@@ -34,7 +34,7 @@ async function readLines(filePath: string) {
 
 describe("createJsonlFileSink", () => {
   it("appends one JSON record per line and filters by level", async () => {
-    const directory = await tempDirs.create("cocu-sink-");
+    const directory = await tempDirs.create("wnd-sink-");
     const sink = createJsonlFileSink({
       directory,
       fileName: "daemon.log",
@@ -56,7 +56,7 @@ describe("createJsonlFileSink", () => {
   });
 
   it("rotates the active file into a timestamped archive past the size limit", async () => {
-    const directory = await tempDirs.create("cocu-sink-");
+    const directory = await tempDirs.create("wnd-sink-");
     const sink = createJsonlFileSink({
       directory,
       fileName: "daemon.log",
@@ -96,7 +96,7 @@ describe("createJsonlFileSink", () => {
   });
 
   it("keeps at most the configured number of archives", async () => {
-    const directory = await tempDirs.create("cocu-sink-");
+    const directory = await tempDirs.create("wnd-sink-");
     const sink = createJsonlFileSink({
       directory,
       fileName: "daemon.log",
@@ -119,7 +119,7 @@ describe("createJsonlFileSink", () => {
   });
 
   it("fans records that carry a session id out to that session's file", async () => {
-    const directory = await tempDirs.create("cocu-sink-");
+    const directory = await tempDirs.create("wnd-sink-");
     const sessionDirectory = path.join(directory, "sessions");
     const sink = createJsonlFileSink({
       directory,

@@ -115,7 +115,7 @@ describe("decks through the CLI and daemon", () => {
     });
 
     const outputPath = path.join(
-      tempDirs.createSync("cocu-deck-"),
+      tempDirs.createSync("wnd-deck-"),
       "out",
       "plan.pptx",
     );

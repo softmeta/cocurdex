@@ -15,7 +15,7 @@ describe("daemon startup against historical databases", () => {
   it.each([5, 19, 26])(
     "upgrades schema %s and exposes preserved data through RPC",
     async (version) => {
-      const userDataPath = tempDirs.createSync("cocu-upgrade-");
+      const userDataPath = tempDirs.createSync("wnd-upgrade-");
       const workspacePath = path.join(userDataPath, "acme-shop");
       const databasePath = getDatabasePath(userDataPath);
       const seeded = new DatabaseSync(databasePath);

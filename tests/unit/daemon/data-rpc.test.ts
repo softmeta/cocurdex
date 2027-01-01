@@ -143,7 +143,7 @@ describe("daemon data RPC", () => {
     const commented = await handleDaemonRequest<"issue.comment">(service, {
       id: "2",
       method: "issue.comment",
-      params: { id: "COC-1", body: "Started", actor: { kind: "cli" } },
+      params: { id: "WND-1", body: "Started", actor: { kind: "cli" } },
       token: "test",
     });
     await service.dataService.linkAttachedIssues("missing-session", [
@@ -156,7 +156,7 @@ describe("daemon data RPC", () => {
       },
     ]);
 
-    expect(commented.issue.identifier).toBe("COC-1");
+    expect(commented.issue.identifier).toBe("WND-1");
     expect(commented.events.at(-1)).toMatchObject({
       kind: "commented",
       body: "Started",

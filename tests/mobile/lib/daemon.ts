@@ -123,7 +123,7 @@ export async function startPairingDaemon(
   if (!existsSync(bundledDaemonPath)) {
     throw new Error(`Missing ${bundledDaemonPath}; run with --build first`);
   }
-  const root = tempDirs.createSync("cocu-m-");
+  const root = tempDirs.createSync("wnd-m-");
   const userDataPath = path.join(root, "data");
   const fixture = await installFixtureDb({
     userDataPath,

@@ -136,7 +136,7 @@ function responses(messages: MessageRecord[]) {
 describe("durable assistant and chat runs across daemon restarts", () => {
   it("finishes a chat answer the daemon crashed in", async () => {
     const stub = await startStubLlmServer();
-    const userDataPath = tempDirs.createSync("cocu-durable-");
+    const userDataPath = tempDirs.createSync("wnd-durable-");
     let daemon = await spawnDaemon({ userDataPath });
     try {
       const session = await startChatSession(daemon, stub);
@@ -174,7 +174,7 @@ describe("durable assistant and chat runs across daemon restarts", () => {
 
   it("continues a chat answer after a graceful daemon restart", async () => {
     const stub = await startStubLlmServer();
-    const userDataPath = tempDirs.createSync("cocu-durable-");
+    const userDataPath = tempDirs.createSync("wnd-durable-");
     let daemon = await spawnDaemon({ userDataPath });
     try {
       const session = await startChatSession(daemon, stub);
@@ -206,7 +206,7 @@ describe("durable assistant and chat runs across daemon restarts", () => {
 
   it("never resumes another session's conversation from a recreated durable store", async () => {
     const stub = await startStubLlmServer();
-    const userDataPath = tempDirs.createSync("cocu-durable-");
+    const userDataPath = tempDirs.createSync("wnd-durable-");
     let daemon = await spawnDaemon({ userDataPath });
     try {
       const first = await startChatSession(daemon, stub);
@@ -250,8 +250,8 @@ describe("durable assistant and chat runs across daemon restarts", () => {
 describe("durable work runs across daemon restarts", () => {
   it("finishes a work session's turn the daemon crashed in", async () => {
     const stub = await startStubLlmServer();
-    const userDataPath = tempDirs.createSync("cocu-durable-");
-    const rootPath = tempDirs.createSync("cocu-durable-work-");
+    const userDataPath = tempDirs.createSync("wnd-durable-");
+    const rootPath = tempDirs.createSync("wnd-durable-work-");
     let daemon = await spawnDaemon({ userDataPath });
     try {
       const session = await startWorkSession(daemon, stub, rootPath, "main");
@@ -285,8 +285,8 @@ describe("durable work runs across daemon restarts", () => {
 
   it("leaves no turn of an interrupted script agent for the harness to resume", async () => {
     const stub = await startStubLlmServer();
-    const userDataPath = tempDirs.createSync("cocu-durable-");
-    const rootPath = tempDirs.createSync("cocu-durable-work-");
+    const userDataPath = tempDirs.createSync("wnd-durable-");
+    const rootPath = tempDirs.createSync("wnd-durable-work-");
     let daemon = await spawnDaemon({ userDataPath });
     try {
       const requester = await startWorkSession(daemon, stub, rootPath, "main");

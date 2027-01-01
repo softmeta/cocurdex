@@ -144,7 +144,7 @@ function daemonCommand(options: SpawnDaemonOptions) {
 export async function spawnDaemon(
   options: SpawnDaemonOptions = {},
 ): Promise<DaemonProcess> {
-  const userDataPath = options.userDataPath ?? tempDirs.createSync("cocu-e2e-");
+  const userDataPath = options.userDataPath ?? tempDirs.createSync("wnd-e2e-");
   const token = options.token ?? "e2e-daemon-token";
   const stderrChunks: Buffer[] = [];
   const command = daemonCommand(options);

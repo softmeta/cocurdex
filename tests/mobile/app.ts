@@ -163,7 +163,7 @@ async function repackApp(
 ) {
   const tempDirs = createTempDirs();
   try {
-    const workDir = tempDirs.createSync("cocu-repack-");
+    const workDir = tempDirs.createSync("wnd-repack-");
     const signing =
       platform === "android" ? await androidSigningArgs(workDir) : [];
     const repacked = path.join(workDir, APP_FILE[platform]);
