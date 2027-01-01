@@ -1,5 +1,5 @@
-import type { DaemonMethod, DaemonRequest } from "@cocurdex/rpc";
-import { ReasonError } from "@cocurdex/shared";
+import type { DaemonMethod, DaemonRequest } from "@windilo/rpc";
+import { ReasonError } from "@windilo/shared";
 import { z } from "zod";
 import { applicationPayloadSchemas } from "./application-payloads";
 import { deckPayloadSchemas } from "./deck-payloads";

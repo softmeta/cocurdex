@@ -1,4 +1,4 @@
-import type { AgentSessionConfigOption } from "@cocurdex/shared";
+import type { AgentSessionConfigOption } from "@windilo/shared";
 import { DropdownMenuCheckboxItem, DropdownMenuGroup } from "@/components/ui";
 import { RuntimeAxisSubmenu } from "@/features/sessions";
 

@@ -1,5 +1,5 @@
-import type { SessionRecord } from "@cocurdex/shared";
-import { isChatSession } from "@cocurdex/shared";
+import type { SessionRecord } from "@windilo/shared";
+import { isChatSession } from "@windilo/shared";
 import type { SidebarTab } from "./sidebar/sidebar-tab-store";
 
 export type CenterPanelSurface =

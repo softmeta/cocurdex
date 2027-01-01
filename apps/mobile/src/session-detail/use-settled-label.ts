@@ -1,4 +1,4 @@
-import { initialSettledLabel, settleLabel } from "@cocurdex/client-runtime";
+import { initialSettledLabel, settleLabel } from "@windilo/client-runtime";
 import { useEffect, useState } from "react";
 
 export function useSettledLabel<T>(key: string, value: T): T {

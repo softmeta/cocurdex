@@ -1,8 +1,8 @@
-import { ONBOARDING_STEPS, type OnboardingStep } from "@cocurdex/shared";
+import { ONBOARDING_STEPS, type OnboardingStep } from "@windilo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CocurdexMark } from "@/components/cocurdex-mark";
 import { Button, Text } from "@/components/ui";
+import { WindiloMark } from "@/components/windilo-mark";
 import { cn } from "@/lib";
 import type { OnboardingDestination } from "./onboarding-destinations";
 import type { OnboardingPreferences } from "./onboarding-preferences";
@@ -111,7 +111,7 @@ export function OnboardingView({
       <header className="shrink-0">
         <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-8 pb-6">
           <div className="flex items-center gap-4">
-            <CocurdexMark className="size-6" interactive />
+            <WindiloMark className="size-6" interactive />
             <OnboardingProgress onSelect={goTo} step={step} />
           </div>
           <Button

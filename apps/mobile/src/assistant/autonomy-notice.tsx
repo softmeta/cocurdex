@@ -1,4 +1,4 @@
-import type { PersonalAgentRecord } from "@cocurdex/shared";
+import type { PersonalAgentRecord } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, View } from "react-native";
 import { space } from "@/theme";

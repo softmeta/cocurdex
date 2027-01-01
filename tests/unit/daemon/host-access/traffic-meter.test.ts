@@ -3,7 +3,7 @@ import {
   incomingTrafficCategory,
   outgoingTrafficCategory,
   trafficTransport,
-} from "@cocurdex/daemon/internal/host-access/traffic-meter";
+} from "@windilo/daemon/internal/host-access/traffic-meter";
 import { describe, expect, it } from "vitest";
 
 describe("traffic categories", () => {

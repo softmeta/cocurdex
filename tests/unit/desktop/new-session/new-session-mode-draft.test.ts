@@ -1,4 +1,4 @@
-import type { AgentSessionMode } from "@cocurdex/shared";
+import type { AgentSessionMode } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { resolveNewSessionModeId } from "@/features/new-session/new-session-mode-draft";
 

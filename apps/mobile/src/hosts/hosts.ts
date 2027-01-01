@@ -7,7 +7,7 @@ import {
 } from "./hosts-store";
 import { mobileNoiseCrypto } from "./native-wire";
 
-const CURRENT_HOST_KEY = "cocurdex.currentHost";
+const CURRENT_HOST_KEY = "windilo.currentHost";
 
 export const hosts = createHostsStore(secureStorage, mobileNoiseCrypto);
 forgetHostsFromPreviousInstall(installMarker, hosts);

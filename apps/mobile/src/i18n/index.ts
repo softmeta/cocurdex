@@ -1,5 +1,5 @@
 import "./plural-rules";
-import { DEFAULT_LOCALE, supportedLocales } from "@cocurdex/shared";
+import { DEFAULT_LOCALE, supportedLocales } from "@windilo/shared";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { AppState } from "react-native";

@@ -1,10 +1,10 @@
 {
-  "name": "@cocurdex/cli",
+  "name": "@windilo/cli",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "bin": {
-    "cocurdex": "bin/cocurdex.mjs"
+    "windilo": "bin/windilo.mjs"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -12,15 +12,15 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/daemon": "workspace:*",
-    "@cocurdex/rpc": "workspace:*",
-    "@cocurdex/shared": "workspace:*",
-    "@earendil-works/pi-coding-agent": "1.7.0",
-    "@earendil-works/pi-tui": "^1.7.0"
+    "@windilo/daemon": "workspace:*",
+    "@windilo/rpc": "workspace:*",
+    "@windilo/shared": "workspace:*",
+    "@earendil-works/pi-coding-agent": "1.12.0",
+    "@earendil-works/pi-tui": "^1.12.0"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.18"
   },
   "exports": {
     "./internal/*": "./src/*.ts"

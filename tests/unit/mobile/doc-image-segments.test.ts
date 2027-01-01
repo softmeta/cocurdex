@@ -1,10 +1,10 @@
-import { splitDocImages } from "@cocurdex/mobile/internal/markdown/doc-image-segments";
-import { splitMermaidBlocks } from "@cocurdex/mobile/internal/markdown/markdown-segments";
-import { streamingBlocks } from "@cocurdex/mobile/internal/markdown/streaming-blocks";
+import { splitDocImages } from "@windilo/mobile/internal/markdown/doc-image-segments";
+import { splitMermaidBlocks } from "@windilo/mobile/internal/markdown/markdown-segments";
+import { streamingBlocks } from "@windilo/mobile/internal/markdown/streaming-blocks";
 import { describe, expect, it } from "vitest";
 
 const file = "3f1c2a9e-4b7d-4e2a-9c1f-0a1b2c3d4e5f.png";
-const image = `![checkout](cocurdex://image/${file})`;
+const image = `![checkout](windilo://image/${file})`;
 
 function split(markdown: string) {
   return splitDocImages(splitMermaidBlocks(markdown));

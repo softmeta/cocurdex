@@ -2,7 +2,7 @@ import {
   type AgentDescriptor,
   type AgentId,
   isAcpRegistryAgentId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { ReactNode } from "react";
 import {
   type AdapterStatusKind,

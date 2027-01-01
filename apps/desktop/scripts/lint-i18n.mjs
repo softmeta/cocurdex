@@ -24,7 +24,7 @@ function formatDuration(start, end = performance.now()) {
 }
 
 async function createConfig(input) {
-  const tempDir = await mkdtemp(join(tmpdir(), "cocurdex-i18n-lint-"));
+  const tempDir = await mkdtemp(join(tmpdir(), "windilo-i18n-lint-"));
   const configPath = join(tempDir, "i18next.config.mjs");
   const config = `export default {
   locales: ["en-US", "zh-CN"],

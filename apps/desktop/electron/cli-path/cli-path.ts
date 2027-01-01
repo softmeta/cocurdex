@@ -17,7 +17,7 @@ import { isAppImageCliLauncher } from "./appimage-launcher";
 
 const execFileAsync = promisify(execFile);
 
-export const CLI_COMMAND_NAME = "cocurdex";
+export const CLI_COMMAND_NAME = "windilo";
 
 export type CliPathStatus = {
   available: boolean;
@@ -45,7 +45,7 @@ export function getCliInstallBinDir(
   if (platform === "win32") {
     const localAppData =
       env.LOCALAPPDATA ?? path.join(home, "AppData", "Local");
-    return path.join(localAppData, "Cocurdex", "bin");
+    return path.join(localAppData, "Windilo", "bin");
   }
 
   return path.join(home, ".local", "bin");
@@ -187,7 +187,7 @@ export async function readCliPathStatus(options: {
     pathHint: binDirOnPath ? null : buildPathHint(binDir, options.platform),
     error: available
       ? null
-      : "Bundled cocurdex CLI is missing. Rebuild the desktop package (prepare:cli).",
+      : "Bundled windilo CLI is missing. Rebuild the desktop package (prepare:cli).",
   };
 }
 
@@ -296,7 +296,7 @@ export async function ensureWindowsUserPathContains(
   }
 
   const script = `
-$bin = $env:COCURDEX_BIN_DIR
+$bin = $env:WINDILO_BIN_DIR
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 if ($null -eq $userPath) { $userPath = '' }
 $parts = @($userPath -split ';' | Where-Object { $_ -ne '' })
@@ -313,7 +313,7 @@ $next = if ($userPath -eq '') { $bin } else { $userPath.TrimEnd(';') + ';' + $bi
     {
       env: {
         ...process.env,
-        COCURDEX_BIN_DIR: binDir,
+        WINDILO_BIN_DIR: binDir,
       },
       windowsHide: true,
     },

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import type {
   AgentRequestRecord,
   AgentRoleRecord,
@@ -10,12 +10,12 @@ import type {
   MessageRecord,
   PersonalAgentRecord,
   WorkspaceRecord,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
-import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
-import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
+import { spawnDaemon } from "@windilo/test-harness/helpers/daemon-process";
+import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
@@ -94,7 +94,7 @@ async function setUp() {
   const workspace: WorkspaceRecord = {
     id: "e2e-shop",
     name: "Shop",
-    rootPaths: [tempDirs.createSync("cocurdex-e2e-delegate-")],
+    rootPaths: [tempDirs.createSync("windilo-e2e-delegate-")],
     createdAt: now,
     updatedAt: now,
     lastOpenedAt: now,
@@ -893,6 +893,7 @@ describe("delegated work", () => {
   it("stops a deleted assistant's running work, keeps the session, and leaves the user's own turn running", async () => {
     const { stub, daemon, cli, createPersona, dispose } = await setUp();
     try {
+      await createPersona("Chief");
       await createPersona("Coach");
       const never = new Promise<void>(() => {});
       stub.plan = {

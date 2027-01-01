@@ -1,5 +1,5 @@
-import { canHandBackWork } from "@cocurdex/client-runtime";
-import type { DelegatedWorkRecord } from "@cocurdex/shared";
+import { canHandBackWork } from "@windilo/client-runtime";
+import type { DelegatedWorkRecord } from "@windilo/shared";
 import { Briefcase, Laptop } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

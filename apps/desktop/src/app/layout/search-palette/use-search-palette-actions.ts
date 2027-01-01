@@ -1,5 +1,5 @@
-import type { SessionRecord } from "@cocurdex/shared";
-import { isChatSession, isPersonalSession } from "@cocurdex/shared";
+import type { SessionRecord } from "@windilo/shared";
+import { isChatSession, isPersonalSession } from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import { openDeckAtom } from "@/features/decks";
 import { openIssueDetailAtom } from "@/features/issues";

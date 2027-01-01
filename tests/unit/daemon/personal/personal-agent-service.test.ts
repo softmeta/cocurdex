@@ -1,13 +1,13 @@
-import type { PersonaGreetingInput } from "@cocurdex/daemon/internal/personal/persona-greeting";
-import { PersonalAgentService } from "@cocurdex/daemon/internal/personal/personal-agent-service";
-import { type CocurdexDatabase, createCocurdexDatabase } from "@cocurdex/db";
+import type { PersonaGreetingInput } from "@windilo/daemon/internal/personal/persona-greeting";
+import { PersonalAgentService } from "@windilo/daemon/internal/personal/personal-agent-service";
+import { createWindiloDatabase, type WindiloDatabase } from "@windilo/db";
 import {
   type AgentRoleRecord,
   type CompatibleProviderModel,
   PERSONAL_WORKSPACE_ID,
   type PersonalAgentRolePayload,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const now = "2026-11-05T00:00:00.000Z";
@@ -30,7 +30,7 @@ const coachRole: PersonalAgentRolePayload = {
 };
 
 interface Harness {
-  database: CocurdexDatabase;
+  database: WindiloDatabase;
   service: PersonalAgentService;
   failNextHomeSession: () => void;
   announcements: () => number;
@@ -43,7 +43,7 @@ interface Harness {
 }
 
 async function createHarness(): Promise<Harness> {
-  const database = createCocurdexDatabase(":memory:");
+  const database = createWindiloDatabase(":memory:");
   await database.workspaces.upsert({
     id: PERSONAL_WORKSPACE_ID,
     name: "Personal",

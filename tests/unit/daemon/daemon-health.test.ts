@@ -1,7 +1,7 @@
 import {
   eventLoopDelayMs,
   isEventLoopDelayed,
-} from "@cocurdex/daemon/internal/daemon-health";
+} from "@windilo/daemon/internal/daemon-health";
 import { describe, expect, it } from "vitest";
 
 const calm = {

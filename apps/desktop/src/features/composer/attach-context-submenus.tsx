@@ -1,8 +1,5 @@
-import type {
-  AgentSlashCommand,
-  ContextItemAttachment,
-} from "@cocurdex/shared";
-import { buildNoteContextAttachment, DEFAULT_VIEW_ID } from "@cocurdex/shared";
+import type { AgentSlashCommand, ContextItemAttachment } from "@windilo/shared";
+import { buildNoteContextAttachment, DEFAULT_VIEW_ID } from "@windilo/shared";
 import { FileText, ListTodo, type LucideIcon, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

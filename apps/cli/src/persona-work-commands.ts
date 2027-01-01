@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   DELEGATED_WORK_DELIVERIES,
   DELEGATED_WORK_MODES,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -14,27 +14,27 @@ import {
 } from "./parse-args";
 import { findPersonaByRef } from "./persona-commands";
 
-const LIST_USAGE = "cocurdex persona work list <persona> [--json]";
+const LIST_USAGE = "windilo persona work list <persona> [--json]";
 const START_USAGE =
-  "cocurdex persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> [--title <title>] [--role <role> [--pin-agent]|--team <template>] [--worktree] [--host <paired computer>] [--issue <COC-12|id>] [--mode inspect|plan|edit] [--base <ref>] [--from <session-id>] [--user-words <text>] [--attachments <id,id>] [--next-step <text>] [--goal <COC-12|id>] [--done-when <text>] [--json]";
+  "windilo persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> [--title <title>] [--role <role> [--pin-agent]|--team <template>] [--worktree] [--host <paired computer>] [--issue <WND-12|id>] [--mode inspect|plan|edit] [--base <ref>] [--from <session-id>] [--user-words <text>] [--attachments <id,id>] [--next-step <text>] [--goal <WND-12|id>] [--done-when <text>] [--json]";
 const SEND_USAGE =
-  "cocurdex persona work send <persona> <session-id> <message> [--delivery auto|steer|queue] [--json]";
-const STOP_USAGE = "cocurdex persona work stop <persona> <session-id> [--json]";
+  "windilo persona work send <persona> <session-id> <message> [--delivery auto|steer|queue] [--json]";
+const STOP_USAGE = "windilo persona work stop <persona> <session-id> [--json]";
 const HAND_BACK_USAGE =
-  "cocurdex persona work hand-back <persona> <session-id> [--json]";
+  "windilo persona work hand-back <persona> <session-id> [--json]";
 const ARCHIVE_USAGE =
-  "cocurdex persona work archive <persona> <session-id> [--json]";
+  "windilo persona work archive <persona> <session-id> [--json]";
 
 export function personaWorkUsageLines() {
   return [
-    "  cocurdex persona work catalog [--host <paired computer>] [--json]",
+    "  windilo persona work catalog [--host <paired computer>] [--json]",
     `  ${LIST_USAGE}`,
     `  ${START_USAGE}`,
     `  ${SEND_USAGE}`,
     `  ${STOP_USAGE}`,
     `  ${HAND_BACK_USAGE}`,
     `  ${ARCHIVE_USAGE}`,
-    "  cocurdex persona work cleanup [--json]",
+    "  windilo persona work cleanup [--json]",
   ];
 }
 

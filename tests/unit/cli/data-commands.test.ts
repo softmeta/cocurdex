@@ -1,12 +1,12 @@
-// biome-ignore-all lint/plugin: CLI usage and argument errors are the cocurdex command contract that scripts read.
+// biome-ignore-all lint/plugin: CLI usage and argument errors are the windilo command contract that scripts read.
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { handleIssueCommand } from "@cocurdex/cli/internal/issue-commands";
-import { handleNoteCommand } from "@cocurdex/cli/internal/note-commands";
-import { parseArgs } from "@cocurdex/cli/internal/parse-args";
-import { handleSearchCommand } from "@cocurdex/cli/internal/search-commands";
-import { handleWorktreeCommand } from "@cocurdex/cli/internal/worktree-commands";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { handleIssueCommand } from "@windilo/cli/internal/issue-commands";
+import { handleNoteCommand } from "@windilo/cli/internal/note-commands";
+import { parseArgs } from "@windilo/cli/internal/parse-args";
+import { handleSearchCommand } from "@windilo/cli/internal/search-commands";
+import { handleWorktreeCommand } from "@windilo/cli/internal/worktree-commands";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -15,11 +15,11 @@ afterAll(() => tempDirs.cleanup());
 
 const requestMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@cocurdex/daemon/client", () => ({
+vi.mock("@windilo/daemon/client", () => ({
   requestDaemon: requestMock,
 }));
 
-vi.mock("@cocurdex/cli/internal/daemon-command", () => ({
+vi.mock("@windilo/cli/internal/daemon-command", () => ({
   withDaemon: (operation: () => Promise<unknown>) => operation(),
 }));
 
@@ -38,7 +38,7 @@ describe("data commands", () => {
   });
 
   it("creates a note with a body file in one request", async () => {
-    const directory = tempDirs.createSync("cocurdex-cli-note-");
+    const directory = tempDirs.createSync("windilo-cli-note-");
     const bodyFile = path.join(directory, "spec.md");
     writeFileSync(bodyFile, "# Spec\n\n| a | b |\n", "utf8");
     requestMock.mockResolvedValue({ id: "note-id", kind: "note" });
@@ -140,7 +140,7 @@ describe("data commands", () => {
     );
     await handleIssueCommand(
       "update",
-      ["COC-7"],
+      ["WND-7"],
       parseArgs([
         "--labels",
         "bug, agent",
@@ -152,7 +152,7 @@ describe("data commands", () => {
       ]),
     );
     expect(requestMock).toHaveBeenCalledWith("issue.get", {
-      id: "COC-7",
+      id: "WND-7",
       viewId: "project",
     });
     expect(requestMock).toHaveBeenCalledWith("issue.update", {
@@ -172,7 +172,7 @@ describe("data commands", () => {
 
   it("rejects unknown relation kinds before calling the daemon", async () => {
     await expect(
-      handleIssueCommand("relate", ["COC-1", "parent", "COC-2"], parseArgs([])),
+      handleIssueCommand("relate", ["WND-1", "parent", "WND-2"], parseArgs([])),
     ).rejects.toThrow("blocks|related|duplicate");
     expect(requestMock).not.toHaveBeenCalled();
   });

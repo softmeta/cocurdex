@@ -1,6 +1,6 @@
-import { GoalQueue } from "@cocurdex/daemon/internal/goals/goal-queue";
-import { GoalService } from "@cocurdex/daemon/internal/goals/goal-service";
-import { createCocurdexDatabase } from "@cocurdex/db";
+import { GoalQueue } from "@windilo/daemon/internal/goals/goal-queue";
+import { GoalService } from "@windilo/daemon/internal/goals/goal-service";
+import { createWindiloDatabase } from "@windilo/db";
 import {
   DEFAULT_AGENT_RUN_LIMITS,
   DEFAULT_VIEW_ID,
@@ -9,7 +9,7 @@ import {
   type IssueRelation,
   ReasonError,
   type StartDelegatedWorkPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const USER = { kind: "user" } as const;
@@ -21,7 +21,7 @@ afterEach(async () => {
 });
 
 function setUp() {
-  const database = createCocurdexDatabase(":memory:");
+  const database = createWindiloDatabase(":memory:");
   const world = {
     paused: false,
     personaPaused: false,
@@ -157,7 +157,7 @@ describe("queued goals", () => {
       direction: "incoming",
       issue: {
         id: "b",
-        identifier: "COC-9",
+        identifier: "WND-9",
         title: "Schema",
         status: "todo",
         statusCategory: "unstarted",

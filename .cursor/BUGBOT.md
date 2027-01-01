@@ -1,10 +1,10 @@
-# Bugbot review rules for Cocurdex
+# Bugbot review rules for Windilo
 
 ## What to report
 
 Report only findings you can state as a concrete trigger and a wrong, observable result: the input, state, or sequence of user actions, and what breaks. Prioritize:
 
-- Loss or corruption of persisted data (`cocurdex.sqlite`, its migrations, persisted JSON columns).
+- Loss or corruption of persisted data (`windilo.sqlite`, its migrations, persisted JSON columns).
 - A remote principal (paired device, web client) reaching a filesystem path outside its registered workspaces.
 - Crashes, hangs, leaked processes, timers, listeners, or object URLs with a realistic trigger.
 - Behavior that breaks on Windows or Linux: POSIX-only shell commands, signals, hardcoded `/` or `/tmp`, case-sensitive path comparison, `.cmd` shims spawned without cross-spawn.

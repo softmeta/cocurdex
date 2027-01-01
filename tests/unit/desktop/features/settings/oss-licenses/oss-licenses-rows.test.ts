@@ -13,11 +13,11 @@ function payload(
     chromiumAvailable: false,
     entries: [
       {
-        homepage: "https://cocurdex.com",
-        id: "app:cocurdex",
+        homepage: "https://windilo.com",
+        id: "app:windilo",
         kind: "app",
         license: "FSL-1.1-ALv2",
-        name: "Cocurdex",
+        name: "Windilo",
         textId: "app",
         version: "0.1.3",
       },
@@ -49,7 +49,7 @@ describe("buildOssLicenseRows", () => {
   it("inserts Chromium after the app license when the file is available", () => {
     const rows = buildOssLicenseRows(payload({ chromiumAvailable: true }));
     expect(rows.map((row) => row.id)).toEqual([
-      "app:cocurdex",
+      "app:windilo",
       "chromium",
       "native:fd",
       "react@19.1.0",
@@ -69,7 +69,7 @@ describe("filterOssLicenseRows", () => {
       "react@19.1.0",
     ]);
     expect(filterOssLicenseRows(rows, "fsl").map((row) => row.id)).toEqual([
-      "app:cocurdex",
+      "app:windilo",
     ]);
     expect(filterOssLicenseRows(rows, "10.3").map((row) => row.id)).toEqual([
       "native:fd",

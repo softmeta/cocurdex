@@ -1,5 +1,5 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
-import { buildNoteAgentReference, type NoteSummary } from "@cocurdex/shared";
+import type { SavedHost } from "@windilo/client-runtime";
+import { buildNoteAgentReference, type NoteSummary } from "@windilo/shared";
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";

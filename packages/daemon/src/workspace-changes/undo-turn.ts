@@ -1,12 +1,12 @@
 import path from "node:path";
-import type { AgentSession } from "@cocurdex/agent-core";
+import type { AgentSession } from "@windilo/agent-core";
 import type {
   TurnChangeSet,
   TurnFileChange,
   UndoFileResult,
   UndoRecoveryStatus,
   UndoTurnChangesResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { removeWorkspaceFile, writeFileAtomically } from "./atomic-write";
 import type { HostCheckpoint, HostCheckpointAdapter } from "./checkpoint";
 import { resolveHostCheckpoint } from "./coordinator-file-content";

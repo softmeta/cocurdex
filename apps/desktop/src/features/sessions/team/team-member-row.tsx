@@ -1,4 +1,4 @@
-import type { AgentRoleRecord, TeamTemplateMember } from "@cocurdex/shared";
+import type { AgentRoleRecord, TeamTemplateMember } from "@windilo/shared";
 import { Crown, Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppDropdownTriggerLabel, AppSelect } from "@/components";

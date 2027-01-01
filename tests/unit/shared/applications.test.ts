@@ -3,7 +3,7 @@ import {
   isManagedApplicationServer,
   readApplicationMetadata,
   withApplicationMetadata,
-} from "@cocurdex/shared/internal/applications";
+} from "@windilo/shared/internal/applications";
 import { describe, expect, it } from "vitest";
 
 const metadata = {
@@ -82,7 +82,7 @@ describe("managed application grants", () => {
     } = metadata;
     const saved = {
       url: "https://mcp.notion.com/mcp",
-      cocurdex: { application: legacy },
+      windilo: { application: legacy },
     };
     expect(readApplicationMetadata(saved)).toEqual(metadata);
     expect(applicationAllows(saved, persona("assistant-a"))).toBe(true);
@@ -101,7 +101,7 @@ describe("managed application grants", () => {
     (application) => {
       const invalid = {
         url: "https://mcp.notion.com/mcp",
-        cocurdex: { application },
+        windilo: { application },
       };
       expect(isManagedApplicationServer(invalid)).toBe(true);
       expect(readApplicationMetadata(invalid)).toBeNull();
@@ -113,9 +113,9 @@ describe("managed application grants", () => {
   it("preserves existing MCP configuration fields and extensions", () => {
     const original = {
       url: "https://mcp.notion.com/mcp",
-      oauth: { clientName: "Cocurdex" },
+      oauth: { clientName: "Windilo" },
       tools: ["search"],
-      cocurdex: { agents: ["pi"], custom: "retained" },
+      windilo: { agents: ["pi"], custom: "retained" },
     };
     const managed = withApplicationMetadata(original, metadata);
     expect(managed).toMatchObject(original);
@@ -126,7 +126,7 @@ describe("managed application grants", () => {
   it("returns only the public metadata contract from an extended configuration", () => {
     const extended = {
       ...server,
-      cocurdex: {
+      windilo: {
         application: { ...metadata, privateExtra: "must-not-escape" },
       },
     };

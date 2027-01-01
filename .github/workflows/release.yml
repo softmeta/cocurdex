@@ -33,7 +33,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Validate release tag
         id: validate
@@ -72,13 +72,13 @@ jobs:
           cat > "${notes_file}" <<'NOTES'
           ### Android APK
 
-          `Cocurdex-android-arm64-v8a.apk` fits most phones; `Cocurdex-android-armeabi-v7a.apk` is for older 32-bit devices. The APK and the Google Play app are signed differently and cannot update each other: uninstall one before installing the other.
+          `Windilo-android-arm64-v8a.apk` fits most phones; `Windilo-android-armeabi-v7a.apk` is for older 32-bit devices. The APK and the Google Play app are signed differently and cannot update each other: uninstall one before installing the other.
 
           APK 与 Google Play 版签名不同，不能互相覆盖升级；换渠道前请先卸载原来的版本。
           NOTES
           gh release create "${GITHUB_REF_NAME}" \
             --repo "${GITHUB_REPOSITORY}" \
-            --title "Cocurdex ${GITHUB_REF_NAME}" \
+            --title "Windilo ${GITHUB_REF_NAME}" \
             --notes-file "${notes_file}" \
             --generate-notes \
             --verify-tag \
@@ -119,7 +119,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
@@ -197,21 +197,21 @@ jobs:
           set -euo pipefail
           security unlock-keychain -p "${MAC_SIGNING_KEYCHAIN_PASSWORD}" "${CSC_KEYCHAIN}"
           unset CSC_LINK CSC_KEY_PASSWORD
-          pnpm --filter @cocurdex/desktop prepare:electron --cache-for-packaging ${{ matrix.arch }}
-          pnpm --filter @cocurdex/desktop \
+          pnpm --filter @windilo/desktop prepare:electron --cache-for-packaging ${{ matrix.arch }}
+          pnpm --filter @windilo/desktop \
             dist:mac:${{ matrix.arch }}
         env:
           GH_TOKEN: ${{ github.token }}
           NODE_OPTIONS: --max-old-space-size=6144
 
       - name: Verify packaged runtime
-        run: pnpm --filter @cocurdex/desktop verify:package release
+        run: pnpm --filter @windilo/desktop verify:package release
 
       - name: Test packaged desktop startup
-        run: pnpm --filter @cocurdex/e2e test:desktop
+        run: pnpm --filter @windilo/e2e test:desktop
         env:
-          COCURDEX_DESKTOP_PACKAGED: "1"
-          COCURDEX_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/desktop-tests
+          WINDILO_DESKTOP_PACKAGED: "1"
+          WINDILO_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/desktop-tests
 
       - name: Upload desktop startup artifacts
         if: ${{ failure() }}
@@ -238,15 +238,15 @@ jobs:
             hdiutil verify "${dmg_path}"
             node ./scripts/write-artifact-sha256.mjs "${dmg_path}"
           }
-          dmg_path="release/Cocurdex-mac-${MAC_ARCH}.dmg"
+          dmg_path="release/Windilo-mac-${MAC_ARCH}.dmg"
           if test "${MAC_ARCH}" = "arm64"; then
-            app_path="release/mac-arm64/Cocurdex.app"
-          elif test -d release/mac-x64/Cocurdex.app; then
-            app_path="release/mac-x64/Cocurdex.app"
-          elif test -d release/mac/Cocurdex.app; then
-            app_path="release/mac/Cocurdex.app"
+            app_path="release/mac-arm64/Windilo.app"
+          elif test -d release/mac-x64/Windilo.app; then
+            app_path="release/mac-x64/Windilo.app"
+          elif test -d release/mac/Windilo.app; then
+            app_path="release/mac/Windilo.app"
           else
-            echo "Missing Intel Cocurdex.app under release/mac-x64 or release/mac" >&2
+            echo "Missing Intel Windilo.app under release/mac-x64 or release/mac" >&2
             exit 1
           fi
           verify_mac "${app_path}" "${dmg_path}"
@@ -260,7 +260,7 @@ jobs:
         run: |
           node ./scripts/mac-update-manifest.mjs create release "${GITHUB_REF_NAME#v}" "${MAC_ARCH}"
           gh release upload "${GITHUB_REF_NAME}" \
-            release/Cocurdex-mac-${MAC_ARCH}.* \
+            release/Windilo-mac-${MAC_ARCH}.* \
             "release/mac-update-${MAC_ARCH}.json" \
             --repo "${GITHUB_REPOSITORY}" \
             --clobber
@@ -301,7 +301,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
@@ -322,21 +322,21 @@ jobs:
       - name: Build unsigned NSIS installer
         run: |
           unset CSC_LINK CSC_KEY_PASSWORD WIN_CSC_LINK WIN_CSC_KEY_PASSWORD
-          pnpm --filter @cocurdex/desktop prepare:electron --cache-for-packaging x64
-          pnpm --filter @cocurdex/desktop \
+          pnpm --filter @windilo/desktop prepare:electron --cache-for-packaging x64
+          pnpm --filter @windilo/desktop \
             ${{ github.ref_type == 'tag' && 'dist:win:x64:release' || 'dist:win:x64' }}
         env:
           GH_TOKEN: ${{ github.token }}
           NODE_OPTIONS: --max-old-space-size=6144
 
       - name: Verify packaged runtime
-        run: pnpm --filter @cocurdex/desktop verify:package release
+        run: pnpm --filter @windilo/desktop verify:package release
 
       - name: Test packaged desktop startup
-        run: pnpm --filter @cocurdex/e2e test:desktop
+        run: pnpm --filter @windilo/e2e test:desktop
         env:
-          COCURDEX_DESKTOP_PACKAGED: "1"
-          COCURDEX_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/desktop-tests
+          WINDILO_DESKTOP_PACKAGED: "1"
+          WINDILO_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/desktop-tests
 
       - name: Upload desktop startup artifacts
         if: ${{ failure() }}
@@ -352,9 +352,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          node ./scripts/write-artifact-sha256.mjs release/Cocurdex-win-x64.exe
+          node ./scripts/write-artifact-sha256.mjs release/Windilo-win-x64.exe
           gh release upload "${GITHUB_REF_NAME}" \
-            "release/Cocurdex-win-x64.exe.sha256" \
+            "release/Windilo-win-x64.exe.sha256" \
             --repo "${GITHUB_REPOSITORY}" \
             --clobber
 
@@ -378,7 +378,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
@@ -401,21 +401,21 @@ jobs:
 
       - name: Build AppImage and deb
         run: |
-          pnpm --filter @cocurdex/desktop prepare:electron --cache-for-packaging x64
-          pnpm --filter @cocurdex/desktop \
+          pnpm --filter @windilo/desktop prepare:electron --cache-for-packaging x64
+          pnpm --filter @windilo/desktop \
             ${{ github.ref_type == 'tag' && 'dist:linux:x64:release' || 'dist:linux:x64' }}
         env:
           GH_TOKEN: ${{ github.token }}
           NODE_OPTIONS: --max-old-space-size=6144
 
       - name: Verify packaged runtime
-        run: pnpm --filter @cocurdex/desktop verify:package release
+        run: pnpm --filter @windilo/desktop verify:package release
 
       - name: Test packaged desktop startup
-        run: xvfb-run -a pnpm --filter @cocurdex/e2e test:desktop
+        run: xvfb-run -a pnpm --filter @windilo/e2e test:desktop
         env:
-          COCURDEX_DESKTOP_PACKAGED: "1"
-          COCURDEX_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/desktop-tests
+          WINDILO_DESKTOP_PACKAGED: "1"
+          WINDILO_TEST_ARTIFACTS_DIR: ${{ runner.temp }}/desktop-tests
 
       - name: Upload desktop startup artifacts
         if: ${{ failure() }}
@@ -431,11 +431,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          node ./scripts/write-artifact-sha256.mjs release/Cocurdex-linux-x64.AppImage
-          node ./scripts/write-artifact-sha256.mjs release/Cocurdex-linux-x64.deb
+          node ./scripts/write-artifact-sha256.mjs release/Windilo-linux-x64.AppImage
+          node ./scripts/write-artifact-sha256.mjs release/Windilo-linux-x64.deb
           gh release upload "${GITHUB_REF_NAME}" \
-            "release/Cocurdex-linux-x64.AppImage.sha256" \
-            "release/Cocurdex-linux-x64.deb.sha256" \
+            "release/Windilo-linux-x64.AppImage.sha256" \
+            "release/Windilo-linux-x64.deb.sha256" \
             --repo "${GITHUB_REPOSITORY}" \
             --clobber
 
@@ -476,7 +476,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Restore pnpm store
         uses: ./.github/actions/restore-pnpm-store
@@ -493,12 +493,12 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build headless archive
-        run: pnpm --filter @cocurdex/desktop dist:headless
+        run: pnpm --filter @windilo/desktop dist:headless
         env:
           NODE_OPTIONS: --max-old-space-size=6144
 
       - name: Test headless archive
-        run: pnpm --filter @cocurdex/e2e test:headless
+        run: pnpm --filter @windilo/e2e test:headless
 
       - name: Upload headless archive
         if: github.ref_type == 'tag'
@@ -508,7 +508,7 @@ jobs:
           HEADLESS_TARGET: ${{ matrix.target }}
         run: |
           gh release upload "${GITHUB_REF_NAME}" \
-            cocurdex-headless-${HEADLESS_TARGET}.* \
+            windilo-headless-${HEADLESS_TARGET}.* \
             --repo "${GITHUB_REPOSITORY}" \
             --clobber
 
@@ -534,7 +534,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Setup Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
@@ -572,15 +572,15 @@ jobs:
         run: |
           package_version="$(node -p "require('./apps/desktop/package.json').version")"
           {
-            echo "COCURDEX_MOBILE_VERSION=${package_version%%-*}"
-            echo "COCURDEX_MOBILE_RELEASE_VERSION=${package_version}"
-            echo "COCURDEX_MOBILE_BUILD_NUMBER=$(git rev-list --count HEAD)"
+            echo "WINDILO_MOBILE_VERSION=${package_version%%-*}"
+            echo "WINDILO_MOBILE_RELEASE_VERSION=${package_version}"
+            echo "WINDILO_MOBILE_BUILD_NUMBER=$(git rev-list --count HEAD)"
           } >> "${GITHUB_ENV}"
 
       - name: Generate native project
         working-directory: apps/mobile
         env:
-          COCURDEX_ANDROID_APK_ABIS: arm64-v8a,armeabi-v7a
+          WINDILO_ANDROID_APK_ABIS: arm64-v8a,armeabi-v7a
         run: |
           pnpm run ensure:native-assets
           pnpm exec expo prebuild --platform android --no-install
@@ -609,9 +609,9 @@ jobs:
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: dev.cocurdex.mobile
+          packageName: com.windilo.mobile
           releaseFiles: ${{ env.ANDROID_BUNDLE }}
-          releaseName: ${{ env.COCURDEX_MOBILE_VERSION }} (${{ env.COCURDEX_MOBILE_BUILD_NUMBER }})
+          releaseName: ${{ env.WINDILO_MOBILE_VERSION }} (${{ env.WINDILO_MOBILE_BUILD_NUMBER }})
           track: internal
           status: completed
 
@@ -629,15 +629,15 @@ jobs:
             -PreactNativeArchitectures=arm64-v8a,armeabi-v7a \
             -Pandroid.injected.signing.store.file="${keystore_path}" \
             -Pandroid.injected.signing.store.password="${ANDROID_APK_KEYSTORE_PASSWORD}" \
-            -Pandroid.injected.signing.key.alias=cocurdex-apk \
+            -Pandroid.injected.signing.key.alias=windilo-apk \
             -Pandroid.injected.signing.key.password="${ANDROID_APK_KEYSTORE_PASSWORD}"
           apksigner="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)/apksigner"
           out_dir="${RUNNER_TEMP}/android-apks"
           mkdir -p "${out_dir}"
           for abi in arm64-v8a armeabi-v7a; do
             apk="app/build/outputs/apk/release/app-${abi}-release.apk"
-            "${apksigner}" verify --print-certs "${apk}" | grep -q "CN=Cocurdex, O=softmeta"
-            target="${out_dir}/Cocurdex-android-${abi}.apk"
+            "${apksigner}" verify --print-certs "${apk}" | grep -q "CN=Windilo, O=softmeta"
+            target="${out_dir}/Windilo-android-${abi}.apk"
             cp "${apk}" "${target}"
             (cd "${out_dir}" && sha256sum "$(basename "${target}")" > "$(basename "${target}").sha256")
           done
@@ -649,8 +649,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "${GITHUB_REF_NAME}" \
-            "${ANDROID_APK_DIR}"/Cocurdex-android-*.apk \
-            "${ANDROID_APK_DIR}"/Cocurdex-android-*.apk.sha256 \
+            "${ANDROID_APK_DIR}"/Windilo-android-*.apk \
+            "${ANDROID_APK_DIR}"/Windilo-android-*.apk.sha256 \
             --repo "${GITHUB_REPOSITORY}" \
             --clobber
 
@@ -687,7 +687,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Restore pnpm store
         uses: ./.github/actions/restore-pnpm-store
@@ -761,7 +761,7 @@ jobs:
             profiles="$(PROFILES="${profiles}" BUNDLE_ID="${app_id#*.}" NAME="${name}" node -p 'JSON.stringify({ ...JSON.parse(process.env.PROFILES), [process.env.BUNDLE_ID]: process.env.NAME })')"
             rm -f "${profile_path}" "${RUNNER_TEMP}/profile.plist"
           done
-          echo "COCURDEX_IOS_PROVISIONING_PROFILES=${profiles}" >> "${GITHUB_ENV}"
+          echo "WINDILO_IOS_PROVISIONING_PROFILES=${profiles}" >> "${GITHUB_ENV}"
 
       - name: Stamp release version
         if: github.ref_type == 'tag'
@@ -774,9 +774,9 @@ jobs:
         run: |
           package_version="$(node -p "require('./apps/desktop/package.json').version")"
           {
-            echo "COCURDEX_MOBILE_VERSION=${package_version%%-*}"
-            echo "COCURDEX_MOBILE_RELEASE_VERSION=${package_version}"
-            echo "COCURDEX_MOBILE_BUILD_NUMBER=$(git rev-list --count HEAD)"
+            echo "WINDILO_MOBILE_VERSION=${package_version%%-*}"
+            echo "WINDILO_MOBILE_RELEASE_VERSION=${package_version}"
+            echo "WINDILO_MOBILE_BUILD_NUMBER=$(git rev-list --count HEAD)"
           } >> "${GITHUB_ENV}"
 
       - name: Generate native project
@@ -790,11 +790,11 @@ jobs:
         run: |
           set -euo pipefail
           xcodebuild \
-            -workspace Cocurdex.xcworkspace \
-            -scheme Cocurdex \
+            -workspace Windilo.xcworkspace \
+            -scheme Windilo \
             -configuration Release \
             -destination 'generic/platform=iOS' \
-            -archivePath "${RUNNER_TEMP}/Cocurdex.xcarchive" \
+            -archivePath "${RUNNER_TEMP}/Windilo.xcarchive" \
             DEVELOPMENT_TEAM="${APPLE_TEAM_ID}" \
             archive
 
@@ -812,12 +812,12 @@ jobs:
             -c "Add :manageAppVersionAndBuildNumber bool false" \
             -c "Add :provisioningProfiles dict" \
             "${options}"
-          for bundle_id in $(node -p 'Object.keys(JSON.parse(process.env.COCURDEX_IOS_PROVISIONING_PROFILES)).join(" ")'); do
-            name="$(BUNDLE_ID="${bundle_id}" node -p 'JSON.parse(process.env.COCURDEX_IOS_PROVISIONING_PROFILES)[process.env.BUNDLE_ID]')"
+          for bundle_id in $(node -p 'Object.keys(JSON.parse(process.env.WINDILO_IOS_PROVISIONING_PROFILES)).join(" ")'); do
+            name="$(BUNDLE_ID="${bundle_id}" node -p 'JSON.parse(process.env.WINDILO_IOS_PROVISIONING_PROFILES)[process.env.BUNDLE_ID]')"
             /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:${bundle_id} string ${name}" "${options}"
           done
           xcodebuild -exportArchive \
-            -archivePath "${RUNNER_TEMP}/Cocurdex.xcarchive" \
+            -archivePath "${RUNNER_TEMP}/Windilo.xcarchive" \
             -exportOptionsPlist "${options}" \
             -exportPath "${RUNNER_TEMP}/export" \
             -authenticationKeyPath "${APPLE_API_KEY}" \
@@ -857,7 +857,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Merge and upload Mac update metadata
         env:
@@ -882,7 +882,7 @@ jobs:
           set -euo pipefail
           gh release download "${PROMOTED_FROM}" \
             --repo "${GITHUB_REPOSITORY}" \
-            --pattern 'Cocurdex-android-*.apk*' --dir promoted-apks
+            --pattern 'Windilo-android-*.apk*' --dir promoted-apks
           gh release upload "${GITHUB_REF_NAME}" promoted-apks/* \
             --repo "${GITHUB_REPOSITORY}" --clobber
 
@@ -916,13 +916,13 @@ jobs:
           if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
             gh release edit "${GITHUB_REF_NAME}" \
               --repo "${GITHUB_REPOSITORY}" \
-              --title "Cocurdex ${GITHUB_REF_NAME}" \
+              --title "Windilo ${GITHUB_REF_NAME}" \
               --draft=false \
               --prerelease
           else
             gh release edit "${GITHUB_REF_NAME}" \
               --repo "${GITHUB_REPOSITORY}" \
-              --title "Cocurdex ${GITHUB_REF_NAME}" \
+              --title "Windilo ${GITHUB_REF_NAME}" \
               --draft=false
           fi
 

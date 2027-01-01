@@ -1,5 +1,5 @@
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
 import type { FormCreated, OpenCodeClient } from "@opencode/client";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
 import { formatOpenCodeError, logOpenCode } from "./opencode-runtime";
 
 type OpenCodeForm = FormCreated["data"]["form"];

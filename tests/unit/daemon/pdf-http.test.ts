@@ -6,9 +6,9 @@ import path from "node:path";
 import {
   createPdfHttpHandler,
   parseByteRange,
-} from "@cocurdex/daemon/internal/pdf-http";
-import { buildDaemonPdfUrl, type HostPrincipal } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/pdf-http";
+import { buildDaemonPdfUrl, type HostPrincipal } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -97,7 +97,7 @@ describe("createPdfHttpHandler", () => {
     });
 
   beforeEach(async () => {
-    directory = await tempDirs.create("cocurdex-pdf-http-");
+    directory = await tempDirs.create("windilo-pdf-http-");
     pdfPath = path.join(directory, "book.pdf");
     await writeFile(pdfPath, bytes);
   });

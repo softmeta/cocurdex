@@ -1,6 +1,6 @@
 import type { SessionRecord } from "./contracts";
 
-export const AGENT_TOOL_SERVER_NAME = "cocurdex";
+export const AGENT_TOOL_SERVER_NAME = "windilo";
 export const AGENT_TOOL_HTTP_PATH = "/mcp";
 
 export const agentToolGroupIds = [

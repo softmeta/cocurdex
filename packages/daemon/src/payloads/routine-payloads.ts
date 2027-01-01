@@ -5,7 +5,7 @@ import {
   ROUTINE_DELIVER_VALUES,
   ROUTINE_MIN_INTERVAL_MINUTES,
   supportedLocales,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { z } from "zod";
 import {
   boundedTextSchema,

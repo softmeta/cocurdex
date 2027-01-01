@@ -3,7 +3,7 @@ import { createReadStream } from "node:fs";
 import { chmod, mkdir, realpath, rename, rm, stat } from "node:fs/promises";
 import { createServer } from "node:net";
 import path from "node:path";
-import { RSRS_CLI_RELEASE_BASE_URL, type RsrsCliAsset } from "@cocurdex/shared";
+import { RSRS_CLI_RELEASE_BASE_URL, type RsrsCliAsset } from "@windilo/shared";
 import { downloadVerified } from "../verified-download";
 
 export type RsrsHome =
@@ -124,7 +124,7 @@ export interface ManagedRsrsCliInput {
 
 // rsrs runs its runtime host from `<data dir>/bin/rsrs` and refuses to start
 // when those bytes differ from the CLI that asks, so the managed CLI lives
-// there and is the only one Cocurdex runs.
+// there and is the only one Windilo runs.
 export async function installManagedRsrsCli(input: ManagedRsrsCliInput) {
   const { asset } = input;
   const target = managedRsrsPath(input.dataDir, input.os);

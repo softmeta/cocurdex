@@ -1,19 +1,19 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { DatabaseSync } from "node:sqlite";
-import { createSqliteAgentRequestRepository } from "@cocurdex/db/internal/agent-requests/sqlite-agent-request-repository";
-import { createSqliteMemoryEntriesRepository } from "@cocurdex/db/internal/memory/sqlite-memory-entries-repository";
+import { createSqliteAgentRequestRepository } from "@windilo/db/internal/agent-requests/sqlite-agent-request-repository";
+import { createSqliteMemoryEntriesRepository } from "@windilo/db/internal/memory/sqlite-memory-entries-repository";
 import {
-  COCURDEX_APPLICATION_ID,
   CURRENT_SCHEMA_VERSION,
   initializeDatabase,
   UnsupportedDatabaseVersionError,
-} from "@cocurdex/db/internal/migrations";
-import { createSqlitePersonalAgentRepository } from "@cocurdex/db/internal/personal/sqlite-personal-agent-repository";
-import { createSqliteMessageTurnStatsRepository } from "@cocurdex/db/internal/repositories/sqlite-message-turn-stats-repository";
-import { createSqliteWorkReportRepository } from "@cocurdex/db/internal/work-reports/sqlite-work-report-repository";
-import { createSqliteWorkspaceTrustRepository } from "@cocurdex/db/internal/workspace-trust/sqlite-workspace-trust-repository";
-import { noteDocToMarkdown } from "@cocurdex/note-doc";
+  WINDILO_APPLICATION_ID,
+} from "@windilo/db/internal/migrations";
+import { createSqlitePersonalAgentRepository } from "@windilo/db/internal/personal/sqlite-personal-agent-repository";
+import { createSqliteMessageTurnStatsRepository } from "@windilo/db/internal/repositories/sqlite-message-turn-stats-repository";
+import { createSqliteWorkReportRepository } from "@windilo/db/internal/work-reports/sqlite-work-report-repository";
+import { createSqliteWorkspaceTrustRepository } from "@windilo/db/internal/workspace-trust/sqlite-workspace-trust-repository";
+import { noteDocToMarkdown } from "@windilo/note-doc";
 import { describe, expect, it } from "vitest";
 
 function seedVersionFiveDatabase() {
@@ -71,7 +71,7 @@ function seedVersionFiveDatabase() {
         '2026-08-01T00:00:00.000Z'
       );
 
-    PRAGMA application_id = ${COCURDEX_APPLICATION_ID};
+    PRAGMA application_id = ${WINDILO_APPLICATION_ID};
     PRAGMA user_version = 5;
   `);
   return database;
@@ -962,7 +962,7 @@ describe("initializeDatabase", () => {
     database.exec(
       readFileSync(
         createRequire(import.meta.url).resolve(
-          "@cocurdex/test-fixtures/db/schema-v22.sql",
+          "@windilo/test-fixtures/db/schema-v22.sql",
         ),
         "utf8",
       ),
@@ -2353,7 +2353,7 @@ describe("initializeDatabase", () => {
         sort_order REAL NOT NULL DEFAULT 0
       );
     `);
-    database.exec(`PRAGMA application_id = ${COCURDEX_APPLICATION_ID}`);
+    database.exec(`PRAGMA application_id = ${WINDILO_APPLICATION_ID}`);
     database.exec(`PRAGMA user_version = ${CURRENT_SCHEMA_VERSION + 1}`);
 
     expect(() => initializeDatabase(database)).toThrow(

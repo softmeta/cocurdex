@@ -2,7 +2,7 @@ import {
   type ParsedProviderImport,
   type ProviderImportWarning,
   parseProviderJson,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

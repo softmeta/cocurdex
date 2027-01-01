@@ -1,11 +1,11 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   type ProviderApi,
   type ProviderModelCapability,
   type ProviderModelRecord,
   preferredProviderModelApi,
   providerApis,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import { type ParsedArgs, printResult, stringFlag } from "./parse-args";
 
@@ -18,10 +18,10 @@ const modelCapabilities: readonly ProviderModelCapability[] = [
 
 export function providerModelUsageLines() {
   return [
-    "  cocurdex provider model add <id> <model-id> [--api <api>] [--name <name>]   (--api defaults to the runtime the provider's models use)",
-    "  cocurdex provider model set <id> <model-id> [--enable|--disable] [--api <api>] [--context <tokens>|none] [--output <tokens>|none] [--capabilities <a,b>] [--reasoning on|off]",
-    "  cocurdex provider model reset <id> <model-id>",
-    "  cocurdex provider model remove <id> <model-id>",
+    "  windilo provider model add <id> <model-id> [--api <api>] [--name <name>]   (--api defaults to the runtime the provider's models use)",
+    "  windilo provider model set <id> <model-id> [--enable|--disable] [--api <api>] [--context <tokens>|none] [--output <tokens>|none] [--capabilities <a,b>] [--reasoning on|off]",
+    "  windilo provider model reset <id> <model-id>",
+    "  windilo provider model remove <id> <model-id>",
   ];
 }
 
@@ -126,7 +126,7 @@ async function addModel(args: string[], parsed: ParsedArgs) {
   const { providerId, modelId } = requireModelArgs(
     args[1],
     args[2],
-    "cocurdex provider model add <id> <model-id> [--api <api>]",
+    "windilo provider model add <id> <model-id> [--api <api>]",
   );
   const api = await resolveNewModelApi(providerId, parsed);
   const now = new Date().toISOString();
@@ -151,7 +151,7 @@ async function setModel(args: string[], parsed: ParsedArgs) {
   const { providerId, modelId } = requireModelArgs(
     args[1],
     args[2],
-    "cocurdex provider model set <id> <model-id> [flags]",
+    "windilo provider model set <id> <model-id> [flags]",
   );
   const current = await findModel(providerId, modelId);
   const model = await withDaemon(() =>
@@ -166,7 +166,7 @@ async function resetModel(args: string[], parsed: ParsedArgs) {
   const ids = requireModelArgs(
     args[1],
     args[2],
-    "cocurdex provider model reset <id> <model-id>",
+    "windilo provider model reset <id> <model-id>",
   );
   const model = await withDaemon(() =>
     requestDaemon("provider.model.reset", ids),
@@ -178,7 +178,7 @@ async function removeModel(args: string[], parsed: ParsedArgs) {
   const ids = requireModelArgs(
     args[1],
     args[2],
-    "cocurdex provider model remove <id> <model-id>",
+    "windilo provider model remove <id> <model-id>",
   );
   await withDaemon(() => requestDaemon("provider.model.delete", ids));
   printResult({ removed: true, ...ids }, parsed);
@@ -197,7 +197,7 @@ const modelSubcommands: Record<
 export async function handleModelCommand(args: string[], parsed: ParsedArgs) {
   const handler = modelSubcommands[args[0] ?? ""];
   if (!handler) {
-    throw new Error("Usage: cocurdex provider model add|set|reset|remove ...");
+    throw new Error("Usage: windilo provider model add|set|reset|remove ...");
   }
   await handler(args, parsed);
 }

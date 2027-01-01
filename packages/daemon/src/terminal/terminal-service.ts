@@ -1,15 +1,15 @@
 import { homedir } from "node:os";
-import { killProcessTree } from "@cocurdex/agent-adapters";
+import { killProcessTree } from "@windilo/agent-adapters";
 import type {
   PtySpawnPayload,
   PtySpawnResult,
   TerminalDaemonEvent,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   hashLogValue,
   ReasonError,
   workspacePathsEqual,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { IPty } from "node-pty";
 import { logDaemonDiagnostic } from "../diagnostics";
 import { loadNodePty } from "../packaged-module";

@@ -6,12 +6,7 @@ import {
 export type { AppUpdateChannel } from "./app-update-channel";
 
 export type AppUpdateStatus =
-  | "checking"
-  | "downloading"
-  | "error"
-  | "idle"
-  | "ready"
-  | "unsupported";
+  "checking" | "downloading" | "error" | "idle" | "ready" | "unsupported";
 
 export interface AppUpdateState {
   availableVersion: string | null;
@@ -41,7 +36,7 @@ export type AppUpdateEvent =
   | { type: "not-available" }
   | { percent: number; type: "progress" };
 
-export const APP_UPDATE_GITHUB_REPO = "softmeta/cocurdex";
+export const APP_UPDATE_GITHUB_REPO = "softmeta/windilo";
 
 export function createInitialAppUpdateState(input: {
   channel?: AppUpdateChannel;

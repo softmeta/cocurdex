@@ -13,11 +13,7 @@ export type RoutineRunTrigger = "schedule" | "catch-up" | "manual";
 export type RoutineRunStatus = "running" | "succeeded" | "failed" | "skipped";
 
 export type RoutineReportStatus =
-  | "ready"
-  | "dropped"
-  | "needs_you"
-  | "blocked"
-  | "failed";
+  "ready" | "dropped" | "needs_you" | "blocked" | "failed";
 
 export interface RoutineReport {
   status: RoutineReportStatus;

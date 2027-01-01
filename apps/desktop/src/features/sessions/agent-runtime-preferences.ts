@@ -5,7 +5,7 @@ import {
   type AgentThinkingLevel,
   isAgentId,
   type ReasoningEffort,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface AgentRuntimePreferences {
   providerSelection?: {
@@ -23,7 +23,7 @@ export interface AgentRuntimePreferences {
 }
 
 export const AGENT_RUNTIME_PREFERENCES_STORAGE_KEY =
-  "cocurdex:agent-runtime-preferences:v1";
+  "windilo:agent-runtime-preferences:v1";
 
 function getStorage(): Storage | null {
   if (typeof window === "undefined") {

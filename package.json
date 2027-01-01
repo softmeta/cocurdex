@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/workspace",
+  "name": "@windilo/workspace",
   "version": "0.1.0",
   "description": "A desktop-first multi-agent development workspace",
   "author": "softmeta LLC",
@@ -8,16 +8,16 @@
   "type": "module",
   "packageManager": "pnpm@12.31.0",
   "engines": {
-    "node": ">=24 <25",
+    "node": "^24.15.0 || ^26.0.0",
     "pnpm": ">=12 <13"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/softmeta/cocurdex.git"
+    "url": "git+https://github.com/softmeta/windilo.git"
   },
-  "homepage": "https://cocurdex.com",
+  "homepage": "https://windilo.com",
   "bugs": {
-    "url": "https://github.com/softmeta/cocurdex/issues"
+    "url": "https://github.com/softmeta/windilo/issues"
   },
   "scripts": {
     "acp:probe": "node ./scripts/acp-probe.mjs",
@@ -30,10 +30,10 @@
     "test:ui": "node tests/scenarios/run.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.5",
-    "lefthook": "2.2.2",
-    "turbo": "^2.11.10",
-    "typescript": "7.0.2"
+    "@biomejs/biome": "2.6.12",
+    "lefthook": "2.3.3",
+    "turbo": "^2.11.18",
+    "typescript": "7.1.2"
   },
   "enriched-markdown": {
     "enableCodeHighlight": true,

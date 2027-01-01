@@ -3,7 +3,7 @@ import type {
   ProviderAuthMethod,
   ProviderAuthMethodRecord,
   ProviderAuthPrompt,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   Copy,
   ExternalLink,

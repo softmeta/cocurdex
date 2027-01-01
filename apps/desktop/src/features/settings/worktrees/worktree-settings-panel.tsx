@@ -3,7 +3,7 @@ import {
   type ManagedWorktree,
   type ManagedWorktreeGroup,
   type WorktreeSettingsSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import { FolderOpen } from "lucide-react";
 import { useState } from "react";

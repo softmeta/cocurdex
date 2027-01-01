@@ -5,7 +5,7 @@ import {
   getAgentMinimumVersion,
   getAgentVersionStatus,
   isAcpRegistryAgentId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type AdapterStatusKind =
   | "builtin"

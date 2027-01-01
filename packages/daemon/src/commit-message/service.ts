@@ -1,11 +1,11 @@
-import { generateAgentCommitMessage } from "@cocurdex/agent-adapters";
+import { generateAgentCommitMessage } from "@windilo/agent-adapters";
 import type {
   AgentProviderSnapshot,
   AgentRuntimeProviderConfig,
   CommitMessageModelSelection,
   GenerateGitCommitMessagePayload,
-} from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { DaemonState } from "../state";
 import { collectCommitChangeSummary } from "./git-summary";

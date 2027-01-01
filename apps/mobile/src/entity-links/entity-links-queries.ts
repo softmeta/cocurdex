@@ -1,4 +1,4 @@
-import type { EntityRef } from "@cocurdex/shared";
+import type { EntityRef } from "@windilo/shared";
 import useSWR from "swr";
 import { hostConnection } from "@/connection";
 

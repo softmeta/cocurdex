@@ -9,9 +9,7 @@ it.each(["linux", "mac", "win"] as const)(
   (platform) => {
     const { build } = JSON.parse(
       readFileSync(
-        createRequire(import.meta.url).resolve(
-          "@cocurdex/desktop/package.json",
-        ),
+        createRequire(import.meta.url).resolve("@windilo/desktop/package.json"),
         "utf8",
       ),
     );

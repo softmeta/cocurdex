@@ -1,4 +1,4 @@
-import type { SessionRecord } from "@cocurdex/shared";
+import type { SessionRecord } from "@windilo/shared";
 
 export interface SessionRepository {
   list(): Promise<SessionRecord[]>;

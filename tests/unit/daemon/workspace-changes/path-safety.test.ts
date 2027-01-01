@@ -7,8 +7,8 @@ import {
   resolveWorkspacePath,
   sanitizeTurnFileChange,
   UnsafeWorkspacePathError,
-} from "@cocurdex/daemon/internal/workspace-changes/path-safety";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/workspace-changes/path-safety";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -41,8 +41,8 @@ describe("workspace path safety", () => {
   });
 
   it("rejects a missing file whose parent was replaced with an external symlink", async () => {
-    const workspace = await tempDirs.create("cocurdex-path-ws-");
-    const outside = await tempDirs.create("cocurdex-path-out-");
+    const workspace = await tempDirs.create("windilo-path-ws-");
+    const outside = await tempDirs.create("windilo-path-out-");
     await mkdir(path.join(workspace, "notes"), { recursive: true });
     await writeFile(path.join(workspace, "notes/a.md"), "inside\n", "utf8");
     const { rm } = await import("node:fs/promises");
@@ -55,7 +55,7 @@ describe("workspace path safety", () => {
   });
 
   it("rejects rename sources that escape the workspace", async () => {
-    const workspace = await tempDirs.create("cocurdex-path-ws-");
+    const workspace = await tempDirs.create("windilo-path-ws-");
     await expect(
       assertSafeRestorePlan(workspace, {
         path: "moved.md",

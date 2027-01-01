@@ -1,4 +1,4 @@
-import type { RemoteFileFailure } from "@cocurdex/shared";
+import type { RemoteFileFailure } from "@windilo/shared";
 
 export const MAX_PREVIEW_BYTES = 512 * 1024;
 

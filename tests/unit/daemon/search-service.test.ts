@@ -3,9 +3,9 @@ import path from "node:path";
 import {
   DaemonSearchService,
   getUtf16RangeFromByteOffsets,
-} from "@cocurdex/daemon/internal/search-service";
-import type { WorkspaceSearchDaemonEvent } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/search-service";
+import type { WorkspaceSearchDaemonEvent } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -99,7 +99,7 @@ describe("DaemonSearchService", () => {
     let rootPath: string;
 
     beforeAll(async () => {
-      rootPath = await tempDirs.create("cocurdex-search-");
+      rootPath = await tempDirs.create("windilo-search-");
       await writeFile(
         path.join(rootPath, "alpha.txt"),
         "needle one\nhay\n",

@@ -1,11 +1,11 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createCheckpointBlobStore } from "@cocurdex/daemon/internal/workspace-changes/blob-store";
-import { createWorkspaceChangeCoordinator } from "@cocurdex/daemon/internal/workspace-changes/coordinator";
-import { createFilesystemCheckpointAdapter } from "@cocurdex/daemon/internal/workspace-changes/filesystem-checkpoint";
-import { runGit } from "@cocurdex/daemon/internal/workspace-changes/git-run";
-import type { TurnChangeSet } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createCheckpointBlobStore } from "@windilo/daemon/internal/workspace-changes/blob-store";
+import { createWorkspaceChangeCoordinator } from "@windilo/daemon/internal/workspace-changes/coordinator";
+import { createFilesystemCheckpointAdapter } from "@windilo/daemon/internal/workspace-changes/filesystem-checkpoint";
+import { runGit } from "@windilo/daemon/internal/workspace-changes/git-run";
+import type { TurnChangeSet } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -61,8 +61,8 @@ function createMemoryRepository() {
 
 describe("workspace change coordinator", () => {
   it("does not reconcile a checkpoint before its change set is published", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "notes.md"), "before\n", "utf8");
     const innerRepository = createMemoryRepository();
     let releaseFirstUpsert: () => void = () => undefined;
@@ -126,8 +126,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("merges native evidence with host coverage and blocks conflicting undo", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "tracked.md"), "before\n", "utf8");
     const repository = createMemoryRepository();
     const coordinator = createWorkspaceChangeCoordinator({
@@ -205,8 +205,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("keeps the after checkpoint and reads the turn diff when the host diff fails", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "notes.md"), "before\n", "utf8");
     const inner = createFilesystemCheckpointAdapter(
       createCheckpointBlobStore(userData),
@@ -281,8 +281,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("fills Claude-style path-only native evidence with per-file line stats", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "AccountInfo.tsx"), "one\n", "utf8");
     await writeFile(
       path.join(workspace, "useHasFreePosition.ts"),
@@ -363,8 +363,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("captures a recovery checkpoint and restores matching files", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await mkdir(path.join(workspace, "notes"), { recursive: true });
     await writeFile(path.join(workspace, "notes/a.md"), "one\n", "utf8");
     const repository = createMemoryRepository();
@@ -404,8 +404,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("finalizes interrupted turns so written files can be reviewed and undone", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "notes.md"), "before\n", "utf8");
     const coordinator = createWorkspaceChangeCoordinator({
       userDataPath: userData,
@@ -446,8 +446,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("does not finalize the same turn twice when stop and completed race", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "notes.md"), "before\n", "utf8");
     const coordinator = createWorkspaceChangeCoordinator({
       userDataPath: userData,
@@ -480,8 +480,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("recovers the post-turn workspace when a multi-file restore fails mid-way", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "a.md"), "a0\n", "utf8");
     await writeFile(path.join(workspace, "b.md"), "b0\n", "utf8");
     await writeFile(path.join(workspace, "c.md"), "c0\n", "utf8");
@@ -547,8 +547,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("recovers when a host adapter throws after mutating a file", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "a.md"), "a0\n", "utf8");
     await writeFile(path.join(workspace, "b.md"), "b0\n", "utf8");
     const inner = createFilesystemCheckpointAdapter(
@@ -599,8 +599,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("keeps using the recorded filesystem checkpoint after git init", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "notes.md"), "before\n", "utf8");
     const filesystem = createFilesystemCheckpointAdapter(
       createCheckpointBlobStore(userData),
@@ -615,7 +615,7 @@ describe("workspace change coordinator", () => {
           return filesystem;
         }
         const { createGitCheckpointAdapter } = await import(
-          "@cocurdex/daemon/internal/workspace-changes/git-checkpoint"
+          "@windilo/daemon/internal/workspace-changes/git-checkpoint"
         );
         return createGitCheckpointAdapter();
       },
@@ -647,8 +647,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("removes session manifests and unreferenced blobs, keeping shared blobs", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "shared.md"), "same\n", "utf8");
     const repository = createMemoryRepository();
     const coordinator = createWorkspaceChangeCoordinator({
@@ -703,8 +703,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("does not interpret a git checkpoint as a filesystem manifest after .git is removed", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-git-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-git-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await runGit(["init"], { cwd: workspace });
     await runGit(["checkout", "-b", "main"], {
       cwd: workspace,
@@ -745,8 +745,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("keeps no row or checkpoint for a turn that ran no tool", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "notes.md"), "before\n", "utf8");
     const repository = createMemoryRepository();
     const coordinator = createWorkspaceChangeCoordinator({
@@ -774,8 +774,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("keeps no row for a tool turn that changed nothing", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "notes.md"), "before\n", "utf8");
     const repository = createMemoryRepository();
     const coordinator = createWorkspaceChangeCoordinator({
@@ -804,8 +804,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("does not attribute another session's overlapping writes to a tool turn", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "notes.md"), "before\n", "utf8");
     const repository = createMemoryRepository();
     const coordinator = createWorkspaceChangeCoordinator({
@@ -848,8 +848,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("keeps each overlapping session's own files when both wrote", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     await writeFile(path.join(workspace, "a.md"), "a0\n", "utf8");
     await writeFile(path.join(workspace, "b.md"), "b0\n", "utf8");
     const coordinator = createWorkspaceChangeCoordinator({
@@ -925,8 +925,8 @@ describe("workspace change coordinator", () => {
   });
 
   it("does not publish workspace dirt on a read-only turn while another session writes", async () => {
-    const workspace = await tempDirs.create("cocurdex-coord-ws-");
-    const userData = await tempDirs.create("cocurdex-coord-data-");
+    const workspace = await tempDirs.create("windilo-coord-ws-");
+    const userData = await tempDirs.create("windilo-coord-data-");
     const repository = createMemoryRepository();
     const coordinator = createWorkspaceChangeCoordinator({
       userDataPath: userData,

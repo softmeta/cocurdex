@@ -62,7 +62,7 @@ import type {
   SkillUpdatesApplyResult,
   TitleModelProbeResult,
   TitleModelSelection,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type AgentsRequests = {
   "agent.list": undefined;

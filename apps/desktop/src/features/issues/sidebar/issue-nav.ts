@@ -2,7 +2,7 @@ import {
   ALL_ISSUE_PLACE,
   type IssuePlace,
   matchesIssuePlace,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import {
   ISSUE_STATUS_CATEGORIES,
   type IssueActivityLookup,
@@ -10,7 +10,7 @@ import {
   type IssueStatusCategory,
   type ViewColumnRecord,
   type ViewFilter,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const ISSUE_NAV_PRESETS = ["all", "active", "backlog"] as const;
 export type IssueNavPreset = (typeof ISSUE_NAV_PRESETS)[number];

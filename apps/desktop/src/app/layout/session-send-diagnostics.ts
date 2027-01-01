@@ -2,7 +2,7 @@ import {
   type AgentProviderSnapshot,
   hostForLog,
   type MessageAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export function summarizeAttachmentForLog(attachment: MessageAttachment) {
   if (attachment.kind === "image") {

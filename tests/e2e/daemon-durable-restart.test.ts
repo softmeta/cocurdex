@@ -4,25 +4,25 @@ import {
   killProcessTree,
   listDurableInFlightInputs,
   useDurableStore,
-} from "@cocurdex/agent-adapters";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { getDatabasePath } from "@cocurdex/daemon/paths";
-import { createCocurdexDatabase, durableDatabasePath } from "@cocurdex/db";
-import type { MessageRecord, SessionKind } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/agent-adapters";
+import { requestDaemon } from "@windilo/daemon/client";
+import { getDatabasePath } from "@windilo/daemon/paths";
+import { createWindiloDatabase, durableDatabasePath } from "@windilo/db";
+import type { MessageRecord, SessionKind } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   saveStubProvider,
   startChatSession,
-} from "@cocurdex/test-harness/helpers/chat-session";
+} from "@windilo/test-harness/helpers/chat-session";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import {
   type StubLlmServer,
   startStubLlmServer,
-} from "@cocurdex/test-harness/helpers/llm-stub";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -136,7 +136,7 @@ function responses(messages: MessageRecord[]) {
 describe("durable assistant and chat runs across daemon restarts", () => {
   it("finishes a chat answer the daemon crashed in", async () => {
     const stub = await startStubLlmServer();
-    const userDataPath = tempDirs.createSync("cocu-durable-");
+    const userDataPath = tempDirs.createSync("wnd-durable-");
     let daemon = await spawnDaemon({ userDataPath });
     try {
       const session = await startChatSession(daemon, stub);
@@ -174,7 +174,7 @@ describe("durable assistant and chat runs across daemon restarts", () => {
 
   it("continues a chat answer after a graceful daemon restart", async () => {
     const stub = await startStubLlmServer();
-    const userDataPath = tempDirs.createSync("cocu-durable-");
+    const userDataPath = tempDirs.createSync("wnd-durable-");
     let daemon = await spawnDaemon({ userDataPath });
     try {
       const session = await startChatSession(daemon, stub);
@@ -206,7 +206,7 @@ describe("durable assistant and chat runs across daemon restarts", () => {
 
   it("never resumes another session's conversation from a recreated durable store", async () => {
     const stub = await startStubLlmServer();
-    const userDataPath = tempDirs.createSync("cocu-durable-");
+    const userDataPath = tempDirs.createSync("wnd-durable-");
     let daemon = await spawnDaemon({ userDataPath });
     try {
       const first = await startChatSession(daemon, stub);
@@ -250,8 +250,8 @@ describe("durable assistant and chat runs across daemon restarts", () => {
 describe("durable work runs across daemon restarts", () => {
   it("finishes a work session's turn the daemon crashed in", async () => {
     const stub = await startStubLlmServer();
-    const userDataPath = tempDirs.createSync("cocu-durable-");
-    const rootPath = tempDirs.createSync("cocu-durable-work-");
+    const userDataPath = tempDirs.createSync("wnd-durable-");
+    const rootPath = tempDirs.createSync("wnd-durable-work-");
     let daemon = await spawnDaemon({ userDataPath });
     try {
       const session = await startWorkSession(daemon, stub, rootPath, "main");
@@ -285,8 +285,8 @@ describe("durable work runs across daemon restarts", () => {
 
   it("leaves no turn of an interrupted script agent for the harness to resume", async () => {
     const stub = await startStubLlmServer();
-    const userDataPath = tempDirs.createSync("cocu-durable-");
-    const rootPath = tempDirs.createSync("cocu-durable-work-");
+    const userDataPath = tempDirs.createSync("wnd-durable-");
+    const rootPath = tempDirs.createSync("wnd-durable-work-");
     let daemon = await spawnDaemon({ userDataPath });
     try {
       const requester = await startWorkSession(daemon, stub, rootPath, "main");
@@ -315,7 +315,7 @@ describe("durable work runs across daemon restarts", () => {
       });
       await waitForAnswer(daemon, requester.id);
       await daemon.stop();
-      const database = createCocurdexDatabase(getDatabasePath(userDataPath));
+      const database = createWindiloDatabase(getDatabasePath(userDataPath));
       try {
         useDurableStore(userDataPath, database.durableDatabasePath);
         expect(await listDurableInFlightInputs(userDataPath)).toEqual([]);

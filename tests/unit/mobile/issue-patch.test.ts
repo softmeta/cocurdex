@@ -2,8 +2,8 @@ import {
   issueTextPatch,
   patchedIssue,
   toggledLabelIds,
-} from "@cocurdex/mobile/internal/issues/issue-patch";
-import type { IssueFieldOption, IssueRecord } from "@cocurdex/shared";
+} from "@windilo/mobile/internal/issues/issue-patch";
+import type { IssueFieldOption, IssueRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const now = "2026-10-27T00:00:00.000Z";

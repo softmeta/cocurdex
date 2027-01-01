@@ -1,8 +1,8 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { SessionConfiguration, WorkspaceRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { SessionConfiguration, WorkspaceRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { spawnDaemon } from "@windilo/test-harness/helpers/daemon-process";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -49,7 +49,7 @@ describe("daemon team RPC over the real socket", () => {
       if (!agent) {
         return;
       }
-      const rootPath = tempDirs.createSync("cocurdex-e2e-team-");
+      const rootPath = tempDirs.createSync("windilo-e2e-team-");
       await requestDaemon(
         "workspace.save",
         { workspace: workspaceRecord(rootPath) },

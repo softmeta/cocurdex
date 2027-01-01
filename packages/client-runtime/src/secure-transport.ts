@@ -1,9 +1,9 @@
-import { DaemonClientError, type DaemonTransport } from "@cocurdex/rpc/client";
+import { DaemonClientError, type DaemonTransport } from "@windilo/rpc/client";
 import type {
   MessageCompressor,
   NoiseCrypto,
   SecureChannel,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import { connectPairedHost } from "./host-access";
 import { HostAccessError } from "./host-access-error";
 import type { PairedHostEndpoint } from "./platform";

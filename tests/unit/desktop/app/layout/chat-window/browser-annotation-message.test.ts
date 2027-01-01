@@ -1,4 +1,4 @@
-import type { BrowserAnnotation } from "@cocurdex/shared";
+import type { BrowserAnnotation } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { withBrowserAnnotations } from "@/app/layout/chat-window/browser-annotation-message";
 

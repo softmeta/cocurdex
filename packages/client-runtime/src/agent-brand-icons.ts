@@ -1,4 +1,4 @@
-import type { BuiltInAgentId } from "@cocurdex/shared";
+import type { BuiltInAgentId } from "@windilo/shared";
 
 export interface AgentBrandIconPath {
   d: string;

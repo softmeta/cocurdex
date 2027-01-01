@@ -7,7 +7,7 @@ import type {
   ViewLayout,
   ViewSummary,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PanelToolbar } from "@/app/layout/panel-toolbar";

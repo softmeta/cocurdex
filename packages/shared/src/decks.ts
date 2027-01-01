@@ -146,10 +146,7 @@ export interface FreeImageElement {
 }
 
 export type FreeElement =
-  | FreeTextElement
-  | FreeShapeElement
-  | FreeTableElement
-  | FreeImageElement;
+  FreeTextElement | FreeShapeElement | FreeTableElement | FreeImageElement;
 
 export interface Slide {
   id: string;

@@ -1,4 +1,4 @@
-import type { SessionStatus } from "@cocurdex/shared";
+import type { SessionStatus } from "@windilo/shared";
 import {
   type Dispatch,
   type RefObject,

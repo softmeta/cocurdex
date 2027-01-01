@@ -1,7 +1,7 @@
 import { mkdir, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { resolveGitRepositoryPaths } from "@cocurdex/daemon/internal/git/git-client";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { resolveGitRepositoryPaths } from "@windilo/daemon/internal/git/git-client";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { simpleGit } from "simple-git";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -11,7 +11,7 @@ async function createRepositoryFixture(): Promise<{
   repositoryPath: string;
   worktreePath: string;
 }> {
-  const fixturePath = await tempDirs.create("cocurdex-git-client-");
+  const fixturePath = await tempDirs.create("windilo-git-client-");
 
   const repositoryPath = path.join(fixturePath, "repository");
   const worktreePath = path.join(fixturePath, "worktree");
@@ -19,8 +19,8 @@ async function createRepositoryFixture(): Promise<{
 
   const git = simpleGit(repositoryPath);
   await git.init();
-  await git.addConfig("user.name", "Cocurdex Tests");
-  await git.addConfig("user.email", "tests@cocurdex.local");
+  await git.addConfig("user.name", "Windilo Tests");
+  await git.addConfig("user.email", "tests@windilo.local");
   await writeFile(path.join(repositoryPath, "README.md"), "# Fixture\n");
   await git.add("README.md");
   await git.commit("Initial commit");
@@ -60,7 +60,7 @@ describe("resolveGitRepositoryPaths", () => {
   });
 
   it("returns null outside a git repository", async () => {
-    const directory = await tempDirs.create("cocurdex-non-git-client-");
+    const directory = await tempDirs.create("windilo-non-git-client-");
 
     await expect(resolveGitRepositoryPaths(directory)).resolves.toBeNull();
   });

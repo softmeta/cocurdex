@@ -4,7 +4,7 @@ import {
   isImageAttachment,
   type MessageAttachment,
   pathBaseName,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ChevronLeft } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";

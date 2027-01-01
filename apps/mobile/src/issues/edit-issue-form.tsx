@@ -1,5 +1,5 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
-import type { IssueRecord } from "@cocurdex/shared";
+import type { SavedHost } from "@windilo/client-runtime";
+import type { IssueRecord } from "@windilo/shared";
 import { Stack, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

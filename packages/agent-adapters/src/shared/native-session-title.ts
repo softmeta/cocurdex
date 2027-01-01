@@ -1,4 +1,4 @@
-import type { AgentEvent } from "@cocurdex/shared";
+import type { AgentEvent } from "@windilo/shared";
 
 interface NativeSessionTitleTrackerOptions {
   initialTitle: string | null;

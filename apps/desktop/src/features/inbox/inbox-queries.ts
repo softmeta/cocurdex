@@ -1,4 +1,4 @@
-import { type InboxItem, isSupportedLocale } from "@cocurdex/shared";
+import { type InboxItem, isSupportedLocale } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import useSWR from "swr";
 import { deliverBriefOnEntry } from "./brief-presence";

@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { loadNativeKeyring } from "@cocurdex/daemon/internal/packaged-module";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { loadNativeKeyring } from "@windilo/daemon/internal/packaged-module";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();

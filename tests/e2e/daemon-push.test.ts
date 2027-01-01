@@ -4,29 +4,29 @@ import {
   pairHost,
   type SavedHost,
   savedHostEndpoint,
-} from "@cocurdex/client-runtime";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { createDaemonRpcClient } from "@cocurdex/rpc/client";
+} from "@windilo/client-runtime";
+import { requestDaemon } from "@windilo/daemon/client";
+import { createDaemonRpcClient } from "@windilo/rpc/client";
 import {
   decodeBase64Url,
   keyPairFromSecretKey,
   openMessage,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import {
   PUSH_SEAL_PROLOGUE,
   type PushNotificationContent,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { startChatSession } from "@cocurdex/test-harness/helpers/chat-session";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { startChatSession } from "@windilo/test-harness/helpers/chat-session";
 import {
   type DaemonProcess,
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import {
   type StubLlmServer,
   startStubLlmServer,
-} from "@cocurdex/test-harness/helpers/llm-stub";
+} from "@windilo/test-harness/helpers/llm-stub";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { approveDevice } from "./helpers/approve-device";
 import { freePort, type ServiceProcess } from "./helpers/go-service";
@@ -123,6 +123,7 @@ describe("push notifications through the gateway", () => {
   it("delivers an end-to-end encrypted notification and forgets dead tokens", async () => {
     const phone = await pairPhone();
     const client = deviceClient(phone);
+    await requestDaemon("host.push.set", { url: null }, daemon.options);
     await expect(
       client.request("host.push.register", {
         platform: "apns",
@@ -147,7 +148,7 @@ describe("push notifications through the gateway", () => {
 
     const [delivery] = apns.deliveries;
     expect(delivery?.token).toBe(APNS_TOKEN);
-    expect(delivery?.headers["apns-topic"]).toBe("dev.cocurdex.mobile");
+    expect(delivery?.headers["apns-topic"]).toBe("com.windilo.mobile");
     expect(delivery?.headers["apns-collapse-id"]).toBe(`${session.id}:turn`);
     expect(delivery?.payload.aps).toMatchObject({
       alert: { "loc-key": "PUSH_FALLBACK" },

@@ -1,7 +1,7 @@
 import type {
   SessionObservationSnapshot,
   SessionTranscriptPage,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export function mergeOlderBoundary(
   current: number | null | undefined,

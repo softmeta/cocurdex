@@ -1,7 +1,7 @@
 import type {
   ProviderConfigRecord,
   ProviderTemplateRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { applyProviderTemplate } from "@/features/settings/providers/provider-templates";
 

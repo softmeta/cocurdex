@@ -2,7 +2,7 @@ import {
   mcpServerAgents,
   toAgentMcpServer,
   withMcpServerAgents,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 describe("mcpServerAgents", () => {
@@ -10,7 +10,7 @@ describe("mcpServerAgents", () => {
     expect(mcpServerAgents({ command: "x" })).toEqual(["pi"]);
   });
 
-  it("reads and writes the Cocurdex agent list without touching Pi fields", () => {
+  it("reads and writes the Windilo agent list without touching Pi fields", () => {
     const config = withMcpServerAgents({ command: "x", enabled: false }, [
       "claude-agent",
       "codex",
@@ -19,14 +19,14 @@ describe("mcpServerAgents", () => {
     expect(config).toEqual({
       command: "x",
       enabled: false,
-      cocurdex: { agents: ["claude-agent", "codex"] },
+      windilo: { agents: ["claude-agent", "codex"] },
     });
     expect(mcpServerAgents(config)).toEqual(["claude-agent", "codex"]);
   });
 
   it("ignores malformed agent lists", () => {
-    expect(mcpServerAgents({ cocurdex: { agents: "codex" } })).toEqual(["pi"]);
-    expect(mcpServerAgents({ cocurdex: { agents: ["codex", 3] } })).toEqual([
+    expect(mcpServerAgents({ windilo: { agents: "codex" } })).toEqual(["pi"]);
+    expect(mcpServerAgents({ windilo: { agents: ["codex", 3] } })).toEqual([
       "codex",
     ]);
   });

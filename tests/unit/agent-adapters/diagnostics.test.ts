@@ -1,9 +1,9 @@
-import { logAdapterDiagnostic } from "@cocurdex/agent-adapters/internal/diagnostics";
+import { logAdapterDiagnostic } from "@windilo/agent-adapters/internal/diagnostics";
 import {
   executableNameForLog,
   processExitLogLevel,
-} from "@cocurdex/agent-adapters/internal/shared/process-tree";
-import { installLogSink, type LogRecord } from "@cocurdex/shared/node";
+} from "@windilo/agent-adapters/internal/shared/process-tree";
+import { installLogSink, type LogRecord } from "@windilo/shared/node";
 import { describe, expect, it } from "vitest";
 
 describe("logAdapterDiagnostic", () => {

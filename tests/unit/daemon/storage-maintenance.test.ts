@@ -1,14 +1,14 @@
 import { readdirSync, utimesSync } from "node:fs";
 import path from "node:path";
-import { StorageMaintenance } from "@cocurdex/daemon/internal/storage-maintenance";
+import { StorageMaintenance } from "@windilo/daemon/internal/storage-maintenance";
 import {
   createToolOutputStore,
   EXTERNAL_TOOL_RESULT_MIN_BYTES,
   getToolOutputsRoot,
-} from "@cocurdex/daemon/internal/tool-output-store";
-import { createCocurdexDatabase } from "@cocurdex/db";
-import type { AgentToolCallRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/tool-output-store";
+import { createWindiloDatabase } from "@windilo/db";
+import type { AgentToolCallRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -20,8 +20,8 @@ const largeOutput = "x".repeat(EXTERNAL_TOOL_RESULT_MIN_BYTES);
 
 async function setup() {
   const userDataPath = tempDirs.createSync("storage-");
-  const database = createCocurdexDatabase(
-    path.join(userDataPath, "cocurdex.sqlite"),
+  const database = createWindiloDatabase(
+    path.join(userDataPath, "windilo.sqlite"),
   );
   await database.workspaces.upsert({
     id: "workspace-1",

@@ -4,7 +4,7 @@ import {
   DEFAULT_VIEW_ID,
   type IssueStatusCategory,
   isClosedStatusCategory,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { diffIssue, recordIssueEvent } from "./issue-events";
 import { groupedFieldsForColumn } from "./issue-group-moves";
 import {

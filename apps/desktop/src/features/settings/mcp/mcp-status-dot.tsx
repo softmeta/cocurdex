@@ -1,4 +1,4 @@
-import type { McpServerState } from "@cocurdex/shared";
+import type { McpServerState } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { AppStatusDot, type AppStatusTone } from "@/components";
 

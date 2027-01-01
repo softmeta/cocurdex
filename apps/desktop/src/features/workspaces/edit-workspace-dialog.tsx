@@ -1,7 +1,7 @@
 import {
   normalizeWorkspaceRootPaths,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import { FolderOpen, FolderPlus, Star, X } from "lucide-react";
 import { useState } from "react";

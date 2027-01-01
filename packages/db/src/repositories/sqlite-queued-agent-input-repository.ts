@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type {
   AgentThinkingLevel,
   QueuedAgentInputRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { mapMessage } from "../mappers";
 import type { SqliteRow } from "../sqlite-types";
 import type { QueuedAgentInputRepository } from "./queued-agent-input-repository";

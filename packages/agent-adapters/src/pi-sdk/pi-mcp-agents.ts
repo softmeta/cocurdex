@@ -1,10 +1,10 @@
+import type { LoadedMcpConfig } from "@earendil-works/pi-coding-agent/mcp-config";
 import {
   isManagedApplicationServer,
   mcpServerAgents,
   mcpServerAllowsPersona,
   PI_MCP_AGENT_ID,
-} from "@cocurdex/shared";
-import type { LoadedMcpConfig } from "@earendil-works/pi-coding-agent/mcp-config";
+} from "@windilo/shared";
 
 export interface OnlyPiMcpServersOptions {
   personaId?: string | null;

@@ -1,20 +1,20 @@
-import { requestDaemon, subscribeDaemonEvents } from "@cocurdex/daemon/client";
-import type { CocurdexDaemonEvent, MessageRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
+import type { MessageRecord, WindiloDaemonEvent } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   saveStubProvider,
   startChatSession,
-} from "@cocurdex/test-harness/helpers/chat-session";
+} from "@windilo/test-harness/helpers/chat-session";
 import {
   type DaemonProcess,
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import {
   type StubLlmServer,
   startStubLlmServer,
-} from "@cocurdex/test-harness/helpers/llm-stub";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -28,7 +28,7 @@ async function startWorkSession(daemon: DaemonProcess, stub: StubLlmServer) {
       workspace: {
         id: "sync-workspace",
         name: "sync-workspace",
-        rootPaths: [tempDirs.createSync("cocu-sync-root-")],
+        rootPaths: [tempDirs.createSync("wnd-sync-root-")],
         createdAt: now,
         updatedAt: now,
         lastOpenedAt: now,
@@ -58,7 +58,7 @@ async function sendAndWait(
   sessionId: string,
   content: string,
 ) {
-  const events: CocurdexDaemonEvent[] = [];
+  const events: WindiloDaemonEvent[] = [];
   const subscription = await subscribeDaemonEvents(
     (event) => events.push(event),
     daemon.options,
@@ -140,7 +140,7 @@ async function withStub(run: (stub: StubLlmServer) => Promise<void>) {
 describe("sync.pull across daemon restarts", () => {
   it("catches a client up with only the changes since its cursor", async () => {
     await withStub(async (stub) => {
-      const userDataPath = tempDirs.createSync("cocu-sync-");
+      const userDataPath = tempDirs.createSync("wnd-sync-");
       const first = await spawnDaemon({ userDataPath });
       const session = await startChatSession(first, stub);
       const discarded = await startChatSession(first, stub);
@@ -195,7 +195,7 @@ describe("sync.pull across daemon restarts", () => {
   it("falls back to a full pull for a cursor from another database", async () => {
     await withStub(async (stub) => {
       const daemon = await spawnDaemon({
-        userDataPath: tempDirs.createSync("cocu-sync-"),
+        userDataPath: tempDirs.createSync("wnd-sync-"),
       });
       try {
         const session = await startChatSession(daemon, stub);
@@ -210,10 +210,10 @@ describe("sync.pull across daemon restarts", () => {
 
   it("finishes a work reply that was streaming when the daemon stopped", async () => {
     await withStub(async (stub) => {
-      const userDataPath = tempDirs.createSync("cocu-sync-");
+      const userDataPath = tempDirs.createSync("wnd-sync-");
       const first = await spawnDaemon({ userDataPath });
       const session = await startWorkSession(first, stub);
-      const events: CocurdexDaemonEvent[] = [];
+      const events: WindiloDaemonEvent[] = [];
       const subscription = await subscribeDaemonEvents(
         (event) => events.push(event),
         first.options,
@@ -267,12 +267,12 @@ describe("sync.pull across daemon restarts", () => {
   it("announces a prompt that starts a turn so observers pull it", async () => {
     await withStub(async (stub) => {
       const daemon = await spawnDaemon({
-        userDataPath: tempDirs.createSync("cocu-sync-"),
+        userDataPath: tempDirs.createSync("wnd-sync-"),
       });
       try {
         const session = await startChatSession(daemon, stub);
         const before = await pull(daemon, session.id, null);
-        const events: CocurdexDaemonEvent[] = [];
+        const events: WindiloDaemonEvent[] = [];
         const subscription = await subscribeDaemonEvents(
           (event) => events.push(event),
           daemon.options,

@@ -1,7 +1,7 @@
-import type { SessionRecord, WorkspaceRecord } from "@cocurdex/shared";
-import { primaryWorkspaceRootPath } from "@cocurdex/shared";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import type { SessionRecord, WorkspaceRecord } from "@windilo/shared";
+import { primaryWorkspaceRootPath } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Archive, FolderOpen, Pencil, SquarePen, Trash2 } from "lucide-react";
 import type { CSSProperties } from "react";

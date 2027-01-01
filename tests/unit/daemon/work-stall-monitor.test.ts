@@ -2,7 +2,7 @@ import {
   WORK_STALL_MARK_MS,
   WORK_STALL_NOTIFY_MS,
   WorkStallMonitor,
-} from "@cocurdex/daemon/internal/delegation/work-stall-monitor";
+} from "@windilo/daemon/internal/delegation/work-stall-monitor";
 import { describe, expect, it } from "vitest";
 
 function setUp() {

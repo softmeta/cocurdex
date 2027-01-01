@@ -1,11 +1,11 @@
-import { PeerMessagingService } from "@cocurdex/daemon/internal/peer-messaging";
+import { PeerMessagingService } from "@windilo/daemon/internal/peer-messaging";
 import {
   type MessageRecord,
   PEER_EXCHANGE_LIMIT,
   type PeerMessageEvent,
   type SendSessionCommand,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function session(overrides: Partial<SessionRecord>): SessionRecord {

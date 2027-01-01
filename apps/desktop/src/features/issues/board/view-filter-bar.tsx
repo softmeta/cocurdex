@@ -3,7 +3,7 @@ import type {
   IssueLabel,
   ViewFilter,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { BookmarkPlus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, IconButton, Text } from "@/components/ui";

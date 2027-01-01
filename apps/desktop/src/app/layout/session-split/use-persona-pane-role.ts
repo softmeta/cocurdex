@@ -1,4 +1,4 @@
-import { isPersonalSession } from "@cocurdex/shared";
+import { isPersonalSession } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { usePersonaRole } from "@/features/personal";
 import { sessionsAtom } from "@/features/sessions";

@@ -1,5 +1,5 @@
-import { createCodexAdapter } from "@cocurdex/agent-adapters/internal/codex/codex-adapter";
-import { type AgentEvent, CODEX_DEFAULT_MODEL_ID } from "@cocurdex/shared";
+import { createCodexAdapter } from "@windilo/agent-adapters/internal/codex/codex-adapter";
+import { type AgentEvent, CODEX_DEFAULT_MODEL_ID } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 interface FakeLeaseOptions {
@@ -19,6 +19,13 @@ function createFakeLease(
   let notify:
     | ((notification: { method: string; params?: unknown }) => void)
     | null = null;
+  let subscriber: {
+    onServerRequest(request: {
+      method: string;
+      params?: unknown;
+    }): Promise<unknown>;
+    onError(error: Error): void;
+  } | null = null;
   client.setThreadName ??= vi.fn(async () => undefined);
   client.unsubscribeThread ??= vi.fn(async () => undefined);
 
@@ -46,8 +53,14 @@ function createFakeLease(
             method: string;
             params?: unknown;
           }): void;
+          onServerRequest(request: {
+            method: string;
+            params?: unknown;
+          }): Promise<unknown>;
+          onError(error: Error): void;
         },
       ) => {
+        subscriber ??= handlers;
         notify = handlers.onNotification;
       },
     ),
@@ -58,6 +71,13 @@ function createFakeLease(
 
   return {
     lease,
+    fail(error: Error) {
+      client.failed = true;
+      subscriber?.onError(error);
+    },
+    request(method: string, params: unknown) {
+      return subscriber?.onServerRequest({ method, params });
+    },
     completeTurn(turnId: string) {
       notify?.({
         method: "turn/completed",
@@ -121,7 +141,7 @@ describe("createCodexAdapter", () => {
     session.dispose();
   });
 
-  it("persists Cocurdex titles in the native Codex thread", async () => {
+  it("persists Windilo titles in the native Codex thread", async () => {
     const client = {
       startThread: vi.fn(async () => ({ thread: { id: "thread-title" } })),
       startTurn: vi.fn(async () => ({
@@ -165,15 +185,15 @@ describe("createCodexAdapter", () => {
       "Local Codex title",
     );
 
-    await session.setTitle?.("Refined Cocurdex title");
+    await session.setTitle?.("Refined Windilo title");
     expect(client.setThreadName).toHaveBeenLastCalledWith(
       "thread-title",
-      "Refined Cocurdex title",
+      "Refined Windilo title",
     );
     session.dispose();
   });
 
-  it("restores the Cocurdex title when resuming a differently named thread", async () => {
+  it("restores the Windilo title when resuming a differently named thread", async () => {
     const client = {
       resumeThread: vi.fn(async () => ({
         thread: { id: "thread-resume-title", name: "Stale native title" },
@@ -191,7 +211,7 @@ describe("createCodexAdapter", () => {
         session: {
           id: "session-resume-title",
           workspaceId: "workspace-1",
-          title: "Current Cocurdex title",
+          title: "Current Windilo title",
           agentType: "codex",
           status: "idle",
           writeMode: "read-only",
@@ -220,7 +240,7 @@ describe("createCodexAdapter", () => {
     expect(client.setThreadName).toHaveBeenCalledOnce();
     expect(client.setThreadName).toHaveBeenCalledWith(
       "thread-resume-title",
-      "Current Cocurdex title",
+      "Current Windilo title",
     );
     session.dispose();
   });
@@ -576,5 +596,134 @@ describe("createCodexAdapter", () => {
     completeTurn("turn-pending");
     await sending;
     expect(settled).toBe(true);
+  });
+
+  const session = {
+    id: "session-1",
+    workspaceId: "workspace-1",
+    title: "Codex session",
+    agentType: "codex" as const,
+    status: "idle" as const,
+    writeMode: "native-write" as const,
+    sessionModeId: null,
+    createdAt: "2027-01-01T00:00:00.000Z",
+    updatedAt: "2027-01-01T00:00:00.000Z",
+    lastMessageAt: null,
+    archivedAt: null,
+    providerSnapshot: null,
+  };
+
+  it("leaves plan mode on the thread when the next message is not a plan", async () => {
+    const startTurn = vi.fn(async () => ({
+      turn: { id: "turn-1", status: "inProgress" },
+    }));
+    const client = {
+      startThread: vi.fn(async () => ({ thread: { id: "thread-1" } })),
+      startTurn,
+    };
+    const { lease } = createFakeLease(client);
+    const codex = createCodexAdapter({
+      acquireClient: () => lease,
+    }).createSession({ session, workspaceRootPath: "/tmp/repo" }, () => {});
+
+    for (const sessionModeId of ["plan", null, null]) {
+      await codex.sendMessage({ content: "Go", history: [], sessionModeId });
+    }
+
+    expect(
+      startTurn.mock.calls.map(
+        ([params]: unknown[]) =>
+          (params as { collaborationMode?: { mode: string } }).collaborationMode
+            ?.mode,
+      ),
+    ).toEqual(["plan", "default", undefined]);
+    codex.dispose();
+  });
+
+  it("resumes the thread on a new app-server after the old one exits", async () => {
+    const startTurn = async () => ({
+      turn: { id: "turn-1", status: "inProgress" },
+    });
+    const first = createFakeLease(
+      {
+        startThread: vi.fn(async () => ({ thread: { id: "thread-1" } })),
+        startTurn: vi.fn(startTurn),
+      },
+      { autoCompleteTurns: false },
+    );
+    const resumeThread = vi.fn(async () => ({ thread: { id: "thread-1" } }));
+    const second = createFakeLease({ resumeThread, startTurn });
+    const acquireClient = vi
+      .fn()
+      .mockReturnValueOnce(first.lease)
+      .mockReturnValueOnce(second.lease);
+    const events: AgentEvent[] = [];
+    const codex = createCodexAdapter({ acquireClient }).createSession(
+      { session, workspaceRootPath: "/tmp/repo" },
+      (event) => events.push(event),
+    );
+    const turn = codex.sendMessage({ content: "Start", history: [] });
+    await vi.waitFor(() =>
+      expect(events).toContainEqual(
+        expect.objectContaining({ type: "state.changed", status: "running" }),
+      ),
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+    first.fail(new Error("exited"));
+    await turn;
+    expect(events.filter((event) => event.type === "error")).toHaveLength(1);
+
+    await codex.sendMessage({ content: "Again", history: [] });
+    expect(resumeThread).toHaveBeenCalledWith(
+      expect.objectContaining({ threadId: "thread-1" }),
+    );
+    expect(events.at(-1)).toMatchObject({
+      type: "state.changed",
+      status: "idle",
+    });
+    codex.dispose();
+  });
+
+  it("asks for approval when Codex wants to run an MCP tool", async () => {
+    const fake = createFakeLease({
+      startThread: vi.fn(async () => ({ thread: { id: "thread-1" } })),
+      startTurn: vi.fn(async () => ({
+        turn: { id: "turn-1", status: "inProgress" },
+      })),
+    });
+    const requestPermission = vi
+      .fn()
+      .mockResolvedValueOnce({ decision: "allow_always", optionId: null })
+      .mockResolvedValueOnce({ decision: "reject_once", optionId: null });
+    const codex = createCodexAdapter({
+      acquireClient: () => fake.lease,
+    }).createSession(
+      { session, workspaceRootPath: "/tmp/repo", requestPermission },
+      () => {},
+    );
+    await codex.sendMessage({ content: "Start", history: [] });
+    const params = {
+      threadId: "thread-1",
+      serverName: "demo",
+      mode: "form",
+      message: "Allow demo to run write_thing?",
+      requestedSchema: { type: "object", properties: {} },
+      _meta: {
+        codex_approval_kind: "mcp_tool_call",
+        persist: ["session", "always"],
+      },
+    };
+
+    await expect(
+      fake.request("mcpServer/elicitation/request", params),
+    ).resolves.toEqual({
+      action: "accept",
+      content: {},
+      _meta: { persist: "session" },
+    });
+    await expect(
+      fake.request("mcpServer/elicitation/request", params),
+    ).resolves.toMatchObject({ action: "decline" });
+    codex.dispose();
   });
 });

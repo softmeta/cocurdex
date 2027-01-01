@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
-import type { FollowUpRepository } from "@cocurdex/db";
+import type { FollowUpRepository } from "@windilo/db";
 import {
   type CreateFollowUpPayload,
   FOLLOW_UP_NOTE_MAX_LENGTH,
   type FollowUpRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 
 const MAX_WAIT_MS = 60_000;

@@ -8,7 +8,7 @@ import {
 } from "./settings-sections";
 
 const COLLAPSED_CLUSTERS_STORAGE_KEY =
-  "cocurdex.settings.collapsed-sidebar-clusters";
+  "windilo.settings.collapsed-sidebar-clusters";
 
 function normalizeCollapsedClusterIds(value: unknown): SettingsClusterId[] {
   if (!Array.isArray(value)) {

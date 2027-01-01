@@ -3,7 +3,7 @@ import {
   DELEGATED_WORK_MODES,
   type RoutineReportStatus,
   type WorkReport,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type {
   RecordedWorkReport,

@@ -1,4 +1,4 @@
-import type { SessionPrimaryState } from "@cocurdex/shared";
+import type { SessionPrimaryState } from "@windilo/shared";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";

@@ -9,7 +9,7 @@ import {
   type HostAccessScope,
   type HostPrincipal,
   principalHasScope,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   AttachmentImportError,
   type AttachmentImportFailure,

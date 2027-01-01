@@ -2,7 +2,7 @@ import {
   compareAgentVersions,
   getAgentVersionStatus,
   parseAgentVersion,
-} from "@cocurdex/shared/internal/agent-versions";
+} from "@windilo/shared/internal/agent-versions";
 import { describe, expect, it } from "vitest";
 
 describe("parseAgentVersion", () => {

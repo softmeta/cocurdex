@@ -1,13 +1,13 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { readAttachmentImageInfo } from "@cocurdex/daemon/internal/attachment-image-info";
+import { readAttachmentImageInfo } from "@windilo/daemon/internal/attachment-image-info";
 import {
   AttachmentImportError,
   DaemonAttachmentStore,
   MAX_IMAGE_ATTACHMENT_BYTES,
-} from "@cocurdex/daemon/internal/attachment-store";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/attachment-store";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -140,7 +140,7 @@ describe("DaemonAttachmentStore", () => {
   }
 
   beforeEach(async () => {
-    userDataPath = await tempDirs.create("cocurdex-attachments-");
+    userDataPath = await tempDirs.create("windilo-attachments-");
     store = new DaemonAttachmentStore(userDataPath);
   });
 
@@ -207,7 +207,7 @@ describe("DaemonAttachmentStore", () => {
       size: 33,
       mimeType: "image/png",
     });
-    await expect(store.locateImage("../cocurdex.sqlite")).resolves.toBeNull();
+    await expect(store.locateImage("../windilo.sqlite")).resolves.toBeNull();
     await expect(store.locateImage(`${attachment.id}.pdf`)).resolves.toBeNull();
     await expect(store.locateImage("missing.png")).resolves.toBeNull();
   });

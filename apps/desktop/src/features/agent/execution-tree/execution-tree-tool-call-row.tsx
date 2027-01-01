@@ -1,7 +1,7 @@
 import type {
   AgentToolCallResult,
   ExecutionToolCallNode,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ChevronDown, ChevronRight, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

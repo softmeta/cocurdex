@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/mobile-e2e",
+  "name": "@windilo/mobile-e2e",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,18 +9,18 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@cocurdex/agent-adapters": "workspace:*",
-    "@cocurdex/daemon": "workspace:*",
-    "@cocurdex/mobile": "workspace:*",
-    "@cocurdex/shared": "workspace:*",
-    "@cocurdex/test-harness": "workspace:*"
+    "@windilo/agent-adapters": "workspace:*",
+    "@windilo/daemon": "workspace:*",
+    "@windilo/mobile": "workspace:*",
+    "@windilo/shared": "workspace:*",
+    "@windilo/test-harness": "workspace:*"
   },
   "devDependencies": {
-    "@cocurdex/test-fixtures": "workspace:*",
+    "@windilo/test-fixtures": "workspace:*",
     "@expo/fingerprint": "~0.21.9",
     "@expo/repack-app": "^0.10.4",
     "@types/node": "^24.19.2",
     "agent-device": "^0.21.36",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.18"
   }
 }

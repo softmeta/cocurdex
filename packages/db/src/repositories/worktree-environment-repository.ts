@@ -1,7 +1,7 @@
 import type {
   WorkspaceWorktreeEnvironment,
   WorktreeEnvironmentProposal,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface WorktreeEnvironmentRepository {
   getByWorkspaceId(

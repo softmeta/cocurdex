@@ -1,4 +1,4 @@
-import { type IssueActivityLookup, issueAgentActivity } from "@cocurdex/shared";
+import { type IssueActivityLookup, issueAgentActivity } from "@windilo/shared";
 import { useMemo } from "react";
 import { useHostSessions } from "@/sessions";
 

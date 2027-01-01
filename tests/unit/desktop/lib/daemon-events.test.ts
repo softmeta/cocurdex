@@ -1,7 +1,7 @@
-import type { CocurdexDaemonEvent, DaemonEventMeta } from "@cocurdex/shared";
+import type { DaemonEventMeta, WindiloDaemonEvent } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
-type EmitEvent = (event: CocurdexDaemonEvent, meta: DaemonEventMeta) => void;
+type EmitEvent = (event: WindiloDaemonEvent, meta: DaemonEventMeta) => void;
 
 const listeners = vi.hoisted(() => new Set<EmitEvent>());
 vi.mock("@/lib/daemon-client", () => ({
@@ -35,13 +35,13 @@ describe("daemon events", () => {
     emit({ type: "data.changed", areas: ["issues"] }, meta);
     emit({ type: "search.done", searchId: "s1", reason: "completed" }, meta);
     emit({ type: "workspace.filesChanged", rootPath: "/repo" }, meta);
-    emit({ type: "team.changed", teamId: "t1" } as CocurdexDaemonEvent, meta);
+    emit({ type: "team.changed", teamId: "t1" } as WindiloDaemonEvent, meta);
     emit(
       {
         type: "state.changed",
         sessionId: "s1",
         status: "idle",
-      } as CocurdexDaemonEvent,
+      } as WindiloDaemonEvent,
       meta,
     );
 

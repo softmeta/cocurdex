@@ -1,7 +1,7 @@
-import { type ActivityState, formatElapsed } from "@cocurdex/client-runtime";
+import { type ActivityState, formatElapsed } from "@windilo/client-runtime";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CocurdexMark } from "@/components/cocurdex-mark";
+import { WindiloMark } from "@/components/windilo-mark";
 import { AgentRoleAvatar } from "@/features/sessions";
 import { useMountEffect } from "@/lib";
 import { useChatAssistantRole, useChatPresentation } from "../chat-display";
@@ -12,7 +12,7 @@ function ActivityGlyph({ activity }: { activity: ActivityState }) {
   const { completeWorkingCycle, motion } = useActivityMotion(activity);
   return (
     <span className="flex size-3.5 shrink-0 items-center justify-center">
-      <CocurdexMark
+      <WindiloMark
         className="size-4 shrink-0"
         motion={motion}
         onWorkingCycleComplete={completeWorkingCycle}

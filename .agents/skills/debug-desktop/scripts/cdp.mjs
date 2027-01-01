@@ -115,7 +115,7 @@ async function launch(options) {
   );
   const userDataPath =
     options.userData ??
-    mkdtempSync(path.join(os.tmpdir(), "cocurdex-debug-"));
+    mkdtempSync(path.join(os.tmpdir(), "windilo-debug-"));
   const rendererUrl = await discoverRendererUrl(options);
   const entryPath = path.join(userDataPath, "debug-entry.mjs");
   writeFileSync(
@@ -126,8 +126,8 @@ async function launch(options) {
   );
   const env = {
     ...process.env,
-    COCURDEX_REMOTE_DEBUGGING_PORT: String(port),
-    COCURDEX_USER_DATA_PATH: userDataPath,
+    WINDILO_REMOTE_DEBUGGING_PORT: String(port),
+    WINDILO_USER_DATA_PATH: userDataPath,
   };
   if (rendererUrl) env.ELECTRON_RENDERER_URL = rendererUrl;
   const child = spawn(resolveElectronBinary(), [entryPath], {
@@ -208,7 +208,7 @@ async function main() {
     options: {
       port: {
         type: "string",
-        default: process.env.COCURDEX_REMOTE_DEBUGGING_PORT ?? "9222",
+        default: process.env.WINDILO_REMOTE_DEBUGGING_PORT ?? "9222",
       },
       target: { type: "string" },
       url: { type: "string" },
@@ -363,7 +363,7 @@ A timed-out action may still complete in the app; inspect before retrying.`);
         format: "png",
       });
       if (!result?.data) throw new Error("Screenshot returned no image data");
-      const output = argument ?? "/tmp/cocurdex.png";
+      const output = argument ?? "/tmp/windilo.png";
       writeFileSync(output, Buffer.from(result.data, "base64"));
       console.log(`Screenshot -> ${output}`);
     }

@@ -64,7 +64,7 @@ function piPackageBesideBundle() {
   const packageDirLookup = "return findNodePackageDir(__dirname);";
   let applied = false;
   return {
-    name: "cocurdex-pi-package-beside-bundle",
+    name: "windilo-pi-package-beside-bundle",
     transform(code, id) {
       if (!id.replaceAll("\\", "/").endsWith(piConfigModule)) return null;
       if (!code.includes(packageDirLookup)) {
@@ -88,7 +88,7 @@ function piPackageBesideBundle() {
 }
 
 const quickjsWasmBesideDaemon = {
-  name: "cocurdex-quickjs-wasm-beside-daemon",
+  name: "windilo-quickjs-wasm-beside-daemon",
   transform(code) {
     const specifier = '"quickjs-wasi/quickjs.wasm"';
     if (!code.includes(specifier)) return null;
@@ -96,47 +96,66 @@ const quickjsWasmBesideDaemon = {
   },
 };
 
+const unicodeTrieInsideDaemon = {
+  name: "windilo-unicode-trie-inside-daemon",
+  async transform(code, id) {
+    if (!id.replaceAll("\\", "/").endsWith("/binaryTrie.node.js")) return null;
+    const read = "readFileSync(new URL('./data.trie', import.meta.url))";
+    if (!code.includes(read)) {
+      throw new Error(`unicode-properties no longer contains: ${read}`);
+    }
+    const trie = await readFile(path.join(path.dirname(id), "data.trie"));
+    return {
+      code: code.replace(
+        read,
+        () => `Buffer.from("${trie.toString("base64")}", "base64")`,
+      ),
+      map: null,
+    };
+  },
+};
+
 const alias = {
-  "@cocurdex/daemon/background-launch": path.join(
+  "@windilo/daemon/background-launch": path.join(
     repoRoot,
     "packages/daemon/src/background/launch-args.ts",
   ),
-  "@cocurdex/daemon/client": path.join(
+  "@windilo/daemon/client": path.join(
     repoRoot,
     "packages/daemon/src/client.ts",
   ),
-  "@cocurdex/daemon/paths": path.join(repoRoot, "packages/daemon/src/paths.ts"),
-  "@cocurdex/daemon": path.join(repoRoot, "packages/daemon/src/index.ts"),
-  "@cocurdex/agent-adapters/provider-auth": path.join(
+  "@windilo/daemon/paths": path.join(repoRoot, "packages/daemon/src/paths.ts"),
+  "@windilo/daemon": path.join(repoRoot, "packages/daemon/src/index.ts"),
+  "@windilo/agent-adapters/provider-auth": path.join(
     repoRoot,
     "packages/agent-adapters/src/provider-auth.ts",
   ),
-  "@cocurdex/agent-adapters/pi-mcp": path.join(
+  "@windilo/agent-adapters/pi-mcp": path.join(
     repoRoot,
     "packages/agent-adapters/src/pi-mcp.ts",
   ),
-  "@cocurdex/agent-adapters": path.join(
+  "@windilo/agent-adapters": path.join(
     repoRoot,
     "packages/agent-adapters/src/index.ts",
   ),
-  "@cocurdex/agent-core": path.join(
+  "@windilo/agent-core": path.join(
     repoRoot,
     "packages/agent-core/src/index.ts",
   ),
-  "@cocurdex/db": path.join(repoRoot, "packages/db/src/index.ts"),
-  "@cocurdex/note-doc": path.join(repoRoot, "packages/note-doc/src/index.ts"),
-  "@cocurdex/rpc/client": path.join(repoRoot, "packages/rpc/src/client.ts"),
-  "@cocurdex/rpc/method-scopes": path.join(
+  "@windilo/db": path.join(repoRoot, "packages/db/src/index.ts"),
+  "@windilo/note-doc": path.join(repoRoot, "packages/note-doc/src/index.ts"),
+  "@windilo/rpc/client": path.join(repoRoot, "packages/rpc/src/client.ts"),
+  "@windilo/rpc/method-scopes": path.join(
     repoRoot,
     "packages/rpc/src/method-scopes.ts",
   ),
-  "@cocurdex/rpc": path.join(repoRoot, "packages/rpc/src/index.ts"),
-  "@cocurdex/shared/errors": path.join(
+  "@windilo/rpc": path.join(repoRoot, "packages/rpc/src/index.ts"),
+  "@windilo/shared/errors": path.join(
     repoRoot,
     "packages/shared/src/errors.ts",
   ),
-  "@cocurdex/shared/node": path.join(repoRoot, "packages/shared/src/node.ts"),
-  "@cocurdex/shared": path.join(repoRoot, "packages/shared/src/index.ts"),
+  "@windilo/shared/node": path.join(repoRoot, "packages/shared/src/node.ts"),
+  "@windilo/shared": path.join(repoRoot, "packages/shared/src/index.ts"),
 };
 
 await mkdir(outDir, { recursive: true });
@@ -155,7 +174,7 @@ await build({
   resolve: { alias },
   plugins: [piPackageBesideBundle()],
   define: {
-    __COCURDEX_CLI_VERSION__: JSON.stringify(cliVersion),
+    __WINDILO_CLI_VERSION__: JSON.stringify(cliVersion),
     ...buildPolicyDefine(),
   },
   build: {
@@ -207,7 +226,11 @@ await build({
   publicDir: false,
   logLevel: "warn",
   resolve: { alias },
-  plugins: [quickjsWasmBesideDaemon, piPackageBesideBundle()],
+  plugins: [
+    quickjsWasmBesideDaemon,
+    unicodeTrieInsideDaemon,
+    piPackageBesideBundle(),
+  ],
   define: buildPolicyDefine(),
   build: {
     outDir,
@@ -262,7 +285,7 @@ await build({
 await copyFile(quickjsWasmPath, path.join(outDir, "quickjs.wasm"));
 
 if (outDir !== committedCliDir) {
-  for (const launcher of ["cocurdex", "cocurdex.cmd"]) {
+  for (const launcher of ["windilo", "windilo.cmd"]) {
     await copyFile(
       path.join(committedCliDir, launcher),
       path.join(outDir, launcher),
@@ -270,7 +293,7 @@ if (outDir !== committedCliDir) {
   }
 }
 
-const posixLauncher = path.join(outDir, "cocurdex");
+const posixLauncher = path.join(outDir, "windilo");
 try {
   await chmod(posixLauncher, 0o755);
 } catch {}

@@ -1,4 +1,4 @@
-import type { ApplicationId } from "@cocurdex/shared";
+import type { ApplicationId } from "@windilo/shared";
 import type { TFunction } from "i18next";
 
 export function applicationAuthHint(

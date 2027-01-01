@@ -1,7 +1,7 @@
 import { createWriteStream, mkdirSync } from "node:fs";
 import path from "node:path";
 
-export const ACP_TRACE_DIR_ENV = "COCURDEX_ACP_TRACE_DIR";
+export const ACP_TRACE_DIR_ENV = "WINDILO_ACP_TRACE_DIR";
 
 type Direction = "send" | "recv";
 

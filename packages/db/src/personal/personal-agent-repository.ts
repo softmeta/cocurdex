@@ -1,7 +1,7 @@
 import type {
   AssistantAutonomy,
   PersonalAgentToolProfile,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface PersonalAgentRow {
   id: string;

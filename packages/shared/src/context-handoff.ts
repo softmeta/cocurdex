@@ -19,6 +19,8 @@ export interface HandoffItem {
   kind: HandoffItemKind;
   agent: AgentId | null;
   status?: AgentToolCallRecord["status"];
+  /** Posted by a teammate, routine, or the app rather than typed by the user. */
+  automated?: boolean;
   text: string;
 }
 
@@ -26,8 +28,8 @@ export const CONTEXT_HANDOFF_BUDGET = {
   defaultContextWindow: 128_000,
   minReserve: 16_000,
   reserveRatio: 0.25,
-  tokenCap: 24_000,
-  maxBytes: 64_000,
+  tokenCap: 16_000,
+  bytesPerToken: 4,
   imageAttachmentCost: 8_192,
   attachmentCost: 4_096,
   toolOutputChars: 2_000,
@@ -40,6 +42,19 @@ const encoder = new TextEncoder();
 
 export function handoffCost(text: string) {
   return encoder.encode(JSON.stringify(text)).length - 2;
+}
+
+const LEADING_COMMAND = /^\/[^\s/]+(?=\s|$)/;
+
+/**
+ * Agents only run a `/command` that opens the prompt, so context goes after one and before
+ * anything else. The space keeps a bare command's name apart from the context.
+ */
+export function withPromptContext(context: string, content: string) {
+  if (!context) return content;
+  return LEADING_COMMAND.test(content)
+    ? `${content} \n\n${context}`
+    : `${context}\n\n${content}`;
 }
 
 export interface ContextHandoffBudgetInput {
@@ -68,7 +83,7 @@ export function contextHandoffBudget(input: ContextHandoffBudgetInput) {
   const available = window - (input.nativeUsedTokens ?? 0) - current - reserve;
   return Math.max(
     0,
-    Math.floor(Math.min(limits.tokenCap, limits.maxBytes, available)),
+    Math.floor(Math.min(limits.tokenCap * limits.bytesPerToken, available)),
   );
 }
 
@@ -83,6 +98,7 @@ export function messageHandoffItem(
     role: message.role === "user" ? "user" : "assistant",
     kind: "message",
     agent: message.role === "user" ? null : agent,
+    ...(message.role === "user" && message.origin ? { automated: true } : {}),
     text: message.content.trim(),
   };
 }
@@ -297,13 +313,26 @@ function lastIndexWhere<T>(items: readonly T[], test: (item: T) => boolean) {
 }
 
 function priorityOrder(items: readonly HandoffItem[]) {
-  const isMessage = (role: HandoffItem["role"]) => (item: HandoffItem) =>
-    item.kind === "message" && item.role === role;
+  const isMessage = (item: HandoffItem) => item.kind === "message";
+  const isPrompt = (item: HandoffItem) =>
+    isMessage(item) && item.role === "user";
+  const isTyped = (item: HandoffItem) => isPrompt(item) && !item.automated;
+  const isReply = (item: HandoffItem) =>
+    isMessage(item) && item.role === "assistant";
+  const newestFirst = items.map((_, index) => items.length - 1 - index);
   const order = [
-    lastIndexWhere(items, isMessage("user")),
-    lastIndexWhere(items, isMessage("assistant")),
-    items.findIndex(isMessage("user")),
-    ...items.map((_, index) => items.length - 1 - index),
+    lastIndexWhere(items, isTyped),
+    items.findIndex(isTyped),
+    lastIndexWhere(items, isPrompt),
+    lastIndexWhere(items, isReply),
+    items.findIndex(isPrompt),
+    lastIndexWhere(items, (item) => !isMessage(item)),
+    lastIndexWhere(items, (item) => item.kind === "file_change"),
+    ...newestFirst.filter((index) => {
+      const item = items[index];
+      return item !== undefined && isMessage(item);
+    }),
+    ...newestFirst,
   ];
   return [...new Set(order.filter((index) => index >= 0))];
 }
@@ -353,7 +382,7 @@ export interface ContextHandoffTextInput {
 function retrievalLine(input: ContextHandoffTextInput) {
   const example = JSON.stringify({ sessionId: input.sessionId, limit: 20 });
   const lines = [
-    `Read omitted items or full text with the Cocurdex tool ${HISTORY_READ_TOOL_NAME}, for example ${example}. Page with afterPosition or beforePosition, and read one item in full with itemId and textOffset. Find an earlier detail by keywords with ${HISTORY_SEARCH_TOOL_NAME} instead of paging for it.`,
+    `Read omitted items or full text with the Windilo tool ${HISTORY_READ_TOOL_NAME}, for example ${example}. Page with afterPosition or beforePosition, and read one item in full with itemId and textOffset. Find an earlier detail by keywords with ${HISTORY_SEARCH_TOOL_NAME} instead of paging for it.`,
   ];
   if (input.sourceSessionId && input.sourceSessionId !== input.sessionId) {
     lines.push(
@@ -380,7 +409,7 @@ function fileList(label: string, paths: readonly string[]) {
 function preambleFor(input: ContextHandoffTextInput, coverage: string) {
   return [
     introFor(input.transferKind, input.strategy),
-    "Verify the workspace before relying on it; the user's new request follows after this history.",
+    "Verify the workspace before relying on it; the user's new request is the text outside this block.",
     ...fileList("Files changed in this history", input.files?.changed ?? []),
     ...fileList("Files only read in this history", input.files?.read ?? []),
     coverage,
@@ -390,11 +419,11 @@ function preambleFor(input: ContextHandoffTextInput, coverage: string) {
 
 function frame(input: ContextHandoffTextInput, preamble: string, body: string) {
   return [
-    `<cocurdex_context_handoff kind="${input.transferKind}" strategy="${input.strategy}">`,
+    `<windilo_context_handoff kind="${input.transferKind}" strategy="${input.strategy}">`,
     preamble,
     "",
     body,
-    "</cocurdex_context_handoff>",
+    "</windilo_context_handoff>",
   ].join("\n");
 }
 

@@ -3,8 +3,8 @@ import { once } from "node:events";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { acquireDaemonOwnership } from "@cocurdex/daemon/internal/daemon-ownership";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { acquireDaemonOwnership } from "@windilo/daemon/internal/daemon-ownership";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -13,7 +13,7 @@ const execFileAsync = promisify(execFile);
 const FIXTURE_START_TIMEOUT_MS = 45_000;
 const moduleUrl = pathToFileURL(
   createRequire(import.meta.url).resolve(
-    "@cocurdex/daemon/internal/daemon-ownership",
+    "@windilo/daemon/internal/daemon-ownership",
   ),
 ).href;
 const importOwnership = `import { acquireDaemonOwnership } from ${JSON.stringify(moduleUrl)};`;

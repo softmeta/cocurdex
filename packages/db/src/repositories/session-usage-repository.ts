@@ -1,4 +1,4 @@
-import type { AgentUsageRecord } from "@cocurdex/shared";
+import type { AgentUsageRecord } from "@windilo/shared";
 
 export interface SessionUsageRepository {
   list(): Promise<Record<string, AgentUsageRecord>>;

@@ -28,7 +28,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`;
 
 const EXACT_EXCLUDES = new Set([
-  "@cocurdex/desktop",
+  "@windilo/desktop",
   "@tailwindcss/vite",
   "babel-plugin-react-compiler",
   "electron-builder",
@@ -73,7 +73,7 @@ export function isExcludedPackage(name) {
   if (typeof name !== "string" || name.length === 0) {
     return true;
   }
-  if (name.startsWith("@cocurdex/")) {
+  if (name.startsWith("@windilo/")) {
     return true;
   }
   if (name.startsWith("@types/")) {

@@ -1,8 +1,8 @@
 import {
   ASSISTANT_STATE_LIMITS,
   renderAssistantTurnState,
-} from "@cocurdex/daemon/internal/personal/assistant-turn-state";
-import type { DelegatedWorkRecord } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/personal/assistant-turn-state";
+import type { DelegatedWorkRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const NOW = new Date("2027-01-01T02:30:00.000Z");

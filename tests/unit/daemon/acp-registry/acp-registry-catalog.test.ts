@@ -1,7 +1,7 @@
 import {
   getAcpRegistryPlatformKey,
   parseAcpRegistry,
-} from "@cocurdex/daemon/internal/acp-registry/acp-registry-catalog";
+} from "@windilo/daemon/internal/acp-registry/acp-registry-catalog";
 import { describe, expect, it } from "vitest";
 
 const sha = "a".repeat(64);

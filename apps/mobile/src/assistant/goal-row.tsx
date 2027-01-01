@@ -1,5 +1,5 @@
-import { previewLine } from "@cocurdex/client-runtime";
-import { type AssistantGoalRecord, isOpenGoalPhase } from "@cocurdex/shared";
+import { previewLine } from "@windilo/client-runtime";
+import { type AssistantGoalRecord, isOpenGoalPhase } from "@windilo/shared";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";

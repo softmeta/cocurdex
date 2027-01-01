@@ -1,5 +1,5 @@
-import type { TurnChangeSetRepository } from "@cocurdex/db";
-import type { TurnChangeSet } from "@cocurdex/shared";
+import type { TurnChangeSetRepository } from "@windilo/db";
+import type { TurnChangeSet } from "@windilo/shared";
 import type { CheckpointBlobStore } from "./blob-store";
 import type { HostCheckpointAdapter } from "./checkpoint";
 import {

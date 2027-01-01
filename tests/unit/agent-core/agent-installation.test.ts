@@ -1,4 +1,4 @@
-import { lookupExecutable } from "@cocurdex/agent-core/internal/agent-installation";
+import { lookupExecutable } from "@windilo/agent-core/internal/agent-installation";
 import { describe, expect, it } from "vitest";
 
 function fakeRun(stdout: string) {

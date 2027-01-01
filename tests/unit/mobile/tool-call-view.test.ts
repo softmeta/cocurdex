@@ -4,8 +4,8 @@ import {
   toolCallOutputPlaceholder,
   toolCallOutputTail,
   toolCallResultSource,
-} from "@cocurdex/mobile/internal/session-detail/tool-call-view";
-import type { AgentToolCallRecord } from "@cocurdex/shared";
+} from "@windilo/mobile/internal/session-detail/tool-call-view";
+import type { AgentToolCallRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function call(overrides: Partial<AgentToolCallRecord>): AgentToolCallRecord {

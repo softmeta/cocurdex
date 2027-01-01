@@ -6,7 +6,7 @@ import {
   createNoteDocState,
   diffNoteDoc,
   noteDocToMarkdown,
-} from "@cocurdex/note-doc";
+} from "@windilo/note-doc";
 import {
   type CreateNotePayload,
   compareNoteSiblings,
@@ -20,7 +20,7 @@ import {
   noteExcerpt,
   ReasonError,
   type UpdateNotePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import { extractNoteMetadata } from "./note-metadata";
 import {

@@ -1,4 +1,4 @@
-import type { ContextFileAttachment } from "@cocurdex/shared";
+import type { ContextFileAttachment } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { splitContentByMentions } from "@/features/agent/view/chat-message-utils";
 

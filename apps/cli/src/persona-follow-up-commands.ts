@@ -1,4 +1,4 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -9,11 +9,10 @@ import {
 } from "./parse-args";
 import { findPersonaByRef } from "./persona-commands";
 
-const LIST_USAGE = "cocurdex persona follow-up list <persona> [--all] [--json]";
+const LIST_USAGE = "windilo persona follow-up list <persona> [--all] [--json]";
 const SET_USAGE =
-  "cocurdex persona follow-up set <persona> --note <text> (--at <ISO time with offset>|--in <minutes>) [--json]";
-const CANCEL_USAGE =
-  "cocurdex persona follow-up cancel <follow-up-id> [--json]";
+  "windilo persona follow-up set <persona> --note <text> (--at <ISO time with offset>|--in <minutes>) [--json]";
+const CANCEL_USAGE = "windilo persona follow-up cancel <follow-up-id> [--json]";
 
 export function personaFollowUpUsageLines() {
   return [`  ${LIST_USAGE}`, `  ${SET_USAGE}`, `  ${CANCEL_USAGE}`];

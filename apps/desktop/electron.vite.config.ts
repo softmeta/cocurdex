@@ -31,81 +31,81 @@ function sourceDirectoryPattern(root: string) {
 
 const alias = {
   "@": path.resolve(__dirname, "src"),
-  "@cocurdex/shared/errors": path.resolve(
+  "@windilo/shared/errors": path.resolve(
     __dirname,
     "../../packages/shared/src/errors.ts",
   ),
-  "@cocurdex/shared/node": path.resolve(
+  "@windilo/shared/node": path.resolve(
     __dirname,
     "../../packages/shared/src/node.ts",
   ),
-  "@cocurdex/shared": path.resolve(
+  "@windilo/shared": path.resolve(
     __dirname,
     "../../packages/shared/src/index.ts",
   ),
-  "@cocurdex/agent-core": path.resolve(
+  "@windilo/agent-core": path.resolve(
     __dirname,
     "../../packages/agent-core/src/index.ts",
   ),
-  "@cocurdex/agent-adapters/desktop-provider": path.resolve(
+  "@windilo/agent-adapters/desktop-provider": path.resolve(
     __dirname,
     "../../packages/agent-adapters/src/desktop-provider.ts",
   ),
-  "@cocurdex/agent-adapters": path.resolve(
+  "@windilo/agent-adapters": path.resolve(
     __dirname,
     "../../packages/agent-adapters/src/index.ts",
   ),
-  "@cocurdex/deck": path.resolve(__dirname, "../../packages/deck/src/index.ts"),
-  "@cocurdex/db": path.resolve(__dirname, "../../packages/db/src/index.ts"),
-  "@cocurdex/note-doc/bytes": path.resolve(
+  "@windilo/deck": path.resolve(__dirname, "../../packages/deck/src/index.ts"),
+  "@windilo/db": path.resolve(__dirname, "../../packages/db/src/index.ts"),
+  "@windilo/note-doc/bytes": path.resolve(
     __dirname,
     "../../packages/note-doc/src/bytes.ts",
   ),
-  "@cocurdex/note-doc/preview": path.resolve(
+  "@windilo/note-doc/preview": path.resolve(
     __dirname,
     "../../packages/note-doc/src/preview.ts",
   ),
-  "@cocurdex/note-doc": path.resolve(
+  "@windilo/note-doc": path.resolve(
     __dirname,
     "../../packages/note-doc/src/index.ts",
   ),
-  "@cocurdex/daemon/background-launch": path.resolve(
+  "@windilo/daemon/background-launch": path.resolve(
     __dirname,
     "../../packages/daemon/src/background/launch-args.ts",
   ),
-  "@cocurdex/daemon/client": path.resolve(
+  "@windilo/daemon/client": path.resolve(
     __dirname,
     "../../packages/daemon/src/client.ts",
   ),
-  "@cocurdex/daemon/paths": path.resolve(
+  "@windilo/daemon/paths": path.resolve(
     __dirname,
     "../../packages/daemon/src/paths.ts",
   ),
-  "@cocurdex/product-skills": path.resolve(
+  "@windilo/product-skills": path.resolve(
     __dirname,
     "../../packages/product-skills/src/index.ts",
   ),
-  "@cocurdex/rpc/client": path.resolve(
+  "@windilo/rpc/client": path.resolve(
     __dirname,
     "../../packages/rpc/src/client.ts",
   ),
-  "@cocurdex/client-runtime/remote-files": path.resolve(
+  "@windilo/client-runtime/remote-files": path.resolve(
     __dirname,
     "../../packages/client-runtime/src/remote-files.ts",
   ),
-  "@cocurdex/client-runtime/secure-transport": path.resolve(
+  "@windilo/client-runtime/secure-transport": path.resolve(
     __dirname,
     "../../packages/client-runtime/src/secure-transport.ts",
   ),
-  "@cocurdex/client-runtime": path.resolve(
+  "@windilo/client-runtime": path.resolve(
     __dirname,
     "../../packages/client-runtime/src/index.ts",
   ),
-  "@cocurdex/rpc/method-scopes": path.resolve(
+  "@windilo/rpc/method-scopes": path.resolve(
     __dirname,
     "../../packages/rpc/src/method-scopes.ts",
   ),
-  "@cocurdex/rpc": path.resolve(__dirname, "../../packages/rpc/src/index.ts"),
+  "@windilo/rpc": path.resolve(__dirname, "../../packages/rpc/src/index.ts"),
 };
 
 export default defineConfig(({ command }) => ({

@@ -2,8 +2,8 @@ import {
   acpAgentToolsMcpServers,
   claudeAgentToolsMcpServers,
   codexAgentToolsThreadConfig,
-} from "@cocurdex/agent-adapters/internal/shared/agent-tools-mcp";
-import type { AgentToolsBinding } from "@cocurdex/shared";
+} from "@windilo/agent-adapters/internal/shared/agent-tools-mcp";
+import type { AgentToolsBinding } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const binding: AgentToolsBinding = {
@@ -20,7 +20,7 @@ describe("agent tools MCP configs", () => {
 
   it("carries the session token as a bearer header in each provider's shape", () => {
     expect(claudeAgentToolsMcpServers(binding)).toEqual({
-      cocurdex: {
+      windilo: {
         type: "http",
         url: "http://127.0.0.1:4000/mcp",
         headers: { Authorization: "Bearer t" },
@@ -29,7 +29,7 @@ describe("agent tools MCP configs", () => {
     expect(acpAgentToolsMcpServers(binding, { http: true })).toEqual([
       {
         type: "http",
-        name: "cocurdex",
+        name: "windilo",
         url: "http://127.0.0.1:4000/mcp",
         headers: [{ name: "Authorization", value: "Bearer t" }],
       },
@@ -37,7 +37,7 @@ describe("agent tools MCP configs", () => {
     expect(codexAgentToolsThreadConfig(binding)).toEqual({
       config: {
         mcp_servers: {
-          cocurdex: {
+          windilo: {
             url: "http://127.0.0.1:4000/mcp",
             http_headers: { Authorization: "Bearer t" },
           },

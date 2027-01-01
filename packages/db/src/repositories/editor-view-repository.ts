@@ -1,4 +1,4 @@
-import type { EditorViewRecord } from "@cocurdex/shared";
+import type { EditorViewRecord } from "@windilo/shared";
 
 export interface EditorViewRepository {
   getBySessionId(sessionId: string): Promise<EditorViewRecord | null>;

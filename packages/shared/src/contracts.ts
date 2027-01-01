@@ -38,10 +38,7 @@ export function isPlanModeId(modeId: string | null | undefined) {
 }
 
 export type AgentAvailability =
-  | "available"
-  | "missing"
-  | "unsupported"
-  | "error";
+  "available" | "missing" | "unsupported" | "error";
 export type AgentPermissionMode =
   | "claude-default"
   | "claude-accept-edits"
@@ -84,13 +81,7 @@ export type ProviderApi = (typeof providerApis)[number];
 export type ProviderModelSource = "api" | "manual";
 export type ProviderModelCapability = "agent" | "chat" | "vision" | "reasoning";
 export type CodexReasoningEffort =
-  | "minimal"
-  | "low"
-  | "medium"
-  | "high"
-  | "xhigh"
-  | "max"
-  | "ultra";
+  "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | "ultra";
 export type ReasoningEffort = CodexReasoningEffort;
 export type ClaudeReasoningEffort = Exclude<
   ReasoningEffort,
@@ -143,12 +134,7 @@ export interface AgentProviderModelAxes {
 }
 
 export type AgentRuntimeAxis =
-  | "model"
-  | "thinking"
-  | "permission"
-  | "speed"
-  | "agent"
-  | "variant";
+  "model" | "thinking" | "permission" | "speed" | "agent" | "variant";
 export type AgentRuntimeChangePolicy = "in-session";
 export type AgentRuntimeAxisCapabilities = Partial<
   Record<AgentRuntimeAxis, AgentRuntimeChangePolicy>
@@ -186,9 +172,7 @@ export interface AgentRuntimeProviderConfig extends AgentProviderSnapshot {
 }
 
 export type SessionTitleStrategy =
-  | "native"
-  | "adapter-generated"
-  | "app-generated";
+  "native" | "adapter-generated" | "app-generated";
 
 export interface AgentCapabilities {
   sessionModes: AgentSessionMode[];
@@ -251,11 +235,7 @@ export interface WorkspaceRecord {
 }
 
 export type SessionKind =
-  | "main"
-  | "subagent"
-  | "teammate"
-  | "chat"
-  | "personal";
+  "main" | "subagent" | "teammate" | "chat" | "personal";
 
 export interface SessionRecord {
   id: string;
@@ -405,11 +385,7 @@ export interface MessageRecord {
 }
 
 export type RunStatus =
-  | "running"
-  | "completed"
-  | "cancelled"
-  | "failed"
-  | "interrupted";
+  "running" | "completed" | "cancelled" | "failed" | "interrupted";
 
 export interface RunRecord {
   id: string;
@@ -636,9 +612,7 @@ export type AgentEvent =
   | AgentErrorEvent;
 
 export type AgentInputDelivery =
-  | "start-new-run"
-  | "steer-active-run"
-  | "queue-after-run";
+  "start-new-run" | "steer-active-run" | "queue-after-run";
 
 export interface QueuedAgentInputRecord {
   messageId: string;

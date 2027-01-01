@@ -3,7 +3,7 @@ import {
   isPersonalSession,
   type SessionRecord,
   sessionAncestorIds,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom, type Getter, type Setter } from "jotai";
 import {
   activeWorkspaceIdAtom,

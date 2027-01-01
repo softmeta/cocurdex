@@ -1,9 +1,4 @@
 import { createHash } from "node:crypto";
-import type {
-  AgentPermissionMode,
-  AgentPermissionRequestPayload,
-  AgentQuestionRequestPayload,
-} from "@cocurdex/shared";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import {
   type ConversationId,
@@ -14,17 +9,22 @@ import {
   type ToolHookCall,
 } from "@earendil-works/pi-durable";
 import { arr, bool, nullable, obj, opt, str } from "@earendil-works/pi-schema";
+import type {
+  AgentPermissionMode,
+  AgentPermissionRequestPayload,
+  AgentQuestionRequestPayload,
+} from "@windilo/shared";
 import { createPermissionOptions } from "../shared/permission-options";
-import { CocurdexRunDoc } from "./durable-docs";
+import { WindiloRunDoc } from "./durable-docs";
 
 export const PERMISSION_ANSWER = defineSignal({
-  name: "cocurdex.permission",
+  name: "windilo.permission",
   version: 1,
   schema: obj({ allow: bool() }),
 });
 
 export const QUESTION_ANSWER = defineSignal({
-  name: "cocurdex.question",
+  name: "windilo.question",
   version: 1,
   schema: obj({ answer: nullable(str()) }),
 });
@@ -284,7 +284,7 @@ export function createAskUserTool(interactions: DurableInteractions) {
         return { output: [{ type: "text", text }] };
       }
       const run = await api.snapshot(
-        CocurdexRunDoc,
+        WindiloRunDoc,
         api.conversationId,
         context,
       );

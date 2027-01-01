@@ -1,10 +1,10 @@
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
 import type {
   MessageRecord,
   SessionRecord,
   SyncPullResult,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -44,14 +44,14 @@ function message(
 }
 
 async function createService(userDataPath = tempDirs.createSync("sync-pull-")) {
-  const service = new CocurdexDaemonService({
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "sync-pull-test",
     userDataPath,
   });
   return { service, userDataPath };
 }
 
-async function seed(service: CocurdexDaemonService) {
+async function seed(service: WindiloDaemonService) {
   await service.workspaces.saveWorkspace({
     id: "workspace-1",
     name: "acme-shop",

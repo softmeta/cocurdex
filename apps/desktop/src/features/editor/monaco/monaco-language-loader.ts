@@ -32,9 +32,16 @@ export function configureMonacoHighlighter(
   bindHighlighter: typeof import("@shikijs/monaco").shikiToMonaco,
 ) {
   const loadLanguage = createMonacoLanguageLoader(highlighter);
-  const lazyHighlighter = {
+  // Binding skips a language whose grammar is missing, so each one stands in by name until the
+  // first file that needs it loads the grammar.
+  let binding = true;
+  const lazyHighlighter: Highlighter = {
     ...highlighter,
     getLoadedLanguages: () => languages,
+    getLanguage: (name) =>
+      binding
+        ? ({ name } as ReturnType<Highlighter["getLanguage"]>)
+        : highlighter.getLanguage(name),
   };
   const lazyMonaco = {
     ...monaco,
@@ -54,5 +61,6 @@ export function configureMonacoHighlighter(
     },
   };
   bindHighlighter(lazyHighlighter, lazyMonaco);
+  binding = false;
   return loadLanguage;
 }

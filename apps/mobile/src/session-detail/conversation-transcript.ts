@@ -1,7 +1,7 @@
 import {
   conversationSeparatorTime,
   parseConversationTime,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type { TranscriptItem } from "./transcript";
 import type { CondensedItem, LiveRun } from "./transcript-activity";
 

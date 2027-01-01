@@ -109,7 +109,7 @@ runScenario("fixture-db", {
         );
         const text = await session.run(() => document.body.innerText);
         check(
-          text.includes("Cocurdex restarted before this turn finished"),
+          text.includes("Windilo restarted before this turn finished"),
           "restart notice missing",
         );
         const resume = await translate(session, "agent:queue.resume");

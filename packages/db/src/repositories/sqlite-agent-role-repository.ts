@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { AgentRoleRecord } from "@cocurdex/shared";
+import type { AgentRoleRecord } from "@windilo/shared";
 import { mapAgentRole } from "../mappers";
 import type { SqliteRow } from "../sqlite-types";
 import type { AgentRoleRepository } from "./agent-role-repository";

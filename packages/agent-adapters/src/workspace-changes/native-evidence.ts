@@ -2,13 +2,13 @@ import type {
   AgentEvent,
   NativeWorkspaceChangeEvidence,
   TurnFileChange,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   aggregateTurnFileChanges,
   createUnifiedDiff,
   inferReviewKind,
   parseUnifiedDiff,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export function emitNativeWorkspaceEvidence(
   onEvent: (event: AgentEvent) => void,

@@ -1,4 +1,4 @@
-import type { HostAccessAuditAction, HostAccessScope } from "@cocurdex/shared";
+import type { HostAccessAuditAction, HostAccessScope } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 
 export interface ScopeLabel {

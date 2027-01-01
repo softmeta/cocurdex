@@ -1,4 +1,4 @@
-import { isDocumentAttachment, type MessageAttachment } from "@cocurdex/shared";
+import { isDocumentAttachment, type MessageAttachment } from "@windilo/shared";
 import { FileText, X } from "lucide-react";
 import { cn } from "@/lib";
 

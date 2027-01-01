@@ -4,7 +4,7 @@ import {
   type RoutineRecord,
   type RoutineSchedule,
   routineScheduleError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { TFunction } from "i18next";
 
 export type RoutineScheduleKind = RoutineSchedule["kind"];

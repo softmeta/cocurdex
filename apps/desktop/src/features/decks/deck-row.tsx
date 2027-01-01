@@ -1,4 +1,4 @@
-import type { DeckExportFormat, DeckSummary } from "@cocurdex/shared";
+import type { DeckExportFormat, DeckSummary } from "@windilo/shared";
 import { FileText, Pencil, Presentation, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppInlineRenameInput, AppSidebarRowTitle } from "@/components/app";

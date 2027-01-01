@@ -39,10 +39,7 @@ export type ApplicationActionState =
 
 /** Why an action was allowed. */
 export type ApplicationActionBasis =
-  | "user_request"
-  | "approval"
-  | "grant"
-  | "autonomy";
+  "user_request" | "approval" | "grant" | "autonomy";
 
 export interface ApplicationAction {
   id: string;

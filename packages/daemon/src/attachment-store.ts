@@ -10,8 +10,8 @@ import {
   isStoredImageFileName,
   storedImageExtension,
   workspacePathsEqual,
-} from "@cocurdex/shared";
-import { resolveAuthorizedPdfReadPath } from "@cocurdex/shared/node";
+} from "@windilo/shared";
+import { resolveAuthorizedPdfReadPath } from "@windilo/shared/node";
 import {
   IMAGE_ATTACHMENT_MIME_TYPE_BY_EXTENSION,
   readAttachmentImageInfo,
@@ -41,8 +41,7 @@ export class AttachmentImportError extends Error {
 }
 
 export type AttachmentSource =
-  | AsyncIterable<Uint8Array>
-  | NodeJS.ReadableStream;
+  AsyncIterable<Uint8Array> | NodeJS.ReadableStream;
 
 function byteLimit(maxBytes: number, onTooLarge: () => Error) {
   let total = 0;

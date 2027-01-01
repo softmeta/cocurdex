@@ -27,7 +27,7 @@ import type {
   NativeWorkspaceRewindResult,
   PersonalAgentToolProfile,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type RuntimeProviderConfig = AgentRuntimeProviderConfig;
 

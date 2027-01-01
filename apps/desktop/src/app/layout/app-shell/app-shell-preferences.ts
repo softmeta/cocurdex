@@ -95,7 +95,7 @@ export function syncThemeMode(themeMode: ThemeMode, prefersDark: boolean) {
 
 declare global {
   interface Window {
-    __cocurdexDebug?: {
+    __windiloDebug?: {
       previewTheme(theme: "light" | "dark"): void;
       restoreTheme(): void;
     };
@@ -103,7 +103,7 @@ declare global {
 }
 
 function installThemeDebugHook() {
-  window.__cocurdexDebug = {
+  window.__windiloDebug = {
     previewTheme: applyResolvedTheme,
     restoreTheme: () =>
       applyResolvedTheme(

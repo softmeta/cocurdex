@@ -1,4 +1,4 @@
-import { jsonEqual } from "@cocurdex/shared";
+import { jsonEqual } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 describe("jsonEqual", () => {

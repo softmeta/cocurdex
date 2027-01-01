@@ -1,4 +1,4 @@
-import type { AcpRegistryAgentId, AgentAuthState } from "@cocurdex/shared";
+import type { AcpRegistryAgentId, AgentAuthState } from "@windilo/shared";
 import { LogIn, LogOut, RotateCw, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,9 +15,7 @@ type LoginPhase =
   | { kind: "failed"; methodId: string; message: string };
 
 type PendingConfirm =
-  | { kind: "switch"; methodId: string }
-  | { kind: "logout" }
-  | null;
+  { kind: "switch"; methodId: string } | { kind: "logout" } | null;
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);

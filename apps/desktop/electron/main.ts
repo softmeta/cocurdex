@@ -1,12 +1,12 @@
 import path from "node:path";
-import { parseBackgroundLaunch } from "@cocurdex/daemon/background-launch";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { parseBackgroundLaunch } from "@windilo/daemon/background-launch";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
-  COCURDEX_USER_DATA_PATH_ENV,
   getDesktopLogDirectory,
-} from "@cocurdex/daemon/paths";
-import type { BrowserAnnotation } from "@cocurdex/shared";
-import { buildPolicy, hashLogValue, hostForLog } from "@cocurdex/shared";
+  WINDILO_USER_DATA_PATH_ENV,
+} from "@windilo/daemon/paths";
+import type { BrowserAnnotation } from "@windilo/shared";
+import { buildPolicy, hashLogValue, hostForLog } from "@windilo/shared";
 import {
   app,
   BrowserWindow,
@@ -98,7 +98,7 @@ import {
 
 const MIN_WINDOW_WIDTH = 400;
 const MIN_WINDOW_HEIGHT = 520;
-const REMOTE_DEBUGGING_PORT_ENV = "COCURDEX_REMOTE_DEBUGGING_PORT";
+const REMOTE_DEBUGGING_PORT_ENV = "WINDILO_REMOTE_DEBUGGING_PORT";
 const appLogger = createLogger("app");
 const daemonLogger = createLogger("daemon-runtime-client");
 let appQuitAllowed = false;
@@ -140,7 +140,7 @@ function configureRemoteDebugging() {
 }
 
 if (backgroundLaunch?.userDataPath) {
-  process.env[COCURDEX_USER_DATA_PATH_ENV] = backgroundLaunch.userDataPath;
+  process.env[WINDILO_USER_DATA_PATH_ENV] = backgroundLaunch.userDataPath;
 }
 app.setPath(
   "userData",
@@ -715,7 +715,7 @@ app
     const message =
       error instanceof Error ? error.message : "Unknown desktop startup error";
     appLogger.error("app.startupFailed", { message });
-    dialog.showErrorBox("Cocurdex failed to start", message);
+    dialog.showErrorBox("Windilo failed to start", message);
     app.quit();
   });
 

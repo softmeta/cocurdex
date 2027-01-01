@@ -9,7 +9,7 @@ import type {
   RemoteWorkStartPayload,
   RemoteWorkStatus,
   RemoteWorkTarget,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface RemoteWorkGateway {
   hosts(): { hostId: string; name: string; status: RemoteHostStatus }[];

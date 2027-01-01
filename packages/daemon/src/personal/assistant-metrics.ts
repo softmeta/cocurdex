@@ -1,11 +1,11 @@
-import type { AssistantCounterRepository } from "@cocurdex/db";
+import type { AssistantCounterRepository } from "@windilo/db";
 import {
   type AgentEvent,
   type AssistantMetric,
   assistantMetricsReport,
   getContextUsageTokens,
   isContextCompactionToolCall,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 
 const DAY_MS = 24 * 60 * 60_000;

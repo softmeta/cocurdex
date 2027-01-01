@@ -1,5 +1,5 @@
-import type { MessageRecord } from "@cocurdex/shared";
 import type { EditorTheme } from "@earendil-works/pi-tui";
+import type { MessageRecord } from "@windilo/shared";
 import type { SessionTuiState } from "./session-tui-model";
 
 function color(code: string, text: string) {

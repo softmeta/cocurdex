@@ -1,8 +1,8 @@
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-const COLLAPSED_PAGES_STORAGE_KEY = "cocurdex.notes.collapsed-pages";
-const SECTION_COLLAPSE_STORAGE_KEY = "cocurdex.notes.section-collapse";
+const COLLAPSED_PAGES_STORAGE_KEY = "windilo.notes.collapsed-pages";
+const SECTION_COLLAPSE_STORAGE_KEY = "windilo.notes.section-collapse";
 
 export type SectionCollapse = Readonly<Record<string, boolean>>;
 

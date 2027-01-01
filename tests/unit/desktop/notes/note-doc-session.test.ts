@@ -2,7 +2,7 @@ import {
   applyMarkdownToNoteDoc,
   decodeNoteDocBytes,
   noteDocToMarkdown,
-} from "@cocurdex/note-doc";
+} from "@windilo/note-doc";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as Y from "yjs";
 import { createNoteServer, noteRecord } from "./note-server-mock";

@@ -3,8 +3,8 @@ import type {
   AgentSession,
   CreateAgentSessionPayload,
   SendAgentMessagePayload,
-} from "@cocurdex/agent-core";
-import { getAgentDescriptor } from "@cocurdex/agent-core";
+} from "@windilo/agent-core";
+import { getAgentDescriptor } from "@windilo/agent-core";
 import {
   type AgentEvent,
   type AgentMcpServerRuntime,
@@ -18,7 +18,7 @@ import {
   isPlanModeId,
   isReasoningEffort,
   type MessageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import {
   logOutgoingPromptForDiagnostics,
@@ -46,12 +46,17 @@ import {
   createSandboxPolicy,
   getItem,
   isRecord,
+  isSubAgentActivityItem,
 } from "./codex-app-server-events";
 import {
   acquireCodexClient,
   type CodexClientLease,
 } from "./codex-app-server-pool";
 import { prepareCodexTurnContent } from "./codex-context-handoff";
+import {
+  canHandleCodexElicitation,
+  requestCodexElicitation,
+} from "./codex-elicitations";
 import {
   CODEX_MCP_STARTUP_STATUS_METHOD,
   mergeCodexMcpServers,
@@ -292,6 +297,9 @@ export function createCodexAdapter(
       let activeTurnId: string | null = null;
       let turnStartedAt: number | null = null;
       let threadReady = false;
+      let threadResumable = payload.providerSession?.resumable ?? false;
+      let threadInPlanMode = false;
+      let connectionError: Error | null = null;
       let activeSnapshot = payload.session.providerSnapshot ?? null;
       let activePermissionMode = payload.session.permissionMode;
       const sessionId = payload.session.id;
@@ -304,7 +312,7 @@ export function createCodexAdapter(
           lease?.subscribeThread(providerSessionId, {
             onNotification,
             onServerRequest: handleServerRequest,
-            onError: emitError,
+            onError: handleConnectionError,
           });
         },
       });
@@ -360,15 +368,62 @@ export function createCodexAdapter(
         }
       }
 
+      async function interruptSubagents(): Promise<void> {
+        const activeLease = lease;
+        if (!activeLease) {
+          return;
+        }
+        await Promise.all(
+          subagentRouter.getActiveTurns().map(({ threadId: child, turnId }) =>
+            activeLease.client
+              .interruptTurn(child, turnId)
+              .catch((error: unknown) =>
+                logAdapterDiagnostic(
+                  "info",
+                  "[CodexAdapter] subagent interrupt failed",
+                  {
+                    error:
+                      error instanceof Error ? error.message : String(error),
+                    sessionId,
+                    threadId: child,
+                    turnId,
+                  },
+                ),
+              ),
+          ),
+        );
+      }
+
       function subscribeThread(nextThreadId: string) {
         lease?.subscribeThread(nextThreadId, {
           onNotification: handleNotification,
           onServerRequest: handleServerRequest,
-          onError: (error) => {
-            endTurnWait();
-            emitError(error);
-          },
+          onError: handleConnectionError,
         });
+      }
+
+      function handleConnectionError(error: Error) {
+        if (connectionError === error) {
+          return;
+        }
+        connectionError = error;
+        const turnWasActive = turnStartedAt !== null;
+        if (turnWasActive) {
+          turnStream.finishTurn();
+          emitError(error);
+        }
+        turnStartedAt = null;
+        endTurnWait();
+      }
+
+      function dropFailedLease() {
+        if (!lease?.client.failed) {
+          return;
+        }
+        lease.release();
+        lease = null;
+        threadReady = false;
+        activeTurnId = null;
       }
 
       function emitProviderSessionUpdate(
@@ -448,6 +503,7 @@ export function createCodexAdapter(
             break;
           }
           case "item/agentMessage/delta":
+          case "item/plan/delta":
             turnStream.handleAgentMessageDelta(notification.params);
             break;
           case "item/reasoning/summaryTextDelta":
@@ -462,14 +518,18 @@ export function createCodexAdapter(
             break;
           case "item/started": {
             const item = getItem(notification.params);
-            if (item) {
+            if (item && isSubAgentActivityItem(item)) {
+              subagentRouter.handleActivity(item);
+            } else if (item) {
               turnStream.handleItem(item, false);
             }
             break;
           }
           case "item/completed": {
             const item = getItem(notification.params);
-            if (item) {
+            if (item && isSubAgentActivityItem(item)) {
+              subagentRouter.handleActivity(item);
+            } else if (item) {
               turnStream.handleItem(item, true);
             }
             break;
@@ -576,6 +636,7 @@ export function createCodexAdapter(
       }
 
       function ensureLease() {
+        dropFailedLease();
         if (!lease) {
           lease = acquireClient();
           lease.onGlobalNotification((notification) => {
@@ -626,6 +687,10 @@ export function createCodexAdapter(
           return requestCodexPermission(payload, request);
         }
 
+        if (canHandleCodexElicitation(request.method)) {
+          return requestCodexElicitation(payload, request);
+        }
+
         if (canHandleCodexQuestionRequest(request.method)) {
           return requestCodexQuestion(payload, request);
         }
@@ -656,6 +721,8 @@ export function createCodexAdapter(
         threadId = result.thread.id;
         subscribeThread(threadId);
         threadReady = true;
+        threadResumable = true;
+        threadInPlanMode = false;
         await syncThreadTitle(appServerLease, result.thread.name);
         emitProviderSessionUpdate(threadId, true);
         logAdapterDiagnostic("info", "[CodexAdapter] thread opened", {
@@ -693,6 +760,7 @@ export function createCodexAdapter(
           ),
         });
         threadReady = true;
+        threadInPlanMode = result.collaborationMode?.mode === "plan";
         await syncThreadTitle(appServerLease, result.thread.name);
         emitProviderSessionUpdate(threadId, true);
         logAdapterDiagnostic("info", "[CodexAdapter] thread opened", {
@@ -784,7 +852,7 @@ export function createCodexAdapter(
             }
 
             if (!threadReady) {
-              const shouldResume = payload.providerSession?.resumable ?? false;
+              const shouldResume = threadResumable;
 
               if (shouldResume && threadId) {
                 try {
@@ -802,6 +870,7 @@ export function createCodexAdapter(
                     },
                   );
                   appServerLease.unsubscribeThread(threadId);
+                  threadResumable = false;
                   emitProviderSessionUpdate(threadId, false);
                   throw createNativeSessionRecoveryError("Codex");
                 }
@@ -857,6 +926,11 @@ export function createCodexAdapter(
               isReasoningEffort(snapshotReasoningEffort)
                 ? snapshotReasoningEffort
                 : null;
+            const planMode = isPlanModeId(
+              messagePayload.sessionModeId === undefined
+                ? payload.session.sessionModeId
+                : messagePayload.sessionModeId,
+            );
             const turnEnded = waitForTurnEnd();
             const turn = await appServerLease.client.startTurn({
               threadId,
@@ -866,10 +940,10 @@ export function createCodexAdapter(
                 payload,
                 activePermissionMode,
               ),
-              ...(isPlanModeId(payload.session.sessionModeId)
+              ...(planMode || threadInPlanMode
                 ? {
                     collaborationMode: createCodexCollaborationMode(
-                      "plan",
+                      planMode ? "plan" : "default",
                       model,
                       reasoningEffort,
                     ),
@@ -882,6 +956,7 @@ export function createCodexAdapter(
               summary: CODEX_REASONING_SUMMARY,
               sandboxPolicy: createSandboxPolicy(payload, activePermissionMode),
             });
+            threadInPlanMode = planMode;
             activeTurnId = turn.turn.id;
             if (disposed || stopRequested) {
               void interruptActiveTurn();
@@ -889,7 +964,12 @@ export function createCodexAdapter(
             await turnEnded;
           } catch (error) {
             endTurnWait();
-            emitError(error);
+            if (error !== connectionError) {
+              if (messagePayload.delivery !== "steer-active-run") {
+                turnStartedAt = null;
+              }
+              emitError(error);
+            }
           }
 
           return userMessage;
@@ -907,7 +987,7 @@ export function createCodexAdapter(
         },
         async stop() {
           stopRequested = true;
-          await interruptActiveTurn();
+          await Promise.all([interruptActiveTurn(), interruptSubagents()]);
         },
         dispose() {
           disposed = true;

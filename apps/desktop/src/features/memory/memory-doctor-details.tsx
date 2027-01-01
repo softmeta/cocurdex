@@ -1,4 +1,4 @@
-import type { MemoryDoctorCheck, MemoryStatus } from "@cocurdex/shared";
+import type { MemoryDoctorCheck, MemoryStatus } from "@windilo/shared";
 import type { TFunction } from "i18next";
 import { ChevronRight, Copy } from "lucide-react";
 import { useTranslation } from "react-i18next";

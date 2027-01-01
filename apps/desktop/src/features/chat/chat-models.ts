@@ -1,4 +1,4 @@
-import { isChatCapableModel, isChatSupportedApi } from "@cocurdex/shared";
+import { isChatCapableModel, isChatSupportedApi } from "@windilo/shared";
 import { atom } from "jotai";
 import { providerConfigsAtom, providerModelsAtom } from "@/features/sessions";
 

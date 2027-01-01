@@ -1,4 +1,4 @@
-import { toolMayMutateWorkspace } from "@cocurdex/shared/internal/workspace-change-tools";
+import { toolMayMutateWorkspace } from "@windilo/shared/internal/workspace-change-tools";
 import { describe, expect, it } from "vitest";
 
 describe("toolMayMutateWorkspace", () => {

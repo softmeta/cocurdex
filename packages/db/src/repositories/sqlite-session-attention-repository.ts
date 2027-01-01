@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type {
   SessionActivityKind,
   SessionResultDisposition,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import { toBoolean, toNullableString } from "../sqlite-types";
 import type {

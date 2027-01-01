@@ -3,7 +3,7 @@ import {
   applySessionRuntimeEvent,
   EMPTY_AGENT_SESSION_RUNTIME_STATE,
   type SessionRuntimeEvent,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export class SessionRuntimeStates {
   private readonly states = new Map<string, AgentSessionRuntimeState>();

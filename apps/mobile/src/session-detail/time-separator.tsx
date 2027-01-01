@@ -1,4 +1,4 @@
-import { formatSeparatorTime } from "@cocurdex/client-runtime";
+import { formatSeparatorTime } from "@windilo/client-runtime";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { space, useThemeColors } from "@/theme";

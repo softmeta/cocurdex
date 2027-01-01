@@ -1,4 +1,4 @@
-import type { InstalledSkill } from "@cocurdex/shared";
+import type { InstalledSkill } from "@windilo/shared";
 import { RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppSearchInput } from "@/components";
@@ -113,7 +113,7 @@ export function SkillList({
           {hasQuery ? null : (
             <SettingsListGroup label={t("skills.list.builtin")}>
               <SettingsListItem
-                dataAttributes={{ "data-skill-pack": "cocurdex" }}
+                dataAttributes={{ "data-skill-pack": "windilo" }}
                 isActive={
                   selection?.kind === "pack" || selection?.kind === "packSkill"
                 }

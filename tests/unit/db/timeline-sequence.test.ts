@@ -2,11 +2,11 @@ import { DatabaseSync } from "node:sqlite";
 import {
   CURRENT_SCHEMA_VERSION,
   initializeDatabase,
-} from "@cocurdex/db/internal/migrations";
-import { createSqliteMessageRepository } from "@cocurdex/db/internal/repositories/sqlite-message-repository";
-import { createSqliteSessionRepository } from "@cocurdex/db/internal/repositories/sqlite-session-repository";
-import { createSqliteToolCallRepository } from "@cocurdex/db/internal/repositories/sqlite-tool-call-repository";
-import type { AgentToolCallRecord, MessageRecord } from "@cocurdex/shared";
+} from "@windilo/db/internal/migrations";
+import { createSqliteMessageRepository } from "@windilo/db/internal/repositories/sqlite-message-repository";
+import { createSqliteSessionRepository } from "@windilo/db/internal/repositories/sqlite-session-repository";
+import { createSqliteToolCallRepository } from "@windilo/db/internal/repositories/sqlite-tool-call-repository";
+import type { AgentToolCallRecord, MessageRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function downgradeToVersionNine(database: DatabaseSync) {

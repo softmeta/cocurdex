@@ -1,4 +1,4 @@
-import type { TeamMemberRecord, TeamSnapshot } from "@cocurdex/shared";
+import type { TeamMemberRecord, TeamSnapshot } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   AlertCircle,

@@ -52,7 +52,7 @@ describe("createInitialAppUpdateState", () => {
 describe("githubReleaseNotesUrl", () => {
   it("points at the tagged GitHub release", () => {
     expect(githubReleaseNotesUrl("0.2.0")).toBe(
-      "https://github.com/softmeta/cocurdex/releases/tag/v0.2.0",
+      "https://github.com/softmeta/windilo/releases/tag/v0.2.0",
     );
   });
 });

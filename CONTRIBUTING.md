@@ -1,6 +1,6 @@
 # Contributing
 
-Cocurdex is pre-release. Bug reports and small, focused fixes are welcome.
+Windilo is pre-release. Bug reports and small, focused fixes are welcome.
 Larger features need an issue and explicit agreement on scope before a pull
 request.
 Participation in this repository is governed by
@@ -15,11 +15,11 @@ By submitting a pull request, patch, or other contribution, you agree that:
 - You license the contribution under the [Functional Source License, Version
   1.1, ALv2 Future License](LICENSE.md) (`FSL-1.1-ALv2`), the same terms that
   cover this repository.
-- softmeta LLC may use the contribution in any Cocurdex product or service,
+- softmeta LLC may use the contribution in any Windilo product or service,
   including hosted offerings and other commercial distribution, under those
   terms.
 - You retain copyright in your contribution.
-- This license does not grant you any right to the Cocurdex name, logo, or
+- This license does not grant you any right to the Windilo name, logo, or
   other trademarks, which remain with softmeta LLC.
 
 If you cannot agree, do not submit the contribution. A separate written
@@ -43,12 +43,12 @@ the primary platform; Windows and Linux follow.
 
 ```bash
 pnpm install
-pnpm --filter @cocurdex/desktop typecheck
-pnpm --filter @cocurdex/unit-desktop test
-pnpm --filter @cocurdex/desktop dev
+pnpm --filter @windilo/desktop typecheck
+pnpm --filter @windilo/unit-desktop test
+pnpm --filter @windilo/desktop dev
 ```
 
-The desktop app starts the local daemon. The desktop does not require a Cocurdex
+The desktop app starts the local daemon. The desktop does not require a Windilo
 cloud account, the relay, or the push gateway.
 
 After changing TypeScript, run typecheck on the touched packages and

@@ -1,7 +1,7 @@
 import {
   decodeNoteDocBytes,
   encodeNoteDocBytes,
-} from "@cocurdex/note-doc/bytes";
+} from "@windilo/note-doc/bytes";
 import { atom } from "jotai";
 import { applySavedNoteRecord, waitForNoteSaves } from "./note-save-store";
 import { notesApi } from "./notes-api";
@@ -60,7 +60,7 @@ async function appendMarkdownThroughDaemon(noteId: string, clip: string) {
     diffNoteDoc,
     noteDocStateVector,
     noteDocToMarkdown,
-  } = await import("@cocurdex/note-doc");
+  } = await import("@windilo/note-doc");
   const state = decodeNoteDocBytes(snapshot.update);
   const next = applyMarkdownToNoteDoc(
     state,
@@ -75,10 +75,7 @@ async function appendMarkdownThroughDaemon(noteId: string, clip: string) {
 }
 
 export type InsertMarkdownIntoNoteResult =
-  | "inserted"
-  | "created"
-  | "failed"
-  | "no-root";
+  "inserted" | "created" | "failed" | "no-root";
 
 export const insertMarkdownIntoActiveNoteAtom = atom(
   null,

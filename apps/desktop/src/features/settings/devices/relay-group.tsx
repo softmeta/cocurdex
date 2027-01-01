@@ -6,7 +6,7 @@ import {
   OFFICIAL_RELAY_URL,
   parseRelayCredential,
   type RelaySettingsUpdate,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

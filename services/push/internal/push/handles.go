@@ -13,7 +13,7 @@ import (
 
 const (
 	handlePrefix         = "v1."
-	handleAssociatedData = "cocurdex-push-handle/1"
+	handleAssociatedData = "windilo-push-handle/1"
 	HandleKeyLength      = chacha20poly1305.KeySize
 )
 

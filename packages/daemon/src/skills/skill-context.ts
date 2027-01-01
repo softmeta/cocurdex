@@ -5,14 +5,14 @@ import {
   type SkillLocationEnv,
   type SkillRootLocation,
   skillRoots,
-} from "@cocurdex/agent-adapters";
+} from "@windilo/agent-adapters";
 import type {
   SkillLibraryScope,
   SkillRef,
   SkillTarget,
   SkillWorkspaceInfo,
-} from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import { readSkillLock, type SkillLockFile } from "./skill-locks";
 
 export type WorkspaceResolver = (

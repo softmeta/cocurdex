@@ -1,16 +1,16 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { closeDurableHosts } from "@cocurdex/agent-adapters";
-import { createDurablePiSession } from "@cocurdex/agent-adapters/internal/pi-durable/durable-session";
-import type { AgentEvent, AgentProviderSessionRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
+import { closeDurableHosts } from "@windilo/agent-adapters";
+import { createDurablePiSession } from "@windilo/agent-adapters/internal/pi-durable/durable-session";
+import type { AgentEvent, AgentProviderSessionRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   assistantSession,
   closeDatabases,
   stubSnapshot,
-  useCocurdexDatabase,
+  useWindiloDatabase,
 } from "./durable-fixtures";
 
 const tempDirs = createTempDirs();
@@ -24,8 +24,8 @@ describe("a durable run resumed after a restart", () => {
   it("counts the usage of model calls made before the restart once", async () => {
     const stub = await startStubLlmServer();
     try {
-      const userDataPath = await tempDirs.create("cocurdex-durable-usage-");
-      useCocurdexDatabase(userDataPath);
+      const userDataPath = await tempDirs.create("windilo-durable-usage-");
+      useWindiloDatabase(userDataPath);
       const workspaceRootPath = path.join(userDataPath, "personal");
       mkdirSync(workspaceRootPath, { recursive: true });
       writeFileSync(path.join(workspaceRootPath, "notes.txt"), "Miso\n");

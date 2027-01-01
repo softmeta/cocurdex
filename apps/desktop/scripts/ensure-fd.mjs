@@ -71,13 +71,13 @@ function extractArchive(archivePath, destination, isZip) {
         "-NoProfile",
         "-NonInteractive",
         "-Command",
-        "Expand-Archive -LiteralPath $env:COCURDEX_FD_ARCHIVE -DestinationPath $env:COCURDEX_FD_DEST -Force",
+        "Expand-Archive -LiteralPath $env:WINDILO_FD_ARCHIVE -DestinationPath $env:WINDILO_FD_DEST -Force",
       ],
       {
         env: {
           ...process.env,
-          COCURDEX_FD_ARCHIVE: archivePath,
-          COCURDEX_FD_DEST: destination,
+          WINDILO_FD_ARCHIVE: archivePath,
+          WINDILO_FD_DEST: destination,
         },
         stdio: "inherit",
       },
@@ -121,7 +121,7 @@ async function prepareTarget(target) {
     }
   }
 
-  const tempDir = await mkdtemp(path.join(tmpdir(), "cocurdex-fd-"));
+  const tempDir = await mkdtemp(path.join(tmpdir(), "windilo-fd-"));
   const archivePath = path.join(tempDir, isZip ? "fd.zip" : "fd.tar.gz");
 
   try {

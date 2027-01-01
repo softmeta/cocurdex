@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { SkillFileChange } from "@cocurdex/shared";
+import type { SkillFileChange } from "@windilo/shared";
 import { formatPatch, structuredPatch } from "diff";
 import {
   classifySkillFile,

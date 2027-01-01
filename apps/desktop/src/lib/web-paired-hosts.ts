@@ -1,6 +1,6 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 
-const DB_NAME = "cocurdex-web";
+const DB_NAME = "windilo-web";
 const DB_VERSION = 1;
 const HOSTS_STORE = "pairedHosts";
 const KEYS_STORE = "keys";

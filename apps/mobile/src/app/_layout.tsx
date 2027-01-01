@@ -1,6 +1,6 @@
 import "@/runtime";
 import "@/i18n";
-import { pathBaseName } from "@cocurdex/shared";
+import { pathBaseName } from "@windilo/shared";
 import { NavigationBar } from "expo-navigation-bar";
 import {
   type ErrorBoundaryProps,
@@ -14,7 +14,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { LaunchReady } from "@/launch";
 import { MermaidRendererHost } from "@/markdown";
-import { useNotificationRoutes } from "@/notifications";
+import { useNotificationRoutes } from "@/notifications/notification-routes";
 import {
   navigationThemes,
   themeColors,

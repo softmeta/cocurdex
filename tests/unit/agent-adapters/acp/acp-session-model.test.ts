@@ -8,7 +8,7 @@ import {
   resolveAcpModelId,
   resolveAcpReasoningEffort,
   toAcpReasoningEffort,
-} from "@cocurdex/agent-adapters/internal/acp/acp-session-model";
+} from "@windilo/agent-adapters/internal/acp/acp-session-model";
 import { describe, expect, it } from "vitest";
 
 const grokResponse = {

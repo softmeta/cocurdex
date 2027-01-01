@@ -1,8 +1,8 @@
 import {
   alertAllowed,
   routineRunAlert,
-} from "@cocurdex/daemon/internal/outbox/alert-policy";
-import type { RoutineRunRecord } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/outbox/alert-policy";
+import type { RoutineRunRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const plain = {

@@ -1,13 +1,13 @@
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   type AgentId,
   isAgentId,
   type ProviderAuthMethod,
   type ProviderConfigRecord,
   type ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -34,21 +34,21 @@ import { readStdin } from "./read-stdin";
 
 export function providerUsageLines() {
   return [
-    "  cocurdex provider list [--json]",
-    "  cocurdex provider templates [--json]",
-    "  cocurdex provider add <id> [--template <template-id>] [--name <name>] [--base-url <url>]",
-    "  cocurdex provider update <id> [--name <name>] [--base-url <url>] [--enable|--disable]",
-    "  cocurdex provider remove <id>",
-    "  cocurdex provider status <id> [--json]",
-    "  cocurdex provider login <id> [--method oauth|api_key] [--no-tui]",
-    "  cocurdex provider logout <id>",
-    "  cocurdex provider key set <id>   (reads the key from stdin)",
-    "  cocurdex provider key clear <id>",
-    "  cocurdex provider models [<id>] [--refresh] [--json]   (--refresh without <id> refreshes every provider)",
+    "  windilo provider list [--json]",
+    "  windilo provider templates [--json]",
+    "  windilo provider add <id> [--template <template-id>] [--name <name>] [--base-url <url>]",
+    "  windilo provider update <id> [--name <name>] [--base-url <url>] [--enable|--disable]",
+    "  windilo provider remove <id>",
+    "  windilo provider status <id> [--json]",
+    "  windilo provider login <id> [--method oauth|api_key] [--no-tui]",
+    "  windilo provider logout <id>",
+    "  windilo provider key set <id>   (reads the key from stdin)",
+    "  windilo provider key clear <id>",
+    "  windilo provider models [<id>] [--refresh] [--json]   (--refresh without <id> refreshes every provider)",
     ...providerModelUsageLines(),
-    "  cocurdex provider default [--agent <agent>] [--provider <id> --model <model-id>] [--json]",
-    "  cocurdex provider import <file|->   (pi models.json format)",
-    "  cocurdex provider export [--output <file>]",
+    "  windilo provider default [--agent <agent>] [--provider <id> --model <model-id>] [--json]",
+    "  windilo provider import <file|->   (pi models.json format)",
+    "  windilo provider export [--output <file>]",
   ];
 }
 
@@ -195,7 +195,7 @@ async function loginProvider(providerId: string, parsed: ParsedArgs) {
 
 async function handleKeyCommand(args: string[]) {
   const [subaction, providerId] = args;
-  const usage = "cocurdex provider key set|clear <id>";
+  const usage = "windilo provider key set|clear <id>";
   requireArg(providerId, usage);
   if (subaction === "set") {
     const apiKey = await readApiKey();
@@ -274,7 +274,7 @@ async function handleDefaultCommand(parsed: ParsedArgs) {
   if (parsed.flags.has("provider") || parsed.flags.has("model")) {
     const agent = requireArg(
       agentId,
-      "cocurdex provider default --agent <agent> --provider <id> --model <model-id>",
+      "windilo provider default --agent <agent> --provider <id> --model <model-id>",
     );
     await withDaemon(() =>
       requestDaemon("provider.default.set", {
@@ -326,7 +326,7 @@ export async function handleProviderCommand(
     case "add":
       printResult(
         await addProvider(
-          requireArg(providerId, "cocurdex provider add <id> ..."),
+          requireArg(providerId, "windilo provider add <id> ..."),
           parsed,
         ),
         parsed,
@@ -335,14 +335,14 @@ export async function handleProviderCommand(
     case "update":
       printResult(
         await updateProvider(
-          requireArg(providerId, "cocurdex provider update <id> ..."),
+          requireArg(providerId, "windilo provider update <id> ..."),
           parsed,
         ),
         parsed,
       );
       return true;
     case "remove": {
-      const id = requireArg(providerId, "cocurdex provider remove <id>");
+      const id = requireArg(providerId, "windilo provider remove <id>");
       await withDaemon(() =>
         requestDaemon("provider.config.delete", { providerId: id }),
       );
@@ -350,7 +350,7 @@ export async function handleProviderCommand(
       return true;
     }
     case "status": {
-      const id = requireArg(providerId, "cocurdex provider status <id>");
+      const id = requireArg(providerId, "windilo provider status <id>");
       printResult(
         await withDaemon(() =>
           requestDaemon("provider.auth.read", { providerId: id }),
@@ -361,12 +361,12 @@ export async function handleProviderCommand(
     }
     case "login":
       await loginProvider(
-        requireArg(providerId, "cocurdex provider login <id>"),
+        requireArg(providerId, "windilo provider login <id>"),
         parsed,
       );
       return true;
     case "logout": {
-      const id = requireArg(providerId, "cocurdex provider logout <id>");
+      const id = requireArg(providerId, "windilo provider logout <id>");
       await withDaemon(() =>
         requestDaemon("provider.auth.logout", { providerId: id }),
       );

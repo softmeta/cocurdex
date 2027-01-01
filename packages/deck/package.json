@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/deck",
+  "name": "@windilo/deck",
   "private": true,
   "type": "module",
   "exports": {
@@ -18,11 +18,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/note-doc": "workspace:*",
-    "@cocurdex/shared": "workspace:*",
-    "fast-xml-parser": "^5.12.0",
+    "@windilo/note-doc": "workspace:*",
+    "@windilo/shared": "workspace:*",
+    "fast-xml-parser": "^5.12.2",
     "jszip": "^3.10.2",
-    "pdfkit": "0.20.2",
+    "pdfkit": "0.21.0",
     "pptxgenjs": "4.0.1",
     "zod": "^4.6.7"
   },

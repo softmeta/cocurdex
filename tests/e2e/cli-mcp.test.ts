@@ -1,20 +1,20 @@
 import { writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
 const tempDirs = createTempDirs();
 const fixtureServer = createRequire(import.meta.url).resolve(
-  "@cocurdex/test-harness/fixtures/mcp-stdio-server.mjs",
+  "@windilo/test-harness/fixtures/mcp-stdio-server.mjs",
 );
 
-describe("cocurdex mcp CLI", () => {
+describe("windilo mcp CLI", () => {
   let daemon: DaemonProcess;
   let cli: (args: string[], input?: string) => ReturnType<typeof runCli>;
 
@@ -89,7 +89,7 @@ describe("cocurdex mcp CLI", () => {
   });
 
   it("imports servers from JSON and redacts secrets in show", async () => {
-    const dir = await tempDirs.create("cocurdex-mcp-import-");
+    const dir = await tempDirs.create("windilo-mcp-import-");
     const file = path.join(dir, "servers.json");
     await writeFile(
       file,
@@ -149,7 +149,7 @@ describe("cocurdex mcp CLI", () => {
       unsupported: null,
     });
     const shown = JSON.parse((await cli(["mcp", "show", "fixture"])).stdout);
-    expect(shown.cocurdex).toEqual({ agents: ["pi", "codex", "opencode"] });
+    expect(shown.windilo).toEqual({ agents: ["pi", "codex", "opencode"] });
 
     expect((await cli(["mcp", "agents", "fixture", "--none"])).code).toBe(0);
     const listed = await cli(["mcp", "list", "--json"]);

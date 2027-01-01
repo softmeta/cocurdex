@@ -3,7 +3,7 @@ import type {
   ImageAttachment,
   MessageAttachment,
   MessageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { DelegationError } from "./work-targets";
 
 function attachmentId(attachment: MessageAttachment) {

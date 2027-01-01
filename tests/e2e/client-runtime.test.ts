@@ -1,15 +1,15 @@
 import {
   createHostConnection,
   type HostConnection,
-} from "@cocurdex/client-runtime";
-import { readDaemonMetadata } from "@cocurdex/daemon/client";
-import type { CocurdexDaemonEvent } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/client-runtime";
+import { readDaemonMetadata } from "@windilo/daemon/client";
+import type { WindiloDaemonEvent } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   type DaemonProcess,
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -48,9 +48,9 @@ async function start(userDataPath: string) {
 
 describe("client runtime against a real daemon", () => {
   it("streams events and requests over one host connection", async () => {
-    const daemon = await start(tempDirs.createSync("cocurdex-e2e-host-"));
+    const daemon = await start(tempDirs.createSync("windilo-e2e-host-"));
     const host = connectHost(daemon.userDataPath);
-    const events: CocurdexDaemonEvent[] = [];
+    const events: WindiloDaemonEvent[] = [];
     host.onEvent((event) => events.push(event));
     await waitFor(() => host.getState().status === "live");
     expect(host.getState().epoch).toBe(daemon.metadata.startedAt);
@@ -68,10 +68,10 @@ describe("client runtime against a real daemon", () => {
   });
 
   it("reconnects across a daemon restart and asks clients to resync", async () => {
-    const userDataPath = tempDirs.createSync("cocurdex-e2e-host-restart-");
+    const userDataPath = tempDirs.createSync("windilo-e2e-host-restart-");
     const first = await start(userDataPath);
     const host = connectHost(userDataPath);
-    const events: CocurdexDaemonEvent[] = [];
+    const events: WindiloDaemonEvent[] = [];
     host.onEvent((event) => events.push(event));
     await waitFor(() => host.getState().status === "live");
     await host.request("note.create", { title: "before restart" });
@@ -101,7 +101,7 @@ describe("client runtime against a real daemon", () => {
   });
 
   it("replays a mutation with the same key after a daemon restart", async () => {
-    const userDataPath = tempDirs.createSync("cocurdex-e2e-host-receipt-");
+    const userDataPath = tempDirs.createSync("windilo-e2e-host-receipt-");
     const first = await start(userDataPath);
     const host = connectHost(userDataPath);
     host.onEvent(() => undefined);

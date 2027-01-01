@@ -1,4 +1,4 @@
-import type { ProductSkillScope } from "@cocurdex/shared";
+import type { ProductSkillScope } from "@windilo/shared";
 import useSWR from "swr";
 import { desktopApi } from "@/lib";
 import type { ProductSkillsStatus } from "@/lib/types";

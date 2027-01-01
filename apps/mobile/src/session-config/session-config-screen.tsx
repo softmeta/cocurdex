@@ -1,15 +1,22 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import {
   type AgentPermissionMode,
   isAgentPermissionModeSupportedForModel,
   isAttendedConfigChange,
   type SessionRuntimeSelection,
   sessionConfigurationOf,
-} from "@cocurdex/shared";
+  supportsAgentSwitch,
+} from "@windilo/shared";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { usePermissionModeLabels } from "@/agents";
+import {
+  AgentIcon,
+  pickerAgents,
+  useAgents,
+  useAvailabilityLabels,
+  usePermissionModeLabels,
+} from "@/agents";
 import { hostConnection } from "@/connection";
 import { RuntimeRows } from "@/session-runtime";
 import {
@@ -24,6 +31,8 @@ import { ConfigOptionRows } from "./config-option-rows";
 import { McpSection } from "./mcp-section";
 import { useSessionConfigState } from "./session-config-state";
 
+const ROW_AGENT_ICON = 22;
+
 export function SessionConfigScreen({
   host,
   sessionId,
@@ -37,6 +46,8 @@ export function SessionConfigScreen({
   const modeLabels = usePermissionModeLabels();
   const { session, agent, models, snapshot, axes, configOptions, mcpServers } =
     useSessionConfigState(host, sessionId);
+  const agentList = useAgents(host.hostId);
+  const availability = useAvailabilityLabels();
   const [failed, setFailed] = useState(false);
   const [needsExecute, setNeedsExecute] = useState(false);
   const open = useOptionSheet();
@@ -83,6 +94,38 @@ export function SessionConfigScreen({
     );
   };
 
+  const openAgents = () => {
+    if (!session) return;
+    void agentList.mutate();
+    const running = session.status === "running";
+    open({
+      title: t("newSession.agent"),
+      subtitle: running
+        ? t("sessionConfig.agentWhileRunning")
+        : t("sessionConfig.agentHandoff"),
+      items: pickerAgents(agentList.data ?? [], session.agentType).map(
+        (entry) => ({
+          key: entry.id,
+          testID: `session-config-agent-${entry.id}`,
+          label: entry.label,
+          leading: <AgentIcon agentId={entry.id} size={ROW_AGENT_ICON} />,
+          supporting: availability[entry.availability],
+          selected: entry.id === session.agentType,
+          onPress: () => {
+            if (running || entry.availability !== "available") return;
+            if (entry.id === session.agentType) return;
+            void attempt(() =>
+              connection.request("session.switchAgent", {
+                sessionId,
+                agentType: entry.id,
+              }),
+            );
+          },
+        }),
+      ),
+    });
+  };
+
   const permissionModes = (agent?.capabilities.permissionModes ?? []).filter(
     (mode) =>
       !session ||
@@ -121,6 +164,15 @@ export function SessionConfigScreen({
             ) : undefined
           }
         >
+          {session && canConfigure && supportsAgentSwitch(session) ? (
+            <ValueFormRow
+              testID="session-config-agent"
+              label={t("newSession.agent")}
+              value={agent?.label ?? session.agentType}
+              icon={<AgentIcon agentId={session.agentType} size={16} />}
+              onPress={openAgents}
+            />
+          ) : null}
           <ValueFormRow
             testID="session-config-model"
             label={t("newSession.model")}

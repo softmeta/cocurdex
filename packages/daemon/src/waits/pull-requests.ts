@@ -2,7 +2,7 @@ import {
   type PullRequestChecks,
   type PullRequestState,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { z } from "zod";
 
 /** Reads pull requests of one code host. */
@@ -104,7 +104,7 @@ export function createGitHubPullRequests(
     const response = await fetchImpl(`${API}${path}`, {
       headers: {
         Accept: "application/vnd.github+json",
-        "User-Agent": "cocurdex",
+        "User-Agent": "windilo",
         "X-GitHub-Api-Version": "2022-11-28",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(cached ? { "If-None-Match": cached.etag } : {}),

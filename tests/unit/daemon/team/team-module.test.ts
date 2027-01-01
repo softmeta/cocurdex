@@ -1,8 +1,8 @@
 import {
   TeamModule,
   type TeammateReportCommand,
-} from "@cocurdex/daemon/internal/team/team-module";
-import type { TeamRepository } from "@cocurdex/db";
+} from "@windilo/daemon/internal/team/team-module";
+import type { TeamRepository } from "@windilo/db";
 import type {
   AgentRoleRecord,
   RunRecord,
@@ -13,7 +13,7 @@ import type {
   TeamMemberRecord,
   TeamRecord,
   TeamTaskRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function session(overrides: Partial<SessionRecord>): SessionRecord {

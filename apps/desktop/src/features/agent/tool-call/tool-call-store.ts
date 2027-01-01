@@ -2,7 +2,7 @@ import type {
   AgentEvent,
   AgentToolCallRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 import {
   refreshToolCallResultAtom,

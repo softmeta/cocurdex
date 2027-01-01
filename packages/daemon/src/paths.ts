@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-import { ReasonError } from "@cocurdex/shared/errors";
+import { ReasonError } from "@windilo/shared/errors";
 
-export const DATABASE_FILENAME = "cocurdex.sqlite";
+export const DATABASE_FILENAME = "windilo.sqlite";
 export const DAEMON_METADATA_FILENAME = "daemon.json";
-export const COCURDEX_USER_DATA_PATH_ENV = "COCURDEX_USER_DATA_PATH";
+export const WINDILO_USER_DATA_PATH_ENV = "WINDILO_USER_DATA_PATH";
 
 export function getDefaultUserDataPath(
   platform = process.platform,
@@ -14,26 +14,26 @@ export function getDefaultUserDataPath(
   home = homedir(),
 ) {
   if (platform === "darwin") {
-    return path.join(home, "Library", "Application Support", "Cocurdex");
+    return path.join(home, "Library", "Application Support", "Windilo");
   }
 
   if (platform === "win32") {
     return path.join(
       env.APPDATA ?? path.join(home, "AppData", "Roaming"),
-      "Cocurdex",
+      "Windilo",
     );
   }
 
   return path.join(
     env.XDG_CONFIG_HOME ?? path.join(home, ".config"),
-    "Cocurdex",
+    "Windilo",
   );
 }
 
 export function getConfiguredUserDataPath(
   env: NodeJS.ProcessEnv = process.env,
 ): string {
-  const configuredPath = env[COCURDEX_USER_DATA_PATH_ENV]?.trim();
+  const configuredPath = env[WINDILO_USER_DATA_PATH_ENV]?.trim();
   return configuredPath || getDefaultUserDataPath();
 }
 
@@ -46,7 +46,7 @@ export function getDaemonSocketPath(
       .update(path.resolve(userDataPath))
       .digest("hex")
       .slice(0, 16);
-    return `\\\\.\\pipe\\cocurdex-daemon-${profileId}`;
+    return `\\\\.\\pipe\\windilo-daemon-${profileId}`;
   }
 
   const socketPath = path.posix.join(userDataPath, "daemon.sock");
@@ -54,7 +54,7 @@ export function getDaemonSocketPath(
   if (Buffer.byteLength(socketPath) > maxBytes) {
     throw new ReasonError(
       "daemon.socketPathTooLong",
-      `Daemon socket path is longer than ${maxBytes} bytes, the limit on ${platform}: ${socketPath}. Use a shorter ${COCURDEX_USER_DATA_PATH_ENV}.`,
+      `Daemon socket path is longer than ${maxBytes} bytes, the limit on ${platform}: ${socketPath}. Use a shorter ${WINDILO_USER_DATA_PATH_ENV}.`,
     );
   }
   return socketPath;

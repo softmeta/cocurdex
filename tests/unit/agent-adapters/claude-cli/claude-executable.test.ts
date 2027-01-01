@@ -1,4 +1,4 @@
-import { resolveClaudeSdkExecutablePath } from "@cocurdex/agent-adapters/internal/claude-cli/claude-executable";
+import { resolveClaudeSdkExecutablePath } from "@windilo/agent-adapters/internal/claude-cli/claude-executable";
 import { describe, expect, it } from "vitest";
 
 const SHIM_PATH = "C:\\Users\\dev\\AppData\\Roaming\\npm\\claude.cmd";

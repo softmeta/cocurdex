@@ -8,7 +8,7 @@ import {
   isClosedStatusCategory,
   normalizeViewDisplay,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   assertRevision,
   requireColumn,

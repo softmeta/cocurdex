@@ -3,7 +3,7 @@ import type {
   HostPairingRecord,
   HostRemoteAccessStatus,
   PairedDevice,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useCallback, useState } from "react";
 import { desktopApi, useMountEffect } from "@/lib";
 

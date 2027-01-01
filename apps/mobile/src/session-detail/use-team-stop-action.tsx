@@ -1,4 +1,4 @@
-import type { TeamSnapshot } from "@cocurdex/shared";
+import type { TeamSnapshot } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { hostConnection } from "@/connection";
 import { type HeaderButtonItem, useConfirm } from "@/ui";

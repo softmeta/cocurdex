@@ -1,9 +1,9 @@
-import { type ActivityKind, getActivityState } from "@cocurdex/client-runtime";
+import { type ActivityKind, getActivityState } from "@windilo/client-runtime";
 import type {
   AgentTurnCompletedEvent,
   MessageRecord,
   SessionObservationSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { CondensedItem, LivePhase } from "./transcript-activity";
 
 export type SessionPresentation = "work" | "chat" | "assistant";

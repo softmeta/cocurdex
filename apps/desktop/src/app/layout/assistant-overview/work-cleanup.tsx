@@ -1,4 +1,4 @@
-import type { WorkCleanupBlocker } from "@cocurdex/shared";
+import type { WorkCleanupBlocker } from "@windilo/shared";
 import { FolderGit2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, Text } from "@/components/ui";

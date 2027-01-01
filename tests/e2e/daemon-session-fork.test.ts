@@ -1,17 +1,17 @@
-import { requestDaemon, subscribeDaemonEvents } from "@cocurdex/daemon/client";
-import type { CocurdexDaemonEvent, SessionRecord } from "@cocurdex/shared";
-import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
+import type { SessionRecord, WindiloDaemonEvent } from "@windilo/shared";
+import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
 import {
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
-import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/test-harness/helpers/daemon-process";
+import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 import { createGitRepository } from "./helpers/git-repository";
 
-function completedRun(events: CocurdexDaemonEvent[], sessionId: string) {
+function completedRun(events: WindiloDaemonEvent[], sessionId: string) {
   return events.some(
     (event) =>
       event.type === "run.updated" &&
@@ -25,7 +25,7 @@ describe("session fork over the real socket", () => {
     const stub = await startStubLlmServer();
     const repo = await createGitRepository();
     const daemon = await spawnDaemon();
-    const events: CocurdexDaemonEvent[] = [];
+    const events: WindiloDaemonEvent[] = [];
     const subscription = await subscribeDaemonEvents(
       (event) => events.push(event),
       daemon.options,
@@ -114,7 +114,7 @@ describe("session fork over the real socket", () => {
       };
 
       const whole = await forkThenSend([], "Try another approach");
-      expect(whole.body).not.toContain("cocurdex_context_handoff");
+      expect(whole.body).not.toContain("windilo_context_handoff");
       expect(whole.body).toContain("Where is the parser?");
       expect(whole.body).toContain("Parser rewritten");
       expect(whole.transfers).toMatchObject([
@@ -132,7 +132,7 @@ describe("session fork over the real socket", () => {
         ["--through", firstPrompt],
         "Explain the parser instead",
       );
-      expect(partial.body).not.toContain("cocurdex_context_handoff");
+      expect(partial.body).not.toContain("windilo_context_handoff");
       expect(partial.body).toContain("Found the parser");
       expect(partial.body).not.toContain("Rewrite the parser");
       expect(partial.transfers).toMatchObject([

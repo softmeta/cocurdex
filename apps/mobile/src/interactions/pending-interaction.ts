@@ -3,7 +3,7 @@ import type {
   AgentPlanApprovalRecord,
   AgentQuestionRequestRecord,
   SessionInteractionSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type PendingInteraction =
   | { kind: "permission"; record: AgentPermissionRequestRecord }

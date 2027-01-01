@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { withWindowsGuiSubsystem } from "./pe-subsystem.mjs";
 
-const HEADLESS_NODE_VERSION = "24.22.2";
+const HEADLESS_NODE_VERSION = "26.15.1";
 const DOWNLOAD_TIMEOUT_MS = 120_000;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -53,7 +53,7 @@ const outDir = path.resolve(
   desktopRoot,
   args["out-dir"] ?? path.join("release", "headless"),
 );
-const name = `cocurdex-headless-${target}`;
+const name = `windilo-headless-${target}`;
 const stage = path.join(outDir, name);
 
 function run(command, commandArgs, options = {}) {
@@ -111,7 +111,7 @@ async function installNodeRuntime(runtimeDir) {
     const bytes = await readFile(nodeExe);
     await writeFile(path.join(runtimeDir, "node.exe"), bytes);
     await writeFile(
-      path.join(runtimeDir, "cocurdex-daemon.exe"),
+      path.join(runtimeDir, "windilo-daemon.exe"),
       withWindowsGuiSubsystem(bytes),
     );
     return;
@@ -240,10 +240,10 @@ function windowsLauncher() {
 async function installLaunchers(binDir) {
   await mkdir(binDir, { recursive: true });
   if (isWindows) {
-    await writeFile(path.join(binDir, "cocurdex.cmd"), windowsLauncher());
+    await writeFile(path.join(binDir, "windilo.cmd"), windowsLauncher());
     return;
   }
-  const launcher = path.join(binDir, "cocurdex");
+  const launcher = path.join(binDir, "windilo");
   await writeFile(launcher, posixLauncher());
   await chmod(launcher, 0o755);
 }
@@ -272,7 +272,7 @@ async function archive() {
 const webRoot = path.join(desktopRoot, "out", "renderer");
 if (!existsSync(path.join(webRoot, "index.html"))) {
   throw new Error(
-    "Missing out/renderer: run `pnpm --filter @cocurdex/desktop build` first",
+    "Missing out/renderer: run `pnpm --filter @windilo/desktop build` first",
   );
 }
 
@@ -283,7 +283,7 @@ run(process.execPath, [
   "--out-dir",
   libDir,
 ]);
-for (const electronLauncher of ["cocurdex", "cocurdex.cmd"]) {
+for (const electronLauncher of ["windilo", "windilo.cmd"]) {
   await rm(path.join(libDir, electronLauncher), { force: true });
 }
 await cp(

@@ -1,5 +1,5 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
-import { isSupportedLocale } from "@cocurdex/shared";
+import type { SavedHost } from "@windilo/client-runtime";
+import { isSupportedLocale } from "@windilo/shared";
 import i18n from "i18next";
 import { useSyncExternalStore } from "react";
 import { hostConnection } from "@/connection";

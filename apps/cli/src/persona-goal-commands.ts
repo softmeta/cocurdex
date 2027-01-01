@@ -1,10 +1,10 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   DELEGATED_WORK_MODES,
   GOAL_CHECK_STATES,
   type GoalCheckInput,
   type GoalFields,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -17,19 +17,19 @@ import { findPersonaByRef } from "./persona-commands";
 
 const FIELD_FLAGS =
   "[--done-when <text>] [--constraints <json array>] [--checks <json array>] [--next-action <text>] [--waiting-for <text>]";
-const LIST_USAGE = "cocurdex persona goal list [<persona>] [--all] [--json]";
-const SHOW_USAGE = "cocurdex persona goal show <goal> [--json]";
-const CREATE_USAGE = `cocurdex persona goal create <persona> (--title <title>|--issue <COC-12|id>) ${FIELD_FLAGS} [--json]`;
-const UPDATE_USAGE = `cocurdex persona goal update <goal> [--title <title>] ${FIELD_FLAGS} [--conclusion <text>] [--phase active|waiting_user|waiting_event] [--expected-revision <n>] [--json]`;
+const LIST_USAGE = "windilo persona goal list [<persona>] [--all] [--json]";
+const SHOW_USAGE = "windilo persona goal show <goal> [--json]";
+const CREATE_USAGE = `windilo persona goal create <persona> (--title <title>|--issue <WND-12|id>) ${FIELD_FLAGS} [--json]`;
+const UPDATE_USAGE = `windilo persona goal update <goal> [--title <title>] ${FIELD_FLAGS} [--conclusion <text>] [--phase active|waiting_user|waiting_event] [--expected-revision <n>] [--json]`;
 const QUEUE_USAGE =
-  "cocurdex persona goal queue <persona> (--title <title>|--issue <COC-12|id>) [--prompt <text>] [--workspace <id|name>] [--role <id|name>] [--host <id|name>] [--worktree] [--base <ref>] [--mode edit|inspect|plan] [--priority urgent|high|medium|low|none] [--done-when <text>] [--constraints <json array>] [--checks <json array>] [--json]";
+  "windilo persona goal queue <persona> (--title <title>|--issue <WND-12|id>) [--prompt <text>] [--workspace <id|name>] [--role <id|name>] [--host <id|name>] [--worktree] [--base <ref>] [--mode edit|inspect|plan] [--priority urgent|high|medium|low|none] [--done-when <text>] [--constraints <json array>] [--checks <json array>] [--json]";
 const SNOOZE_USAGE =
-  "cocurdex persona goal snooze <goal> --until <ISO time with offset> [--json]";
-const ACCEPT_USAGE = "cocurdex persona goal accept <goal> [--json]";
+  "windilo persona goal snooze <goal> --until <ISO time with offset> [--json]";
+const ACCEPT_USAGE = "windilo persona goal accept <goal> [--json]";
 const REOPEN_USAGE =
-  "cocurdex persona goal reopen <goal> [--feedback <text>] [--json]";
+  "windilo persona goal reopen <goal> [--feedback <text>] [--json]";
 const DROP_USAGE =
-  "cocurdex persona goal drop <goal> [--reason <text>] [--json]";
+  "windilo persona goal drop <goal> [--reason <text>] [--json]";
 
 const PHASES = ["active", "waiting_user", "waiting_event"] as const;
 
@@ -97,9 +97,8 @@ function goalFields(parsed: ParsedArgs): GoalFields {
 }
 
 const ASSIGN_USAGE =
-  "cocurdex persona goal assign <goal> --to <persona> [--json]";
-const METRICS_USAGE =
-  "cocurdex persona metrics <persona> [--days <n>] [--json]";
+  "windilo persona goal assign <goal> --to <persona> [--json]";
+const METRICS_USAGE = "windilo persona metrics <persona> [--days <n>] [--json]";
 
 export async function handlePersonaMetricsCommand(
   [ref]: string[],
@@ -118,7 +117,7 @@ export async function handlePersonaMetricsCommand(
   );
 }
 
-const QUEUE_SWITCH_USAGE = "cocurdex persona queue [pause|resume] [--json]";
+const QUEUE_SWITCH_USAGE = "windilo persona queue [pause|resume] [--json]";
 
 export async function handlePersonaQueueCommand(
   [action]: string[],

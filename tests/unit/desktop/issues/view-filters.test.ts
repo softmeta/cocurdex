@@ -1,4 +1,4 @@
-import type { ViewFilter } from "@cocurdex/shared";
+import type { ViewFilter } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   dateSelection,

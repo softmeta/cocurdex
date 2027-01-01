@@ -1,5 +1,5 @@
-import { postedMessagesSinceReply } from "@cocurdex/daemon/internal/personal/posted-messages";
-import type { MessageOrigin, MessageRecord } from "@cocurdex/shared";
+import { postedMessagesSinceReply } from "@windilo/daemon/internal/personal/posted-messages";
+import type { MessageOrigin, MessageRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 let seq = 0;

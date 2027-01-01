@@ -1,12 +1,12 @@
-import type { SessionRecord } from "@cocurdex/shared/internal/contracts";
+import type { SessionRecord } from "@windilo/shared/internal/contracts";
 import {
   choosePeerDelivery,
   decideRequesterReport,
   isPeerReachable,
   renderPeerEnvelope,
   stripPeerEnvelope,
-} from "@cocurdex/shared/internal/peer-messaging";
-import { renderTeammateReport } from "@cocurdex/shared/internal/team";
+} from "@windilo/shared/internal/peer-messaging";
+import { renderTeammateReport } from "@windilo/shared/internal/team";
 import { describe, expect, it } from "vitest";
 
 function session(overrides: Partial<SessionRecord> = {}): SessionRecord {

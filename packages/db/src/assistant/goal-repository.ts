@@ -5,7 +5,7 @@ import {
   type GoalCheck,
   type GoalHold,
   type GoalWorkPlan,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { parseJson, type SqliteRow, toNullableString } from "../sqlite-types";
 
 export interface GoalRepository {

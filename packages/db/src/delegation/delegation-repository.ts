@@ -1,4 +1,4 @@
-import type { RemoteWorkSnapshot } from "@cocurdex/shared";
+import type { RemoteWorkSnapshot } from "@windilo/shared";
 
 export interface DelegationRow {
   workSessionId: string;

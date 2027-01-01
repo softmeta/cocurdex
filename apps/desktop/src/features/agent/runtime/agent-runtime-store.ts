@@ -5,7 +5,7 @@ import {
   EMPTY_AGENT_SESSION_RUNTIME_STATE,
   isSessionRuntimeEvent,
   seedSessionRuntimeState,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 
 export type { AgentSessionRuntimeState };

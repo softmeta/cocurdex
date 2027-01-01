@@ -1,4 +1,4 @@
-import type { PersonalAgentRecord } from "@cocurdex/shared";
+import type { PersonalAgentRecord } from "@windilo/shared";
 import useSWR, { mutate as mutateGlobal } from "swr";
 import { desktopApi, requestDaemon, useMountEffect } from "@/lib";
 import { personalApi } from "./personal-api";

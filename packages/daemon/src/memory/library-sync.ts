@@ -1,5 +1,5 @@
-import type { MemoryEntriesRepository, StoredMemoryEntry } from "@cocurdex/db";
-import type { MemoryLibrarySyncSummary } from "@cocurdex/shared";
+import type { MemoryEntriesRepository, StoredMemoryEntry } from "@windilo/db";
+import type { MemoryLibrarySyncSummary } from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { BuiltinMemoryProvider } from "./builtin-provider";
 import type { MemoryProvider, MemoryTransferEntry } from "./provider";

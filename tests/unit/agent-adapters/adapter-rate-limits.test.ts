@@ -1,5 +1,5 @@
-import { readAdapterRateLimits } from "@cocurdex/agent-adapters/internal/adapter-rate-limits";
-import type { AgentId, AgentRateLimitsRecord } from "@cocurdex/shared";
+import { readAdapterRateLimits } from "@windilo/agent-adapters/internal/adapter-rate-limits";
+import type { AgentId, AgentRateLimitsRecord } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 type Probe = () => Promise<AgentRateLimitsRecord | null>;

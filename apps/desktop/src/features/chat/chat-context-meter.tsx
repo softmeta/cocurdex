@@ -1,4 +1,4 @@
-import type { AgentProviderSnapshot } from "@cocurdex/shared";
+import type { AgentProviderSnapshot } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import {
   ContextUsageMeter,

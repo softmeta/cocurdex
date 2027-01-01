@@ -1,16 +1,16 @@
-import { requestDaemon, subscribeDaemonEvents } from "@cocurdex/daemon/client";
-import type { CocurdexDaemonEvent } from "@cocurdex/shared";
-import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
+import type { WindiloDaemonEvent } from "@windilo/shared";
+import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
 import {
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
-import { startStubLlmServer } from "@cocurdex/test-harness/helpers/llm-stub";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/test-harness/helpers/daemon-process";
+import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { describe, expect, it } from "vitest";
 import { createGitRepository } from "./helpers/git-repository";
 
-function completedRuns(events: CocurdexDaemonEvent[], sessionId: string) {
+function completedRuns(events: WindiloDaemonEvent[], sessionId: string) {
   return events.filter(
     (event) =>
       event.type === "run.updated" &&
@@ -24,7 +24,7 @@ describe("scripted tool calls over the real socket", () => {
     const stub = await startStubLlmServer();
     const repo = await createGitRepository();
     const daemon = await spawnDaemon();
-    const events: CocurdexDaemonEvent[] = [];
+    const events: WindiloDaemonEvent[] = [];
     const subscription = await subscribeDaemonEvents(
       (event) => events.push(event),
       daemon.options,

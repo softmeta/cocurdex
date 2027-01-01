@@ -1,4 +1,4 @@
-import type { AgentRoleRecord } from "@cocurdex/shared";
+import type { AgentRoleRecord } from "@windilo/shared";
 import { Bell, Brain, CalendarClock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui";

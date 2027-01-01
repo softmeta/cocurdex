@@ -1,4 +1,4 @@
-import type { AgentRoleAvatarColor } from "@cocurdex/shared";
+import type { AgentRoleAvatarColor } from "@windilo/shared";
 
 export const agentRoleAvatarColorClassName: Record<
   AgentRoleAvatarColor,

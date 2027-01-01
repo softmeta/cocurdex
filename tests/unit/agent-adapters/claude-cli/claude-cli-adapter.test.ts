@@ -4,25 +4,25 @@ import type {
   SDKMessage,
   SDKUserMessage,
 } from "@anthropic-ai/claude-agent-sdk";
-import { createClaudeCliAdapter } from "@cocurdex/agent-adapters/internal/claude-cli/claude-cli-adapter";
+import { createClaudeCliAdapter } from "@windilo/agent-adapters/internal/claude-cli/claude-cli-adapter";
 import {
   buildClaudeCliEnv,
   getClaudeCliPermissionMode,
-} from "@cocurdex/agent-adapters/internal/claude-cli/claude-cli-process";
-import { createClaudeRuntimeFingerprint } from "@cocurdex/agent-adapters/internal/claude-cli/claude-runtime";
+} from "@windilo/agent-adapters/internal/claude-cli/claude-cli-process";
+import { createClaudeRuntimeFingerprint } from "@windilo/agent-adapters/internal/claude-cli/claude-runtime";
 import type {
   AgentEvent,
   AgentProviderSessionRecord,
   AgentProviderSnapshot,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
 
 afterAll(() => tempDirs.cleanup());
 
-const testWorkspaceRoot = tempDirs.createSync("cocurdex-claude-test-");
+const testWorkspaceRoot = tempDirs.createSync("windilo-claude-test-");
 
 describe("getClaudeCliPermissionMode", () => {
   it("enforces Claude plan permissions when the session is in plan mode", () => {
@@ -100,7 +100,7 @@ describe("createClaudeCliAdapter", () => {
       expect.objectContaining({
         type: "error",
         message: expect.stringContaining(
-          "Cocurdex does not receive or store your Claude credentials",
+          "Windilo does not receive or store your Claude credentials",
         ),
       }),
     );
@@ -632,6 +632,51 @@ describe("createClaudeCliAdapter", () => {
     await harness.nextPrompt();
     harness.emit(createResultMessage());
     await turn;
+    session.dispose();
+  });
+
+  it("keeps the resume cursor on the main conversation while a subagent replies", async () => {
+    const harness = createQueryHarness();
+    const states: string[] = [];
+    const session = createClaudeCliAdapter({
+      createQuery: (({
+        prompt,
+        options,
+      }: {
+        prompt: AsyncIterable<SDKUserMessage>;
+        options: ClaudeQueryOptions;
+      }) => {
+        harness.promptValue(prompt);
+        harness.optionsValue(options);
+        return harness.query;
+      }) as never,
+      lookupExecutable: async () => "/usr/local/bin/claude",
+    }).createSession(
+      {
+        ...createSessionPayload(),
+        onProviderSessionUpdate: (update) =>
+          states.push(update?.providerStateJson ?? "{}"),
+      },
+      () => undefined,
+    );
+    const turn = session.sendMessage({ content: "Start", history: [] });
+    await vi.waitFor(() => harness.nextPrompt());
+    const assistant = (uuid: string, parent: string | null) =>
+      ({
+        type: "assistant",
+        uuid,
+        session_id: "provider-session-1",
+        parent_tool_use_id: parent,
+        message: { id: uuid, role: "assistant", content: [] },
+      }) as never;
+    harness.emit(assistant("main-reply", null));
+    harness.emit(assistant("subagent-reply", "tool-1"));
+    harness.emit(createResultMessage());
+    await turn;
+
+    expect(JSON.parse(states.at(-1) ?? "{}")).toMatchObject({
+      resumeSessionAt: "main-reply",
+    });
     session.dispose();
   });
 

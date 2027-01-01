@@ -7,7 +7,7 @@ import {
   supportsRewind,
   type TurnChangeSet,
   validateSessionId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { AgentRuntimeManager } from "../runtime";
 import type { DaemonState } from "../state";

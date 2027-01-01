@@ -2,7 +2,7 @@ import {
   type MessageCompressor,
   type NoiseCrypto,
   nobleCrypto,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import { requireOptionalNativeModule } from "expo";
 import { getRandomBytes } from "expo-crypto";
 
@@ -14,7 +14,7 @@ interface NativeWire extends Aead, MessageCompressor {
   readonly available: boolean;
 }
 
-const native = requireOptionalNativeModule<NativeWire>("CocurdexWire");
+const native = requireOptionalNativeModule<NativeWire>("WindiloWire");
 
 function platformAead(): Aead {
   if (!native?.available) return nobleCrypto;

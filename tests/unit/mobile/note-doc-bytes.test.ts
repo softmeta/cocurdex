@@ -1,8 +1,8 @@
 import {
   decodeNoteDocBytes,
   encodeNoteDocBytes,
-} from "@cocurdex/mobile/internal/notes/editor/note-doc-bytes";
-import * as daemonBytes from "@cocurdex/note-doc/bytes";
+} from "@windilo/mobile/internal/notes/editor/note-doc-bytes";
+import * as daemonBytes from "@windilo/note-doc/bytes";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const bytes = Uint8Array.from(

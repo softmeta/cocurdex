@@ -1,7 +1,4 @@
-import type {
-  AssistantGoalRecord,
-  PersonalAgentRecord,
-} from "@cocurdex/shared";
+import type { AssistantGoalRecord, PersonalAgentRecord } from "@windilo/shared";
 import { Pause, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

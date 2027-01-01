@@ -3,7 +3,7 @@ import {
   createSavedHostStore,
   pairHost,
   savedHostSafetyCode,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 
 const { values } = parseArgs({
   options: {

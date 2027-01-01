@@ -2,12 +2,12 @@ import type { SessionNotification } from "@agentclientprotocol/sdk/unstable";
 import {
   AcpSubagentBridge,
   type AcpSubagentProtocol,
-} from "@cocurdex/agent-adapters/internal/acp/acp-subagent-bridge";
+} from "@windilo/agent-adapters/internal/acp/acp-subagent-bridge";
 import type {
   AgentEvent,
   AgentToolCallRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function toolCall(

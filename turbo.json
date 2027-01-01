@@ -2,8 +2,8 @@
   "$schema": "https://turborepo.dev/schema.json",
   "envMode": "loose",
   "globalPassThroughEnv": [
-    "COCURDEX_SCENARIO_RECORD_DIR",
-    "COCURDEX_TEST_ARTIFACTS_DIR"
+    "WINDILO_SCENARIO_RECORD_DIR",
+    "WINDILO_TEST_ARTIFACTS_DIR"
   ],
   "globalDependencies": [
     ".npmrc",
@@ -24,15 +24,15 @@
       "dependsOn": ["transit"],
       "outputs": []
     },
-    "@cocurdex/desktop#build": {
+    "@windilo/desktop#build": {
       "dependsOn": ["transit"],
       "cache": false
     },
-    "@cocurdex/desktop#check:startup-bundle": {
-      "dependsOn": ["@cocurdex/desktop#build"],
+    "@windilo/desktop#check:startup-bundle": {
+      "dependsOn": ["@windilo/desktop#build"],
       "cache": false
     },
-    "@cocurdex/e2e#test": {
+    "@windilo/e2e#test": {
       "dependsOn": ["^transit"],
       "outputs": [],
       "inputs": [
@@ -43,17 +43,17 @@
         "!vitest.headless.config.ts"
       ]
     },
-    "@cocurdex/e2e#test:desktop": {
-      "dependsOn": ["^transit", "@cocurdex/desktop#build"],
+    "@windilo/e2e#test:desktop": {
+      "dependsOn": ["^transit", "@windilo/desktop#build"],
       "cache": false,
       "inputs": ["desktop/**", "vitest.desktop.config.ts", "helpers/**"]
     },
-    "@cocurdex/desktop#build:headless": {
-      "dependsOn": ["@cocurdex/desktop#build"],
+    "@windilo/desktop#build:headless": {
+      "dependsOn": ["@windilo/desktop#build"],
       "cache": false
     },
-    "@cocurdex/e2e#test:headless": {
-      "dependsOn": ["^transit", "@cocurdex/desktop#build:headless"],
+    "@windilo/e2e#test:headless": {
+      "dependsOn": ["^transit", "@windilo/desktop#build:headless"],
       "cache": false,
       "inputs": [
         "headless/**",
@@ -66,7 +66,7 @@
         "$TURBO_ROOT$/apps/desktop/scripts/headless-install.ps1"
       ]
     },
-    "@cocurdex/unit-scripts#test": {
+    "@windilo/unit-scripts#test": {
       "dependsOn": ["transit"],
       "outputs": [],
       "inputs": [
@@ -75,8 +75,8 @@
         "$TURBO_ROOT$/scripts/release/**"
       ]
     },
-    "@cocurdex/scenarios#test:ui": {
-      "dependsOn": ["^transit", "@cocurdex/desktop#build"],
+    "@windilo/scenarios#test:ui": {
+      "dependsOn": ["^transit", "@windilo/desktop#build"],
       "cache": false,
       "inputs": [
         "$TURBO_DEFAULT$",

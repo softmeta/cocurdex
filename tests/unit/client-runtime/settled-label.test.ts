@@ -3,7 +3,7 @@ import {
   LABEL_ENTER_MS,
   LABEL_HOLD_MS,
   settleLabel,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import { describe, expect, it } from "vitest";
 
 function advance<T>(

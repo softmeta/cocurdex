@@ -1,10 +1,10 @@
 import { inflateSync } from "node:zlib";
-import { DECK_THEMES } from "@cocurdex/deck";
+import { DECK_THEMES } from "@windilo/deck";
 import {
   rasterizeGradient,
   rasterizePattern,
-} from "@cocurdex/deck/internal/paint-raster";
-import { splitCjk } from "@cocurdex/deck/internal/script-segments";
+} from "@windilo/deck/internal/paint-raster";
+import { splitCjk } from "@windilo/deck/internal/script-segments";
 import { describe, expect, it } from "vitest";
 
 function decodeRgba(png: Buffer) {

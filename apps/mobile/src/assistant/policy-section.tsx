@@ -3,7 +3,7 @@ import {
   type AssistantAutonomy,
   type PersonalAgentRecord,
   type PersonalAgentToolProfile,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { useAgentRoles } from "@/agents";
 import { ChoiceRow } from "@/session-runtime";

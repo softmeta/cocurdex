@@ -35,7 +35,7 @@ export function readPiSessionContext(
 
 /**
  * Carries a pi coding agent session's context into a new durable conversation, so a session that
- * ran on pi before continues with what its model saw. The transcript rows stay in Cocurdex's own
+ * ran on pi before continues with what its model saw. The transcript rows stay in Windilo's own
  * messages; these entries only feed the model.
  */
 export async function importPiContext(

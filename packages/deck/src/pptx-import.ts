@@ -12,7 +12,7 @@ import {
   type TableData,
   type TextParagraph,
   type TextRole,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { IdFactory } from "./markdown";
 import type { EmuFrame, PptxDocument, PptxItem, PptxSlide } from "./pptx-read";
 import { DECK_LIMITS, parseDeckContent } from "./schema";

@@ -1,33 +1,33 @@
 {
   "expo": {
-    "name": "Cocurdex",
-    "slug": "cocurdex",
-    "scheme": "cocurdex",
+    "name": "Windilo",
+    "slug": "windilo",
+    "scheme": "windilo",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/Cocurdex.icon",
-      "bundleIdentifier": "dev.cocurdex.mobile",
+      "icon": "./assets/Windilo.icon",
+      "bundleIdentifier": "com.windilo.mobile",
       "supportsTablet": false,
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
-        "NSLocalNetworkUsageDescription": "Cocurdex connects to the computers you pair on your local network.",
+        "NSLocalNetworkUsageDescription": "Windilo connects to the computers you pair on your local network.",
         "CFBundleAllowMixedLocalizations": true,
         "ITSAppUsesNonExemptEncryption": false,
         "UIViewControllerBasedStatusBarAppearance": true
       },
       "entitlements": {
-        "com.apple.security.application-groups": ["group.dev.cocurdex.mobile"]
+        "com.apple.security.application-groups": ["group.com.windilo.mobile"]
       }
     },
     "android": {
-      "package": "dev.cocurdex.mobile",
+      "package": "com.windilo.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#BCDCFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -46,7 +46,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Cocurdex uses the camera to scan the pairing QR code on your computer.",
+          "cameraPermission": "Windilo uses the camera to scan the pairing QR code on your computer.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -54,8 +54,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Cocurdex lets you attach photos to messages you send to agents.",
-          "cameraPermission": "Cocurdex uses the camera to scan the pairing QR code on your computer.",
+          "photosPermission": "Windilo lets you attach photos to messages you send to agents.",
+          "cameraPermission": "Windilo uses the camera to scan the pairing QR code on your computer.",
           "microphonePermission": false
         }
       ],

@@ -4,8 +4,8 @@ import {
   randomUUID,
   timingSafeEqual,
 } from "node:crypto";
-import type { HostAccessRepository } from "@cocurdex/db";
-import { decodeBase64Url, pairingSafetyCode } from "@cocurdex/secure-channel";
+import type { HostAccessRepository } from "@windilo/db";
+import { decodeBase64Url, pairingSafetyCode } from "@windilo/secure-channel";
 import {
   buildRelayEndpoint,
   type CreatedHostPairing,
@@ -31,7 +31,7 @@ import {
   type RemoteAccessSettingsUpdate,
   type RemoteChannelAccepted,
   type RemotePairRequest,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { type RelayController, relayRouteId } from "./relay-connector";
 
 const HOST_ID_SETTING = "host.id";

@@ -80,7 +80,7 @@ for (const [key, bytes] of Object.entries(actual)) {
 console.log(`${chunks.size} startup chunks`);
 if (failed) {
   console.error(
-    "Startup bundle exceeds its budget. Move the new dependency behind lazyComponent or a feature subentry; if the growth is intended, run `pnpm --filter @cocurdex/desktop check:startup-bundle --update` and explain it in the PR.",
+    "Startup bundle exceeds its budget. Move the new dependency behind lazyComponent or a feature subentry; if the growth is intended, run `pnpm --filter @windilo/desktop check:startup-bundle --update` and explain it in the PR.",
   );
   process.exit(1);
 }

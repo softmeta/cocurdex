@@ -1,5 +1,5 @@
-import { decodeNoteDocBytes } from "@cocurdex/note-doc/bytes";
-import type { NoteKind, NoteRecord } from "@cocurdex/shared";
+import { decodeNoteDocBytes } from "@windilo/note-doc/bytes";
+import type { NoteKind, NoteRecord } from "@windilo/shared";
 import { atom, type Getter, type Setter } from "jotai";
 import { toast } from "sonner";
 import { i18n } from "@/i18n";

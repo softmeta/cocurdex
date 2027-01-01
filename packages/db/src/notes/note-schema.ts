@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { createNoteDocState } from "@cocurdex/note-doc";
+import { createNoteDocState } from "@windilo/note-doc";
 
 const NOTE_COLUMN_ADDITIONS = [
   ["doc_state", "BLOB"],

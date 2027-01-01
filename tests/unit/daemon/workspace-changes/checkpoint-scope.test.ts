@@ -1,10 +1,10 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createWorkspaceChangeCoordinator } from "@cocurdex/daemon/internal/workspace-changes/coordinator";
-import { createGitCheckpointAdapter } from "@cocurdex/daemon/internal/workspace-changes/git-checkpoint";
-import { runGit } from "@cocurdex/daemon/internal/workspace-changes/git-run";
-import type { TurnChangeSet } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createWorkspaceChangeCoordinator } from "@windilo/daemon/internal/workspace-changes/coordinator";
+import { createGitCheckpointAdapter } from "@windilo/daemon/internal/workspace-changes/git-checkpoint";
+import { runGit } from "@windilo/daemon/internal/workspace-changes/git-run";
+import type { TurnChangeSet } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -59,7 +59,7 @@ function createMemoryRepository() {
 }
 
 async function createGitWorkspace() {
-  const root = await tempDirs.create("cocurdex-scope-ws-");
+  const root = await tempDirs.create("windilo-scope-ws-");
   await runGit(["init"], { cwd: root });
   await runGit(["checkout", "-b", "main"], { cwd: root, allowFailure: true });
   await writeFile(path.join(root, "readme.md"), "hello\n", "utf8");
@@ -70,7 +70,7 @@ async function createGitWorkspace() {
 
 async function createCoordinator() {
   const workspace = await createGitWorkspace();
-  const userData = await tempDirs.create("cocurdex-scope-data-");
+  const userData = await tempDirs.create("windilo-scope-data-");
   const coordinator = createWorkspaceChangeCoordinator({
     userDataPath: userData,
     repository: createMemoryRepository(),
@@ -81,7 +81,7 @@ async function createCoordinator() {
 
 async function listCheckpointRefs(workspace: string) {
   const output = await runGit(
-    ["for-each-ref", "--format=%(refname)", "refs/cocurdex/checkpoints"],
+    ["for-each-ref", "--format=%(refname)", "refs/windilo/checkpoints"],
     { cwd: workspace, allowFailure: true },
   );
   return output.split("\n").filter(Boolean);

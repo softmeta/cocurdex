@@ -19,8 +19,8 @@ import {
   setDocumentAnnotations,
 } from "./pdf-annotations";
 
-export const PDF_ANNOTATIONS_KEY = "cocurdex.pdf.annotations";
-export const PDF_LAST_HIGHLIGHT_COLOR_KEY = "cocurdex.pdf.lastHighlightColor";
+export const PDF_ANNOTATIONS_KEY = "windilo.pdf.annotations";
+export const PDF_LAST_HIGHLIGHT_COLOR_KEY = "windilo.pdf.lastHighlightColor";
 
 const storedLastHighlightColorAtom = atomWithStorage<PdfHighlightColor>(
   PDF_LAST_HIGHLIGHT_COLOR_KEY,

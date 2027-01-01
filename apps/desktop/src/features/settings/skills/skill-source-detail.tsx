@@ -2,7 +2,7 @@ import type {
   InstalledSkill,
   SkillCatalogSource,
   SkillSourceSkill,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SettingsGroup } from "@/components";

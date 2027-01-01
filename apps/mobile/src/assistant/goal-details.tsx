@@ -1,4 +1,4 @@
-import type { AssistantGoalRecord, GoalCheck } from "@cocurdex/shared";
+import type { AssistantGoalRecord, GoalCheck } from "@windilo/shared";
 import { type AndroidSymbol, type SFSymbol, SymbolView } from "expo-symbols";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

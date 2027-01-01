@@ -1,10 +1,10 @@
 import { mkdir, open, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { requestDaemon } from "@cocurdex/daemon/client";
-import { buildDaemonPdfUrl } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
+import { requestDaemon } from "@windilo/daemon/client";
+import { buildDaemonPdfUrl } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { spawnDaemon } from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, expect, it } from "vitest";
 import { readProcessMemory } from "./helpers/process-memory";
 
@@ -12,7 +12,7 @@ const tempDirs = createTempDirs();
 afterAll(() => tempDirs.cleanup());
 
 it("serves bounded ranges and keeps RPC responsive while a large download is paused", async () => {
-  const root = await realpath(tempDirs.createSync("cocu-stream-"));
+  const root = await realpath(tempDirs.createSync("wnd-stream-"));
   const filePath = path.join(root, "large.pdf");
   const fileSize = 128 * 1024 * 1024;
   const tail = Buffer.from("last PDF bytes");
@@ -76,7 +76,7 @@ it("serves bounded ranges and keeps RPC responsive while a large download is pau
     ).toMatchObject({ title: note.title });
     const rpcMs = Math.round(performance.now() - started);
     expect(rpcMs).toBeLessThan(5_000);
-    const artifacts = process.env.COCURDEX_TEST_ARTIFACTS_DIR;
+    const artifacts = process.env.WINDILO_TEST_ARTIFACTS_DIR;
     if (artifacts) {
       await mkdir(artifacts, { recursive: true });
       await writeFile(

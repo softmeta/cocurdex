@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { generatePiConversationTitle } from "@cocurdex/agent-adapters";
+import { generatePiConversationTitle } from "@windilo/agent-adapters";
 import type {
   TitleModelProbeResult,
   TitleModelSelection,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { DaemonState } from "../state";
 import { listConfiguredProviderModels } from "./models";
@@ -106,7 +106,7 @@ export async function probeTitleModel(
       model,
       apiKey,
       message: TITLE_PROBE_MESSAGE,
-      sessionId: `cocurdex-title-probe-${randomUUID()}`,
+      sessionId: `windilo-title-probe-${randomUUID()}`,
       signal: controller.signal,
     });
     const latencyMs = Date.now() - startedAt;

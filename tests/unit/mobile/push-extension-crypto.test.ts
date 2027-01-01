@@ -2,15 +2,15 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { generateKeyPair, sealMessage } from "@cocurdex/secure-channel";
-import { PUSH_SEAL_PROLOGUE } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { generateKeyPair, sealMessage } from "@windilo/secure-channel";
+import { PUSH_SEAL_PROLOGUE } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
 const mobileRoot = path.resolve(
   path.dirname(
-    require.resolve("@cocurdex/mobile/internal/notifications/push-registrar"),
+    require.resolve("@windilo/mobile/internal/notifications/push-registrar"),
   ),
   "../..",
 );

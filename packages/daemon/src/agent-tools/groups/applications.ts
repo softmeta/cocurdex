@@ -1,7 +1,7 @@
 import {
   type ApplicationPrincipal,
   fenceExternalContent,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type {
   ApplicationCallGuard,
   ApplicationService,
@@ -128,7 +128,7 @@ export function registerApplicationTools(
           goal: {
             type: "string",
             description:
-              "For an assistant: the goal the call is for, such as COC-12",
+              "For an assistant: the goal the call is for, such as WND-12",
           },
         },
         required: ["id", "tool", "args"],

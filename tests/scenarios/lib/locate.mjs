@@ -203,3 +203,7 @@ async function uniqueMatch(session, query, timeout) {
   }
   return matches[0];
 }
+
+export function rowName(name) {
+  return new RegExp(`^${RegExp.escape(name)}\\s`);
+}

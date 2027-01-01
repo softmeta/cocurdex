@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import type { ForkProviderSessionPayload } from "@cocurdex/agent-core";
-import type { AgentProviderSessionRecord } from "@cocurdex/shared";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import {
   type Conversation,
@@ -10,8 +8,10 @@ import {
   type Harness,
   UserEntry,
 } from "@earendil-works/pi-durable";
+import type { ForkProviderSessionPayload } from "@windilo/agent-core";
+import type { AgentProviderSessionRecord } from "@windilo/shared";
 import { serializeProviderSessionState } from "../shared";
-import { CocurdexBindingDoc } from "./durable-docs";
+import { WindiloBindingDoc } from "./durable-docs";
 import { getDurableHost } from "./durable-host";
 
 export const PI_DURABLE_PROVIDER_VERSION = "pi-durable";
@@ -65,7 +65,7 @@ export function providerSessionRecord(
 export async function bindConversation(conversation: Conversation) {
   const key = randomUUID();
   await conversation.commit(async (tx) => {
-    const binding = await tx.doc(CocurdexBindingDoc, conversation.id);
+    const binding = await tx.doc(WindiloBindingDoc, conversation.id);
     binding.key = key;
   }, BACKGROUND_CONTEXT);
   return { conversationId: conversation.id, key };
@@ -73,7 +73,7 @@ export async function bindConversation(conversation: Conversation) {
 
 async function boundKey(conversation: Conversation) {
   return conversation.commit(
-    async (tx) => (await tx.doc(CocurdexBindingDoc, conversation.id)).key,
+    async (tx) => (await tx.doc(WindiloBindingDoc, conversation.id)).key,
     BACKGROUND_CONTEXT,
   );
 }

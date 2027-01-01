@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
-import type { ProviderAuthPrompt } from "@cocurdex/shared";
+import type { ProviderAuthPrompt } from "@windilo/shared";
 import {
   type ProviderLoginUi,
   resolveSelectAnswer,

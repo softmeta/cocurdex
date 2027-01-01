@@ -1,5 +1,5 @@
-import { cleanUpToldLedgers } from "@cocurdex/daemon/internal/memory/told-ledger-cleanup";
-import { ReasonError } from "@cocurdex/shared";
+import { cleanUpToldLedgers } from "@windilo/daemon/internal/memory/told-ledger-cleanup";
+import { ReasonError } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const KEY = "memory.toldLedgers";

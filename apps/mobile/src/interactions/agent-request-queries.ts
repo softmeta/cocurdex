@@ -2,7 +2,7 @@ import {
   type AgentRequestRecord,
   errorReason,
   type ResolveAgentRequestPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import useSWRSubscription, {
   type SWRSubscriptionOptions,
 } from "swr/subscription";

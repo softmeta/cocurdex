@@ -26,8 +26,8 @@ import type {
   ViewColumnRecord,
   ViewFull,
   ViewSummary,
-} from "@cocurdex/shared";
-import { ISSUE_CONFLICT_MESSAGE } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { ISSUE_CONFLICT_MESSAGE } from "@windilo/shared";
 
 export interface IssueTrackerRepository {
   listViews(): Promise<ViewSummary[]>;

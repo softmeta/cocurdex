@@ -1,4 +1,4 @@
-import type { WorkCleanupItem } from "@cocurdex/shared";
+import type { WorkCleanupItem } from "@windilo/shared";
 import type { AgentRequestService } from "../agent-requests";
 import type { ApplicationActions } from "../application-actions";
 import { resolveApplicationPrincipal } from "../application-principal";

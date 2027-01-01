@@ -1,11 +1,11 @@
 import { chmodSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll } from "vitest";
 
 const tempDirs = createTempDirs();
-const home = tempDirs.createSync("cocurdex-unit-home-");
-const bin = tempDirs.createSync("cocurdex-unit-bin-");
+const home = tempDirs.createSync("windilo-unit-home-");
+const bin = tempDirs.createSync("windilo-unit-bin-");
 
 if (process.platform === "win32") {
   writeFileSync(path.join(bin, "rsrs.cmd"), "@exit /b 1\r\n", "utf8");
@@ -22,6 +22,6 @@ process.env[pathKey] = `${bin}${path.delimiter}${process.env[pathKey] ?? ""}`;
 process.env.HOME = home;
 process.env.USERPROFILE = home;
 process.env.RSRS_DATA_DIR = path.join(home, ".rsrs");
-process.env.COCURDEX_DISABLE_MEMORY_AUTO_START = "1";
+process.env.WINDILO_DISABLE_MEMORY_AUTO_START = "1";
 
 afterAll(() => tempDirs.cleanup());

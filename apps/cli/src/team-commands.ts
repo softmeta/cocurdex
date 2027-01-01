@@ -1,5 +1,5 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { AgentId } from "@cocurdex/shared";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { AgentId } from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -11,14 +11,14 @@ import {
 
 export function teamUsageLines() {
   return [
-    "  cocurdex team get --lead <session-id> [--json]",
-    "  cocurdex team create --lead <session-id> --template <template-id>",
-    "  cocurdex team spawn --lead <session-id> --name <name> [--title <title>] --prompt <prompt> [--role <role-id>] [--agent <agent>] [--worktree]",
-    "  cocurdex team stop --team <team-id>",
-    "  cocurdex team stop-member --team <team-id> --session <session-id>",
-    "  cocurdex team roles [--json]",
-    "  cocurdex team templates [--json]",
-    "  cocurdex team spawn-template --lead <session-id> --template <template-id> [--prompt <prompt>]",
+    "  windilo team get --lead <session-id> [--json]",
+    "  windilo team create --lead <session-id> --template <template-id>",
+    "  windilo team spawn --lead <session-id> --name <name> [--title <title>] --prompt <prompt> [--role <role-id>] [--agent <agent>] [--worktree]",
+    "  windilo team stop --team <team-id>",
+    "  windilo team stop-member --team <team-id> --session <session-id>",
+    "  windilo team roles [--json]",
+    "  windilo team templates [--json]",
+    "  windilo team spawn-template --lead <session-id> --template <template-id> [--prompt <prompt>]",
   ];
 }
 

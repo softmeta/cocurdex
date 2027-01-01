@@ -1,7 +1,7 @@
 import {
   DEFAULT_VIEW_DISPLAY,
   type IssueDisplayProperty,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 import { workspacesAtom } from "@/features/workspaces";
 import { activeViewAtom } from "./issues-store";

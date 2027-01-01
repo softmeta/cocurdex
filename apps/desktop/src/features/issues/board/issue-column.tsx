@@ -1,14 +1,14 @@
-import {
-  type IssueRecord,
-  isIssueColumnField,
-  type ViewColumnRecord,
-  type ViewGroupBy,
-} from "@cocurdex/shared";
 import { useDroppable } from "@dnd-kit/core";
 import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import {
+  type IssueRecord,
+  isIssueColumnField,
+  type ViewColumnRecord,
+  type ViewGroupBy,
+} from "@windilo/shared";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

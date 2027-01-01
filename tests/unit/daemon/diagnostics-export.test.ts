@@ -4,9 +4,9 @@ import path from "node:path";
 import {
   diagnosticsSectionName,
   exportDaemonDiagnostics,
-} from "@cocurdex/daemon/internal/diagnostics-export";
-import type { DaemonHealth, DaemonStatus } from "@cocurdex/rpc";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/diagnostics-export";
+import type { DaemonHealth, DaemonStatus } from "@windilo/rpc";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -17,7 +17,7 @@ const status: DaemonStatus = {
   pid: 42,
   protocolVersion: 32,
   runtimeFingerprint: "unit",
-  socketPath: "/run/cocurdex.sock",
+  socketPath: "/run/windilo.sock",
   startedAt: "2026-10-24T00:00:00.000Z",
 };
 
@@ -37,9 +37,9 @@ async function seedLogs(directory: string, lines: string[]) {
 
 describe("exportDaemonDiagnostics", () => {
   it("bundles daemon and host logs with redaction, metadata, and a summary", async () => {
-    const userDataPath = await tempDirs.create("cocu-diag-");
+    const userDataPath = await tempDirs.create("wnd-diag-");
     const daemonLogs = path.join(userDataPath, "logs", "daemon");
-    const hostLogs = await tempDirs.create("cocu-diag-host-");
+    const hostLogs = await tempDirs.create("wnd-diag-host-");
     await seedLogs(daemonLogs, [
       JSON.stringify({ event: "rpc.failed", level: "warn", scope: "daemon" }),
     ]);
@@ -64,7 +64,7 @@ describe("exportDaemonDiagnostics", () => {
       path.join(
         userDataPath,
         "diagnostics",
-        "cocurdex-diagnostics-2026-10-24T01-02-03-000Z",
+        "windilo-diagnostics-2026-10-24T01-02-03-000Z",
       ),
     );
     const hostLog = await fs.readFile(
@@ -92,7 +92,7 @@ describe("exportDaemonDiagnostics", () => {
   });
 
   it("keeps only the ten newest bundles", async () => {
-    const userDataPath = await tempDirs.create("cocu-diag-");
+    const userDataPath = await tempDirs.create("wnd-diag-");
     const daemonLogs = path.join(userDataPath, "logs", "daemon");
     await seedLogs(daemonLogs, []);
     for (let index = 0; index < 12; index += 1) {
@@ -109,7 +109,7 @@ describe("exportDaemonDiagnostics", () => {
     const bundles = await fs.readdir(path.join(userDataPath, "diagnostics"));
     expect(bundles).toHaveLength(10);
     expect(bundles.sort()[0]).toBe(
-      "cocurdex-diagnostics-2026-10-24T00-00-02-000Z",
+      "windilo-diagnostics-2026-10-24T00-00-02-000Z",
     );
   });
 });

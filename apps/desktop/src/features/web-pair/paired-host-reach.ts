@@ -1,10 +1,7 @@
 import { requestDaemon } from "@/lib";
 
 export type PairedHostFailure =
-  | "offline"
-  | "pending"
-  | "revoked"
-  | "unreachable";
+  "offline" | "pending" | "revoked" | "unreachable";
 
 const REACH_TIMEOUT_MS = 15_000;
 

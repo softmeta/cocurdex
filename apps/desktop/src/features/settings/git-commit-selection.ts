@@ -3,7 +3,7 @@ import type {
   AgentRuntimeProviderConfig,
   CommitMessageModelSelection,
   CompatibleProviderModel,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   getAgentTraits,
   getOpenCodeRuntimeOptions,
@@ -11,7 +11,7 @@ import {
   resolveOpenCodeRuntimeValue,
   resolveThinkingLevel,
   supportsInSessionRuntimeAxis,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { getAgentRuntimePreferences } from "@/features/sessions";
 
 export type CommitRuntimeSelection = Pick<

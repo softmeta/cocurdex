@@ -11,7 +11,7 @@ import {
   ReasonError,
   type StartContextRun,
   toolCallHandoffItem,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface SessionActivityInput {
   messages: readonly MessageRecord[];

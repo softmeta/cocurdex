@@ -1,4 +1,4 @@
-import { SLIDE_LAYOUT_IDS, type SlideLayoutId } from "@cocurdex/shared";
+import { SLIDE_LAYOUT_IDS, type SlideLayoutId } from "@windilo/shared";
 import { LayoutTemplate, Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -89,9 +89,11 @@ export function LayoutMenu({
       icon={<LayoutTemplate className="size-3.5" />}
       disabled={disabled}
     >
-      <DropdownMenuRadioGroup
+      <DropdownMenuRadioGroup<SlideLayoutId | "">
         value={layout ?? ""}
-        onValueChange={(value: SlideLayoutId) => onChange(value)}
+        onValueChange={(value) => {
+          if (value) onChange(value);
+        }}
       >
         {SLIDE_LAYOUT_IDS.map((id) => (
           <DropdownMenuRadioItem key={id} value={id}>

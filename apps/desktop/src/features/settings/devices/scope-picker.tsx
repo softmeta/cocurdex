@@ -1,7 +1,7 @@
 import {
   type HostAccessScope,
   PAIRABLE_HOST_ACCESS_SCOPES,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useId } from "react";
 import { Checkbox, Text } from "@/components/ui";
 import { useScopeLabels } from "./host-access-labels";

@@ -1,4 +1,4 @@
-import type { ContextFileAttachment } from "@cocurdex/shared";
+import type { ContextFileAttachment } from "@windilo/shared";
 import { getEditorLanguage } from "./monaco/monaco-utils";
 
 export function buildContextFileAttachment(

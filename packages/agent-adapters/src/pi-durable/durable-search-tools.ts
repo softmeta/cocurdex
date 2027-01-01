@@ -12,9 +12,7 @@ import {
 } from "@earendil-works/pi-durable";
 
 type SearchToolFactory =
-  | typeof createLsTool
-  | typeof createFindTool
-  | typeof createGrepTool;
+  typeof createLsTool | typeof createFindTool | typeof createGrepTool;
 
 /**
  * pi's `ls`, `find`, and `grep` for durable conversations, which the durable coding tools lack.
@@ -49,7 +47,7 @@ function searchTool(create: SearchToolFactory) {
 }
 
 export const SearchTools = defineExtension({
-  name: "cocurdex-search-tools",
+  name: "windilo-search-tools",
   tools: [
     searchTool(createLsTool),
     searchTool(createFindTool),

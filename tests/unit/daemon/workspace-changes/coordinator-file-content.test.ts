@@ -3,13 +3,13 @@ import path from "node:path";
 import type {
   HostCheckpoint,
   HostCheckpointAdapter,
-} from "@cocurdex/daemon/internal/workspace-changes/checkpoint";
+} from "@windilo/daemon/internal/workspace-changes/checkpoint";
 import {
   readTurnChangeDiff,
   readTurnChangeFileContent,
-} from "@cocurdex/daemon/internal/workspace-changes/coordinator-file-content";
-import { createUnifiedDiff, type TurnChangeSet } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/workspace-changes/coordinator-file-content";
+import { createUnifiedDiff, type TurnChangeSet } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -59,7 +59,7 @@ function unusedAdapter(): HostCheckpointAdapter {
 }
 
 async function createWorkspaceFile(content: string) {
-  const root = await tempDirs.create("cocurdex-turn-content-");
+  const root = await tempDirs.create("windilo-turn-content-");
   await writeFile(path.join(root, "notes.md"), content, "utf8");
   return root;
 }

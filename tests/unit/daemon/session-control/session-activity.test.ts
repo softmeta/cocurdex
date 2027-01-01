@@ -1,12 +1,12 @@
 import {
   readSessionActivity,
   type SessionActivityReader,
-} from "@cocurdex/daemon/internal/session-control/session-activity";
+} from "@windilo/daemon/internal/session-control/session-activity";
 import type {
   AgentToolCallRecord,
   ContextTransferRecord,
   MessageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function message(sessionId: string, id: string, seq: number): MessageRecord {

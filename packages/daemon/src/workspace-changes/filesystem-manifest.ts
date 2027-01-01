@@ -4,7 +4,7 @@ import {
   inferReviewKind,
   type TurnFileChange,
   type TurnFileOperation,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { CheckpointBlobStore } from "./blob-store";
 import { captureWorkspaceFile } from "./capture-file";
 import {
@@ -49,7 +49,7 @@ export async function walkWorkspace(
 
     for (const entry of entries) {
       if (entry.isDirectory()) {
-        if (isIgnoredDirectoryName(entry.name) || entry.name === ".cocurdex") {
+        if (isIgnoredDirectoryName(entry.name) || entry.name === ".windilo") {
           continue;
         }
         await walk(

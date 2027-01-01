@@ -1,5 +1,5 @@
-import { applyDeckOps } from "@cocurdex/deck/edit";
-import type { DeckContent, Slide, TextParagraph } from "@cocurdex/shared";
+import { applyDeckOps } from "@windilo/deck/edit";
+import type { DeckContent, Slide, TextParagraph } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function text(value: string): TextParagraph[] {

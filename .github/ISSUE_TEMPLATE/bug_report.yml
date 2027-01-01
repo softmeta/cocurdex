@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible Cocurdex problem
+description: Report a reproducible Windilo problem
 title: "bug: "
 body:
   - type: markdown
@@ -10,7 +10,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Cocurdex version or commit
+      label: Windilo version or commit
       placeholder: 0.1.0 or a commit SHA
     validations:
       required: true

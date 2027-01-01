@@ -30,7 +30,7 @@ describe("resolveOssLicensesFilePath", () => {
 describe("resolveChromiumLicensesCandidates", () => {
   it("starts with the Electron resources copy", () => {
     const candidates = resolveChromiumLicensesCandidates({
-      execPath: "/App/Contents/MacOS/Cocurdex",
+      execPath: "/App/Contents/MacOS/Windilo",
       resourcesPath: "/App/Contents/Resources",
     });
     expect(candidates[0]).toBe(
@@ -38,7 +38,7 @@ describe("resolveChromiumLicensesCandidates", () => {
     );
     expect(candidates).toContain(
       path.join(
-        path.dirname("/App/Contents/MacOS/Cocurdex"),
+        path.dirname("/App/Contents/MacOS/Windilo"),
         "LICENSES.chromium.html",
       ),
     );

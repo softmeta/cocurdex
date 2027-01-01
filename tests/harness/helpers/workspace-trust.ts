@@ -1,7 +1,7 @@
 import {
   type RequestClientOptions,
   requestDaemon,
-} from "@cocurdex/daemon/client";
+} from "@windilo/daemon/client";
 
 /** Trusts every workspace the daemon knows, as the user does before running agents in a new folder. */
 export async function trustWorkspaces(options: RequestClientOptions) {

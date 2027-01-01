@@ -3,7 +3,7 @@ import type {
   DaemonMethod,
   DaemonRequest,
   DaemonResultByMethod,
-} from "@cocurdex/rpc";
+} from "@windilo/rpc";
 import {
   type DaemonRequestContext,
   handleHostRequest,
@@ -27,7 +27,7 @@ import {
   handleWorkspaceRequest,
   isWorkspaceRequest,
 } from "./request-handlers/handle-workspace-request";
-import type { CocurdexDaemonService } from "./service";
+import type { WindiloDaemonService } from "./service";
 import { handleSessionRequest, isSessionRequest } from "./session-control";
 import {
   handleSkillRequest,
@@ -40,12 +40,12 @@ import {
 } from "./system";
 
 export function handleDaemonRequest<M extends DaemonMethod>(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   request: DaemonRequest<M>,
   context?: DaemonRequestContext,
 ): Promise<DaemonResultByMethod[M]>;
 export async function handleDaemonRequest(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   rawRequest: DaemonRequest,
   context: DaemonRequestContext = LOCAL_REQUEST_CONTEXT,
 ) {

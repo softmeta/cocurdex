@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   spawnSync: vi.fn(),
 }));
 
-vi.mock("cross-spawn", () => ({ default: { sync: mocks.spawnSync } }));
+vi.mock("cross-spawn", () => ({ spawnSync: mocks.spawnSync }));
 vi.mock("@opencode/client", () => ({ OpenCode: { make: mocks.make } }));
 vi.mock("@opencode/client/service", () => ({
   Service: {
@@ -24,7 +24,7 @@ vi.mock("@opencode/client/service", () => ({
 
 async function loadRuntime() {
   vi.resetModules();
-  return import("@cocurdex/agent-adapters/internal/opencode/opencode-runtime");
+  return import("@windilo/agent-adapters/internal/opencode/opencode-runtime");
 }
 
 describe("connectOpenCode", () => {

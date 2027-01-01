@@ -1,4 +1,4 @@
-import { parsePiMemoryDigest } from "@cocurdex/agent-adapters/internal/pi-sdk/pi-memory";
+import { parsePiMemoryDigest } from "@windilo/agent-adapters/internal/pi-sdk/pi-memory";
 import { describe, expect, it } from "vitest";
 
 describe("parsePiMemoryDigest", () => {

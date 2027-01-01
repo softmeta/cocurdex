@@ -3,12 +3,12 @@ import {
   type PiMcpLocation,
   type PiMcpSignIn,
   startPiMcpSignIn,
-} from "@cocurdex/agent-adapters/pi-mcp";
+} from "@windilo/agent-adapters/pi-mcp";
 import type {
   McpLoginOutcome,
   McpLoginStartResult,
   McpServerConfig,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const MCP_LOGIN_TIMEOUT_MS = 5 * 60_000;
 

@@ -1,5 +1,3 @@
-import type { AgentToolInvoker } from "@cocurdex/agent-core";
-import { type AgentToolDescriptor, agentToolFullName } from "@cocurdex/shared";
 import type { JsonValue } from "@earendil-works/chord/json";
 import {
   type ConversationId,
@@ -10,18 +8,20 @@ import {
   type ToolRegistration,
 } from "@earendil-works/pi-durable";
 import { TOOL_SEARCH_TOOL_NAME } from "@earendil-works/pi-durable/tool-search";
+import type { AgentToolInvoker } from "@windilo/agent-core";
+import { type AgentToolDescriptor, agentToolFullName } from "@windilo/shared";
 
-export const AGENT_TOOLS_EXTENSION = "cocurdex-agent-tools";
+export const AGENT_TOOLS_EXTENSION = "windilo-agent-tools";
 
 /** How long a resumed call waits for its session to bind after a daemon restart. */
 const BINDING_TIMEOUT_MS = 60_000;
 
 function toolExtensionName(name: string) {
-  return `cocurdex-tool:${name}`;
+  return `windilo-tool:${name}`;
 }
 
 /**
- * Names the deferred Cocurdex tools this conversation can call, so instructions that mention one
+ * Names the deferred Windilo tools this conversation can call, so instructions that mention one
  * lead the model to load it. Listed whether or not a search loaded it yet, so the prompt stays stable.
  */
 function renderDeferredTools(
@@ -39,7 +39,7 @@ function renderDeferredTools(
     .sort();
   if (names.length === 0) return undefined;
   return [
-    `These Cocurdex tools are not offered upfront. Load one with ${TOOL_SEARCH_TOOL_NAME} (search by its name or purpose) before calling it:`,
+    `These Windilo tools are not offered upfront. Load one with ${TOOL_SEARCH_TOOL_NAME} (search by its name or purpose) before calling it:`,
     names.join(", "),
   ].join("\n");
 }
@@ -58,7 +58,7 @@ function resultValue(result: unknown): JsonValue {
 }
 
 /**
- * Cocurdex agent tools for durable conversations. Each tool is installed in its own extension so
+ * Windilo agent tools for durable conversations. Each tool is installed in its own extension so
  * every conversation selects only the tools its session catalog grants without leaking tools or
  * invalidating prompt caches across sessions.
  */
@@ -134,11 +134,11 @@ export class DurableAgentTools {
       tools: [],
       sections: [
         {
-          key: "cocurdex_agent_tools_instructions",
+          key: "windilo_agent_tools_instructions",
           render: (input) => this.instructions.get(input.conversationId),
         },
         {
-          key: "cocurdex_deferred_tools",
+          key: "windilo_deferred_tools",
           render: (input) => {
             const allowed = this.allowedTools.get(input.conversationId);
             return renderDeferredTools(input, (name) =>
@@ -186,7 +186,7 @@ export class DurableAgentTools {
           conversationId,
           waiting.filter((entry) => entry !== deliver),
         );
-        reject(new Error("Cocurdex tools are not available to this session"));
+        reject(new Error("Windilo tools are not available to this session"));
       }, BINDING_TIMEOUT_MS);
       timer.unref?.();
       const deliver = (invoker: AgentToolInvoker) => {

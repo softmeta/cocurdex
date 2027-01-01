@@ -1,4 +1,4 @@
-import type { NoteSummary } from "@cocurdex/shared";
+import type { NoteSummary } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   ancestorIds,

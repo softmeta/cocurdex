@@ -1,4 +1,4 @@
-import { getFallbackAgentPermissionModes } from "@cocurdex/shared";
+import { getFallbackAgentPermissionModes } from "@windilo/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   AGENT_RUNTIME_PREFERENCES_STORAGE_KEY,

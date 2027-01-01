@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { AgentToolCallResult } from "@cocurdex/shared";
+import type { AgentToolCallResult } from "@windilo/shared";
 import { createContentAddressedStore } from "./content-addressed-store";
 
 export const EXTERNAL_TOOL_RESULT_MIN_BYTES = 16 * 1024;

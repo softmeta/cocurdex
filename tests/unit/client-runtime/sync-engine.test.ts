@@ -1,5 +1,5 @@
-import { createSyncEngine } from "@cocurdex/client-runtime";
-import type { SyncPullInput, SyncPullResult } from "@cocurdex/shared";
+import { createSyncEngine } from "@windilo/client-runtime";
+import type { SyncPullInput, SyncPullResult } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 function result(overrides: Partial<SyncPullResult> = {}): SyncPullResult {

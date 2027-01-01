@@ -6,7 +6,7 @@ import {
   isPlanModeId,
   type ReasoningEffort,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 import { agentRuntimeBySessionAtom } from "../agent/runtime/agent-runtime-store";
 

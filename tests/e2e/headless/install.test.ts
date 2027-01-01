@@ -3,31 +3,31 @@ import { lstat, readFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { spawnCommand } from "@cocurdex/agent-adapters";
-import { readDaemonMetadata } from "@cocurdex/daemon/client";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { spawnCommand } from "@windilo/agent-adapters";
+import { readDaemonMetadata } from "@windilo/daemon/client";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   repoRoot,
   requestDaemonShutdown,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const isWindows = process.platform === "win32";
 const INSTALL_TIMEOUT_MS = 180_000;
 const target = `${process.platform}-${process.arch}`;
 const releaseDir = path.join(repoRoot, "apps/desktop/release/headless");
-const asset = `cocurdex-headless-${target}${isWindows ? ".zip" : ".tar.gz"}`;
+const asset = `windilo-headless-${target}${isWindows ? ".zip" : ".tar.gz"}`;
 const scriptsDir = path.join(repoRoot, "apps/desktop/scripts");
 const tempDirs = createTempDirs();
-const root = tempDirs.createSync("cocu-hi-");
+const root = tempDirs.createSync("wnd-hi-");
 const userDataPath = path.join(root, "data");
 const installDir = path.join(root, "install");
 const binDir = path.join(root, "bin");
 const launcher = path.join(
   installDir,
   "bin",
-  isWindows ? "cocurdex.cmd" : "cocurdex",
+  isWindows ? "windilo.cmd" : "windilo",
 );
 let server: Server;
 let downloadUrl: string;
@@ -53,12 +53,12 @@ function run(command: string, args: string[]) {
         TMPDIR: root,
         HOME: root,
         USERPROFILE: root,
-        COCURDEX_USER_DATA_PATH: userDataPath,
-        COCURDEX_DISABLE_MEMORY_AUTO_START: "1",
-        COCURDEX_DOWNLOAD_URL: downloadUrl,
-        COCURDEX_INSTALL_DIR: installDir,
-        COCURDEX_BIN_DIR: binDir,
-        COCURDEX_NO_MODIFY_PATH: "1",
+        WINDILO_USER_DATA_PATH: userDataPath,
+        WINDILO_DISABLE_MEMORY_AUTO_START: "1",
+        WINDILO_DOWNLOAD_URL: downloadUrl,
+        WINDILO_INSTALL_DIR: installDir,
+        WINDILO_BIN_DIR: binDir,
+        WINDILO_NO_MODIFY_PATH: "1",
         NO_COLOR: "1",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -121,7 +121,7 @@ function isAlive(pid: number) {
 beforeAll(async () => {
   if (!existsSync(path.join(releaseDir, asset))) {
     throw new Error(
-      `Missing ${asset}; run \`pnpm exec turbo run build:headless --filter @cocurdex/desktop\` first`,
+      `Missing ${asset}; run \`pnpm exec turbo run build:headless --filter @windilo/desktop\` first`,
     );
   }
   server = createServer((request, response) => {
@@ -159,7 +159,7 @@ describe("headless install script", () => {
       );
       expect(isAlive(status.pid)).toBe(true);
       if (!isWindows) {
-        const link = await lstat(path.join(binDir, "cocurdex"));
+        const link = await lstat(path.join(binDir, "windilo"));
         expect(link.isSymbolicLink()).toBe(true);
       }
     },

@@ -4,8 +4,8 @@ import type {
   IssueRecord,
   IssueRelation,
   IssueSummary,
-} from "@cocurdex/shared";
-import { isClosedStatusCategory } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { isClosedStatusCategory } from "@windilo/shared";
 import { Bot, CircleCheck, CircleDot, Link2, Plus, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

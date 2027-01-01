@@ -1,4 +1,4 @@
-import type { CommitMessageModelSelection } from "@cocurdex/shared";
+import type { CommitMessageModelSelection } from "@windilo/shared";
 
 export function parseCommitMessageModelSetting(
   raw: string | null,

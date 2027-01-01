@@ -1,9 +1,9 @@
 import { assertUpdateArchitecture } from "@desktop/electron/updater/update-architecture";
 import { describe, expect, it } from "vitest";
 
-const intelOnly = { files: [{ url: "Cocurdex-mac-x64.zip" }] };
+const intelOnly = { files: [{ url: "Windilo-mac-x64.zip" }] };
 const both = {
-  files: [...intelOnly.files, { url: "Cocurdex-mac-arm64.zip" }],
+  files: [...intelOnly.files, { url: "Windilo-mac-arm64.zip" }],
 };
 
 describe("Mac update architecture", () => {
@@ -13,7 +13,7 @@ describe("Mac update architecture", () => {
   ])("blocks Intel-only updates on Apple Silicon: %j", (host) => {
     // biome-ignore lint/plugin: the message names the missing release asset
     expect(() => assertUpdateArchitecture(intelOnly, host)).toThrow(
-      "missing Cocurdex-mac-arm64.zip",
+      "missing Windilo-mac-arm64.zip",
     );
     expect(() => assertUpdateArchitecture(both, host)).not.toThrow();
   });
@@ -22,16 +22,16 @@ describe("Mac update architecture", () => {
     // biome-ignore lint/plugin: the message names the missing release asset
     expect(() =>
       assertUpdateArchitecture(
-        { files: [...intelOnly.files, { url: "Cocurdex-mac-arm64.dmg" }] },
+        { files: [...intelOnly.files, { url: "Windilo-mac-arm64.dmg" }] },
         { platform: "darwin", arch: "arm64", translated: false },
       ),
-    ).toThrow("missing Cocurdex-mac-arm64.zip");
+    ).toThrow("missing Windilo-mac-arm64.zip");
   });
 
   it("accepts absolute native ZIP URLs", () => {
     expect(() =>
       assertUpdateArchitecture(
-        { files: [{ url: "https://example.com/v1/Cocurdex-mac-arm64.zip" }] },
+        { files: [{ url: "https://example.com/v1/Windilo-mac-arm64.zip" }] },
         { platform: "darwin", arch: "arm64", translated: false },
       ),
     ).not.toThrow();
@@ -43,10 +43,10 @@ describe("Mac update architecture", () => {
     // biome-ignore lint/plugin: the message names the missing release asset
     expect(() =>
       assertUpdateArchitecture(
-        { files: [{ url: "Cocurdex-mac-arm64.zip" }] },
+        { files: [{ url: "Windilo-mac-arm64.zip" }] },
         host,
       ),
-    ).toThrow("missing Cocurdex-mac-x64.zip");
+    ).toThrow("missing Windilo-mac-x64.zip");
   });
 
   it("does not change non-Mac update support", () => {

@@ -2,7 +2,8 @@ import {
   type NewSessionContext,
   resolveNewSession,
   resolveNewSessionDefaults,
-} from "@cocurdex/daemon/internal/session-control/create-session";
+  resolveSwitchedAgent,
+} from "@windilo/daemon/internal/session-control/create-session";
 import type {
   AgentDescriptor,
   AgentId,
@@ -10,7 +11,7 @@ import type {
   AgentRoleRecord,
   CompatibleProviderModel,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 const now = "2026-10-25T00:00:00.000Z";
@@ -453,6 +454,28 @@ describe("resolveNewSessionDefaults", () => {
       },
       permissionMode: "claude-default",
       permissionModes: ["claude-default"],
+    });
+  });
+});
+
+describe("resolveSwitchedAgent", () => {
+  it("gives the new agent a model to run on without borrowing another session's permissions", async () => {
+    const switched = await resolveSwitchedAgent(
+      agent("codex", ["codex-read-only", "codex-full-access"]),
+      {
+        compatibleModels: async () => [
+          compatible("one", "first"),
+          compatible("two", "second"),
+        ],
+        defaultModel: async () => ({ providerId: "two", modelId: "second" }),
+        workspaceSessions: [
+          previous("codex", { permissionMode: "codex-full-access" }),
+        ],
+      },
+    );
+    expect(switched).toMatchObject({
+      providerSnapshot: { providerId: "two", modelId: "second" },
+      permissionMode: "codex-read-only",
     });
   });
 });

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 import { app, BrowserWindow, type IpcMainInvokeEvent, ipcMain } from "electron";
 import { z } from "zod";
 import type {

@@ -1,5 +1,5 @@
-import { notificationSettled } from "@cocurdex/client-runtime";
-import type { InboxItem } from "@cocurdex/shared";
+import { notificationSettled } from "@windilo/client-runtime";
+import type { InboxItem } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const at = "2026-12-01T10:00:00.000Z";

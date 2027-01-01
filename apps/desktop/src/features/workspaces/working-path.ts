@@ -1,7 +1,7 @@
 import {
   primaryWorkspaceRootPath,
   resolveSessionWorkingPath,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 import { activeSessionIdAtom, sessionsAtom } from "../sessions/session-store";
 import {

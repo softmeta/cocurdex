@@ -326,7 +326,8 @@ export function hostPairingAddresses(
   );
 }
 
-export const OFFICIAL_RELAY_URL = "https://relay.cocurdex.com";
+export const OFFICIAL_RELAY_URL = "https://relay.windilo.com";
+export const OFFICIAL_PUSH_GATEWAY_URL = "https://push.windilo.com";
 
 export const RELAY_CONNECT_PATH = "/v1/connect/";
 
@@ -420,9 +421,7 @@ export function parseHostPairingLink(link: string) {
 }
 
 export type HostDeviceApprovalFailure =
-  | "notPending"
-  | "codeMismatch"
-  | "tooManyAttempts";
+  "notPending" | "codeMismatch" | "tooManyAttempts";
 
 export type HostDeviceApproval =
   | { ok: true; device: PairedDeviceRecord }
@@ -438,11 +437,7 @@ export interface RemoteHostEndpoint {
 }
 
 export type RemoteHostStatus =
-  | "unknown"
-  | "connected"
-  | "pending"
-  | "offline"
-  | "rejected";
+  "unknown" | "connected" | "pending" | "offline" | "rejected";
 
 export interface RemoteHostRecord {
   hostId: string;

@@ -3,7 +3,7 @@ import {
   type CreateFollowUpPayload,
   FOLLOW_UP_NOTE_MAX_LENGTH,
   type FollowUpRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export interface FollowUpToolDependencies {
@@ -84,7 +84,7 @@ export function registerFollowUpTools(
           goal: {
             type: "string",
             description:
-              "The goal it is for, such as COC-12; it is cancelled when the goal closes",
+              "The goal it is for, such as WND-12; it is cancelled when the goal closes",
           },
         },
         required: ["note"],

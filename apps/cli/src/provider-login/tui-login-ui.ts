@@ -1,4 +1,4 @@
-import type { ProviderAuthPrompt } from "@cocurdex/shared";
+import type { ProviderAuthPrompt } from "@windilo/shared";
 import {
   type ProviderLoginUi,
   resolveSelectAnswer,

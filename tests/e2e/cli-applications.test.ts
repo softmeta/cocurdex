@@ -1,4 +1,4 @@
-import { spawnDaemon } from "@cocurdex/test-harness/helpers/daemon-process";
+import { spawnDaemon } from "@windilo/test-harness/helpers/daemon-process";
 import { expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 

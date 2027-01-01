@@ -3,7 +3,7 @@ import type {
   SkillLibraryScope,
   SkillLinkAgent,
   SkillRootId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface SkillLocationEnv {
   home: string;

@@ -1,5 +1,5 @@
-import type { ContextAttachment, MessageAttachment } from "@cocurdex/shared";
-import { isContextAttachment } from "@cocurdex/shared";
+import type { ContextAttachment, MessageAttachment } from "@windilo/shared";
+import { isContextAttachment } from "@windilo/shared";
 import { FileText, X } from "lucide-react";
 import { cn } from "@/lib";
 import { getContextAttachmentMentionLabel } from "./use-context-file-mentions";

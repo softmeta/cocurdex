@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CocurdexMark } from "@/components/cocurdex-mark";
 import { Button, Text } from "@/components/ui";
+import { WindiloMark } from "@/components/windilo-mark";
 import type { PairedHostFailure } from "./paired-host-reach";
 import { useApprovalPoll } from "./use-approval-poll";
 
@@ -37,7 +37,7 @@ function WebHostPendingScreen({ host }: { host: UnreachableHost }) {
       <div className="flex w-full max-w-sm flex-col gap-4">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2.5">
-            <CocurdexMark className="size-7" />
+            <WindiloMark className="size-7" />
             <Text as="h1" size="title" weight="medium">
               {t("webHostPending.title")}
             </Text>
@@ -126,7 +126,7 @@ function WebHostFailureScreen({
       <div className="flex w-full max-w-sm flex-col gap-4">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2.5">
-            <CocurdexMark className="size-7" />
+            <WindiloMark className="size-7" />
             <Text as="h1" size="title" weight="medium">
               {t("webHostUnreachable.title")}
             </Text>

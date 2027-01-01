@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 import { access } from "node:fs/promises";
 import path from "node:path";
-import { requestDaemon, subscribeDaemonEvents } from "@cocurdex/daemon/client";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
 import {
   type AgentId,
   type AgentPermissionMode,
   isAgentEvent,
   isFormWorkspaceId,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { agentAuthUsageLines, handleAgentCommand } from "./agent-auth-commands";
 import {
   applicationUsageLines,
@@ -355,7 +355,7 @@ async function main(rawArgs: string[]) {
   if (resource === "workspace" && action === "trust") {
     const target = args[0];
     if (!target) {
-      throw new Error("Usage: cocurdex workspace trust <id|path> [--revoke]");
+      throw new Error("Usage: windilo workspace trust <id|path> [--revoke]");
     }
     const workspaceId = await resolveWorkspaceId(target);
     const workspace = await withDaemon(() =>
@@ -445,7 +445,7 @@ async function main(rawArgs: string[]) {
     const [sessionId, prompt] = args;
 
     if (!sessionId || !prompt) {
-      throw new Error("Usage: cocurdex session send <session-id> <prompt>");
+      throw new Error("Usage: windilo session send <session-id> <prompt>");
     }
 
     const message = await sendSessionMessage(sessionId, prompt);
@@ -469,7 +469,7 @@ async function main(rawArgs: string[]) {
   if (resource === "session" && action === "peers") {
     const [sessionId] = args;
     if (!sessionId) {
-      throw new Error("Usage: cocurdex session peers <session-id>");
+      throw new Error("Usage: windilo session peers <session-id>");
     }
     const peers = await withDaemon(() =>
       requestDaemon("session.listPeers", { sessionId }),
@@ -482,7 +482,7 @@ async function main(rawArgs: string[]) {
     const [fromSessionId, toSessionId, content] = args;
     if (!fromSessionId || !toSessionId || !content) {
       throw new Error(
-        "Usage: cocurdex session send-peer <from-session-id> <to-session-id> <message>",
+        "Usage: windilo session send-peer <from-session-id> <to-session-id> <message>",
       );
     }
     const result = await withDaemon(() =>
@@ -500,7 +500,7 @@ async function main(rawArgs: string[]) {
     const [sessionId, policy] = args;
     if (!sessionId || (policy !== "deliver" && policy !== "refuse")) {
       throw new Error(
-        "Usage: cocurdex session peer-inbound <session-id> deliver|refuse",
+        "Usage: windilo session peer-inbound <session-id> deliver|refuse",
       );
     }
     const session = await withDaemon(() =>
@@ -514,7 +514,7 @@ async function main(rawArgs: string[]) {
     const [sessionId] = args;
 
     if (!sessionId) {
-      throw new Error("Usage: cocurdex session stop <session-id>");
+      throw new Error("Usage: windilo session stop <session-id>");
     }
 
     await withDaemon(() => requestDaemon("session.stop", { sessionId }));
@@ -569,39 +569,39 @@ function printVersion(parsed: ParsedArgs) {
     printResult({ version }, parsed);
     return;
   }
-  console.log(`cocurdex ${version}`);
+  console.log(`windilo ${version}`);
 }
 
 function usageLines(): string[] {
   return [
-    "  cocurdex open [path]                    Open a folder in the desktop app (same as cocurdex [path])",
-    "  cocurdex note list|show|create|update|move|delete|backlinks|tags [--json]",
-    "  cocurdex note create|update ... [--body <markdown> | --body - | --body-file <path>]",
+    "  windilo open [path]                    Open a folder in the desktop app (same as windilo [path])",
+    "  windilo note list|show|create|update|move|delete|backlinks|tags [--json]",
+    "  windilo note create|update ... [--body <markdown> | --body - | --body-file <path>]",
     ...memoryUsageLines(),
-    "  cocurdex note update <id> ... [--expected-revision <n>]",
+    "  windilo note update <id> ... [--expected-revision <n>]",
     ...imageUsageLines(),
-    "  cocurdex link list <ref> [--json]",
-    "  cocurdex link add|remove <ref> <ref>   (ref: <kind>:<id> or cocurdex://<kind>/<id>; kind session|note|issue|deck)",
-    "  cocurdex deck list|show|create|update|delete|check [--json]",
-    "  cocurdex deck create|update ... [--title <t>] [--markdown-file <path|-> | --content-file <path|->]",
-    "  cocurdex deck update <id> ... [--expected-revision <n>]",
-    "  cocurdex deck edit <id> --ops-file <path|-> [--expected-revision <n>]",
-    "  cocurdex deck image <id> --slide <slideId> --file <path.png|path.jpg> [--alt <text>] [--replace <elementId>]",
-    "  cocurdex deck export <id> --output <path.pptx|path.pdf> [--format pptx|pdf]",
-    "  cocurdex deck import <file.pptx> [--title <t>] [--workspace <id>] [--json]",
-    "  cocurdex deck read <file.pptx> [--json]",
-    "  cocurdex issue list|show|create|update|move|delete|comment|views [--view <id>] [--json]",
-    "  cocurdex issue relate|unrelate <id> blocks|related|duplicate <id> [--json]",
-    "  cocurdex issue labels [--json]",
-    "  cocurdex issue label create --name <name> [--color <color>] [--json]",
-    "  cocurdex issue label update <id|name> [--name <name>] [--color <color>] [--json]",
-    "  cocurdex issue label delete <id|name> [--json]",
-    "  cocurdex issue statuses [--json]",
-    "  cocurdex issue status create --name <name> --category backlog|unstarted|started|completed|canceled [--color <color>] [--json]",
-    "  cocurdex issue status update <id|name> [--name <name>] [--category <category>] [--color <color>] [--json]",
-    "  cocurdex issue status move <id|name> --position <n> [--json]",
-    "  cocurdex issue status delete <id|name> [--json]",
-    "  cocurdex search <query> [--kind note|issue] [--workspace <id>] [--json]",
+    "  windilo link list <ref> [--json]",
+    "  windilo link add|remove <ref> <ref>   (ref: <kind>:<id> or windilo://<kind>/<id>; kind session|note|issue|deck)",
+    "  windilo deck list|show|create|update|delete|check [--json]",
+    "  windilo deck create|update ... [--title <t>] [--markdown-file <path|-> | --content-file <path|->]",
+    "  windilo deck update <id> ... [--expected-revision <n>]",
+    "  windilo deck edit <id> --ops-file <path|-> [--expected-revision <n>]",
+    "  windilo deck image <id> --slide <slideId> --file <path.png|path.jpg> [--alt <text>] [--replace <elementId>]",
+    "  windilo deck export <id> --output <path.pptx|path.pdf> [--format pptx|pdf]",
+    "  windilo deck import <file.pptx> [--title <t>] [--workspace <id>] [--json]",
+    "  windilo deck read <file.pptx> [--json]",
+    "  windilo issue list|show|create|update|move|delete|comment|views [--view <id>] [--json]",
+    "  windilo issue relate|unrelate <id> blocks|related|duplicate <id> [--json]",
+    "  windilo issue labels [--json]",
+    "  windilo issue label create --name <name> [--color <color>] [--json]",
+    "  windilo issue label update <id|name> [--name <name>] [--color <color>] [--json]",
+    "  windilo issue label delete <id|name> [--json]",
+    "  windilo issue statuses [--json]",
+    "  windilo issue status create --name <name> --category backlog|unstarted|started|completed|canceled [--color <color>] [--json]",
+    "  windilo issue status update <id|name> [--name <name>] [--category <category>] [--color <color>] [--json]",
+    "  windilo issue status move <id|name> --position <n> [--json]",
+    "  windilo issue status delete <id|name> [--json]",
+    "  windilo search <query> [--kind note|issue] [--workspace <id>] [--json]",
     ...skillsUsageLines(),
     ...diagnosticsUsageLines(),
     ...daemonStopUsageLines(),
@@ -609,20 +609,20 @@ function usageLines(): string[] {
     ...webUsageLines(),
     ...hostUsageLines(),
     ...worktreeUsageLines(),
-    "  cocurdex workspace list",
-    "  cocurdex workspace trust <id|path> [--revoke] [--json]",
-    "  cocurdex session list",
-    "  cocurdex session create --workspace <id|path> [--agent <agent>] [--provider <provider> --model <model>] [--permission <mode>] [--role <role-id>] [--title <title>]",
-    "  cocurdex session tui [session-id]",
-    "  cocurdex session tui --workspace <id|path> --agent <agent> --provider <provider> --model <model>",
-    "  cocurdex session send <session-id> <prompt>",
+    "  windilo workspace list",
+    "  windilo workspace trust <id|path> [--revoke] [--json]",
+    "  windilo session list",
+    "  windilo session create --workspace <id|path> [--agent <agent>] [--provider <provider> --model <model>] [--permission <mode>] [--role <role-id>] [--title <title>]",
+    "  windilo session tui [session-id]",
+    "  windilo session tui --workspace <id|path> --agent <agent> --provider <provider> --model <model>",
+    "  windilo session send <session-id> <prompt>",
     ...sessionTreeUsageLines(),
     ...sessionLineageUsageLines(),
     ...sessionRuntimeUsageLines(),
-    "  cocurdex session peers <session-id>",
-    "  cocurdex session send-peer <from-session-id> <to-session-id> <message>",
-    "  cocurdex session peer-inbound <session-id> deliver|refuse",
-    "  cocurdex session stop <session-id>",
+    "  windilo session peers <session-id>",
+    "  windilo session send-peer <from-session-id> <to-session-id> <message>",
+    "  windilo session peer-inbound <session-id> deliver|refuse",
+    "  windilo session stop <session-id>",
     ...personaUsageLines(),
     ...personaWorkUsageLines(),
     ...personaGoalUsageLines(),
@@ -637,7 +637,7 @@ function usageLines(): string[] {
     ...agentAuthUsageLines(),
     ...mcpUsageLines(),
     ...applicationUsageLines(),
-    "  cocurdex role list",
+    "  windilo role list",
   ];
 }
 
@@ -720,7 +720,7 @@ async function resolveSessionTuiSession(
     .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))[0];
   if (!latest) {
     throw new Error(
-      "No session found. Create one with cocurdex session tui --workspace ... --agent ... --provider ... --model ...",
+      "No session found. Create one with windilo session tui --workspace ... --agent ... --provider ... --model ...",
     );
   }
   return latest;

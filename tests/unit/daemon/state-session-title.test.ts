@@ -1,6 +1,6 @@
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { SessionRecord, WorkspaceRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { SessionRecord, WorkspaceRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -12,8 +12,8 @@ afterEach(async () => {
 });
 
 async function createService() {
-  const userDataPath = await tempDirs.create("cocurdex-session-title-");
-  const service = new CocurdexDaemonService({
+  const userDataPath = await tempDirs.create("windilo-session-title-");
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "session-title-test",
     userDataPath,
   });
@@ -73,7 +73,7 @@ describe("DaemonState native session titles", () => {
     await service.shutdown();
   });
 
-  it("forwards accepted Cocurdex title changes to the active runtime", async () => {
+  it("forwards accepted Windilo title changes to the active runtime", async () => {
     const service = await createService();
     const setSessionTitle = vi
       .spyOn(service.runtime, "setSessionTitle")

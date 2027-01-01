@@ -28,7 +28,7 @@ describe("appendMarkdownToEditor", () => {
   it("writes the first clip into an empty editor", () => {
     const editor = mockEditor({});
     const clip =
-      "hello world\n\n— [a.pdf · p.1](cocurdex-pdf://open?path=%2Fa.pdf&page=1)";
+      "hello world\n\n— [a.pdf · p.1](windilo-pdf://open?path=%2Fa.pdf&page=1)";
     expect(appendMarkdownToEditor(editor, clip)).toBe(true);
     expect(editor.commands.setContent).toHaveBeenCalledWith(clip, {
       contentType: "markdown",
@@ -38,7 +38,7 @@ describe("appendMarkdownToEditor", () => {
   it("appends a second clip after existing markdown", () => {
     const first = "first clip";
     const second =
-      "second clip\n\n— [a.pdf · p.2](cocurdex-pdf://open?path=%2Fa.pdf&page=2)";
+      "second clip\n\n— [a.pdf · p.2](windilo-pdf://open?path=%2Fa.pdf&page=2)";
     const editor = mockEditor({ existingMarkdown: `${first}\n` });
     expect(appendMarkdownToEditor(editor, second)).toBe(true);
     expect(editor.commands.setContent).toHaveBeenCalledWith(

@@ -4,7 +4,7 @@ import type {
   SlideLayoutId,
   SlideSlotId,
   TextRole,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface RoleTypography {
   maxSize: number;
@@ -104,10 +104,7 @@ export interface PageNumberDecoration {
 }
 
 export type DecorationSpec =
-  | ShapeDecoration
-  | PageNumberDecoration
-  | TextDecoration
-  | PatternDecoration;
+  ShapeDecoration | PageNumberDecoration | TextDecoration | PatternDecoration;
 
 export interface SlotStyle {
   color?: DeckColor;

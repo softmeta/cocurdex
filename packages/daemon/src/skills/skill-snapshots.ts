@@ -172,7 +172,7 @@ export class GithubSnapshotStore {
 
   private archiveRequest(owner: string, repo: string, ref: string | null) {
     const { token, apiBase, archiveBase } = this.options;
-    const headers: Record<string, string> = { "user-agent": "cocurdex" };
+    const headers: Record<string, string> = { "user-agent": "windilo" };
     if (token) {
       headers.authorization = `Bearer ${token}`;
       const suffix = ref ? `/${encodeURIComponent(ref)}` : "";

@@ -5,7 +5,7 @@ import { parseShortcutCombo, type ShortcutCombo } from "@/lib";
 
 import { isShortcutId, type ShortcutId, shortcutIds } from "./shortcut-catalog";
 
-export const SHORTCUT_OVERRIDES_STORAGE_KEY = "cocurdex.shortcuts.overrides";
+export const SHORTCUT_OVERRIDES_STORAGE_KEY = "windilo.shortcuts.overrides";
 
 export type ShortcutOverrides = Partial<
   Record<ShortcutId, ShortcutCombo | null>

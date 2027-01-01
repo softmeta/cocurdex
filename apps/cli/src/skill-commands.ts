@@ -1,13 +1,13 @@
 import os from "node:os";
 import path from "node:path";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   type InstalledSkill,
   SKILL_LINK_AGENTS,
   type SkillLinkAgent,
   type SkillRef,
   type SkillTarget,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import type { ParsedArgs } from "./parse-args";
 import { printResult, printRows, stringFlag } from "./parse-args";
@@ -29,7 +29,7 @@ function listFlag(parsed: ParsedArgs, name: string) {
 function requireName(args: string[], usage: string) {
   const [name] = args;
   if (!name) {
-    throw new Error(`Usage: cocurdex skills ${usage}`);
+    throw new Error(`Usage: windilo skills ${usage}`);
   }
   return name;
 }
@@ -115,7 +115,7 @@ async function listSkills(_args: string[], parsed: ParsedArgs) {
     list.skills.map((skill) => ({
       name: skill.name,
       scope: skill.scope,
-      source: skill.builtin ? "cocurdex" : (skill.source?.source ?? "local"),
+      source: skill.builtin ? "windilo" : (skill.source?.source ?? "local"),
       agents: agentSummary(skill),
       problems: skill.problems.map((problem) => problem.kind).join(","),
       update: updateSummary(skill),
@@ -150,7 +150,7 @@ async function showSkill(args: string[], parsed: ParsedArgs) {
 async function searchSkills(args: string[], parsed: ParsedArgs) {
   const query = args.join(" ").trim();
   if (query.length < 2) {
-    throw new Error("Usage: cocurdex skills search <query (2+ characters)>");
+    throw new Error("Usage: windilo skills search <query (2+ characters)>");
   }
   const limit = Number(stringFlag(parsed, "limit") ?? 30);
   const result = await withDaemon(() =>
@@ -161,7 +161,7 @@ async function searchSkills(args: string[], parsed: ParsedArgs) {
       name: entry.name,
       source: entry.source,
       installs: entry.installs,
-      add: `cocurdex skills add ${entry.source} --skill ${entry.skillId}`,
+      add: `windilo skills add ${entry.source} --skill ${entry.skillId}`,
     })),
     ["name", "source", "installs", "add"],
     parsed,
@@ -270,7 +270,7 @@ function linkAction(enabled: boolean): SkillAction {
     const ref = await resolveRef(requireName(args, usage), parsed);
     const [agent] = parseAgents(parsed, "agent");
     if (!agent) {
-      throw new Error(`Usage: cocurdex skills ${usage}`);
+      throw new Error(`Usage: windilo skills ${usage}`);
     }
     const detail = await withDaemon(() =>
       requestDaemon("skills.setAgentLink", { ...ref, agent, enabled }),
@@ -298,7 +298,7 @@ async function dedupeSkill(args: string[], parsed: ParsedArgs) {
   const ref = await resolveRef(requireName(args, usage), parsed);
   const keep = stringFlag(parsed, "keep");
   if (!keep) {
-    throw new Error(`Usage: cocurdex skills ${usage}`);
+    throw new Error(`Usage: windilo skills ${usage}`);
   }
   const detail = await withDaemon(() =>
     requestDaemon("skills.resolveDuplicate", {
@@ -377,7 +377,7 @@ async function updateSkills(args: string[], parsed: ParsedArgs) {
   const all = parsed.flags.has("all");
   const names = all ? await pendingUpdateNames(target) : args;
   if (names.length === 0 && !all) {
-    throw new Error("Usage: cocurdex skills update <name...> | --all");
+    throw new Error("Usage: windilo skills update <name...> | --all");
   }
   if (names.length === 0) {
     printResult({ updated: [] }, parsed);
@@ -399,7 +399,7 @@ async function skipUpdate(args: string[], parsed: ParsedArgs) {
   const latestCommit = detail.skill.update?.latestCommit;
   if (!latestCommit) {
     throw new Error(
-      `${ref.name} has no known update; run cocurdex skills updates first`,
+      `${ref.name} has no known update; run windilo skills updates first`,
     );
   }
   printResult(
@@ -447,20 +447,20 @@ export async function handleSkillsCommand(
 
 export function skillsUsageLines(): string[] {
   return [
-    "  cocurdex skills list [--workspace <id|path>] [--json]",
-    "  cocurdex skills show <name> [--workspace <id|path>] [--json]",
-    "  cocurdex skills search <query> [--limit <n>] [--json]",
-    "  cocurdex skills sources [--json]",
-    "  cocurdex skills inspect <owner/repo|github-url|folder> [--ref <ref>] [--json]",
-    `  cocurdex skills ${ADD_USAGE} [--json]`,
-    "  cocurdex skills remove <name> [--workspace <id|path>] [--json]",
-    "  cocurdex skills link|unlink <name> --agent claude-code|antigravity [--workspace <id|path>] [--json]",
-    "  cocurdex skills share <name> [--workspace <id|path>] [--json]",
-    "  cocurdex skills dedupe <name> --keep <path> [--workspace <id|path>] [--json]",
-    "  cocurdex skills updates [--workspace <id|path>] [--json]",
-    "  cocurdex skills diff <name> [--workspace <id|path>] [--patch] [--json]",
-    "  cocurdex skills update <name...> | --all [--workspace <id|path>] [--json]",
-    "  cocurdex skills skip <name> [--workspace <id|path>] [--json]",
+    "  windilo skills list [--workspace <id|path>] [--json]",
+    "  windilo skills show <name> [--workspace <id|path>] [--json]",
+    "  windilo skills search <query> [--limit <n>] [--json]",
+    "  windilo skills sources [--json]",
+    "  windilo skills inspect <owner/repo|github-url|folder> [--ref <ref>] [--json]",
+    `  windilo skills ${ADD_USAGE} [--json]`,
+    "  windilo skills remove <name> [--workspace <id|path>] [--json]",
+    "  windilo skills link|unlink <name> --agent claude-code|antigravity [--workspace <id|path>] [--json]",
+    "  windilo skills share <name> [--workspace <id|path>] [--json]",
+    "  windilo skills dedupe <name> --keep <path> [--workspace <id|path>] [--json]",
+    "  windilo skills updates [--workspace <id|path>] [--json]",
+    "  windilo skills diff <name> [--workspace <id|path>] [--patch] [--json]",
+    "  windilo skills update <name...> | --all [--workspace <id|path>] [--json]",
+    "  windilo skills skip <name> [--workspace <id|path>] [--json]",
     ...skillPackUsageLines(),
   ];
 }

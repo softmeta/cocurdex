@@ -1,4 +1,4 @@
-import { mapClaudeContextBreakdown } from "@cocurdex/agent-adapters/internal/claude-cli/claude-context-breakdown";
+import { mapClaudeContextBreakdown } from "@windilo/agent-adapters/internal/claude-cli/claude-context-breakdown";
 import { describe, expect, it } from "vitest";
 
 const updatedAt = "2026-08-13T00:00:00.000Z";

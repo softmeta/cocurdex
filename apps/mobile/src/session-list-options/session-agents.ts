@@ -1,4 +1,4 @@
-import type { AgentId } from "@cocurdex/shared";
+import type { AgentId } from "@windilo/shared";
 import { useAgents } from "@/agents";
 import { useHostSessions } from "@/sessions";
 

@@ -221,7 +221,7 @@ function writeOrCheck(file, content, label) {
   }
   if (readFileSync(file, "utf8") === content) return true;
   process.stderr.write(
-    `apps/mobile/src/theme/${label} is stale; run pnpm --filter @cocurdex/mobile generate:theme-colors\n`,
+    `apps/mobile/src/theme/${label} is stale; run pnpm --filter @windilo/mobile generate:theme-colors\n`,
   );
   return false;
 }

@@ -136,7 +136,7 @@ runScenario("issue-detail-page", {
           { prompt },
         );
         check(
-          prompt.includes(`cocurdex issue show ${issue.identifier}`),
+          prompt.includes(`windilo issue show ${issue.identifier}`),
           "prompt lacks the CLI tracking steps",
           { prompt },
         );

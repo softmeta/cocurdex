@@ -2,7 +2,7 @@ import {
   APPLICATION_CATALOG,
   type ApplicationConnection,
   type ApplicationId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Check, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

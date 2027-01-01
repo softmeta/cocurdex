@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
-import { createSqliteWorkspaceRepository } from "@cocurdex/db/internal/repositories/sqlite-workspace-repository";
-import { createSqliteWorktreeEnvironmentRepository } from "@cocurdex/db/internal/repositories/sqlite-worktree-environment-repository";
-import { createSchemaSql } from "@cocurdex/db/internal/schema";
+import { createSqliteWorkspaceRepository } from "@windilo/db/internal/repositories/sqlite-workspace-repository";
+import { createSqliteWorktreeEnvironmentRepository } from "@windilo/db/internal/repositories/sqlite-worktree-environment-repository";
+import { createSchemaSql } from "@windilo/db/internal/schema";
 import { describe, expect, it } from "vitest";
 
 function createDatabase() {

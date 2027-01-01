@@ -1,4 +1,4 @@
-import { backoffDelay } from "@cocurdex/client-runtime/internal/backoff";
+import { backoffDelay } from "@windilo/client-runtime/internal/backoff";
 import { describe, expect, it } from "vitest";
 
 const policy = (random: number) => ({

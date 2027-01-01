@@ -39,8 +39,7 @@ export function isPrereleaseVersion(version: string): boolean {
 }
 
 export type AppUpdateFeedChannel =
-  | typeof STABLE_UPDATE_FEED_CHANNEL
-  | typeof TEST_UPDATE_FEED_CHANNEL;
+  typeof STABLE_UPDATE_FEED_CHANNEL | typeof TEST_UPDATE_FEED_CHANNEL;
 
 export function updaterConfigForChannel(
   channel: AppUpdateChannel,

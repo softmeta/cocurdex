@@ -1,5 +1,5 @@
-import type { DaemonConnectionInfo } from "@cocurdex/rpc";
-import type { CocurdexDaemonEvent, DaemonEventMeta } from "@cocurdex/shared";
+import type { DaemonConnectionInfo } from "@windilo/rpc";
+import type { DaemonEventMeta, WindiloDaemonEvent } from "@windilo/shared";
 
 export interface DaemonRuntimeLogger {
   debug(event: string, details?: Record<string, unknown>): void;
@@ -13,7 +13,7 @@ export interface DaemonRuntimeClientOptions {
   daemonEntryPath: string;
   detached?: boolean;
   logger: DaemonRuntimeLogger;
-  onEvent(event: CocurdexDaemonEvent, meta?: DaemonEventMeta): void;
+  onEvent(event: WindiloDaemonEvent, meta?: DaemonEventMeta): void;
   onConnected?(): void;
   userDataPath: string;
   webRoot?: string;

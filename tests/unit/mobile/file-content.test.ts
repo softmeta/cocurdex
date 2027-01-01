@@ -1,9 +1,9 @@
-import { sourceLanguage } from "@cocurdex/mobile/internal/files/source-language";
+import { sourceLanguage } from "@windilo/mobile/internal/files/source-language";
 import {
   fileLoadFailure,
   MAX_PREVIEW_BYTES,
   readFileContent,
-} from "@cocurdex/mobile/internal/workspace-files/file-content";
+} from "@windilo/mobile/internal/workspace-files/file-content";
 import { describe, expect, it } from "vitest";
 
 const bytes = (text: string) => new TextEncoder().encode(text);

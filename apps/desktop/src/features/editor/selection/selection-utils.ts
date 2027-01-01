@@ -1,4 +1,4 @@
-import type { ContextFileAttachment } from "@cocurdex/shared";
+import type { ContextFileAttachment } from "@windilo/shared";
 import type { editor as MonacoEditorNamespace } from "monaco-editor";
 import { getEditorLanguage } from "../monaco/monaco-utils";
 

@@ -1,0 +1,33 @@
+diff --git a/android/src/main/java/expo/modules/ui/ModalBottomSheetView.kt b/android/src/main/java/expo/modules/ui/ModalBottomSheetView.kt
+index d43f4db808c2c61427a3b425241db4e7d5bb33c9..2bbbe720d2c0dfa863aa7e8e04591f2548381c57 100644
+--- a/android/src/main/java/expo/modules/ui/ModalBottomSheetView.kt
++++ b/android/src/main/java/expo/modules/ui/ModalBottomSheetView.kt
+@@ -14,13 +14,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.ModalBottomSheet
+ import androidx.compose.material3.ModalBottomSheetProperties
++import androidx.compose.material3.SheetValue
+ import androidx.compose.material3.contentColorFor
+ import androidx.compose.material3.rememberModalBottomSheetState
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.rememberCoroutineScope
++import androidx.compose.ui.Modifier
+ import androidx.compose.ui.graphics.Color as ComposeColor
++import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.graphics.luminance
+ import androidx.compose.ui.graphics.takeOrElse
+ import androidx.compose.ui.platform.LocalLayoutDirection
+@@ -188,6 +191,11 @@ fun FunctionalComposableScope.ModalBottomSheetContent(
+       shouldDismissOnClickOutside = props.properties.shouldDismissOnClickOutside
+     ),
+     modifier = ModifierRegistry.applyModifiers(props.modifiers, appContext, composableScope, globalEventDispatcher)
++      .then(
++        Modifier.graphicsLayer {
++          alpha = if (sheetState.currentValue == SheetValue.Hidden && sheetState.targetValue == SheetValue.Hidden) 0f else 1f
++        }
++      )
+   ) {
+     ForwardKeyEventsToActivity(appContext.currentActivity)
+     Children(UIComposableScope(), filter = { !isSlotView(it) })

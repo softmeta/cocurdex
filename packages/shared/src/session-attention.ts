@@ -4,11 +4,7 @@ export type SessionActivityKind = "foreground" | "background" | null;
 export type SessionResultDisposition = "automatic" | "unread" | "settled";
 
 export type SessionRuntimeState =
-  | "connecting"
-  | "working"
-  | "monitoring"
-  | "ready"
-  | "failed";
+  "connecting" | "working" | "monitoring" | "ready" | "failed";
 
 export type SessionAttentionState =
   | "pending-approval"
@@ -18,8 +14,7 @@ export type SessionAttentionState =
   | "none";
 
 export type SessionPrimaryState =
-  | Exclude<SessionAttentionState, "none">
-  | SessionRuntimeState;
+  Exclude<SessionAttentionState, "none"> | SessionRuntimeState;
 
 export const SESSION_PRIMARY_STATE_PRIORITY = [
   "pending-approval",
@@ -52,10 +47,7 @@ export interface SessionAttentionSummary {
 }
 
 export type SessionAttentionAction =
-  | "visited"
-  | "mark-unread"
-  | "settle"
-  | "unsettle";
+  "visited" | "mark-unread" | "settle" | "unsettle";
 
 export interface UpdateSessionAttentionPayload {
   sessionId: string;

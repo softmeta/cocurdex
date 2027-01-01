@@ -1,5 +1,5 @@
-import type { ApplicationPrincipalDependencies } from "@cocurdex/daemon/internal/application-principal";
-import { resolveApplicationPrincipal } from "@cocurdex/daemon/internal/application-principal";
+import type { ApplicationPrincipalDependencies } from "@windilo/daemon/internal/application-principal";
+import { resolveApplicationPrincipal } from "@windilo/daemon/internal/application-principal";
 import { describe, expect, it } from "vitest";
 
 function dependencies(): ApplicationPrincipalDependencies {

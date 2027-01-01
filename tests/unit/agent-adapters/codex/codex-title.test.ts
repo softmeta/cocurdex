@@ -1,4 +1,4 @@
-import { createCodexConversationTitleGenerator } from "@cocurdex/agent-adapters/internal/codex/codex-title";
+import { createCodexConversationTitleGenerator } from "@windilo/agent-adapters/internal/codex/codex-title";
 import { describe, expect, it, vi } from "vitest";
 
 describe("createCodexConversationTitleGenerator", () => {

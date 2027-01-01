@@ -3,7 +3,7 @@ import {
   isPackagedAppBinary,
   resolveOpenFolderArg,
   shouldHandleAsOpen,
-} from "@cocurdex/cli/internal/open-desktop";
+} from "@windilo/cli/internal/open-desktop";
 import { describe, expect, it } from "vitest";
 
 describe("shouldHandleAsOpen", () => {
@@ -70,20 +70,20 @@ describe("isPackagedAppBinary", () => {
     expect(isPackagedAppBinary("C:\\tools\\electron.exe")).toBe(false);
   });
 
-  it("accepts packaged Cocurdex binaries", () => {
+  it("accepts packaged Windilo binaries", () => {
     expect(
-      isPackagedAppBinary("/Applications/Cocurdex.app/Contents/MacOS/Cocurdex"),
+      isPackagedAppBinary("/Applications/Windilo.app/Contents/MacOS/Windilo"),
     ).toBe(true);
     expect(
       isPackagedAppBinary(
-        path.win32.join("C:", "Program Files", "Cocurdex", "Cocurdex.exe"),
+        path.win32.join("C:", "Program Files", "Windilo", "Windilo.exe"),
       ),
     ).toBe(true);
   });
 
   it("accepts the Linux AppImage file instead of its transient mount", () => {
     expect(
-      isPackagedAppBinary("/home/me/Applications/Cocurdex-linux-x64.AppImage"),
+      isPackagedAppBinary("/home/me/Applications/Windilo-linux-x64.AppImage"),
     ).toBe(true);
   });
 });

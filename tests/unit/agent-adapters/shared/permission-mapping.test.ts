@@ -1,12 +1,12 @@
-import { createClaudeCanUseTool } from "@cocurdex/agent-adapters/internal/claude-shared/claude-permissions";
-import { requestCodexPermission } from "@cocurdex/agent-adapters/internal/codex/codex-permissions";
-import { requestCodexQuestion } from "@cocurdex/agent-adapters/internal/codex/codex-questions";
+import { createClaudeCanUseTool } from "@windilo/agent-adapters/internal/claude-shared/claude-permissions";
+import { requestCodexPermission } from "@windilo/agent-adapters/internal/codex/codex-permissions";
+import { requestCodexQuestion } from "@windilo/agent-adapters/internal/codex/codex-questions";
 import {
   createOpenCodePermissionRequest,
   mapOpenCodeDecision,
-} from "@cocurdex/agent-adapters/internal/opencode/opencode-permissions";
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
-import type { SessionRecord } from "@cocurdex/shared";
+} from "@windilo/agent-adapters/internal/opencode/opencode-permissions";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
+import type { SessionRecord } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 function session(agentType: SessionRecord["agentType"]): SessionRecord {
@@ -109,7 +109,7 @@ describe("permission mapping", () => {
             question: "Which file should I inspect?",
             isOther: false,
             isSecret: false,
-            options: null,
+            options: [{ label: "src/app.tsx", description: "Entry point" }],
           },
         ],
         autoResolutionMs: null,
@@ -120,9 +120,11 @@ describe("permission mapping", () => {
       answers: { "question-1": { answers: ["Use src/app.tsx"] } },
     });
     expect(requestPayload.requestQuestion).toHaveBeenCalledWith({
-      id: "question-1",
+      id: "item_1:question-1",
       providerId: "codex",
       question: "Which file should I inspect?",
+      header: "File",
+      options: [{ label: "src/app.tsx", description: "Entry point" }],
       sessionId: "session-1",
     });
   });

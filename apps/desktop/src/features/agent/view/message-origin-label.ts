@@ -1,4 +1,4 @@
-import type { MessageOrigin } from "@cocurdex/shared";
+import type { MessageOrigin } from "@windilo/shared";
 import type { TFunction } from "i18next";
 
 export function messageOriginLabel(

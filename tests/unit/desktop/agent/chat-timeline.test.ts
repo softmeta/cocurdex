@@ -2,7 +2,7 @@ import type {
   AgentPermissionRequestRecord,
   AgentToolCallRecord,
   MessageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   coalesceAdjacentSubagentGroups,

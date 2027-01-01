@@ -4,8 +4,8 @@ import path from "node:path";
 import {
   collectKnownWorkspaceScanRoots,
   isKnownWorkspaceScanRoot,
-} from "@cocurdex/shared";
-import { isPathWithinRoots } from "@cocurdex/shared/node";
+} from "@windilo/shared";
+import { isPathWithinRoots } from "@windilo/shared/node";
 import { listGitWorktrees } from "./git";
 import type { DaemonState } from "./state";
 

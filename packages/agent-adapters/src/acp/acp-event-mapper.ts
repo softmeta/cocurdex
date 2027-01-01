@@ -18,7 +18,7 @@ import type {
   AgentToolCallRecord,
   AgentUsageRecord,
   MessageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import { createNativeSessionTitleTracker } from "../shared/native-session-title";
 import {
@@ -157,6 +157,10 @@ function mapToolCallContent(
       };
     }
 
+    if (item.type === "session") {
+      return { type: "data", value: item };
+    }
+
     if (item.content.type === "text") {
       return {
         type: "text",
@@ -215,10 +219,9 @@ export function mapAcpPromptUsage(
   }
 
   const meta = readMetaRecord(response._meta);
-  const usage =
-    response.usage && typeof response.usage === "object"
-      ? (response.usage as Record<string, unknown>)
-      : null;
+  // Draft field that agents built on ACP SDKs before 2.16 still send:
+  // https://github.com/agentclientprotocol/typescript-sdk/blob/main/MIGRATION_STABLE_UNSTABLE.md
+  const usage = readMetaRecord((response as { usage?: unknown }).usage);
 
   const contextTokensUsed =
     readTotalTokensFromMeta(meta) ?? readNonNegativeInt(usage?.totalTokens);

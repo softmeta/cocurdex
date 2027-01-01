@@ -8,11 +8,7 @@ import type {
 
 export type TeamStatus = "active" | "stopped";
 export type TeamMemberStatus =
-  | "spawning"
-  | "running"
-  | "idle"
-  | "error"
-  | "stopped";
+  "spawning" | "running" | "idle" | "error" | "stopped";
 
 export interface TeamRosterMember {
   name: string;
@@ -173,10 +169,7 @@ export const TEAM_TASK_STATUSES = [
 export type TeamTaskStatus = (typeof TEAM_TASK_STATUSES)[number];
 
 export type TeamTaskRejection =
-  | "TASK_BLOCKED"
-  | "EVIDENCE_REQUIRED"
-  | "REVIEW_REQUIRED"
-  | "SELF_APPROVAL";
+  "TASK_BLOCKED" | "EVIDENCE_REQUIRED" | "REVIEW_REQUIRED" | "SELF_APPROVAL";
 
 export function checkTeamTaskUpdate(input: {
   task: { status: string; assigneeSessionId: string | null };
@@ -296,7 +289,7 @@ export function renderTeammateBriefing(input: {
   prompt: string;
 }) {
   return [
-    `You are teammate "${input.name}" in a Cocurdex agent team led by session ${input.leadSessionId}.`,
+    `You are teammate "${input.name}" in a Windilo agent team led by session ${input.leadSessionId}.`,
     'Use team_task_list, team_task_create, and team_task_update to coordinate on the shared task list; claim a task with team_task_update({ taskId, status: "doing", assignee: "me" }). Blocked tasks wait for their prerequisites. When you finish, move the task to "review" with evidence (commands run and results); you cannot mark your own task done.',
     "Use messaging_send_message to talk to the lead or other teammates. Your final reply for each turn is delivered to the lead automatically.",
     "Every message starts a new turn for its receiver, so never reply to acknowledgements or send thanks; message only when you have new information or a request.",
@@ -306,11 +299,7 @@ export function renderTeammateBriefing(input: {
 }
 
 export type TeammateReportOutcome =
-  | "finished"
-  | "failed"
-  | "cancelled"
-  | "interrupted"
-  | "waiting";
+  "finished" | "failed" | "cancelled" | "interrupted" | "waiting";
 
 const TEAMMATE_REPORT_HEADERS: Record<TeammateReportOutcome, string> = {
   finished: "finished",

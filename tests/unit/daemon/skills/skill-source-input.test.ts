@@ -1,4 +1,4 @@
-import { parseSkillSourceInput } from "@cocurdex/daemon/internal/skills/skill-source-input";
+import { parseSkillSourceInput } from "@windilo/daemon/internal/skills/skill-source-input";
 import { describe, expect, it } from "vitest";
 
 const posix = { home: "/home/dev", cwd: "/work", platform: "linux" as const };

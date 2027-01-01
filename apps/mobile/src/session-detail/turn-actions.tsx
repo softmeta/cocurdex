@@ -1,4 +1,4 @@
-import { formatDurationMs } from "@cocurdex/client-runtime";
+import { formatDurationMs } from "@windilo/client-runtime";
 import * as Clipboard from "expo-clipboard";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useState } from "react";

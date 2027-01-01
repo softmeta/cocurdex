@@ -1,4 +1,4 @@
-import type { KeyValueStorage } from "@cocurdex/client-runtime";
+import type { KeyValueStorage } from "@windilo/client-runtime";
 import { EMPTY_DRAFT, type NewSessionDraft } from "./new-session-draft";
 
 interface NewSessionState {

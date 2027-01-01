@@ -1,5 +1,5 @@
-import type { MessageCompressor, NoiseCrypto } from "@cocurdex/secure-channel";
-import { isRelayEndpoint } from "@cocurdex/shared";
+import type { MessageCompressor, NoiseCrypto } from "@windilo/secure-channel";
+import { isRelayEndpoint } from "@windilo/shared";
 import { connectPairedHost } from "./host-access";
 import { HostAccessError } from "./host-access-error";
 import {

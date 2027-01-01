@@ -1,20 +1,20 @@
 import {
   pairHost,
   savedHostSafetyCode,
-} from "@cocurdex/client-runtime/internal/host-access";
+} from "@windilo/client-runtime/internal/host-access";
 import {
   connectReachableOrigin,
   findDirectOrigin,
-} from "@cocurdex/client-runtime/internal/reachable-origin";
-import { createSavedHostStore } from "@cocurdex/client-runtime/internal/saved-hosts";
+} from "@windilo/client-runtime/internal/reachable-origin";
+import { createSavedHostStore } from "@windilo/client-runtime/internal/saved-hosts";
 import {
   acceptChannelHello,
   encodeBase64Url,
   generateKeyPair,
   type KeyPair,
   pairingSafetyCode,
-} from "@cocurdex/secure-channel";
-import type { RemoteChannelReply } from "@cocurdex/shared";
+} from "@windilo/secure-channel";
+import type { RemoteChannelReply } from "@windilo/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 interface FakeHost {

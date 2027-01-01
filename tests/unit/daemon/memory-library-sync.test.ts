@@ -1,18 +1,18 @@
-import { BuiltinMemoryProvider } from "@cocurdex/daemon/internal/memory/builtin-provider";
+import { BuiltinMemoryProvider } from "@windilo/daemon/internal/memory/builtin-provider";
 import {
   applyMemorySync,
   planMemorySync,
   summarizeMemorySync,
-} from "@cocurdex/daemon/internal/memory/library-sync";
+} from "@windilo/daemon/internal/memory/library-sync";
 import type {
   MemoryProvider,
   MemoryTransferEntry,
-} from "@cocurdex/daemon/internal/memory/provider";
+} from "@windilo/daemon/internal/memory/provider";
 import type {
   MemoryRememberInput,
   MemoryRememberResult,
   MemoryUpdateInput,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { createMemoryStore } from "./helpers/memory-store";
 

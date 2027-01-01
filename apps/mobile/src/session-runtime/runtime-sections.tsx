@@ -1,7 +1,7 @@
 import type {
   SessionRuntimeAxes,
   SessionRuntimeSelection,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { type OpenOptionSheet, ValueFormRow } from "@/ui";
 import {
   effortChoiceLabel,

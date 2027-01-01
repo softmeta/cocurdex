@@ -8,7 +8,7 @@ import {
   openMessage,
   SealedMessageError,
   sealMessage,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import { describe, expect, it } from "vitest";
 import vector from "./fixtures/noise-n-vector.json" with { type: "json" };
 
@@ -52,14 +52,14 @@ describe.each(backends)("%s backend", (_name, crypto) => {
     const sealed = sealMessage({
       crypto,
       recipientPublicKey: recipient.publicKey,
-      prologue: text("cocurdex-push/1"),
+      prologue: text("windilo-push/1"),
       plaintext: text("approve?"),
     });
     expect(() =>
       openMessage({
         crypto,
         recipientKeyPair: generateKeyPair(crypto),
-        prologue: text("cocurdex-push/1"),
+        prologue: text("windilo-push/1"),
         message: sealed,
       }),
     ).toThrow(SealedMessageError);
@@ -67,7 +67,7 @@ describe.each(backends)("%s backend", (_name, crypto) => {
       openMessage({
         crypto,
         recipientKeyPair: recipient,
-        prologue: text("cocurdex-push/2"),
+        prologue: text("windilo-push/2"),
         message: sealed,
       }),
     ).toThrow(SealedMessageError);
@@ -75,7 +75,7 @@ describe.each(backends)("%s backend", (_name, crypto) => {
       openMessage({
         crypto,
         recipientKeyPair: recipient,
-        prologue: text("cocurdex-push/1"),
+        prologue: text("windilo-push/1"),
         message: sealed.slice(0, 20),
       }),
     ).toThrow(SealedMessageError);

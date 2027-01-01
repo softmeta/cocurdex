@@ -1,11 +1,11 @@
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
-import { generatePiText } from "@cocurdex/agent-adapters/internal/pi-sdk/pi-title";
+import { generatePiText } from "@windilo/agent-adapters/internal/pi-sdk/pi-title";
 import type {
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   afterAll,
   beforeAll,

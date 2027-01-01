@@ -1,4 +1,4 @@
-import { generateKeyPair, pairingSafetyCode } from "@cocurdex/secure-channel";
+import { generateKeyPair, pairingSafetyCode } from "@windilo/secure-channel";
 import { describe, expect, it } from "vitest";
 
 describe("pairingSafetyCode", () => {

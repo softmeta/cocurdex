@@ -1,4 +1,4 @@
-import type { CompatibleProviderModel } from "@cocurdex/shared";
+import type { CompatibleProviderModel } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import { getDefaultProviderModelValue } from "@/features/sessions/provider-model/default-provider-model";
 import { getProviderModelValue } from "@/features/sessions/provider-model/provider-model-cache";

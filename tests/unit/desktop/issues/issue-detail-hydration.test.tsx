@@ -1,4 +1,3 @@
-import type { IssueDetail, IssueRecord } from "@cocurdex/shared";
 import {
   act,
   fireEvent,
@@ -6,6 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import type { IssueDetail, IssueRecord } from "@windilo/shared";
 import { createStore, Provider, useAtomValue } from "jotai";
 import { expect, it, vi } from "vitest";
 
@@ -42,7 +42,7 @@ import {
 const card: IssueRecord = {
   id: "issue-hydration",
   number: 1,
-  identifier: "COC-1",
+  identifier: "WND-1",
   columnId: "doing",
   columnIds: ["doing"],
   viewId: "project",

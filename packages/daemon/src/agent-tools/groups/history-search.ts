@@ -1,4 +1,4 @@
-import type { HandoffItem } from "@cocurdex/shared";
+import type { HandoffItem } from "@windilo/shared";
 
 export const HISTORY_SEARCH_LIMITS = {
   defaultLimit: 10,

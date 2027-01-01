@@ -2,8 +2,8 @@ import {
   createDaemonRpcClient,
   type DaemonTransport,
   type DaemonTransportHandlers,
-} from "@cocurdex/rpc/internal/client";
-import { createSharedTransport } from "@cocurdex/rpc/internal/shared-transport";
+} from "@windilo/rpc/internal/client";
+import { createSharedTransport } from "@windilo/rpc/internal/shared-transport";
 import { describe, expect, it, vi } from "vitest";
 
 function fakeSocket() {

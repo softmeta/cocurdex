@@ -1,5 +1,5 @@
 import os from "node:os";
-import type { ScriptRunRepository } from "@cocurdex/db";
+import type { ScriptRunRepository } from "@windilo/db";
 import {
   type CreateScriptRunPayload,
   clampScriptRunMaxAgents,
@@ -18,7 +18,7 @@ import {
   type SessionRecord,
   type StartScriptRunPayload,
   validateSessionId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   Context,
   Deferred,
@@ -75,15 +75,14 @@ export interface ScriptRunModuleDeps extends ScriptAgentDeps {
 }
 
 type ScriptRunOutcome =
-  | { kind: "completed"; result: unknown }
-  | ScriptRunAbortReason;
+  { kind: "completed"; result: unknown } | ScriptRunAbortReason;
 
 type AbortRequest = Deferred.Deferred<ScriptRunOutcome>;
 
 class ScriptRunFibers extends Context.Service<
   ScriptRunFibers,
   FiberMap.FiberMap<string>
->()("cocurdex/ScriptRunFibers") {}
+>()("windilo/ScriptRunFibers") {}
 
 function scriptRunLayer(maxConcurrency: number) {
   return Layer.mergeAll(

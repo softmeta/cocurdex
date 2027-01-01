@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/daemon",
+  "name": "@windilo/daemon",
   "private": true,
   "type": "module",
   "exports": {
@@ -15,36 +15,36 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/agent-adapters": "workspace:*",
-    "@cocurdex/agent-core": "workspace:*",
-    "@cocurdex/client-runtime": "workspace:*",
-    "@cocurdex/db": "workspace:*",
-    "@cocurdex/deck": "workspace:*",
-    "@cocurdex/note-doc": "workspace:*",
-    "@cocurdex/product-skills": "workspace:*",
-    "@cocurdex/rpc": "workspace:*",
-    "@cocurdex/secure-channel": "workspace:*",
-    "@cocurdex/shared": "workspace:*",
-    "@earendil-works/pi-codemode": "1.7.0",
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "@napi-rs/keyring": "^2.1.2",
+    "@windilo/agent-adapters": "workspace:*",
+    "@windilo/agent-core": "workspace:*",
+    "@windilo/client-runtime": "workspace:*",
+    "@windilo/db": "workspace:*",
+    "@windilo/deck": "workspace:*",
+    "@windilo/note-doc": "workspace:*",
+    "@windilo/product-skills": "workspace:*",
+    "@windilo/rpc": "workspace:*",
+    "@windilo/secure-channel": "workspace:*",
+    "@windilo/shared": "workspace:*",
+    "@earendil-works/pi-codemode": "1.12.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@napi-rs/keyring": "^2.1.3",
     "@vscode/ripgrep": "^1.18.0",
-    "diff": "^9.0.0",
-    "effect": "4.1.2",
+    "diff": "^10.0.1",
+    "effect": "4.2.3",
     "font-list": "^2.1.0",
     "jsonc-parser": "^3.3.1",
     "node-pty": "^1.1.0",
-    "simple-git": "^4.0.2",
+    "simple-git": "^4.3.0",
     "smol-toml": "^1.9.1",
     "tar": "^8.1.9",
-    "undici": "^8.12.3",
-    "ws": "^8.23.1",
+    "undici": "^8.14.1",
+    "ws": "^8.23.4",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
     "@types/ws": "^8.18.2",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.18"
   }
 }

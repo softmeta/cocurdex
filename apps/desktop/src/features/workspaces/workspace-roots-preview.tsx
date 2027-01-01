@@ -1,4 +1,4 @@
-import type { WorkspaceRecord } from "@cocurdex/shared";
+import type { WorkspaceRecord } from "@windilo/shared";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { AppPreviewCardTooltipContent } from "@/components/app";

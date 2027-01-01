@@ -3,7 +3,7 @@ import type {
   ExecutionSessionNode,
   ExecutionToolCallNode,
   SessionExecutionTree,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   formatExecutionDuration,

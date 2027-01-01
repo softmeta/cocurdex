@@ -2,8 +2,8 @@ import {
   capToolCallOutput,
   TOOL_OUTPUT_EDGE_CHARS,
   withoutToolCallOutput,
-} from "@cocurdex/daemon/internal/tool-call-output";
-import type { AgentToolCallRecord } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/tool-call-output";
+import type { AgentToolCallRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function toolCall(

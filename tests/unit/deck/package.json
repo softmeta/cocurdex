@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/unit-deck",
+  "name": "@windilo/unit-deck",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,12 +7,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/deck": "workspace:*",
-    "@cocurdex/shared": "workspace:*"
+    "@windilo/deck": "workspace:*",
+    "@windilo/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
     "jszip": "^3.10.1",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }

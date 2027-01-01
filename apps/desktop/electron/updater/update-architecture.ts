@@ -9,9 +9,9 @@ export function assertUpdateArchitecture(
   if (host.arch === "arm64" || host.translated) {
     arch = "arm64";
   }
-  const expected = `Cocurdex-mac-${arch}.zip`;
+  const expected = `Windilo-mac-${arch}.zip`;
   const hasNativeZip = info.files.some((file) => {
-    const url = new URL(file.url, "https://updates.cocurdex.com/");
+    const url = new URL(file.url, "https://updates.windilo.com/");
     return url.pathname.split("/").at(-1) === expected;
   });
   if (!hasNativeZip) {

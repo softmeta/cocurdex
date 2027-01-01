@@ -3,7 +3,7 @@ import {
   errorReason,
   type IssueActor,
   type ReopenGoalPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DelegationModule } from "../delegation";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { GoalIssues, GoalService } from "./goal-service";
@@ -44,7 +44,7 @@ export async function reopenGoal(
   await deps.tellAssistant(
     goal.personaId,
     [
-      `I looked at ${goal.identifier} "${goal.title}" (cocurdex://issue/${goal.issueId}) and want changes:`,
+      `I looked at ${goal.identifier} "${goal.title}" (windilo://issue/${goal.issueId}) and want changes:`,
       feedback,
       ...(goal.conclusion ? [`Its result so far: ${goal.conclusion}`] : []),
     ].join("\n\n"),

@@ -1,16 +1,16 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   buildDaemonImageAttachmentUrl,
   type DocImage,
   type DocImageFile,
   findDocImages,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
@@ -89,7 +89,7 @@ describe("images in note and issue bodies through the CLI", () => {
       [
         "image",
         "locate",
-        "cocurdex://image/00000000-0000-0000-0000-000000000000.png",
+        "windilo://image/00000000-0000-0000-0000-000000000000.png",
       ],
       { userDataPath: daemon.userDataPath },
     );

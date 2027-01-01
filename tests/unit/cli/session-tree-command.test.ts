@@ -1,8 +1,8 @@
-import { formatExecutionTree } from "@cocurdex/cli/internal/session-tree-command";
+import { formatExecutionTree } from "@windilo/cli/internal/session-tree-command";
 import type {
   ExecutionSessionNode,
   SessionExecutionTree,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function sessionNode(

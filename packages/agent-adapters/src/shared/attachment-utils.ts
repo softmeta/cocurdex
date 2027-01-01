@@ -8,7 +8,7 @@ import type {
   ImageAttachment,
   MessageAttachment,
   MessageRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   getContextItemRef,
   isContextFileAttachment,
@@ -17,7 +17,7 @@ import {
   isDocumentAttachment,
   isImageAttachment,
   ReasonError,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 
 export function splitAttachments(attachments: MessageAttachment[]) {

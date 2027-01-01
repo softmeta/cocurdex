@@ -1,5 +1,5 @@
 import type http from "node:http";
-import type { RemoteAccessSettings } from "@cocurdex/shared";
+import type { RemoteAccessSettings } from "@windilo/shared";
 import type {
   RemoteListenerController,
   RemoteListenerState,

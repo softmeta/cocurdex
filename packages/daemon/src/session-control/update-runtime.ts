@@ -10,7 +10,7 @@ import {
   sessionConfigurationOf,
   snapshotRuntimeSelection,
   type UpdateSessionRuntimePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface RuntimeUpdateContext {
   compatibleModels: readonly CompatibleProviderModel[];

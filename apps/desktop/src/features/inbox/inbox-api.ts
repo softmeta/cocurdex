@@ -1,4 +1,4 @@
-import type { SupportedLocale } from "@cocurdex/shared";
+import type { SupportedLocale } from "@windilo/shared";
 import { requestDaemon } from "@/lib";
 
 export const inboxApi = {

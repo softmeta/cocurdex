@@ -1,4 +1,4 @@
-import { withMemoryProvider } from "@cocurdex/shared";
+import { withMemoryProvider } from "@windilo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -36,7 +36,7 @@ export function useMemoryProviderInstall() {
 }
 
 /**
- * Asks before Cocurdex downloads the chosen memory library. Nothing is
+ * Asks before Windilo downloads the chosen memory library. Nothing is
  * downloaded until the user picks Install here or in Settings > Memory.
  */
 export function MemoryInstallPrompt() {

@@ -6,7 +6,7 @@ export const NOTE_CONTENT_MIN_WIDTH = 480;
 const KEYBOARD_STEP = 32;
 
 export const noteContentWidthAtom = atomWithStorage<number>(
-  "cocurdex.notes.contentWidth",
+  "windilo.notes.contentWidth",
   NOTE_CONTENT_DEFAULT_WIDTH,
   undefined,
   { getOnInit: true },

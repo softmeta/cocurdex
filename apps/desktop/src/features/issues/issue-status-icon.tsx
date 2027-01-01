@@ -1,4 +1,4 @@
-import type { IssueStatusCategory } from "@cocurdex/shared";
+import type { IssueStatusCategory } from "@windilo/shared";
 import { useId } from "react";
 import { cn } from "@/lib";
 import { statusFieldColor } from "./group-field-color";

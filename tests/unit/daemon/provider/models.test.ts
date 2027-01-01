@@ -1,14 +1,14 @@
 import type {
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const listPiBuiltInProviderIdsMock = vi.hoisted(() => vi.fn());
 const listPiProviderModelsMock = vi.hoisted(() => vi.fn());
 const listPiProviderTemplatesMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@cocurdex/agent-adapters", () => ({
+vi.mock("@windilo/agent-adapters", () => ({
   listPiBuiltInProviderIds: listPiBuiltInProviderIdsMock,
   listPiProviderModels: listPiProviderModelsMock,
   listPiProviderTemplates: listPiProviderTemplatesMock,
@@ -18,7 +18,7 @@ import {
   clearBuiltInProviderModelsCache,
   listConfiguredProviderModels,
   saveFetchedProviderModels,
-} from "@cocurdex/daemon/internal/provider/models";
+} from "@windilo/daemon/internal/provider/models";
 
 const builtInProvider = {
   apiKeySecretId: "secret",

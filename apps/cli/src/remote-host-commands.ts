@@ -1,5 +1,5 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
-import type { RemoteHostRecord } from "@cocurdex/shared";
+import { requestDaemon } from "@windilo/daemon/client";
+import type { RemoteHostRecord } from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   type ParsedArgs,
@@ -9,10 +9,10 @@ import {
 } from "./parse-args";
 
 export const REMOTE_HOST_USAGE_LINES = [
-  "  cocurdex host remotes list [--json]",
-  "  cocurdex host remotes pair <pairing link> [--label <name for this computer>] [--json]",
-  "  cocurdex host remotes workspaces <computer> [--json]",
-  "  cocurdex host remotes remove <computer>",
+  "  windilo host remotes list [--json]",
+  "  windilo host remotes pair <pairing link> [--label <name for this computer>] [--json]",
+  "  windilo host remotes workspaces <computer> [--json]",
+  "  windilo host remotes remove <computer>",
 ];
 
 const REMOTE_ACTIONS = new Set(["list", "pair", "remove", "workspaces"]);
@@ -46,12 +46,12 @@ function printPairing(
   console.log(`Safety code: ${host.safetyCode}`);
   if (host.status === "pending") {
     console.log(
-      `On ${host.name}, approve this computer: cocurdex host approve ${host.deviceId} --code ${host.safetyCode}`,
+      `On ${host.name}, approve this computer: windilo host approve ${host.deviceId} --code ${host.safetyCode}`,
     );
   }
   if (missingScopes.length > 0) {
     console.log(
-      `To delegate work there, ${host.name} must also grant: ${missingScopes.join(", ")} (cocurdex host scopes ${host.deviceId} --scopes ...)`,
+      `To delegate work there, ${host.name} must also grant: ${missingScopes.join(", ")} (windilo host scopes ${host.deviceId} --scopes ...)`,
     );
   }
 }

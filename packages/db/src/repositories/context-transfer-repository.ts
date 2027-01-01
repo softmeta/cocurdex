@@ -2,7 +2,7 @@ import type {
   AgentId,
   ContextTransferRecord,
   ContextTransferStrategy,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface ContextTransferConsumption {
   targetAgentType: AgentId;

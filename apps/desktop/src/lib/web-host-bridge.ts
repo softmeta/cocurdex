@@ -2,16 +2,16 @@ import {
   type KeyValueStorage,
   type SavedHost,
   savedHostEndpoint,
-} from "@cocurdex/client-runtime";
-import type { DaemonConnectionInfo } from "@cocurdex/rpc";
+} from "@windilo/client-runtime";
+import type { DaemonConnectionInfo } from "@windilo/rpc";
 import { offlineHostApi } from "./offline-api";
 import type { HostBridge, HostCapabilities } from "./types";
 
-const TOKEN_STORAGE_KEY = "cocurdex.daemonToken";
-const AUDIENCE_WINDOW_NAME = "cocurdex-deck-audience";
+const TOKEN_STORAGE_KEY = "windilo.daemonToken";
+const AUDIENCE_WINDOW_NAME = "windilo-deck-audience";
 let audienceWindow: Window | null = null;
 let audienceChannel: string | null = null;
-const DAEMON_URL_STORAGE_KEY = "cocurdex.daemonUrl";
+const DAEMON_URL_STORAGE_KEY = "windilo.daemonUrl";
 const DAEMON_URL_FRAGMENT_KEY = "daemon";
 const LOOPBACK_HOSTNAMES = new Set(["127.0.0.1", "localhost", "[::1]"]);
 

@@ -1,10 +1,5 @@
 export type ScriptRunStatus =
-  | "draft"
-  | "running"
-  | "completed"
-  | "failed"
-  | "cancelled"
-  | "interrupted";
+  "draft" | "running" | "completed" | "failed" | "cancelled" | "interrupted";
 
 export interface ScriptRunRecord {
   id: string;
@@ -23,11 +18,7 @@ export interface ScriptRunRecord {
 }
 
 export type ScriptRunAgentStatus =
-  | "queued"
-  | "running"
-  | "completed"
-  | "failed"
-  | "cancelled";
+  "queued" | "running" | "completed" | "failed" | "cancelled";
 
 export interface ScriptRunAgentRecord {
   id: string;

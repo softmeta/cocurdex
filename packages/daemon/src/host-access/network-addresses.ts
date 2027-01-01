@@ -1,4 +1,4 @@
-import type { HostAddress } from "@cocurdex/shared";
+import type { HostAddress } from "@windilo/shared";
 
 export interface NetworkInterfaceAddress {
   address: string;

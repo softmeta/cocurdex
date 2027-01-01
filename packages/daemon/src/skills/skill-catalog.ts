@@ -4,7 +4,7 @@ import type {
   SkillAuditRisk,
   SkillCatalogResult,
   SkillCatalogSource,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface SkillCatalogOptions {
   searchBase: string;
@@ -58,7 +58,7 @@ function readString(value: unknown) {
 
 async function getJson(url: string): Promise<unknown> {
   const response = await fetch(url, {
-    headers: { accept: "application/json", "user-agent": "cocurdex" },
+    headers: { accept: "application/json", "user-agent": "windilo" },
     signal: AbortSignal.timeout(15_000),
   });
   if (!response.ok) {

@@ -6,7 +6,7 @@ import type {
   GetNotePayload,
   MoveNotePayload,
   UpdateNotePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { requestDaemon } from "@/lib";
 
 export const notesApi = {

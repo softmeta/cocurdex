@@ -1,7 +1,7 @@
-import { createAgentRegistry } from "@cocurdex/agent-core";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { AgentId, MessageRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createAgentRegistry } from "@windilo/agent-core";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { AgentId, MessageRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 const cleanup: Array<() => Promise<void>> = [];
@@ -18,8 +18,8 @@ interface DispatchCall {
 }
 
 async function fixture() {
-  const root = await tempDirs.create("cocurdex-handoff-");
-  const service = new CocurdexDaemonService({
+  const root = await tempDirs.create("windilo-handoff-");
+  const service = new WindiloDaemonService({
     userDataPath: root,
     runtimeFingerprint: "test",
   });
@@ -104,7 +104,7 @@ async function fixture() {
 }
 
 function configure(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   sessionId: string,
   agentType: AgentId,
 ) {
@@ -119,7 +119,7 @@ function configure(
 }
 
 async function send(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   sessionId: string,
   content: string,
 ) {
@@ -143,7 +143,7 @@ describe("context transfers", () => {
     const second = await send(service, "session-1", "second");
     expect(calls[1]?.agentType).toBe("codex");
     expect(calls[1]?.content).toMatch(
-      /^<cocurdex_context_handoff kind="agent_switch" strategy="full">/,
+      /^<windilo_context_handoff kind="agent_switch" strategy="full">/,
     );
     expect(calls[1]?.content).toMatch(
       /\[#\d+ Assistant \(pi\) · item=[^\]]+\]\npi answer 1/,
@@ -178,6 +178,20 @@ describe("context transfers", () => {
         (message) => message.id === second.id,
       )?.content,
     ).toBe("second");
+  });
+
+  it("releases the previous agent's runtime and refuses to switch mid-run", async () => {
+    const { service } = await fixture();
+    await send(service, "session-1", "first");
+    const dispose = vi.spyOn(service.runtime, "disposeSessionRuntime");
+    await service.switchSessionAgent("session-1", "codex");
+    expect(dispose).toHaveBeenCalledWith("session-1");
+
+    vi.spyOn(service.runs, "hasActiveRun").mockReturnValue(true);
+    await expect(
+      service.switchSessionAgent("session-1", "pi"),
+    ).rejects.toMatchObject({ reason: "session.busy" });
+    vi.mocked(service.runs.hasActiveRun).mockRestore();
   });
 
   it("continues a fork on a natively forked provider thread", async () => {

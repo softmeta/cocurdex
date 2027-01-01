@@ -3,7 +3,7 @@ import type {
   AgentThinkingLevel,
   CompatibleProviderModel,
   PersonalAgentRolePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export function rolePayloadOf(
   role: AgentRoleRecord | PersonalAgentRolePayload,

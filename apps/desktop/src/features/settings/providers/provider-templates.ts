@@ -1,7 +1,7 @@
 import type {
   ProviderConfigRecord,
   ProviderTemplateRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export function applyProviderTemplate(
   draft: ProviderConfigRecord,

@@ -1,5 +1,5 @@
-import { MATH_LANGUAGE } from "@cocurdex/note-doc";
-import type { RenderedLanguage } from "@cocurdex/note-doc/preview";
+import { MATH_LANGUAGE } from "@windilo/note-doc";
+import type { RenderedLanguage } from "@windilo/note-doc/preview";
 import katex from "katex";
 import { Download, Maximize2 } from "lucide-react";
 import { type CSSProperties, useDeferredValue, useState } from "react";

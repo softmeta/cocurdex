@@ -6,7 +6,7 @@ import {
   type TableData,
   type TextParagraph,
   type TextRun,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import PDFDocument from "pdfkit";
 import { type DeckImageLoader, loadDeckImages } from "./images";
 import { lineWidth, wrapPieces } from "./line-wrap";

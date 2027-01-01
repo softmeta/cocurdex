@@ -3,13 +3,13 @@ import {
   detectAgentInstallations,
   lookupExecutable,
   readExecutableVersion,
-} from "@cocurdex/agent-core";
-import type { AgentDescriptor } from "@cocurdex/shared";
+} from "@windilo/agent-core";
+import type { AgentDescriptor } from "@windilo/shared";
 import {
   applyNodeGlobalProxy,
   applyShellEnvAsync,
   readShellStartupSignature,
-} from "@cocurdex/shared/node";
+} from "@windilo/shared/node";
 
 const PROBE_WINDOW_MS = 5_000;
 

@@ -1,9 +1,9 @@
-import { ProviderCredentials } from "@cocurdex/daemon/internal/provider-credentials/service";
+import { ProviderCredentials } from "@windilo/daemon/internal/provider-credentials/service";
 import type {
   AgentProviderSnapshot,
   ProviderConfigRecord,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 function fixture() {

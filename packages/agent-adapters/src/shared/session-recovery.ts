@@ -1,5 +1,5 @@
-import type { MessageRecord } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+import type { MessageRecord } from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 
 export function requiresNativeSessionRecovery(history: MessageRecord[]) {
   return history.some((message) => message.role === "assistant");
@@ -8,6 +8,6 @@ export function requiresNativeSessionRecovery(history: MessageRecord[]) {
 export function createNativeSessionRecoveryError(agentLabel: string) {
   return new ReasonError(
     "session.nativeRestoreFailed",
-    `${agentLabel} could not restore its native session. Cocurdex stopped before sending the prompt to avoid replaying history and consuming unexpected tokens.`,
+    `${agentLabel} could not restore its native session. Windilo stopped before sending the prompt to avoid replaying history and consuming unexpected tokens.`,
   );
 }

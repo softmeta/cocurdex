@@ -1,6 +1,6 @@
 import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
-import type { TurnFileChange } from "@cocurdex/shared";
+import type { TurnFileChange } from "@windilo/shared";
 
 export class UnsafeWorkspacePathError extends Error {
   override readonly name = "UnsafeWorkspacePathError";

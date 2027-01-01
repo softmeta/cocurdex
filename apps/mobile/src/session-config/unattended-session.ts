@@ -1,8 +1,8 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import {
   sessionRunsUnattended,
   UNATTENDED_EXECUTION_SCOPE,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useAgents } from "@/agents";
 import { useViewedSession } from "@/sessions";
 import { useSessionRuntimeState } from "./runtime-state";

@@ -4,7 +4,7 @@ import {
   matchSupportedLocale,
   type SupportedLocale,
   supportedLocales,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export {
   DEFAULT_LOCALE,

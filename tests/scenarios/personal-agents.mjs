@@ -10,6 +10,7 @@ import {
   clickByRole,
   clickPoint,
   queryAllByRole,
+  rowName,
   waitForNoRole,
   waitForRole,
 } from "./lib/locate.mjs";
@@ -38,7 +39,7 @@ const require = createRequire(
 );
 const { tsImport } = await import(require.resolve("tsx/esm/api"));
 const { startStubLlmServer } = await tsImport(
-  require.resolve("@cocurdex/test-harness/helpers/llm-stub"),
+  require.resolve("@windilo/test-harness/helpers/llm-stub"),
   import.meta.url,
 );
 
@@ -51,10 +52,6 @@ const FIRST_GREETING =
 const args = readScenarioArgs();
 let stub;
 const state = {};
-
-function rowName(name) {
-  return new RegExp(`^${name}\\s`);
-}
 
 async function personas(session) {
   return daemonRequest(session, "personalAgent.list");
@@ -360,7 +357,7 @@ runScenario("personal-agents", {
           kind: "stream",
           chunks: [
             "Ten push-ups,",
-            ` then stretch.\n\n[Assistant result](${state.outputPath})\n\n[Workout details](<cocurdex://note/${note.id}>)`,
+            ` then stretch.\n\n[Assistant result](${state.outputPath})\n\n[Workout details](<windilo://note/${note.id}>)`,
           ],
         };
         const [composer] = await waitForRole(

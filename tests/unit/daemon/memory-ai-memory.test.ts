@@ -1,20 +1,20 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { BuiltinMemoryProvider } from "@cocurdex/daemon/internal/memory/builtin-provider";
+import { BuiltinMemoryProvider } from "@windilo/daemon/internal/memory/builtin-provider";
 import {
   AiMemoryLibrary,
   aiMemoryDataDir,
-} from "@cocurdex/daemon/internal/memory/external/ai-memory-library";
+} from "@windilo/daemon/internal/memory/external/ai-memory-library";
 import {
   applyMemorySync,
   isEmptyMemorySync,
   planMemorySync,
-} from "@cocurdex/daemon/internal/memory/library-sync";
+} from "@windilo/daemon/internal/memory/library-sync";
 import {
   type FakeAiMemory,
   startFakeAiMemory,
-} from "@cocurdex/test-fixtures/fake-ai-memory";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/test-fixtures/fake-ai-memory";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { createMemoryStore } from "./helpers/memory-store";
 

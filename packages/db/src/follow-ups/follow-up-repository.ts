@@ -1,4 +1,4 @@
-import type { FollowUpRecord } from "@cocurdex/shared";
+import type { FollowUpRecord } from "@windilo/shared";
 
 export interface FollowUpRepository {
   listByAgent(

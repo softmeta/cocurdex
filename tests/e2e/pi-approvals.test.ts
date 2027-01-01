@@ -1,23 +1,23 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { killProcessTree } from "@cocurdex/agent-adapters";
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { killProcessTree } from "@windilo/agent-adapters";
+import { requestDaemon } from "@windilo/daemon/client";
 import type {
   AgentPermissionMode,
   MessageRecord,
   SessionObservationSnapshot,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
-import { saveStubProvider } from "@cocurdex/test-harness/helpers/chat-session";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
+import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
 import {
   type DaemonProcess,
   spawnDaemon,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import {
   type StubLlmServer,
   startStubLlmServer,
-} from "@cocurdex/test-harness/helpers/llm-stub";
-import { trustWorkspaces } from "@cocurdex/test-harness/helpers/workspace-trust";
+} from "@windilo/test-harness/helpers/llm-stub";
+import { trustWorkspaces } from "@windilo/test-harness/helpers/workspace-trust";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -84,7 +84,7 @@ async function startPiSession(
       agentType: "pi",
       writeMode: "read-only",
       sessionModeId: null,
-      permissionMode,
+      permissionMode: permissionMode ?? undefined,
       providerSnapshot,
     },
     daemon.options,
@@ -126,7 +126,7 @@ const writeNotes = {
 describe("pi tool approvals", () => {
   it("runs a gated write only after the user allows it", async () => {
     const stub = await startStubLlmServer();
-    const rootPath = tempDirs.createSync("cocu-approvals-");
+    const rootPath = tempDirs.createSync("wnd-approvals-");
     const daemon = await spawnDaemon();
     try {
       const { id } = await startPiSession(daemon, stub, rootPath, "pi-ask");
@@ -189,8 +189,8 @@ describe("pi tool approvals", () => {
 
   it("asks again for a write the daemon crashed while it waited", async () => {
     const stub = await startStubLlmServer();
-    const userDataPath = tempDirs.createSync("cocu-approvals-data-");
-    const rootPath = tempDirs.createSync("cocu-approvals-");
+    const userDataPath = tempDirs.createSync("wnd-approvals-data-");
+    const rootPath = tempDirs.createSync("wnd-approvals-");
     let daemon = await spawnDaemon({ userDataPath });
     try {
       const { id } = await startPiSession(daemon, stub, rootPath, "pi-ask");
@@ -233,7 +233,7 @@ describe("pi tool approvals", () => {
 
   it("asks before writing in a workspace the user has not trusted, until they trust it", async () => {
     const stub = await startStubLlmServer();
-    const rootPath = tempDirs.createSync("cocu-approvals-");
+    const rootPath = tempDirs.createSync("wnd-approvals-");
     const daemon = await spawnDaemon();
     try {
       const { id } = await startPiSession(daemon, stub, rootPath, null, {
@@ -292,7 +292,7 @@ describe("pi tool approvals", () => {
 
   it("hands the user's answer to ask_user back to the model", async () => {
     const stub = await startStubLlmServer();
-    const rootPath = tempDirs.createSync("cocu-approvals-");
+    const rootPath = tempDirs.createSync("wnd-approvals-");
     const daemon = await spawnDaemon();
     try {
       const { id } = await startPiSession(daemon, stub, rootPath, "pi-ask");

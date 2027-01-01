@@ -1,7 +1,7 @@
 import { existsSync, lstatSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-import { hashLogValue } from "@cocurdex/shared";
+import { hashLogValue } from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 
 interface PiSkillRootSnapshot {
@@ -71,7 +71,7 @@ export function getPiSkillRootSnapshots(options: {
   const { agentDir, workspaceRootPath } = options;
 
   return [
-    inspectSkillRoot(path.join(agentDir, "skills"), "cocurdex-pi-global", true),
+    inspectSkillRoot(path.join(agentDir, "skills"), "windilo-pi-global", true),
     inspectSkillRoot(
       path.join(workspaceRootPath, ".pi", "skills"),
       "pi-project",

@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/unit-note-doc",
+  "name": "@windilo/unit-note-doc",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,11 +7,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/note-doc": "workspace:*"
+    "@windilo/note-doc": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
-    "vitest": "^5.1.0",
+    "vitest": "^5.1.2",
     "yjs": "^13.6.33"
   }
 }

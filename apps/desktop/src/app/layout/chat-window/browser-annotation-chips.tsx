@@ -1,4 +1,4 @@
-import type { BrowserAnnotation } from "@cocurdex/shared";
+import type { BrowserAnnotation } from "@windilo/shared";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { consumeBrowserAnnotations } from "./chat-browser-context";

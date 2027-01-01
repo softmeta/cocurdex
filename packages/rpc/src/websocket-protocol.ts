@@ -1,5 +1,5 @@
-export const DAEMON_WEBSOCKET_PROTOCOL = "cocurdex.v1";
-const TOKEN_PROTOCOL_PREFIX = "cocurdex.token.";
+export const DAEMON_WEBSOCKET_PROTOCOL = "windilo.v1";
+const TOKEN_PROTOCOL_PREFIX = "windilo.token.";
 
 export function daemonWebSocketProtocols(token: string) {
   return [DAEMON_WEBSOCKET_PROTOCOL, `${TOKEN_PROTOCOL_PREFIX}${token}`];

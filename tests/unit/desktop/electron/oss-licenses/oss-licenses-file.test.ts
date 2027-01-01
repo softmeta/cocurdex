@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 const validFile = {
   entries: [
     {
-      homepage: "https://cocurdex.com",
-      id: "app:cocurdex",
+      homepage: "https://windilo.com",
+      id: "app:windilo",
       kind: "app" as const,
       license: "FSL-1.1-ALv2",
-      name: "Cocurdex",
+      name: "Windilo",
       textId: "abc",
       version: "0.1.3",
     },

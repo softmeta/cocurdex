@@ -1,6 +1,6 @@
 import { desktopApi } from "./ipc";
 
-const RENDERER_DIAGNOSTICS_STORAGE_KEY = "cocurdex.diagnostics";
+const RENDERER_DIAGNOSTICS_STORAGE_KEY = "windilo.diagnostics";
 
 type RendererDiagnosticLevel = "debug" | "info";
 

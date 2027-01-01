@@ -9,7 +9,7 @@ import {
   SCRIPT_RUN_MAX_SCHEMA_ATTEMPTS,
   TEAM_MAX_MEMBERS,
   TEAM_MIN_MEMBERS,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { z } from "zod";
 import {
   acpRegistryAgentIdSchema,

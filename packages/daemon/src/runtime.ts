@@ -1,4 +1,4 @@
-import { createAgentAdapter } from "@cocurdex/agent-adapters";
+import { createAgentAdapter } from "@windilo/agent-adapters";
 import type {
   AgentAdapter,
   AgentContextHandoff,
@@ -6,7 +6,7 @@ import type {
   AgentSession,
   RuntimeProviderConfig,
   SendAgentMessagePayload,
-} from "@cocurdex/agent-core";
+} from "@windilo/agent-core";
 import {
   type AgentEvent,
   type AgentId,
@@ -29,8 +29,9 @@ import {
   mergeUsageRecords,
   ReasonError,
   type SessionRecord,
+  withPromptContext,
   workspacePathsEqual,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolSessionBinding } from "./agent-tools";
 import { logDaemonDiagnostic } from "./diagnostics";
 import { createEventBroadcastCoalescer } from "./event-broadcast-coalescer";
@@ -70,7 +71,7 @@ function deliverContextHandoff(
 ) {
   if (!handoff) return { content };
   if (injects) return { content, contextHandoff: handoff };
-  return { content: `${handoff.text}\n\n${content}` };
+  return { content: withPromptContext(handoff.text, content) };
 }
 
 export interface AgentToolsProvider {

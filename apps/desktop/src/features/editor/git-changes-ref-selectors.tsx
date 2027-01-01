@@ -1,4 +1,4 @@
-import type { TurnChangeSet } from "@cocurdex/shared";
+import type { TurnChangeSet } from "@windilo/shared";
 import { GitBranch } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

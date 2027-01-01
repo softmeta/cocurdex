@@ -10,11 +10,11 @@ const require = createRequire(
 );
 const { tsImport } = await import(require.resolve("tsx/esm/api"));
 const { startStubLlmServer } = await tsImport(
-  require.resolve("@cocurdex/test-harness/helpers/llm-stub"),
+  require.resolve("@windilo/test-harness/helpers/llm-stub"),
   import.meta.url,
 );
 const { CHAT_WORKSPACE_ID, createProviderSnapshotForModel } = await tsImport(
-  require.resolve("@cocurdex/shared"),
+  require.resolve("@windilo/shared"),
   import.meta.url,
 );
 

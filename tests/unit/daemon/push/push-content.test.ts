@@ -3,8 +3,8 @@ import {
   encodePushContent,
   pushCollapseId,
   pushTriggerForEvent,
-} from "@cocurdex/daemon/internal/push/push-content";
-import { MAX_PUSH_PLAINTEXT_BYTES, type SessionRecord } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/push/push-content";
+import { MAX_PUSH_PLAINTEXT_BYTES, type SessionRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const now = new Date("2026-11-01T00:00:00.000Z");

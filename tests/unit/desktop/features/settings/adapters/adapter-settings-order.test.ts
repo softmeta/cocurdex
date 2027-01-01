@@ -1,4 +1,4 @@
-import type { AgentDescriptor } from "@cocurdex/shared";
+import type { AgentDescriptor } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   sortAdaptersForSettings,

@@ -1,4 +1,4 @@
-import type { DelegatedWorkRecord, DelegatedWorkState } from "@cocurdex/shared";
+import type { DelegatedWorkRecord, DelegatedWorkState } from "@windilo/shared";
 
 export type DelegatedWorkStatus =
   | DelegatedWorkState

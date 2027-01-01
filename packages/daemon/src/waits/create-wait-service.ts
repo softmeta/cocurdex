@@ -6,7 +6,7 @@ import type {
   RunRecord,
   SendSessionCommand,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DelegationModule } from "../delegation";
 import { logDaemonDiagnostic } from "../diagnostics";
 import { type GoalService, mergeGoalChecks } from "../goals";

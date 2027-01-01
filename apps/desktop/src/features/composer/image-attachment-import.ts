@@ -2,7 +2,7 @@ import {
   type ImageAttachment,
   isImageAttachment,
   type MessageAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { desktopApi } from "@/lib";
 
 const SUPPORTED_IMAGE_TYPES = new Set([

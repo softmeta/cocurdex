@@ -1,4 +1,4 @@
-import { getAgentDescriptor } from "@cocurdex/agent-core";
+import { getAgentDescriptor } from "@windilo/agent-core";
 import { AcpAgentAdapter } from "../acp/acp-agent-adapter";
 import type { AcpConnectionFactory, AcpLaunch } from "../acp/acp-connection";
 import {

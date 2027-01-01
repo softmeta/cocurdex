@@ -1,4 +1,4 @@
-import type { AgentMcpServerRuntime } from "@cocurdex/shared";
+import type { AgentMcpServerRuntime } from "@windilo/shared";
 
 export const GROK_MCP_LIST_METHOD = "x.ai/mcp/list";
 

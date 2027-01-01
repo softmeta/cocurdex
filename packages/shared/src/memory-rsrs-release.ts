@@ -55,7 +55,7 @@ const RSRS_CLI_ASSETS: readonly RsrsCliAsset[] = [
   },
 ];
 
-// The gnu builds link against GLIBC_2.39 symbols (COC-138); an older glibc
+// The gnu builds link against GLIBC_2.39 symbols (WND-138); an older glibc
 // runs the statically linked musl build instead.
 const RSRS_GNU_MIN_GLIBC = "2.39";
 

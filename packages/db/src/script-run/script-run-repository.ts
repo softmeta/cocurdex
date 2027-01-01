@@ -2,7 +2,7 @@ import type {
   ScriptRunAgentRecord,
   ScriptRunRecord,
   ScriptRunSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface ScriptRunRepository {
   saveRun(run: ScriptRunRecord): Promise<void>;

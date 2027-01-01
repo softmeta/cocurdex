@@ -1,11 +1,11 @@
 const DAEMON_ONLY_KEYS = new Set([
-  "COCURDEX_WEB_ROOT",
+  "WINDILO_WEB_ROOT",
   "ELECTRON_NO_ATTACH_CONSOLE",
   "ELECTRON_RUN_AS_NODE",
 ]);
 
 function isDaemonOnlyKey(key: string) {
-  return DAEMON_ONLY_KEYS.has(key) || key.startsWith("COCURDEX_DAEMON_");
+  return DAEMON_ONLY_KEYS.has(key) || key.startsWith("WINDILO_DAEMON_");
 }
 
 export function buildTerminalEnv(

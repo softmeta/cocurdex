@@ -22,7 +22,7 @@ import type {
   RemoteHostPairing,
   RemoteHostPairPayload,
   RemoteHostRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type HostRequests = {
   "host.identity": undefined;

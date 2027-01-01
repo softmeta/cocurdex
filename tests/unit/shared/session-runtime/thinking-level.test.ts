@@ -3,7 +3,7 @@ import {
   getEffectiveThinkingLevel,
   getThinkingLevelOptions,
   resolveThinkingLevel,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const claudeEfforts = [

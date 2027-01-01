@@ -1,4 +1,4 @@
-import type { AgentRunPolicy } from "@cocurdex/agent-core";
+import type { AgentRunPolicy } from "@windilo/agent-core";
 
 export const BACKGROUND_REPORT_TOOL = "background_report";
 export const BACKGROUND_SECTION = "background_thread";
@@ -13,7 +13,7 @@ export function backgroundSection() {
       "- When a session asks something the user's own words, the code, or a quick look can answer, answer it once with work_send. Ask the user only for what is theirs to decide.",
       "- Do not repeat an instruction you already sent, and do not undo what the user decided.",
     ].join("\n"),
-    `When you are done, call ${BACKGROUND_REPORT_TOOL} exactly once. Leave message out when nothing is new for the user: progress, steps you handled, and results they already know are not worth a message. Otherwise write in message what they read in your home thread, in the language they use with you: the outcome, what they must decide or review, and how sure it is. Link sessions as cocurdex://session/<id>.`,
+    `When you are done, call ${BACKGROUND_REPORT_TOOL} exactly once. Leave message out when nothing is new for the user: progress, steps you handled, and results they already know are not worth a message. Otherwise write in message what they read in your home thread, in the language they use with you: the outcome, what they must decide or review, and how sure it is. Link sessions as windilo://session/<id>.`,
   ].join("\n\n");
 }
 

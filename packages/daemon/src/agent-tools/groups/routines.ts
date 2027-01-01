@@ -6,7 +6,7 @@ import type {
   RoutineRunRecord,
   RoutineSchedule,
   UpdateRoutinePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 import { parseReport, reportStatusSchema } from "./report-input";
 

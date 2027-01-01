@@ -1,4 +1,4 @@
-import { sanitizeChildProcessEnv } from "@cocurdex/agent-adapters/internal/shared/process-env";
+import { sanitizeChildProcessEnv } from "@windilo/agent-adapters/internal/shared/process-env";
 import { describe, expect, it } from "vitest";
 
 describe("sanitizeChildProcessEnv", () => {

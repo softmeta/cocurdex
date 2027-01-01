@@ -7,7 +7,7 @@ import {
   type SessionStatusBucket,
   type SessionUpdatedBucket,
   splitPinnedSessions,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import {
   type AgentId,
   buildVisibleSessionTree,
@@ -20,14 +20,10 @@ import {
   type SessionPrimaryState,
   type SessionRecord,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type SessionRowStatus =
-  | "needs-you"
-  | "failed"
-  | "running"
-  | "unread"
-  | "none";
+  "needs-you" | "failed" | "running" | "unread" | "none";
 
 export interface SessionRow {
   id: string;

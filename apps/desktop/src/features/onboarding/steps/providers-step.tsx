@@ -1,4 +1,4 @@
-import { isChatCapableModel, isChatSupportedApi } from "@cocurdex/shared";
+import { isChatCapableModel, isChatSupportedApi } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { useTranslation } from "react-i18next";
 import { providerModelsAtom } from "@/features/sessions";

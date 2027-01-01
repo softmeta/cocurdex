@@ -1,17 +1,17 @@
 import {
   normalizeSessionListView,
   type SessionListView,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import {
   buildSessionSections,
   sessionRowStatus,
-} from "@cocurdex/mobile/internal/sessions/session-sections";
+} from "@windilo/mobile/internal/sessions/session-sections";
 import type {
   SessionAttentionSnapshot,
   SessionPrimaryState,
   SessionRecord,
   WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 function workspace(id: string, name: string): WorkspaceRecord {

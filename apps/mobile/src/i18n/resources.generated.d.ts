@@ -339,7 +339,7 @@ export default interface Resources {
       scopesFooter: "The computer grants these permissions. To change them, open Settings › Devices on the computer.";
     };
     empty: {
-      description: "On your computer, open Cocurdex Settings › Devices, create a pairing QR code, and scan it with this phone.";
+      description: "On your computer, open Windilo Settings › Devices, create a pairing QR code, and scan it with this phone.";
       paste: "Paste Pairing Link";
       scan: "Scan to Pair";
       title: "No Computers";
@@ -386,7 +386,7 @@ export default interface Resources {
       };
       close: "Close";
       failure: {
-        notPairingCode: "This isn't a Cocurdex pairing code.";
+        notPairingCode: "This isn't a Windilo pairing code.";
       };
       hint: "On your computer, open Settings › Devices › Pair Device.";
       paste: "Paste Pairing Link";
@@ -400,7 +400,7 @@ export default interface Resources {
       filesWrite: "Write Files";
       gitDestructive: "Destructive Git";
       interact: "Interact";
-      missingMessage: "To do this here, open Cocurdex on {{host}}, go to Settings › Devices, and turn on “{{scope}}” for this device.";
+      missingMessage: "To do this here, open Windilo on {{host}}, go to Settings › Devices, and turn on “{{scope}}” for this device.";
       missingTitle: "Not Allowed on This Device";
       ok: "OK";
       read: "Read";
@@ -675,6 +675,16 @@ export default interface Resources {
       description: "Sessions you start on {{host}} appear here.";
       title: "No Sessions";
     };
+    handoff: {
+      delta_one: "Handed {{count}} new message from {{sources}} to {{target}}";
+      delta_other: "Handed {{count}} new messages from {{sources}} to {{target}}";
+      fork_one: "Forked with {{count}} message handed to {{target}}";
+      fork_other: "Forked with {{count}} messages handed to {{target}}";
+      full_one: "Handed {{count}} message from {{sources}} to {{target}}";
+      full_other: "Handed {{count}} messages from {{sources}} to {{target}}";
+      native_one: "Forked {{target}}'s own thread with {{count}} message";
+      native_other: "Forked {{target}}'s own thread with {{count}} messages";
+    };
     image: {
       close: "Close";
     };
@@ -825,7 +835,7 @@ export default interface Resources {
         "claude-bypass-permissions": "Skips every permission prompt";
         "claude-default": "Asks before edits and commands";
         "claude-plan": "Plans only; no edits or commands";
-        "codex-auto": "Edits workspace files and runs commands; asks before network or outside edits";
+        "codex-auto": "Edits workspace files and runs commands; Codex reviews network and outside edits and asks when needed";
         "codex-full-access": "Never asks; can edit files outside the workspace and reach the network";
         "codex-read-only": "Reads workspace files; asks before edits or network access";
         "grok-always-approve": "Approves every tool call automatically";
@@ -915,6 +925,8 @@ export default interface Resources {
     };
     search: "Search sessions";
     sessionConfig: {
+      agentHandoff: "Your next message hands this conversation to the new agent. Model and mode go back to that agent's defaults.";
+      agentWhileRunning: "Stop the session before switching its agent.";
       close: "Close";
       mcp: "MCP servers";
       mcpNone: "This session reports no MCP servers.";
@@ -954,7 +966,7 @@ export default interface Resources {
     };
     unavailable: {
       description: "Check that the computer is awake and online, and reachable on your network or through its relay.";
-      hostOutdated: "Cocurdex on the computer is out of date. Update it and try again.";
+      hostOutdated: "Windilo on the computer is out of date. Update it and try again.";
       retry: "Try Again";
       title: "Can't reach {{host}}";
     };

@@ -7,7 +7,7 @@ import type {
   SkillSourceInspectPayload,
   SkillSourceShowPayload,
   SkillUpdateSkipPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { requestDaemon } from "@/lib";
 
 export const skillsApi = {

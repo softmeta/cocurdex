@@ -1,4 +1,4 @@
-import { extractNoteMetadata } from "@cocurdex/db/internal/notes/note-metadata";
+import { extractNoteMetadata } from "@windilo/db/internal/notes/note-metadata";
 import { describe, expect, it } from "vitest";
 
 describe("extractNoteMetadata", () => {

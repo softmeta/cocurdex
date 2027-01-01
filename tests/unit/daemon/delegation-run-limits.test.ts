@@ -1,11 +1,11 @@
-import type { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import { AGENT_RUN_LIMITS_SETTING_KEY } from "@cocurdex/shared";
+import type { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import { AGENT_RUN_LIMITS_SETTING_KEY } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createService, scriptRuntime } from "./team-test-harness";
 
 const WAIT = { timeout: 10_000 };
 
-async function addWork(service: CocurdexDaemonService, ids: string[]) {
+async function addWork(service: WindiloDaemonService, ids: string[]) {
   const session = await service.state.getSession("lead");
   if (!session) throw new Error("No session to copy");
   for (const id of ids) {
@@ -22,7 +22,7 @@ async function addWork(service: CocurdexDaemonService, ids: string[]) {
 }
 
 function brief(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   sessionId: string,
   content = "Do it",
 ) {
@@ -49,7 +49,7 @@ async function setUp(ids: string[], limit: number) {
   return { service, root };
 }
 
-const running = (service: CocurdexDaemonService) =>
+const running = (service: WindiloDaemonService) =>
   service.runs.activeRuns().map((run) => run.sessionId);
 
 describe("run limits of work an assistant delegated", () => {
@@ -148,12 +148,12 @@ describe("run limits of work an assistant delegated", () => {
   it.each([
     [
       "the assistant stops it",
-      (service: CocurdexDaemonService) =>
+      (service: WindiloDaemonService) =>
         service.delegations.stop({ personaId: "coach", sessionId: "w2" }),
     ],
     [
       "the assistant is deleted",
-      (service: CocurdexDaemonService) =>
+      (service: WindiloDaemonService) =>
         service.delegations.forgetPersona("coach"),
     ],
   ])(

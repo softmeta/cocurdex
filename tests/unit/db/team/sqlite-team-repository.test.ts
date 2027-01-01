@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
-import { initializeDatabase } from "@cocurdex/db/internal/migrations";
-import { createSqliteTeamRepository } from "@cocurdex/db/internal/team/sqlite-team-repository";
-import type { TeamRecord } from "@cocurdex/shared";
+import { initializeDatabase } from "@windilo/db/internal/migrations";
+import { createSqliteTeamRepository } from "@windilo/db/internal/team/sqlite-team-repository";
+import type { TeamRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const now = "2026-10-07T00:00:00.000Z";

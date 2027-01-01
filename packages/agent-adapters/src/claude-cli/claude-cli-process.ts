@@ -1,5 +1,5 @@
-import type { AgentPermissionMode } from "@cocurdex/shared";
-import { isAgentPermissionModeSupportedForModel } from "@cocurdex/shared";
+import type { AgentPermissionMode } from "@windilo/shared";
+import { isAgentPermissionModeSupportedForModel } from "@windilo/shared";
 import { getClaudePermissionMode } from "../claude-shared";
 import { buildChildProcessEnv } from "../shared";
 

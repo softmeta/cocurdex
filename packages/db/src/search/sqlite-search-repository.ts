@@ -3,7 +3,7 @@ import type {
   SearchDocumentKind,
   SearchDocumentResult,
   SearchDocumentsPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SearchRepository } from "./search-repository";
 
 interface SearchRow {

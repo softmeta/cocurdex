@@ -6,6 +6,7 @@ import {
   centerOf,
   clickByRole,
   clickPoint,
+  rowName,
   waitForRole,
 } from "./lib/locate.mjs";
 import {
@@ -19,7 +20,7 @@ const require = createRequire(
 );
 const { tsImport } = await import(require.resolve("tsx/esm/api"));
 const { startStubLlmServer } = await tsImport(
-  require.resolve("@cocurdex/test-harness/helpers/llm-stub"),
+  require.resolve("@windilo/test-harness/helpers/llm-stub"),
   import.meta.url,
 );
 
@@ -28,10 +29,6 @@ const REPLY = "Two meetings today.";
 const args = readScenarioArgs();
 let stub;
 const state = {};
-
-function rowName(name) {
-  return new RegExp(`^${name}\\s`);
-}
 
 async function typeInto(session, field, text) {
   await clickPoint(session, await centerOf(session, field.backendNodeId));
@@ -68,21 +65,17 @@ async function seedStubModel(session) {
 }
 
 async function setUpAssistant(session) {
-  const assistant = await daemonRequest(session, "personalAgent.create", {
+  const roster = await daemonRequest(session, "personalAgent.ensureDefault", {
+    locale: "en-US",
+  });
+  const chief = roster.find((agent) => agent.isDefault);
+  const assistant = await daemonRequest(session, "personalAgent.update", {
+    id: chief.id,
     role: {
-      name: "Morning",
-      agentId: "pi",
+      ...chief.role,
       providerId: "personal-scenario",
       modelId: "personal-model",
       modelName: "Personal model",
-      permissionMode: null,
-      sessionModeId: null,
-      reasoningEffort: null,
-      serviceTier: null,
-      fastMode: null,
-      thinkingLevel: null,
-      openCodeAgent: null,
-      openCodeVariant: null,
     },
   });
   await openAssistantsTab(session);

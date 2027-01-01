@@ -2,8 +2,8 @@ import {
   ALL_ISSUE_PLACE,
   type IssuePlace,
   normalizeIssuePlace,
-} from "@cocurdex/client-runtime";
-import { type IssueRecord, isIssueAgentActivity } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import { type IssueRecord, isIssueAgentActivity } from "@windilo/shared";
 
 export const ISSUE_FILTER_FIELDS = [
   "statuses",

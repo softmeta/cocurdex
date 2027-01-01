@@ -1,4 +1,4 @@
-import { isRelayEndpoint, parseHostPairingLink } from "@cocurdex/shared";
+import { isRelayEndpoint, parseHostPairingLink } from "@windilo/shared";
 
 export type RelayPairingLinkProblem = "invalid" | "notRelay" | "insecure";
 

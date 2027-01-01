@@ -5,7 +5,7 @@ import {
   localFileLinkTarget,
   padInlineCode,
   parseFileLinkHref,
-} from "@cocurdex/mobile/internal/markdown/file-links";
+} from "@windilo/mobile/internal/markdown/file-links";
 import { describe, expect, it } from "vitest";
 
 const ROOT = "/repo";
@@ -14,7 +14,7 @@ describe("collectFileLinkTargets", () => {
   it("finds path-like inline code and local file links outside fences", () => {
     const markdown = [
       "Edit `src/cart.ts:42` and see [the spec](docs/spec.md#L3).",
-      "Ignore `exec.LookPath`, [site](https://example.invalid), and [issue](cocurdex://issue/1).",
+      "Ignore `exec.LookPath`, [site](https://example.invalid), and [issue](windilo://issue/1).",
       "```",
       "`src/ignored.ts`",
       "```",
@@ -101,14 +101,14 @@ describe("padInlineCode", () => {
 
   it("pads inline code and linked inline code but leaves fences alone", () => {
     const markdown = [
-      "Run `pnpm test` in [`src/a.ts`](cocurdex-file:?path=a).",
+      "Run `pnpm test` in [`src/a.ts`](windilo-file:?path=a).",
       "```",
       "`kept`",
       "```",
     ].join("\n");
     expect(padInlineCode(markdown)).toBe(
       [
-        `Run \`${pad}pnpm test${pad}\` in [\`${pad}src/a.ts${pad}\`](cocurdex-file:?path=a).`,
+        `Run \`${pad}pnpm test${pad}\` in [\`${pad}src/a.ts${pad}\`](windilo-file:?path=a).`,
         "```",
         "`kept`",
         "```",

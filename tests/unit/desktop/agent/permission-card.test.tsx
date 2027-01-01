@@ -1,5 +1,5 @@
-import type { AgentPermissionRequestRecord } from "@cocurdex/shared";
 import { fireEvent, render, screen } from "@testing-library/react";
+import type { AgentPermissionRequestRecord } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 import { PermissionCard } from "@/features/agent/permission/permission-card";
 import { i18n } from "@/i18n";
@@ -52,7 +52,7 @@ const scopedPermission = {
     {
       id: "allow-project",
       kind: "allow_always",
-      label: "Yes, always allow `devin` commands in `cocurdex`",
+      label: "Yes, always allow `devin` commands in `windilo`",
       labelSource: "provider",
     },
     {
@@ -104,7 +104,7 @@ describe("PermissionCard", () => {
 
     expect(
       screen.queryByRole("button", {
-        name: "Yes, always allow `devin` commands in `cocurdex`",
+        name: "Yes, always allow `devin` commands in `windilo`",
       }),
     ).not.toBeInTheDocument();
     expect(

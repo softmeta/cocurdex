@@ -1,5 +1,5 @@
-import type { TextParagraph } from "@cocurdex/shared";
 import { Editor } from "@tiptap/react";
+import type { TextParagraph } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   docToParagraphs,

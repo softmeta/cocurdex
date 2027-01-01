@@ -6,7 +6,7 @@ import {
   installProductSkills,
   PRODUCT_SKILL_NAMES,
   removeProductSkills,
-} from "@cocurdex/product-skills";
+} from "@windilo/product-skills";
 import type {
   ProductSkillDetail,
   ProductSkillInfo,
@@ -15,8 +15,8 @@ import type {
   ProductSkillsRemoveResult,
   ProductSkillsRequestPayload,
   ProductSkillsStatusResult,
-} from "@cocurdex/shared";
-import { hashLogValue, ReasonError } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { hashLogValue, ReasonError } from "@windilo/shared";
 import { logDaemonDiagnostic } from "./diagnostics";
 import { readSkillDocument } from "./skills/skill-document";
 import { listSkillFiles, toSkillFileEntries } from "./skills/skill-files";
@@ -100,7 +100,7 @@ export class DaemonSkillsService {
     if (!PACK_SKILL_NAMES.has(name)) {
       throw new ReasonError(
         "skills.notPackSkill",
-        `${name} is not a Cocurdex pack skill`,
+        `${name} is not a Windilo pack skill`,
       );
     }
     const skillDir = path.join(this.sourceRoot, name);

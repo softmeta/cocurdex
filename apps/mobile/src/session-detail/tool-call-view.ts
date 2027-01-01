@@ -3,7 +3,7 @@ import {
   type AgentToolCallResult,
   formatToolCallData,
   formatToolCallOutput,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const OUTPUT_TAIL_CHARACTERS = 64 * 1024;
 

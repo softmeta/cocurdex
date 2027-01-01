@@ -73,11 +73,7 @@ export interface ListWaitsPayload {
 
 /** `none` and `skipped` are not a pass: nothing was verified. */
 export type PullRequestChecks =
-  | "none"
-  | "pending"
-  | "passed"
-  | "failed"
-  | "skipped";
+  "none" | "pending" | "passed" | "failed" | "skipped";
 
 export interface PullRequestState {
   state: "open" | "closed" | "merged";

@@ -1,5 +1,5 @@
-import { previewLine } from "@cocurdex/client-runtime";
-import type { PersonalAgentRecord, SessionRecord } from "@cocurdex/shared";
+import { previewLine } from "@windilo/client-runtime";
+import type { PersonalAgentRecord, SessionRecord } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   BellOff,

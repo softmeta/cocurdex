@@ -5,7 +5,7 @@ import {
   parseAgentRunLimits,
   resolveAgentRunLimits,
   resolveStoredAgentRunLimits,
-} from "@cocurdex/shared/internal/run-limits";
+} from "@windilo/shared/internal/run-limits";
 import { describe, expect, it } from "vitest";
 
 const limits = {

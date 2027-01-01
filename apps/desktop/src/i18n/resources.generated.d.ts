@@ -564,14 +564,14 @@ export default interface Resources {
     };
     webHostPending: {
       codeLabel: "Safety code";
-      description: "Approve this browser on {{name}}: open the request in Cocurdex there and enter this safety code.";
+      description: "Approve this browser on {{name}}: open the request in Windilo there and enter this safety code.";
       title: "Waiting for approval";
       waiting: "This page opens by itself once the computer approves it. The request expires after 10 minutes.";
     };
     webHostUnreachable: {
       forget: "Forget this computer";
       forgetFailed: "This browser couldn't remove the pairing. Allow site data and try again.";
-      offline: "{{name}} isn't connected to its relay. Open Cocurdex on that computer, then try again.";
+      offline: "{{name}} isn't connected to its relay. Open Windilo on that computer, then try again.";
       retry: "Try again";
       revoked: "{{name}} no longer accepts this browser. Forget it here, then pair again with a new link.";
       title: "Can't reach your computer";
@@ -579,13 +579,13 @@ export default interface Resources {
     };
     webPair: {
       action: "Pair";
-      description: "On your computer, turn on a relay in Cocurdex Settings › Devices, create a pairing code, and paste its link here.";
+      description: "On your computer, turn on a relay in Windilo Settings › Devices, create a pairing code, and paste its link here.";
       deviceLabel: "Web browser";
       failure: {
         insecure: "This relay doesn't use HTTPS, so this page can't connect to it.";
         invalid: "This pairing link has expired, was already used, or is incomplete.";
         notRelay: "The browser connects only through a relay. Turn on a relay on your computer and create a new pairing code.";
-        offline: "The computer isn't connected to its relay. Open Cocurdex on it and try again.";
+        offline: "The computer isn't connected to its relay. Open Windilo on it and try again.";
         rateLimited: "Too many attempts. Wait a minute and try again.";
         storage: "This browser can't store the pairing. Turn off private browsing or allow site data, then try again.";
         unreachable: "Can't reach the computer through its relay. Check that it is online.";
@@ -1192,7 +1192,7 @@ export default interface Resources {
         title: "Delete view?";
       };
       expand: "Expand sidebar";
-      hint: "Issues and views are stored privately by cocurdex.";
+      hint: "Issues and views are stored privately by windilo.";
       nav: {
         active: "Active";
         all: "All issues";
@@ -1231,7 +1231,7 @@ export default interface Resources {
   memory: {
     installPrompt: {
       builtInOnly: "Use built-in memory only";
-      description: "You chose {{name}} as your memory library, and it is not on this device yet. Cocurdex downloads it only if you agree. Until then memory keeps working with the built-in store.";
+      description: "You chose {{name}} as your memory library, and it is not on this device yet. Windilo downloads it only if you agree. Until then memory keeps working with the built-in store.";
       install: "Install";
       location: "Installs to";
       notNow: "Not now";
@@ -1239,7 +1239,7 @@ export default interface Resources {
       source: "Downloads from";
       title: "Install {{name}} {{version}}?";
       update: "Update";
-      updateDescription: "This version of Cocurdex works with a newer {{name}}. The one already installed keeps running until you update.";
+      updateDescription: "This version of Windilo works with a newer {{name}}. The one already installed keeps running until you update.";
       updateTitle: "Update {{name}} to {{version}}?";
     };
     library: {
@@ -1334,14 +1334,14 @@ export default interface Resources {
       aiMemory: {
         aboutTitle: "About ai-memory";
         available: "ai-memory {{version}} at {{location}}";
-        notInstalled: "Not installed. Cocurdex can download ai-memory {{version}} and run it on this device.";
+        notInstalled: "Not installed. Windilo can download ai-memory {{version}} and run it on this device.";
         preparing: "Setting up ai-memory…";
         repo: {
           action: "Open the ai-memory repository";
           description: "ai-memory is open source: github.com/akitaonrails/ai-memory";
         };
         server: {
-          description: "Leave empty to use the ai-memory you already run or have installed; without one, Cocurdex asks before installing ai-memory and running it on this device. Set an address to use another server.";
+          description: "Leave empty to use the ai-memory you already run or have installed; without one, Windilo asks before installing ai-memory and running it on this device. Set an address to use another server.";
           title: "Server address";
         };
         unreachable: "ai-memory is not answering";
@@ -1356,7 +1356,7 @@ export default interface Resources {
         title: "Remember chat sessions on end";
       };
       cliPath: {
-        description: "Optional path to an rsrs executable to run instead of the one Cocurdex installs.";
+        description: "Optional path to an rsrs executable to run instead of the one Windilo installs.";
         placeholder: "Auto-detect";
         title: "rsrs executable";
       };
@@ -1382,7 +1382,7 @@ export default interface Resources {
       doctorFailed: "rsrs doctor reported a problem";
       doctorPassed: "rsrs doctor: {{status}}";
       enabled: {
-        description: "Recall before answers and save useful results to your long-term memory. Memories stay in Cocurdex on this device. You can turn this off at any time.";
+        description: "Recall before answers and save useful results to your long-term memory. Memories stay in Windilo on this device. You can turn this off at any time.";
         title: "Enable memory";
       };
       groupTitle: "Long-term memory";
@@ -1404,7 +1404,7 @@ export default interface Resources {
       linksTitle: "About Respire";
       provider: {
         aiMemory: "A Markdown wiki with full-text recall; uses your ai-memory, or asks to install it";
-        description: "Every memory stays in Cocurdex on this device. A library adds its own recall and sync and is kept in step with it; switch at any time without losing memories.";
+        description: "Every memory stays in Windilo on this device. A library adds its own recall and sync and is kept in step with it; switch at any time without losing memories.";
         groupTitle: "Memory library";
         none: "None";
         rsrs: "Recall by meaning and encrypted multi-device sync; installs a local model of about 1.3 GB";
@@ -1429,11 +1429,11 @@ export default interface Resources {
         title: "Status";
         unknown: "unknown version";
         unsupported: "rsrs has no build for this machine yet.";
-        upgradeRequired: "rsrs {{installed}} on this machine is older than {{minimum}}, the oldest version Cocurdex supports. Cocurdex leaves rsrs out until you upgrade it, and memory keeps working from its own store. Cocurdex does not upgrade an rsrs it did not install.";
+        upgradeRequired: "rsrs {{installed}} on this machine is older than {{minimum}}, the oldest version Windilo supports. Windilo leaves rsrs out until you upgrade it, and memory keeps working from its own store. Windilo does not upgrade an rsrs it did not install.";
       };
       sync: {
         action: "Sync now";
-        description: "Cocurdex syncs on its own after changes and every few minutes.";
+        description: "Windilo syncs on its own after changes and every few minutes.";
         done: "Memory library is in sync";
         failed: "Could not sync with the memory library";
         partial_one: "{{count}} memory could not be synced";
@@ -1441,7 +1441,7 @@ export default interface Resources {
         title: "Sync";
       };
       userLibrary: {
-        description: "Agent sessions also recall from the rsrs memory you set up yourself (~/.rsrs), as reference only. Cocurdex never writes to it, and its own memories win when the two disagree.";
+        description: "Agent sessions also recall from the rsrs memory you set up yourself (~/.rsrs), as reference only. Windilo never writes to it, and its own memories win when the two disagree.";
         title: "Also recall from my own rsrs";
       };
     };
@@ -1605,7 +1605,7 @@ export default interface Resources {
       skip: "Skip setup";
     };
     agents: {
-      description: "Cocurdex finds installed agent CLIs; sign in to pick them for new sessions in your projects, or add more from the ACP Registry.";
+      description: "Windilo finds installed agent CLIs; sign in to pick them for new sessions in your projects, or add more from the ACP Registry.";
       title: "Coding agents on this machine";
     };
     assistant: {
@@ -1629,7 +1629,7 @@ export default interface Resources {
       title: "Set up your assistant";
     };
     memory: {
-      description: "The assistant keeps what it learns in Cocurdex's memory store on this device. You can also sync an external memory library; switching never loses memories.";
+      description: "The assistant keeps what it learns in Windilo's memory store on this device. You can also sync an external memory library; switching never loses memories.";
       enable: {
         description: "The assistant and agents remember your preferences and project lessons";
         title: "Turn on long-term memory";
@@ -1637,7 +1637,7 @@ export default interface Resources {
       library: {
         description: "ai-memory is recommended: small, runs locally, works out of the box";
       };
-      preparesInBackground: "If the library needs a download, Cocurdex asks first.";
+      preparesInBackground: "If the library needs a download, Windilo asks first.";
       saveFailed: "Couldn't save memory settings";
       title: "Choose how it remembers";
     };
@@ -1658,7 +1658,7 @@ export default interface Resources {
       title: "Set up model providers";
     };
     start: {
-      description: "These are the main parts of Cocurdex. Jump into one, or go to your assistant. Each stays one click away in the left rail.";
+      description: "These are the main parts of Windilo. Jump into one, or go to your assistant. Each stays one click away in the left rail.";
       destinations: {
         chat: {
           description: "Plain conversations not tied to a project";
@@ -1693,7 +1693,7 @@ export default interface Resources {
           title: "Projects";
         };
       };
-      enter: "Enter Cocurdex";
+      enter: "Enter Windilo";
       featuresTitle: "Main features";
       go: "Go";
       open: "Go to {{name}}";
@@ -1718,7 +1718,7 @@ export default interface Resources {
       highlightsTitle: "What you can do";
       preferencesTitle: "Language and theme";
       start: "Get started";
-      title: "Welcome to Cocurdex";
+      title: "Welcome to Windilo";
     };
   };
   personal: {
@@ -1963,7 +1963,7 @@ export default interface Resources {
       pausedFailures: "Paused after failures";
       pickAssistant: "Select an assistant to see its work";
       queued: "Waiting for a free slot";
-      remoteWindowUnavailable: "Open Cocurdex on this computer's desktop app to see work on {{host}}.";
+      remoteWindowUnavailable: "Open Windilo on this computer's desktop app to see work on {{host}}.";
       resources: "Context and resources";
       results: "Recently finished";
       retryAssistant: "Assistant could not load. Retry";
@@ -2378,7 +2378,7 @@ export default interface Resources {
         "claude-bypass-permissions": "Skips every permission prompt";
         "claude-default": "Asks before edits and commands";
         "claude-plan": "Plans only; no edits or commands";
-        "codex-auto": "Edits workspace files and runs commands; asks before network or outside edits";
+        "codex-auto": "Edits workspace files and runs commands; Codex reviews network and outside edits and asks when needed";
         "codex-full-access": "Never asks; can edit files outside the workspace and reach the network";
         "codex-read-only": "Reads workspace files; asks before edits or network access";
         "grok-always-approve": "Approves every tool call automatically";
@@ -2621,7 +2621,7 @@ export default interface Resources {
       editManageLabel: "Manage";
       editNameLabel: "Workspace name";
       editPrimary: "Primary";
-      editRemoveDescription: "{{name}} and all of its agent sessions are removed from Cocurdex. Files in its folders are not touched.";
+      editRemoveDescription: "{{name}} and all of its agent sessions are removed from Windilo. Files in its folders are not touched.";
       editRemoveFolder: "Remove folder";
       editRemoveTitle: "Remove {{name}}?";
       editRemoveWorkspace: "Remove";
@@ -2704,9 +2704,9 @@ export default interface Resources {
         builtin: "Built in";
         updateRequired: "Update required";
       };
-      description: "Pick any of these agent CLIs when starting a session. cocurdex detects the versions installed on this machine; add more from the ACP Registry.";
+      description: "Pick any of these agent CLIs when starting a session. windilo detects the versions installed on this machine; add more from the ACP Registry.";
       detail: {
-        builtinNote: "Ships with Cocurdex; nothing to install.";
+        builtinNote: "Ships with Windilo; nothing to install.";
         disableCancel: "Cancel";
         disableConfirm: "Disable";
         disableConfirmDescription: "Disabling {{name}} stops its running sessions and pauses new sessions, model discovery, and usage checks. Existing session history is kept, and you can re-enable it anytime.";
@@ -2774,7 +2774,7 @@ export default interface Resources {
           prefetch: "Runs during install";
         };
         remove: "Remove";
-        removeDescription: "Removes {{name}} from Cocurdex. Existing sessions stay, and you can add it again from the ACP Registry.";
+        removeDescription: "Removes {{name}} from Windilo. Existing sessions stay, and you can add it again from the ACP Registry.";
         removeFailed: "Could not remove the agent";
         removeSucceeded: "Removed {{name}}";
         removeTitle: "Remove {{name}}?";
@@ -2784,7 +2784,7 @@ export default interface Resources {
         unsupported: "Not available for this platform";
       };
       status: {
-        builtin: "Built in — ships with cocurdex, nothing to install.";
+        builtin: "Built in — ships with windilo, nothing to install.";
         detecting: "Checking installation…";
         error: "Detection failed.";
         missing: "Not installed — {{executable}} was not found on PATH.";
@@ -2840,7 +2840,7 @@ export default interface Resources {
         system: "System";
       };
       preset: {
-        description: "Color palette applied to both light and dark modes. cocurdex is the default product look.";
+        description: "Color palette applied to both light and dark modes. windilo is the default product look.";
         empty: "No themes found";
         searchPlaceholder: "Search themes...";
         title: "Color theme";
@@ -2912,7 +2912,7 @@ export default interface Resources {
       open: "Open assistant";
       prompts: {
         chatDisplay: "Show me the chat display options and help me pick one using the settings tools.";
-        explore: "List the Cocurdex settings you can inspect or change with the settings tools, and briefly tell me what you can help with.";
+        explore: "List the Windilo settings you can inspect or change with the settings tools, and briefly tell me what you can help with.";
         language: "Help me switch the interface language using the settings tools.";
         notifications: "Review my notification settings and adjust them using the settings tools.";
         theme: "Switch the app theme to dark mode using the settings tools.";
@@ -2968,21 +2968,21 @@ export default interface Resources {
         reinstall: "Repair";
         uninstall: "Uninstall";
       };
-      description: "Install the cocurdex command so terminals and agents can call the CLI.";
+      description: "Install the windilo command so terminals and agents can call the CLI.";
       groupTitle: "Command line";
       loading: "Checking CLI install…";
       status: {
-        foreignInstall: "Another cocurdex command exists at {{path}}. Repair to point it at this app.";
+        foreignInstall: "Another windilo command exists at {{path}}. Repair to point it at this app.";
         installedNotOnPath: "Installed at {{path}}, but that folder is not on PATH. Open a new terminal or add it to PATH.";
-        notInstalled: "The cocurdex command is not installed for this user.";
-        ready: "Ready. Terminals can run cocurdex ({{path}}).";
+        notInstalled: "The windilo command is not installed for this user.";
+        ready: "Ready. Terminals can run windilo ({{path}}).";
       };
       title: "Shell command";
       toast: {
-        installFailed: "Could not install the cocurdex command";
-        installed: "cocurdex command installed";
-        uninstallFailed: "Could not uninstall the cocurdex command";
-        uninstalled: "cocurdex command removed";
+        installFailed: "Could not install the windilo command";
+        installed: "windilo command installed";
+        uninstallFailed: "Could not uninstall the windilo command";
+        uninstalled: "windilo command removed";
       };
     };
     daemon: {
@@ -2992,11 +2992,11 @@ export default interface Resources {
         start: "Start";
       };
       background: {
-        description: "Keep the daemon running after you quit Cocurdex and start it when you log in, so the CLI and paired devices keep working.";
+        description: "Keep the daemon running after you quit Windilo and start it when you log in, so the CLI and paired devices keep working.";
         saveFailed: "Could not change background mode";
         title: "Keep running in the background";
       };
-      description: "The local cocurdex daemon holds the app database and agent sessions. Restart it if notes, issues, or agents stop responding.";
+      description: "The local windilo daemon holds the app database and agent sessions. Restart it if notes, issues, or agents stop responding.";
       details: {
         protocol: "Protocol version {{version}}";
         runtime: "Runtime {{fingerprint}}";
@@ -3008,7 +3008,7 @@ export default interface Resources {
       status: {
         outdated: "Running (pid {{pid}}), but the runtime does not match this app. Restart to replace it.";
         running: "Running (pid {{pid}}).";
-        runningBackground: "Running (pid {{pid}}) in the background; it keeps running after Cocurdex quits.";
+        runningBackground: "Running (pid {{pid}}) in the background; it keeps running after Windilo quits.";
         runningOwned: "Running (pid {{pid}}), managed by this app.";
         stopped: "Not running. Start or restart to bring it back.";
       };
@@ -3077,14 +3077,14 @@ export default interface Resources {
         groupTitle: "Browser";
         open: {
           action: "Open";
-          description: "Use Cocurdex in a browser on this computer, connected to the same workspaces and sessions.";
+          description: "Use Windilo in a browser on this computer, connected to the same workspaces and sessions.";
           title: "Open in browser";
         };
-        openFailed: "Could not open Cocurdex in the browser";
+        openFailed: "Could not open Windilo in the browser";
       };
       pair: {
         create: "Create pairing code";
-        createdDescription: "Scan the QR code with the Cocurdex app on your phone, or open the link on the other device. The code works once.";
+        createdDescription: "Scan the QR code with the Windilo app on your phone, or open the link on the other device. The code works once.";
         description: "Choose what the new device may do. You can revoke it at any time.";
         done: "Done";
         enableRemoteFirst: "Turn on remote access to get a link the other device can open.";
@@ -3140,7 +3140,7 @@ export default interface Resources {
           title: "Status";
         };
         url: {
-          description: "The official Cocurdex relay or a self-hosted cocurdex-relay address. Leave empty to turn the relay off.";
+          description: "The official Windilo relay or a self-hosted windilo-relay address. Leave empty to turn the relay off.";
           invalid: "Enter an http or https address.";
           placeholder: "https://relay.example.com";
           title: "Relay address";
@@ -3334,7 +3334,7 @@ export default interface Resources {
       chromiumTitle: "Chromium / Electron";
       chromiumUnavailable: "Chromium license file is not available in this build.";
       description: "Third-party notices for bundled dependencies";
-      dialogDescription: "License texts for software bundled with Cocurdex.";
+      dialogDescription: "License texts for software bundled with Windilo.";
       dialogTitle: "Open source licenses";
       empty: "Try a different name, license, or version.";
       emptyTitle: "No matching packages";
@@ -3382,9 +3382,9 @@ export default interface Resources {
       agents: {
         access: {
           injected: "Added to new sessions. OAuth servers need a sign-in in that agent too.";
-          native: "Connects through Cocurdex, including sign-in and project servers.";
+          native: "Connects through Windilo, including sign-in and project servers.";
         };
-        description: "Cocurdex adds this server to the selected agents when their sessions start. Their own MCP configs stay untouched.";
+        description: "Windilo adds this server to the selected agents when their sessions start. Their own MCP configs stay untouched.";
         managedApplication: "This connection is managed in Applications. Choose assistant access there; engine-level MCP assignment does not apply.";
         serverUnsupported: {
           "command-value": "Only Pi can use this server: a value runs a command (!cmd).";
@@ -3412,7 +3412,7 @@ export default interface Resources {
         waiting: "Waiting for authorization in the browser…";
       };
       backToForm: "Back to form";
-      description: "Tool servers Cocurdex gives to your agents. New sessions pick up changes.";
+      description: "Tool servers Windilo gives to your agents. New sessions pick up changes.";
       detail: {
         enabled: "Enabled";
         label: "MCP server";
@@ -3463,7 +3463,7 @@ export default interface Resources {
         different: "Replaces existing";
         empty: "No MCP servers found.";
         importing: "Importing…";
-        jsonDescription: "Choose the servers to add to the Cocurdex MCP configuration.";
+        jsonDescription: "Choose the servers to add to the Windilo MCP configuration.";
         jsonTitle: "Import JSON";
         same: "Already added";
         source: {
@@ -3502,7 +3502,7 @@ export default interface Resources {
       removeConfirm: {
         cancel: "Cancel";
         confirm: "Remove";
-        description: '"{{name}}" will be removed from the Cocurdex MCP configuration. Running sessions keep their current tools.';
+        description: '"{{name}}" will be removed from the Windilo MCP configuration. Running sessions keep their current tools.';
         title: "Remove MCP server?";
       };
       revealConfig: "Reveal in file manager";
@@ -4069,9 +4069,9 @@ export default interface Resources {
         sharedAgents: "{{agents}} read the shared folder automatically.";
         workspace: "Workspace {{workspace}}";
       };
-      intro: "Install cocurdex product skills so agents (Claude, OpenCode, Pi, and others) can run Notes and Issues workflows. Installation is manual — nothing is written until you install.";
+      intro: "Install windilo product skills so agents (Claude, OpenCode, Pi, and others) can run Notes and Issues workflows. Installation is manual — nothing is written until you install.";
       list: {
-        builtin: "Cocurdex";
+        builtin: "Windilo";
         checkFailed: "Could not check {{source}}: {{error}}";
         checkUpdates: "Check for updates";
         empty: "No other skills installed yet.";
@@ -4086,7 +4086,7 @@ export default interface Resources {
         included_other: "Includes {{count}} skills";
         subtitle_one: "{{count}} skill";
         subtitle_other: "{{count}} skills";
-        title: "Cocurdex skills";
+        title: "Windilo skills";
       };
       problems: {
         brokenLinkDescription: "These links point to folders that no longer exist, so those agents cannot read this skill.";
@@ -4127,11 +4127,11 @@ export default interface Resources {
         update: "Update available";
       };
       status: {
-        conflict: "Unmanaged cocurdex skill folders already exist ({{skills}}). Remove or rename them under {{path}}, then install again.";
+        conflict: "Unmanaged windilo skill folders already exist ({{skills}}). Remove or rename them under {{path}}, then install again.";
         installed: "Up to date at {{path}}";
         modified: "Files were edited locally. Restore puts back the built-in version at {{path}}";
         notInstalled: "Not installed. Would write to {{path}}";
-        sourceMissing: "This build is missing the bundled skill files ({{path}}), so they cannot be installed. Reinstall or update Cocurdex.";
+        sourceMissing: "This build is missing the bundled skill files ({{path}}), so they cannot be installed. Reinstall or update Windilo.";
         updateAvailable: "A newer version is available for {{path}}";
       };
       tabs: {
@@ -4142,12 +4142,12 @@ export default interface Resources {
       toast: {
         conflict: "Could not install: conflict with existing skills ({{skills}})";
         installFailed: "Could not install skills";
-        installed: "cocurdex skills installed";
+        installed: "windilo skills installed";
         removeFailed: "Could not remove skills";
-        removed: "cocurdex skills removed";
-        restored: "Restored cocurdex Skills";
+        removed: "windilo skills removed";
+        restored: "Restored windilo Skills";
         skipped: "Skills are already up to date";
-        updated: "cocurdex skills updated";
+        updated: "windilo skills updated";
       };
       update: {
         changes: "Changed files";
@@ -4279,7 +4279,7 @@ export default interface Resources {
       description: "Choose a workspace to manage its settings.";
       emptyDescription: "Add a workspace from the Work group in the sidebar, then come back to configure it.";
       emptyTitle: "No workspaces";
-      environmentDescription: "Scripts and actions for worktrees Cocurdex creates for this workspace.";
+      environmentDescription: "Scripts and actions for worktrees Windilo creates for this workspace.";
       environmentTitle: "Environment";
       noResults: "No matching workspaces";
       search: "Search workspaces";
@@ -4295,7 +4295,7 @@ export default interface Resources {
       archivedSession: "{{title}} (archived)";
       askAgent: "Ask agent";
       browse: "Browse";
-      cleanupDescription: "Runs in the worktree directory before Cocurdex removes an unused checkout.";
+      cleanupDescription: "Runs in the worktree directory before Windilo removes an unused checkout.";
       cleanupPlaceholder: "Optional. Example: rm -rf .turbo";
       cleanupTitle: "Cleanup script";
       delete: "Delete";
@@ -4305,7 +4305,7 @@ export default interface Resources {
       fetchDescription: "Fetch remotes before creating a new worktree so the start point is current.";
       fetchTitle: "Always fetch upstream before creating worktrees";
       groupTitle: "Managed worktrees";
-      inventoryDescription: "Checkouts Cocurdex created for sessions. Setup and cleanup scripts stay in workspace settings.";
+      inventoryDescription: "Checkouts Windilo created for sessions. Setup and cleanup scripts stay in workspace settings.";
       loading: "Loading…";
       newSession: "New session in this worktree";
       noSessions: "No sessions are using this worktree.";
@@ -4313,12 +4313,12 @@ export default interface Resources {
       refresh: "Refresh";
       removeAction: "Remove action";
       riskyPatterns: "Review carefully — contains: {{patterns}}";
-      rootDescription: "Directory where Cocurdex creates managed worktrees. Leave blank to use the default location.";
+      rootDescription: "Directory where Windilo creates managed worktrees. Leave blank to use the default location.";
       rootTitle: "Worktree root";
       save: "Save";
       saveFailed: "Could not save worktree settings. {{message}}";
       saved: "Worktree environment saved";
-      setupDescription: "Runs automatically after Cocurdex creates a worktree for this workspace.";
+      setupDescription: "Runs automatically after Windilo creates a worktree for this workspace.";
       setupPlaceholder: "pnpm install";
       setupTitle: "Setup script";
     };

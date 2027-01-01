@@ -1,4 +1,4 @@
-import { SKILL_LINK_AGENTS } from "@cocurdex/shared";
+import { SKILL_LINK_AGENTS } from "@windilo/shared";
 import { z } from "zod";
 import {
   exact,

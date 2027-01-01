@@ -2,7 +2,7 @@ import {
   isChatSession,
   type SessionRecord,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface ArchivedSessionRow {
   id: string;

@@ -1,4 +1,4 @@
-import { decideWorkspaceIsolation } from "@cocurdex/shared/internal/orchestration";
+import { decideWorkspaceIsolation } from "@windilo/shared/internal/orchestration";
 import { describe, expect, it } from "vitest";
 
 describe("orchestration helpers", () => {

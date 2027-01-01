@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { lstat, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { SkillFileEntry, SkillFileKind } from "@cocurdex/shared";
+import type { SkillFileEntry, SkillFileKind } from "@windilo/shared";
 import { SKILL_FILE_NAME } from "./skill-manifest";
 
 export interface SkillFileRecord {

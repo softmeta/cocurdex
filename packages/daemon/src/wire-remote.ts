@@ -1,5 +1,5 @@
 import http from "node:http";
-import { SECURE_CHANNEL_WEBSOCKET_PROTOCOL } from "@cocurdex/secure-channel";
+import { SECURE_CHANNEL_WEBSOCKET_PROTOCOL } from "@windilo/secure-channel";
 import type { WebSocket } from "ws";
 import {
   createFixedWindowRateLimiter,

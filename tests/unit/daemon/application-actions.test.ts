@@ -1,16 +1,16 @@
-import { AgentRequestService } from "@cocurdex/daemon/internal/agent-requests/agent-request-service";
+import { AgentRequestService } from "@windilo/daemon/internal/agent-requests/agent-request-service";
 import {
   ApplicationActions,
   type ApplicationCaller,
-} from "@cocurdex/daemon/internal/application-actions";
-import { createCocurdexDatabase } from "@cocurdex/db";
+} from "@windilo/daemon/internal/application-actions";
+import { createWindiloDatabase } from "@windilo/db";
 import {
   type ApplicationRisk,
   type AssistantAutonomy,
   applicationRisk,
   applicationVerdict,
   fenceExternalContent,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const closes: (() => void)[] = [];
@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 function setUp(autonomy: AssistantAutonomy = "balanced") {
-  const database = createCocurdexDatabase(":memory:");
+  const database = createWindiloDatabase(":memory:");
   closes.push(() => database.close());
   const now = "2027-01-01T00:00:00.000Z";
   const workspace = {

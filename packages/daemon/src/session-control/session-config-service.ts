@@ -1,4 +1,5 @@
 import {
+  type AgentDescriptor,
   CHAT_WORKSPACE_ID,
   type CreateSessionPayload,
   type HostPrincipal,
@@ -11,7 +12,7 @@ import {
   type SessionRecord,
   type UpdateSessionRuntimePayload,
   validateSessionConfiguration,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentCatalog } from "../agents";
 import { LOCAL_REQUEST_CONTEXT } from "../host-access";
 import type { DaemonProviderService } from "../provider";
@@ -24,6 +25,7 @@ import {
   type NewSessionContext,
   resolveNewSession,
   resolveNewSessionDefaults,
+  resolveSwitchedAgent,
 } from "./create-session";
 import type { SessionRunCoordinator } from "./run-coordinator";
 import { resolveRuntimeUpdate } from "./update-runtime";
@@ -116,17 +118,41 @@ export class SessionConfigService {
     return this.saveSessionConfiguration(configuration);
   }
 
+  async resolveSwitchedAgent(session: SessionRecord, agent: AgentDescriptor) {
+    return resolveSwitchedAgent(agent, {
+      workspaceSessions: await this.workspaceSessions(session.workspaceId),
+      ...this.modelSources(),
+    });
+  }
+
+  private async workspaceSessions(workspaceId: string) {
+    const sessions = await this.deps.state.listSessions();
+    return sessions
+      .filter((session) => session.workspaceId === workspaceId)
+      .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+  }
+
+  private modelSources(): Pick<
+    NewSessionContext,
+    "compatibleModels" | "defaultModel"
+  > {
+    return {
+      compatibleModels: (agentId) =>
+        this.deps.providerService.listCompatibleProviderModels(agentId),
+      defaultModel: (agentId) =>
+        this.deps.providerService.getAgentProviderDefault(agentId),
+    };
+  }
+
   private async newSessionContext(
     input: CreateSessionPayload,
   ): Promise<NewSessionContext> {
-    const sessions = await this.deps.state.listSessions();
     const role = input.agentRoleId
       ? await this.deps.state.getAgentRole(input.agentRoleId)
       : null;
     if (input.agentRoleId && !role) {
       throw new Error(`Agent role ${input.agentRoleId} was not found.`);
     }
-    const { workspaceId } = input;
     return {
       role,
       agents: await this.deps.agents.detectAgents(
@@ -138,13 +164,8 @@ export class SessionConfigService {
         ]);
         return discovered ?? agent;
       },
-      workspaceSessions: sessions
-        .filter((session) => session.workspaceId === workspaceId)
-        .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt)),
-      compatibleModels: (agentId) =>
-        this.deps.providerService.listCompatibleProviderModels(agentId),
-      defaultModel: (agentId) =>
-        this.deps.providerService.getAgentProviderDefault(agentId),
+      workspaceSessions: await this.workspaceSessions(input.workspaceId),
+      ...this.modelSources(),
     };
   }
 

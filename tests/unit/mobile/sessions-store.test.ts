@@ -1,12 +1,12 @@
 import {
   ATTENTION_REFRESH_DELAY_MS,
   createSessionsStore,
-} from "@cocurdex/mobile/internal/sessions/sessions-store";
+} from "@windilo/mobile/internal/sessions/sessions-store";
 import type {
-  CocurdexDaemonEvent,
   SessionAttentionSnapshot,
   SessionRecord,
-} from "@cocurdex/shared";
+  WindiloDaemonEvent,
+} from "@windilo/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calls, fakeConnection } from "./fake-connection";
 
@@ -88,7 +88,7 @@ describe("createSessionsStore", () => {
     fake.emit({
       type: "permission.requested",
       sessionId: "s1",
-    } as CocurdexDaemonEvent);
+    } as WindiloDaemonEvent);
     fake.emit({
       type: "session.title.updated",
       sessionId: "s1",

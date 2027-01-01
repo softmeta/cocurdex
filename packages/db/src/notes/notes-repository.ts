@@ -8,8 +8,8 @@ import type {
   NoteSummary,
   NoteTag,
   UpdateNotePayload,
-} from "@cocurdex/shared";
-import { NOTE_CONFLICT_MESSAGE } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { NOTE_CONFLICT_MESSAGE } from "@windilo/shared";
 
 export interface NoteDocRecord {
   id: string;

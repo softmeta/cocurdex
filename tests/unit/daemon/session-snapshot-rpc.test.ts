@@ -1,8 +1,8 @@
-import { handleDaemonRequest } from "@cocurdex/daemon/internal/handler";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { DaemonRequest } from "@cocurdex/rpc";
-import type { SessionRecord, WorkspaceRecord } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { handleDaemonRequest } from "@windilo/daemon/internal/handler";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { DaemonRequest } from "@windilo/rpc";
+import type { SessionRecord, WorkspaceRecord } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -14,8 +14,8 @@ afterEach(async () => {
 });
 
 async function createService() {
-  const userDataPath = await tempDirs.create("cocurdex-session-snapshot-");
-  const service = new CocurdexDaemonService({
+  const userDataPath = await tempDirs.create("windilo-session-snapshot-");
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "session-snapshot-test",
     userDataPath,
   });

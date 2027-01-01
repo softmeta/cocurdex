@@ -1,16 +1,16 @@
+import {
+  DefaultResourceLoader,
+  SessionManager,
+} from "@earendil-works/pi-coding-agent";
 import type {
   AgentAdapter,
   AgentSession,
   CreateAgentSessionPayload,
   ListSlashCommandsPayload,
-} from "@cocurdex/agent-core";
-import { getAgentDescriptor } from "@cocurdex/agent-core";
-import type { AgentEvent, AgentSlashCommand } from "@cocurdex/shared";
-import { hashLogValue } from "@cocurdex/shared";
-import {
-  DefaultResourceLoader,
-  SessionManager,
-} from "@earendil-works/pi-coding-agent";
+} from "@windilo/agent-core";
+import { getAgentDescriptor } from "@windilo/agent-core";
+import type { AgentEvent, AgentSlashCommand } from "@windilo/shared";
+import { hashLogValue } from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import {
   forkDurableProviderSession,

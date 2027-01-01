@@ -1,5 +1,5 @@
-import { createNativeSessionTitleTracker } from "@cocurdex/agent-adapters/internal/shared/native-session-title";
-import type { AgentEvent } from "@cocurdex/shared";
+import { createNativeSessionTitleTracker } from "@windilo/agent-adapters/internal/shared/native-session-title";
+import type { AgentEvent } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 describe("createNativeSessionTitleTracker", () => {

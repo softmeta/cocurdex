@@ -1,4 +1,4 @@
-import type { ManagedWorktree, ManagedWorktreeGroup } from "@cocurdex/shared";
+import type { ManagedWorktree, ManagedWorktreeGroup } from "@windilo/shared";
 import { RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SettingsGroup } from "@/components";

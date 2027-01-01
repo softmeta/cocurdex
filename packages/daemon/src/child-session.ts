@@ -5,7 +5,7 @@ import {
   type AgentRoleRecord,
   childPermissionMode,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface ChildSessionInput {
   id: string;

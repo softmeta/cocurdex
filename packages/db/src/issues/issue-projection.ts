@@ -7,7 +7,7 @@ import {
   issueBodyExcerpt,
   issueMatchesFilters,
   type ViewFull,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { buildIssueGrouping, type IssueGrouping } from "./issue-grouping";
 import {
   type ColumnRow,

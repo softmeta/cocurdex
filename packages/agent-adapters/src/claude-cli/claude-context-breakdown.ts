@@ -2,7 +2,7 @@ import type {
   AgentContextBreakdownGroup,
   AgentContextBreakdownItem,
   AgentContextBreakdownRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface ClaudeContextUsageResponse {
   categories?: { name: string; tokens: number }[];

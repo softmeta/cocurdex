@@ -21,7 +21,7 @@
     "scopesFooter": "权限由电脑授予。要调整，在电脑的 设置 › 设备 里修改。"
   },
   "empty": {
-    "description": "在电脑上打开 Cocurdex 的 设置 › 设备，生成配对二维码，再用这台手机扫一下。",
+    "description": "在电脑上打开 Windilo 的 设置 › 设备，生成配对二维码，再用这台手机扫一下。",
     "paste": "粘贴配对链接",
     "scan": "扫码配对",
     "title": "还没有电脑"
@@ -68,7 +68,7 @@
     },
     "close": "关闭",
     "failure": {
-      "notPairingCode": "这不是 Cocurdex 的配对二维码。"
+      "notPairingCode": "这不是 Windilo 的配对二维码。"
     },
     "hint": "在电脑上打开 设置 › 设备 › 配对设备",
     "paste": "粘贴配对链接",
@@ -82,7 +82,7 @@
     "filesWrite": "写入文件",
     "gitDestructive": "破坏性 Git 操作",
     "interact": "交互",
-    "missingMessage": "如需在这里操作，请在 {{host}} 上打开 Cocurdex 的 设置 › 设备，为这台设备开启「{{scope}}」。",
+    "missingMessage": "如需在这里操作，请在 {{host}} 上打开 Windilo 的 设置 › 设备，为这台设备开启「{{scope}}」。",
     "missingTitle": "这台设备没有该权限",
     "ok": "好",
     "read": "读取"

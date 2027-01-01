@@ -2,7 +2,7 @@ import type {
   DaemonEventMeta,
   SyncPullInput,
   SyncPullResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface SyncEngineOptions<Event> {
   pull(input: SyncPullInput): Promise<SyncPullResult>;

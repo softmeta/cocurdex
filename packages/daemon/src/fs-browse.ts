@@ -1,7 +1,7 @@
 import { readdir, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import type { HostDirectoryListing } from "@cocurdex/shared";
+import type { HostDirectoryListing } from "@windilo/shared";
 
 export async function listHostDirectories(
   directoryPath?: string,

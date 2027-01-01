@@ -2,8 +2,8 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readDaemonMetadata, requestDaemon } from "@cocurdex/daemon/client";
-import { withoutNodeEnvProxyFlag } from "@cocurdex/shared";
+import { readDaemonMetadata, requestDaemon } from "@windilo/daemon/client";
+import { withoutNodeEnvProxyFlag } from "@windilo/shared";
 import { headlessDaemonCommand } from "./headless-daemon";
 import { findMonorepoRoot, launchBackgroundDaemon } from "./open-desktop";
 
@@ -46,7 +46,7 @@ async function startDaemon() {
   const monorepoRoot = await findMonorepoRoot();
   if (!monorepoRoot) {
     throw new Error(
-      "Cocurdex is not running. Open the Cocurdex desktop app, then retry.",
+      "Windilo is not running. Open the Windilo desktop app, then retry.",
     );
   }
 
@@ -69,5 +69,5 @@ async function waitForDaemon() {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
   }
-  throw new Error("Timed out waiting for Cocurdex daemon");
+  throw new Error("Timed out waiting for Windilo daemon");
 }

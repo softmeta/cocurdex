@@ -11,7 +11,7 @@ import {
   isGoalAdvancing,
   orderQueuedGoals,
   type StartDelegatedWorkPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { GoalService } from "./goal-service";
 

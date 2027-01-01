@@ -3,14 +3,14 @@ import { readFileSync, unlinkSync } from "node:fs";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import http from "node:http";
 import net from "node:net";
-import type { DaemonEventEnvelope, DaemonMetadata } from "@cocurdex/rpc";
-import { DAEMON_PROTOCOL_VERSION } from "@cocurdex/rpc";
+import type { DaemonEventEnvelope, DaemonMetadata } from "@windilo/rpc";
+import { DAEMON_PROTOCOL_VERSION } from "@windilo/rpc";
 import {
   AGENT_TOOL_HTTP_PATH,
   type HostPrincipal,
   principalHasScope,
   type TerminalDaemonEvent,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { WebSocket, WebSocketServer } from "ws";
 import {
   createAgentToolHttpHandler,
@@ -60,7 +60,7 @@ import { createPdfHttpHandler, isPdfHttpRequest } from "./pdf-http";
 import { createRemoteDeltaBatcher } from "./remote-delta-batcher";
 import { serveRemoteFileStream } from "./remote-file-streams";
 import { createDaemonReceiptStore } from "./rpc-receipts";
-import { CocurdexDaemonService } from "./service";
+import { WindiloDaemonService } from "./service";
 import {
   deliversToWatcher,
   type WatchedSessions,
@@ -200,7 +200,7 @@ export async function startDaemonServer(options: StartDaemonServerOptions) {
     throw error;
   }
   const startedAt = new Date().toISOString();
-  let service: CocurdexDaemonService | undefined;
+  let service: WindiloDaemonService | undefined;
   let health: DaemonHealthMonitor | undefined;
   let endpoint: Awaited<ReturnType<typeof prepareDaemonEndpoint>> | undefined;
   let ready = false;
@@ -560,14 +560,14 @@ export async function startDaemonServer(options: StartDaemonServerOptions) {
     const agentToolsUrl = `http://${httpHost}${AGENT_TOOL_HTTP_PATH}`;
     attachWebSocket();
     const webSocketUrl = `ws://${httpHost}`;
-    service = new CocurdexDaemonService({
+    service = new WindiloDaemonService({
       runtimeFingerprint: options.runtimeFingerprint,
       socketPath,
       startedAt,
       userDataPath,
       agentToolsUrl,
       localToken: options.token,
-      autoStartMemory: process.env.COCURDEX_DISABLE_MEMORY_AUTO_START !== "1",
+      autoStartMemory: process.env.WINDILO_DISABLE_MEMORY_AUTO_START !== "1",
       runtime: options.runtime,
     });
     const activeService = service;

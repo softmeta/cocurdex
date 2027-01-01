@@ -1,15 +1,14 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
-import {
-  type AgentAvailability,
-  getSessionRuntimeAxes,
-} from "@cocurdex/shared";
+import type { SavedHost } from "@windilo/client-runtime";
+import { getSessionRuntimeAxes } from "@windilo/shared";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
   AgentIcon,
+  pickerAgents,
   RoleAvatar,
   useAgentRoles,
   useAgents,
+  useAvailabilityLabels,
   useCompatibleModels,
   usePermissionModeLabels,
 } from "@/agents";
@@ -33,7 +32,6 @@ import {
   displayedChoices,
   displayedRuntime,
   draftWorkspaceId,
-  pickerAgents,
   workspaceChoices,
 } from "./new-session-draft";
 import { useNewSessionDefaults } from "./new-session-queries";
@@ -41,16 +39,6 @@ import { updateNewSessionDraft, useNewSessionState } from "./new-session-store";
 
 const ROW_AVATAR = 32;
 const ROW_AGENT_ICON = 22;
-
-function useAvailabilityLabels(): Record<AgentAvailability, string> {
-  const { t } = useTranslation("sessions");
-  return {
-    available: t("newSession.availability.available"),
-    missing: t("newSession.availability.missing"),
-    unsupported: t("newSession.availability.unsupported"),
-    error: t("newSession.availability.error"),
-  };
-}
 
 function Picker({ host }: { host: SavedHost }) {
   const { t } = useTranslation("sessions");

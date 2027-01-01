@@ -2,9 +2,9 @@ import type {
   DaemonMethod,
   DaemonRequest,
   DaemonResultByMethod,
-} from "@cocurdex/rpc";
+} from "@windilo/rpc";
 import type { DaemonRequestContext } from "../host-access/request-context";
-import type { CocurdexDaemonService } from "../service";
+import type { WindiloDaemonService } from "../service";
 import { assertLocalPrincipal } from "./principal-guards";
 
 const AUTOMATION_PREFIXES = [
@@ -46,7 +46,7 @@ function isMemoryRequest(
 }
 
 function remoteSender(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   context: DaemonRequestContext,
   requesterName: string,
 ) {
@@ -64,7 +64,7 @@ function remoteSender(
 }
 
 export async function handleAutomationRequest(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   request: DaemonRequest<AutomationMethod>,
   context: DaemonRequestContext,
 ): Promise<DaemonResultByMethod[AutomationMethod]> {
@@ -310,7 +310,7 @@ export async function handleAutomationRequest(
 }
 
 async function handleMemoryRequest(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   request: DaemonRequest<MemoryMethod>,
   context: DaemonRequestContext,
 ): Promise<DaemonResultByMethod[MemoryMethod]> {

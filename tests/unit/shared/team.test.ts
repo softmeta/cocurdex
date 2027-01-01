@@ -9,7 +9,7 @@ import {
   teammateReportMessageId,
   teammateRunReport,
   transitionTeamMember,
-} from "@cocurdex/shared/internal/team";
+} from "@windilo/shared/internal/team";
 import { describe, expect, it } from "vitest";
 
 const member: TeamMemberRecord = {

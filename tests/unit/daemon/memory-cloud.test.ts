@@ -1,8 +1,8 @@
 import { chmod, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { MemoryService } from "@cocurdex/daemon/internal/memory/service";
-import { normalizeMemorySettings } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { MemoryService } from "@windilo/daemon/internal/memory/service";
+import { normalizeMemorySettings } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const temp = createTempDirs();
@@ -79,7 +79,7 @@ if (command === "--version") {
 }
 
 async function createService() {
-  const directory = await temp.create("cocurdex-memory-cloud-");
+  const directory = await temp.create("windilo-memory-cloud-");
   const fake = await createFakeRsrs(directory);
   const settings = normalizeMemorySettings({
     enabled: true,

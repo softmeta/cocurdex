@@ -1,8 +1,8 @@
-// biome-ignore-all lint/plugin: CLI usage and argument errors are the cocurdex command contract that scripts read.
+// biome-ignore-all lint/plugin: CLI usage and argument errors are the windilo command contract that scripts read.
 import {
   buildPairingLinks,
   parseScopesFlag,
-} from "@cocurdex/cli/internal/host-commands";
+} from "@windilo/cli/internal/host-commands";
 import { describe, expect, it } from "vitest";
 
 describe("parseScopesFlag", () => {

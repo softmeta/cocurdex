@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
-import { CocurdexMark } from "@/components/cocurdex-mark";
 import { Text } from "@/components/ui";
+import { WindiloMark } from "@/components/windilo-mark";
 import { cn } from "@/lib";
 
 export function ChatContentColumn({
@@ -37,7 +37,7 @@ export function ComposerDockFrame({
 }
 
 export function StageIdentity({
-  mark = <CocurdexMark className="size-12" interactive />,
+  mark = <WindiloMark className="size-12" interactive />,
   title,
   description,
   children,

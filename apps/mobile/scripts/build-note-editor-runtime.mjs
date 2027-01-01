@@ -125,7 +125,7 @@ function current() {
 if (process.argv.includes("--check")) {
   if (current() !== output) {
     console.error(
-      "note-editor-runtime.generated.ts is stale; run pnpm --filter @cocurdex/mobile generate:note-editor-runtime",
+      "note-editor-runtime.generated.ts is stale; run pnpm --filter @windilo/mobile generate:note-editor-runtime",
     );
     process.exit(1);
   }

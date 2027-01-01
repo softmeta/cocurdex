@@ -47,7 +47,7 @@ export async function writeFileAtomically(
     const mode =
       options.mode ??
       (existing?.isFile() ? existing.mode & 0o777 : DEFAULT_RESTORED_FILE_MODE);
-    const tempPath = path.join(directory, `.cocurdex-restore-${randomUUID()}`);
+    const tempPath = path.join(directory, `.windilo-restore-${randomUUID()}`);
     try {
       const handle = await open(
         tempPath,

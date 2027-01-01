@@ -1,4 +1,4 @@
-import type { DeckThemeId } from "@cocurdex/shared";
+import type { DeckThemeId } from "@windilo/shared";
 import type { DeckTheme } from "../theme";
 import { BAUHAUS_THEME } from "./bauhaus";
 import { BLUEPRINT_THEME } from "./blueprint";

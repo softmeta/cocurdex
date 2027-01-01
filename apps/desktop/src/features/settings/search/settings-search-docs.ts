@@ -15,10 +15,11 @@ import {
 type Translate = (text: SettingsSearchTextKey) => string;
 
 function translatorFor(language: string): Translate {
-  const settingsT = i18n.getFixedT(language, "settings");
-  const memoryT = i18n.getFixedT(language, "memory");
-  return (text) =>
-    text.ns === "memory" ? memoryT(text.key) : settingsT(text.key);
+  // The index names one key at a time, which i18next cannot check against a union of every key.
+  const fixed = (ns: SettingsSearchTextKey["ns"]) =>
+    i18n.getFixedT(language, ns) as unknown as (key: string) => string;
+  const translate = { settings: fixed("settings"), memory: fixed("memory") };
+  return (text) => translate[text.ns](text.key);
 }
 
 function sectionLabelKey(section: SettingsSectionItem): SettingsSearchTextKey {

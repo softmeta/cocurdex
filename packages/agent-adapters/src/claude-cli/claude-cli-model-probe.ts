@@ -185,7 +185,7 @@ async function runModelProbe(executablePath: string, cwd: string) {
 export async function readClaudeCliModels(
   executablePath: string,
 ): Promise<ClaudeCliModelInfo[] | null> {
-  const cwd = await mkdtemp(path.join(tmpdir(), "cocurdex-claude-models-"));
+  const cwd = await mkdtemp(path.join(tmpdir(), "windilo-claude-models-"));
   try {
     return await runModelProbe(executablePath, cwd);
   } finally {

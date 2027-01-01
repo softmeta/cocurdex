@@ -1,5 +1,6 @@
-import { AcpEventMapper } from "@cocurdex/agent-adapters/internal/acp/acp-event-mapper";
-import type { AgentEvent } from "@cocurdex/shared";
+import type { PromptResponse } from "@agentclientprotocol/sdk/unstable";
+import { AcpEventMapper } from "@windilo/agent-adapters/internal/acp/acp-event-mapper";
+import type { AgentEvent } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 describe("AcpEventMapper", () => {
@@ -659,7 +660,7 @@ describe("AcpEventMapper", () => {
         cachedReadTokens: 47_229,
         cachedWriteTokens: 0,
       },
-    });
+    } as PromptResponse);
 
     expect(contextSamples()).toEqual([49_523, 49_936]);
     expect(

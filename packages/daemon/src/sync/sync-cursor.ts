@@ -1,4 +1,4 @@
-import type { SyncClock } from "@cocurdex/db";
+import type { SyncClock } from "@windilo/db";
 
 const CURSOR_PATTERN = /^v1\.([a-f0-9]{32})\.(\d{1,15})$/;
 

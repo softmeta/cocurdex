@@ -1,7 +1,7 @@
 import type {
   SaveTeamTemplatePayload,
   TeamTemplateRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { desktopApi } from "@/lib";
 
 const listeners = new Set<() => void>();
@@ -60,7 +60,7 @@ export async function deleteTeamTemplateRecord(id: string) {
 }
 
 const LAST_SELECTED_TEAM_TEMPLATE_STORAGE_KEY =
-  "cocurdex.lastSelectedTeamTemplateId";
+  "windilo.lastSelectedTeamTemplateId";
 
 function getTeamTemplateStorage(): Storage | null {
   if (typeof window === "undefined") {

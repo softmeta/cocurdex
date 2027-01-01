@@ -1,7 +1,7 @@
 import {
   type ActivityDisplayMode,
   activityDisplayModes,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import { hostConnection } from "@/connection";
 import { type IssuePatch, patchedIssue } from "./issue-patch";
 import { useIssueDetail, useIssueView } from "./issue-queries";

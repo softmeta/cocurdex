@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 import { parseNameStatusZero } from "./git-name-status";
 
 const execFileAsync = promisify(execFile);
@@ -60,7 +60,7 @@ export async function collectCommitChangeSummary(
     return summarizeIndex(rootPath);
   }
   const originalIndexTree = (await runGit(rootPath, ["write-tree"])).trim();
-  const directory = await mkdtemp(path.join(tmpdir(), "cocurdex-git-index-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "windilo-git-index-"));
   const indexPath = path.join(directory, "index");
   try {
     await runGit(rootPath, ["read-tree", originalIndexTree], indexPath);

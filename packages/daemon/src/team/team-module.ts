@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { TeamRepository } from "@cocurdex/db";
+import type { TeamRepository } from "@windilo/db";
 import {
   type AgentEvent,
   type AgentId,
@@ -52,7 +52,7 @@ import {
   teammateRunReport,
   transitionTeamMember,
   validateSessionId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { buildChildSession } from "../child-session";
 
 export type TeamErrorCode =

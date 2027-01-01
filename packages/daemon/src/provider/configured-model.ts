@@ -1,7 +1,7 @@
 import type {
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DaemonState } from "../state";
 import { listConfiguredProviderModels } from "./models";
 

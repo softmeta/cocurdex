@@ -1,14 +1,14 @@
 import {
   listPiBuiltInProviderIds,
   listPiProviderModels,
-} from "@cocurdex/agent-adapters";
+} from "@windilo/agent-adapters";
 import {
   applyProviderModelOverride,
   type ProviderConfigRecord,
   type ProviderListModelsResult,
   type ProviderModelOverride,
   type ProviderModelRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DaemonState } from "../state";
 import { enrichProviderModelsWithModelsDev } from "./models-dev";
 

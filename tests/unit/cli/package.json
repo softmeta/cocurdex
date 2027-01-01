@@ -1,5 +1,5 @@
 {
-  "name": "@cocurdex/unit-cli",
+  "name": "@windilo/unit-cli",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,13 +7,13 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@cocurdex/cli": "workspace:*",
-    "@cocurdex/daemon": "workspace:*",
-    "@cocurdex/shared": "workspace:*"
+    "@windilo/cli": "workspace:*",
+    "@windilo/daemon": "workspace:*",
+    "@windilo/shared": "workspace:*"
   },
   "devDependencies": {
-    "@cocurdex/test-fixtures": "workspace:*",
+    "@windilo/test-fixtures": "workspace:*",
     "@types/node": "^24.19.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }

@@ -1,6 +1,6 @@
 import { access, constants } from "node:fs/promises";
 import path from "node:path";
-import { type AgentDescriptor, parseAgentVersion } from "@cocurdex/shared";
+import { type AgentDescriptor, parseAgentVersion } from "@windilo/shared";
 import { getAgentRuntimeOwnership } from "./agent-registry";
 import { runCommand } from "./run-command";
 

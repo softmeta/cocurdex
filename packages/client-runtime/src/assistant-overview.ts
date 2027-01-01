@@ -7,7 +7,7 @@ import {
   type InboxItem,
   isOpenGoalPhase,
   orderQueuedGoals,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   type DelegatedWorkStatus,
   delegatedWorkStatus,

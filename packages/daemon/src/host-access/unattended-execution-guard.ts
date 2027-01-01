@@ -9,7 +9,7 @@ import {
   type SessionRecord,
   sessionRunsUnattended,
   UNATTENDED_EXECUTION_SCOPE,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface UnattendedExecutionLookup {
   session(sessionId: string): Promise<SessionRecord | null>;

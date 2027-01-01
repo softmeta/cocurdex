@@ -1,5 +1,5 @@
-import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
-import type { AgentToolCallRecord, MessageAttachment } from "@cocurdex/shared";
+import type { CreateAgentSessionPayload } from "@windilo/agent-core";
+import type { AgentToolCallRecord, MessageAttachment } from "@windilo/shared";
 import {
   assertNoDocumentAttachments,
   buildTextWithContextAttachments,
@@ -14,6 +14,19 @@ interface ThreadItemBase {
 export interface AgentMessageItem extends ThreadItemBase {
   type: "agentMessage";
   text: string;
+}
+
+export interface PlanItem extends ThreadItemBase {
+  type: "plan";
+  text: string;
+}
+
+export interface SubAgentActivityItem extends ThreadItemBase {
+  type: "subAgentActivity";
+  kind: "started" | "interacted" | "interrupted" | "completed";
+  agentThreadId: string;
+  agentPath: string;
+  model: string | null;
 }
 
 export interface CommandExecutionItem extends ThreadItemBase {
@@ -93,7 +106,9 @@ export type CodexToolItem =
 
 export type CodexThreadItem =
   | AgentMessageItem
+  | PlanItem
   | ReasoningItem
+  | SubAgentActivityItem
   | CodexToolItem
   | ThreadItemBase;
 
@@ -105,6 +120,23 @@ export function isAgentMessageItem(
   item: CodexThreadItem,
 ): item is AgentMessageItem {
   return item.type === "agentMessage" && "text" in item;
+}
+
+export function isPlanItem(item: CodexThreadItem): item is PlanItem {
+  return item.type === "plan" && "text" in item;
+}
+
+export function isSubAgentActivityItem(
+  item: CodexThreadItem,
+): item is SubAgentActivityItem {
+  return item.type === "subAgentActivity" && "agentThreadId" in item;
+}
+
+export function codexSubagentSessionId(
+  parentSessionId: string,
+  threadId: string,
+) {
+  return `codex-subagent:${parentSessionId}:${threadId}`;
 }
 
 export function isReasoningItem(item: CodexThreadItem): item is ReasoningItem {
@@ -260,7 +292,7 @@ export function createToolCallRecord(
     case "collabAgentToolCall": {
       const receiverThreadId = item.receiverThreadIds[0] ?? null;
       const childSessionId = receiverThreadId
-        ? `codex-subagent:${sessionId}:${receiverThreadId}`
+        ? codexSubagentSessionId(sessionId, receiverThreadId)
         : null;
       return {
         ...base,

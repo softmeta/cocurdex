@@ -1,13 +1,13 @@
-import { createAgentRegistry } from "@cocurdex/agent-core";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { SessionRecord, WorkspaceRecord } from "@cocurdex/shared";
-import { isAssistantSessionId, sessionConfiguration } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createAgentRegistry } from "@windilo/agent-core";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { SessionRecord, WorkspaceRecord } from "@windilo/shared";
+import { isAssistantSessionId, sessionConfiguration } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const tempDirs = createTempDirs();
 
-const services: CocurdexDaemonService[] = [];
+const services: WindiloDaemonService[] = [];
 
 afterEach(async () => {
   await Promise.all(services.splice(0).map((service) => service.shutdown()));
@@ -42,8 +42,8 @@ function createSession(): SessionRecord {
 }
 
 async function createService() {
-  const userDataPath = await tempDirs.create("cocurdex-env-");
-  const service = new CocurdexDaemonService({
+  const userDataPath = await tempDirs.create("windilo-env-");
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "test",
     userDataPath,
   });

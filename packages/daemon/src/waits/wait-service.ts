@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { WaitRepository } from "@cocurdex/db";
+import type { WaitRepository } from "@windilo/db";
 import {
   type AssistantWait,
   type CreateWaitPayload,
@@ -13,7 +13,7 @@ import {
   WAIT_CONDITIONS,
   WAIT_MAX_DAYS,
   type WaitVerdict,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import {
   PullRequestAccessError,

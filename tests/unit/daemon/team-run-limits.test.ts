@@ -1,10 +1,10 @@
-import type { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import { AGENT_RUN_LIMITS_SETTING_KEY } from "@cocurdex/shared";
+import type { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import { AGENT_RUN_LIMITS_SETTING_KEY } from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createService, scriptRuntime } from "./team-test-harness";
 
 async function limitRuns(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   maxConcurrentRunsPerAgent: number,
 ) {
   await service.settings.setValue({

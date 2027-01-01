@@ -1,5 +1,5 @@
-import type { WorkReportRepository } from "@cocurdex/db";
-import type { DelegatedWorkMode, WorkReport } from "@cocurdex/shared";
+import type { WorkReportRepository } from "@windilo/db";
+import type { DelegatedWorkMode, WorkReport } from "@windilo/shared";
 
 /** Reports that delegated work sessions make; stored so a restart between a run and its delivery keeps them. */
 export class WorkReports {

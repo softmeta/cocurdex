@@ -1,9 +1,9 @@
-import { createClaudeMessageMapper } from "@cocurdex/agent-adapters/internal/claude-shared/claude-message-mapper";
+import { createClaudeMessageMapper } from "@windilo/agent-adapters/internal/claude-shared/claude-message-mapper";
 import {
   type AgentEvent,
   CONTEXT_COMPACTION_TOOL_KIND,
   readContextCompactionDetails,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 describe("createClaudeMessageMapper usage", () => {

@@ -1,4 +1,4 @@
-import type { DeckCompileWarning, DeckExportFormat } from "@cocurdex/shared";
+import type { DeckCompileWarning, DeckExportFormat } from "@windilo/shared";
 import { toast } from "sonner";
 import { downloadDeck } from "./deck-download";
 

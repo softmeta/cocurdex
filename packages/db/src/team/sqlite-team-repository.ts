@@ -8,7 +8,7 @@ import type {
   TeamStatus,
   TeamTaskRecord,
   TeamTaskStatus,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type { TeamRepository } from "./team-repository";
 

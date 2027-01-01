@@ -3,11 +3,11 @@ import {
   type AgentMcpServer,
   type AgentToolsBinding,
   agentToolAuthorization,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { OpenCodeClient } from "./opencode-runtime";
 
-export const OPENCODE_SHARED_MCP_PREFIX = "cocurdex-mcp-";
-export const OPENCODE_SESSION_MCP_PREFIX = "cocurdex-session-";
+export const OPENCODE_SHARED_MCP_PREFIX = "windilo-mcp-";
+export const OPENCODE_SESSION_MCP_PREFIX = "windilo-session-";
 
 export type OpenCodeMcpConfig =
   | {

@@ -2,7 +2,7 @@ import {
   DEFAULT_VIEW_DISPLAY,
   type ViewFull,
   type ViewSummary,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { createStore } from "jotai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

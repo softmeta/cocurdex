@@ -1,5 +1,5 @@
-import type { LogLevel } from "@cocurdex/shared";
-import { writeLog } from "@cocurdex/shared/node";
+import type { LogLevel } from "@windilo/shared";
+import { writeLog } from "@windilo/shared/node";
 
 export function logAdapterDiagnostic(
   level: LogLevel,

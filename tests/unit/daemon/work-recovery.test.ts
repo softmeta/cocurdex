@@ -1,13 +1,13 @@
-import { WorkRecovery } from "@cocurdex/daemon/internal/delegation/work-recovery";
-import { listWorkCleanup } from "@cocurdex/daemon/internal/personal/work-cleanup";
-import type { DelegationRow } from "@cocurdex/db";
+import { WorkRecovery } from "@windilo/daemon/internal/delegation/work-recovery";
+import { listWorkCleanup } from "@windilo/daemon/internal/personal/work-cleanup";
+import type { DelegationRow } from "@windilo/db";
 import {
   type AgentRoleRecord,
   type ManagedWorktree,
   type RunRecord,
   runFailureKind,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const QUOTA = "You've hit your usage limit.";

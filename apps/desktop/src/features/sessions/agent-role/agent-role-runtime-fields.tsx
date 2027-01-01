@@ -4,7 +4,7 @@ import type {
   AgentPermissionMode,
   AgentThinkingLevel,
   CompatibleProviderModel,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   getAgentTraits,
   getDefaultOpenCodeAgent,
@@ -14,7 +14,7 @@ import {
   resolveOpenCodeRuntimeValue,
   resolveThinkingLevel,
   supportsInSessionRuntimeAxis,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { AgentSelect } from "../agent-select";
 import { buildAgentSelectOptions } from "../agent-select-options";

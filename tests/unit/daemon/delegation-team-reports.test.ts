@@ -1,8 +1,8 @@
-import type { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
+import type { WindiloDaemonService } from "@windilo/daemon/internal/service";
 import {
   AGENT_RUN_LIMITS_SETTING_KEY,
   type RoutineReport,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createService, scriptRuntime, type Turn } from "./team-test-harness";
 
@@ -73,7 +73,7 @@ async function setUp() {
   };
 }
 
-async function startTeam(service: CocurdexDaemonService) {
+async function startTeam(service: WindiloDaemonService) {
   await service.sendSessionMessage({
     sessionId: "lead",
     messageId: "task",
@@ -91,7 +91,7 @@ async function startTeam(service: CocurdexDaemonService) {
   return { alpha: alpha.sessionId, beta: beta.sessionId };
 }
 
-const idle = (service: CocurdexDaemonService, sessionId: string) =>
+const idle = (service: WindiloDaemonService, sessionId: string) =>
   vi.waitFor(
     () => expect(service.runs.hasActiveRun(sessionId)).toBe(false),
     WAIT,

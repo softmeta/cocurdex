@@ -4,7 +4,7 @@ import type {
   ScriptRunAgentStatus,
   ScriptRunRecord,
   ScriptRunStatus,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type { ScriptRunRepository } from "./script-run-repository";
 

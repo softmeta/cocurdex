@@ -1,5 +1,5 @@
-import type { DaemonActiveWork, DaemonShutdownResult } from "@cocurdex/rpc";
-import { ReasonError } from "@cocurdex/shared";
+import type { DaemonActiveWork, DaemonShutdownResult } from "@windilo/rpc";
+import { ReasonError } from "@windilo/shared";
 
 export class DaemonShutdownGate {
   private activeRequests = 0;

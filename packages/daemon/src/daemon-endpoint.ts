@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { linkSync, lstatSync, unlinkSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
-import { ReasonError } from "@cocurdex/shared";
+import { ReasonError } from "@windilo/shared";
 
 export function probeDaemonEndpoint(
   socketPath: string,
@@ -39,7 +39,7 @@ export async function prepareDaemonEndpoint(socketPath: string) {
   if ((await probeDaemonEndpoint(socketPath)) === "live") {
     throw new ReasonError(
       "daemon.alreadyRunning",
-      `Cocurdex daemon is already running at ${socketPath}`,
+      `Windilo daemon is already running at ${socketPath}`,
     );
   }
   if (process.platform === "win32") {

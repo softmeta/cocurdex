@@ -1,12 +1,12 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createCocurdexDatabase } from "@cocurdex/db";
-import { selectExpiredSnapshots } from "@cocurdex/db/internal/pre-migration-snapshots";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createWindiloDatabase } from "@windilo/db";
+import { selectExpiredSnapshots } from "@windilo/db/internal/pre-migration-snapshots";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
-const database = "cocurdex.sqlite";
+const database = "windilo.sqlite";
 const now = new Date("2026-10-20T12:00:00.000Z");
 
 function snapshot(isoTime: string, id = "a1b2c3") {
@@ -66,9 +66,9 @@ describe("legacy provider secrets", () => {
   afterAll(() => tempDirs.cleanup());
 
   it("erases keys from the database and every snapshot, past a damaged one, and keeps user data", () => {
-    const directory = tempDirs.createSync("cocurdex-legacy-secrets-");
+    const directory = tempDirs.createSync("windilo-legacy-secrets-");
     const databasePath = path.join(directory, database);
-    createCocurdexDatabase(databasePath).close();
+    createWindiloDatabase(databasePath).close();
     const key = "sk-legacy-plaintext-key";
     const at = "2026-09-01T00:00:00.000Z";
     const seeded = new DatabaseSync(databasePath);
@@ -98,7 +98,7 @@ describe("legacy provider secrets", () => {
     seeded.close();
     writeFileSync(recent(1), "damaged");
 
-    createCocurdexDatabase(databasePath).close();
+    createWindiloDatabase(databasePath).close();
 
     const files = readdirSync(directory).filter((name) =>
       name.startsWith(database),

@@ -28,7 +28,7 @@ import {
   VIEW_FILTER_OPS,
   VIEW_GROUP_BY_FIELDS,
   VIEW_LAYOUTS,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { z } from "zod";
 import {
   idSchema,

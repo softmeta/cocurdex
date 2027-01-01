@@ -28,8 +28,7 @@ export const APPLICATION_CATALOG = [
 export const CUSTOM_APPLICATION_ID = "custom" as const;
 
 export type ApplicationId =
-  | (typeof APPLICATION_CATALOG)[number]["id"]
-  | typeof CUSTOM_APPLICATION_ID;
+  (typeof APPLICATION_CATALOG)[number]["id"] | typeof CUSTOM_APPLICATION_ID;
 
 export function isKnownApplicationId(value: unknown): value is ApplicationId {
   return (
@@ -103,15 +102,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function isManagedApplicationServer(config: McpServerConfig) {
   return (
-    isRecord(config.cocurdex) && Object.hasOwn(config.cocurdex, "application")
+    isRecord(config.windilo) && Object.hasOwn(config.windilo, "application")
   );
 }
 
 export function readApplicationMetadata(
   config: McpServerConfig,
 ): ApplicationMetadata | null {
-  if (!isRecord(config.cocurdex)) return null;
-  const value = config.cocurdex.application;
+  if (!isRecord(config.windilo)) return null;
+  const value = config.windilo.application;
   if (!isRecord(value)) return null;
   if (
     !isKnownApplicationId(value.applicationId) ||
@@ -147,8 +146,8 @@ export function withApplicationMetadata(
   config: McpServerConfig,
   metadata: ApplicationMetadata,
 ): McpServerConfig {
-  const extension = isRecord(config.cocurdex) ? config.cocurdex : {};
-  return { ...config, cocurdex: { ...extension, application: metadata } };
+  const extension = isRecord(config.windilo) ? config.windilo : {};
+  return { ...config, windilo: { ...extension, application: metadata } };
 }
 
 export function applicationAllows(

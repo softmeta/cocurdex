@@ -1,7 +1,4 @@
-import type {
-  AgentToolCallRecord,
-  AgentToolCallResult,
-} from "@cocurdex/shared";
+import type { AgentToolCallRecord, AgentToolCallResult } from "@windilo/shared";
 import type { TimelineSeqRange } from "./timeline-repository";
 
 export interface StoredToolCallResult {

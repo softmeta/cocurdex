@@ -1,18 +1,18 @@
-import type { RuntimeProviderConfig } from "@cocurdex/agent-core";
-import type { AgentToolDescriptor } from "@cocurdex/shared";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import type { ConversationId } from "@earendil-works/pi-durable";
+import type { RuntimeProviderConfig } from "@windilo/agent-core";
+import type { AgentToolDescriptor } from "@windilo/shared";
 import { getDurableHost } from "./durable-host";
 import { hasDurableStorage } from "./durable-store";
 
 export interface DurableInFlightInput {
-  /** The Cocurdex message ID the input was submitted under. */
+  /** The Windilo message ID the input was submitted under. */
   requestId: string;
   conversationId: ConversationId;
 }
 
 /**
- * Registers Cocurdex tool extensions and custom provider models before `Harness.open()` resumes
+ * Registers Windilo tool extensions and custom provider models before `Harness.open()` resumes
  * in-flight turns, so resumed calls see their tools and configured model endpoints immediately.
  */
 export async function prepareDurableHostForRecovery(

@@ -1,4 +1,4 @@
-import { responseStreamKey, type SavedHost } from "@cocurdex/client-runtime";
+import { responseStreamKey, type SavedHost } from "@windilo/client-runtime";
 import {
   type AgentPlanApprovalOutcome,
   buildMessageContextAttachment,
@@ -9,7 +9,7 @@ import {
   type SessionObservationSnapshot,
   supportsRewind,
   type WorkspaceRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { randomUUID } from "expo-crypto";
 import { Stack, useRouter } from "expo-router";
 import { type ReactNode, useMemo, useRef, useState } from "react";
@@ -45,6 +45,7 @@ import {
   useTransitionSettled,
 } from "@/ui";
 import { Composer } from "./composer";
+import { useContextHandoffs } from "./context-handoffs";
 import { conversationTranscript } from "./conversation-transcript";
 import { pickImages, uploadImage } from "./image-attachments";
 import {
@@ -164,6 +165,11 @@ export function SessionDetailScreen({
   );
   const conversation = persona !== null || chat;
   const presentation = sessionPresentation(persona !== null, chat);
+  const handoffs = useContextHandoffs(
+    host.hostId,
+    sessionId,
+    presentation === "work",
+  );
   const { activityDisplay } = usePreferences();
   const items = useMemo(() => {
     const transcriptItems = [
@@ -455,6 +461,7 @@ export function SessionDetailScreen({
           onAsk: canInteract ? ask : null,
           onRewind: canRewind && !running ? rewind : null,
           assistantRole: persona?.role ?? null,
+          handoffs,
           onOpenTool: (toolCallId) =>
             router.push({
               pathname: "/tool-call/[hostId]/[sessionId]/[toolCallId]",

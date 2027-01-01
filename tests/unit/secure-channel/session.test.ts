@@ -7,7 +7,7 @@ import {
   HandshakeError,
   type MuxStream,
   type SecureChannel,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 import { describe, expect, it, vi } from "vitest";
 
 const text = (value: string) => new TextEncoder().encode(value);

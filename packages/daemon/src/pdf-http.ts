@@ -7,7 +7,7 @@ import {
   DAEMON_PDF_PATH_QUERY,
   type HostPrincipal,
   principalHasScope,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { readBearerToken } from "./host-access";
 
 export type ByteRange = { start: number; end: number };

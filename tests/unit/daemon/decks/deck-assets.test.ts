@@ -4,10 +4,10 @@ import http from "node:http";
 import { createRequire } from "node:module";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { createDeckAssetHttpHandler } from "@cocurdex/daemon/internal/decks/deck-asset-http";
-import { DeckAssetStore } from "@cocurdex/daemon/internal/decks/deck-assets";
-import { buildDaemonDeckAssetUrl, type HostPrincipal } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { createDeckAssetHttpHandler } from "@windilo/daemon/internal/decks/deck-asset-http";
+import { DeckAssetStore } from "@windilo/daemon/internal/decks/deck-assets";
+import { buildDaemonDeckAssetUrl, type HostPrincipal } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const PNG_PATH = createRequire(import.meta.url).resolve(

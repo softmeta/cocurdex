@@ -1,8 +1,8 @@
 import {
   type RequestClientOptions,
   requestDaemon,
-} from "@cocurdex/daemon/client";
-import { decodeBase64Url, pairingSafetyCode } from "@cocurdex/secure-channel";
+} from "@windilo/daemon/client";
+import { decodeBase64Url, pairingSafetyCode } from "@windilo/secure-channel";
 
 const APPROVER_POLL_MS = 200;
 

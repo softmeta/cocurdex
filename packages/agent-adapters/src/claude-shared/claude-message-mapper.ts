@@ -4,7 +4,7 @@ import {
   type AgentUsageUpdatedEvent,
   normalizeCompactionTokenCount,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logAdapterDiagnostic } from "../diagnostics";
 import { createContextCompactionTracker } from "../shared/context-compaction-tracker";
 import {

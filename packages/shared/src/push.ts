@@ -46,5 +46,5 @@ export interface PushNotificationContent {
   at: string;
 }
 
-export const PUSH_SEAL_PROLOGUE = "cocurdex-push/1";
+export const PUSH_SEAL_PROLOGUE = "windilo-push/1";
 export const MAX_PUSH_PLAINTEXT_BYTES = 1536;

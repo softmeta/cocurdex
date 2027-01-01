@@ -1,4 +1,4 @@
-import type { HostAccessScope } from "@cocurdex/shared";
+import type { HostAccessScope } from "@windilo/shared";
 import type { ParseKeys } from "i18next";
 import type { SettingsSectionId } from "@/app/layout/app-shell/app-shell-types";
 import { shortcutIds } from "@/features/shortcuts";
@@ -8,8 +8,7 @@ type SettingsKey = ParseKeys<"settings">;
 type MemoryKey = ParseKeys<"memory">;
 
 export type SettingsSearchTextKey =
-  | { ns: "settings"; key: SettingsKey }
-  | { ns: "memory"; key: MemoryKey };
+  { ns: "settings"; key: SettingsKey } | { ns: "memory"; key: MemoryKey };
 
 export interface SettingsSearchEntry<Id extends string = string> {
   id: Id;

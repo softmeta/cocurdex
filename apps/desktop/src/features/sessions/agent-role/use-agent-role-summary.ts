@@ -1,4 +1,4 @@
-import type { AgentId, AgentRoleDraft } from "@cocurdex/shared";
+import type { AgentId, AgentRoleDraft } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import { useTranslation } from "react-i18next";
 import {

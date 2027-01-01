@@ -1,4 +1,4 @@
-import type { GoalRepository } from "@cocurdex/db";
+import type { GoalRepository } from "@windilo/db";
 import {
   type AssistantGoal,
   type AssistantGoalRecord,
@@ -26,7 +26,7 @@ import {
   ReasonError,
   similarGoals,
   type UpdateGoalPayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const LIST_LIMIT = 200;
 const CLOSED_LIST_LIMIT = 50;

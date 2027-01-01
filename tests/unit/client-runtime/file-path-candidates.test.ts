@@ -2,7 +2,7 @@ import {
   parseFilePathCandidate,
   resolveCandidatePath,
   scanFilePathCandidates,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import { describe, expect, it } from "vitest";
 
 describe("parseFilePathCandidate", () => {

@@ -1,28 +1,23 @@
 import type {
   DaemonEventSubscription,
   DaemonRpcSubscribeOptions,
-} from "@cocurdex/rpc/client";
+} from "@windilo/rpc/client";
 import {
-  type CocurdexDaemonEvent,
-  cocurdexDataAreas,
   type DaemonEventMeta,
-} from "@cocurdex/shared";
+  type WindiloDaemonEvent,
+  windiloDataAreas,
+} from "@windilo/shared";
 import { type BackoffPolicy, backoffDelay, DEFAULT_BACKOFF } from "./backoff";
 import type { ForegroundWakeup } from "./foreground-wakeup";
 import type { PlatformSignals } from "./platform";
 
 export type DaemonEventSubscriber = (
-  onEvent: (event: CocurdexDaemonEvent, meta: DaemonEventMeta) => void,
+  onEvent: (event: WindiloDaemonEvent, meta: DaemonEventMeta) => void,
   options: DaemonRpcSubscribeOptions,
 ) => Promise<DaemonEventSubscription>;
 
 export type ConnectionStatus =
-  | "idle"
-  | "connecting"
-  | "live"
-  | "retrying"
-  | "waiting"
-  | "disposed";
+  "idle" | "connecting" | "live" | "retrying" | "waiting" | "disposed";
 
 export type WaitReason = "offline" | "unauthorized";
 
@@ -40,7 +35,7 @@ export interface ConnectionSupervisorOptions {
   subscribe: DaemonEventSubscriber;
   ensure?(): Promise<void>;
   probe?(): Promise<void>;
-  onEvent(event: CocurdexDaemonEvent, meta?: DaemonEventMeta): void;
+  onEvent(event: WindiloDaemonEvent, meta?: DaemonEventMeta): void;
   onConnected?(): void;
   onDisconnect?(error: Error): void;
   signals?: PlatformSignals;
@@ -186,7 +181,7 @@ export function createConnectionSupervisor(
     }, stableAfterMs);
     unrefTimer(stableTimer);
     if (connected.replayGap) {
-      options.onEvent({ type: "data.changed", areas: [...cocurdexDataAreas] });
+      options.onEvent({ type: "data.changed", areas: [...windiloDataAreas] });
     }
     options.onConnected?.();
   }

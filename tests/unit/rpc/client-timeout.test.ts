@@ -1,4 +1,4 @@
-import { daemonRequestTimeout } from "@cocurdex/rpc/internal/client-timeout";
+import { daemonRequestTimeout } from "@windilo/rpc/internal/client-timeout";
 import { describe, expect, it } from "vitest";
 
 describe("daemonRequestTimeout", () => {

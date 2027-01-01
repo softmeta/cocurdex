@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { AssistantEventRepository, PersonalAgentRow } from "@cocurdex/db";
+import type { AssistantEventRepository, PersonalAgentRow } from "@windilo/db";
 import {
   type AssistantBatch,
   type AssistantEvent,
@@ -9,7 +9,7 @@ import {
   type MessageRecord,
   runFailureKind,
   type SendSessionCommand,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { SessionTurnOutcome } from "../session-control/execution-types";
 

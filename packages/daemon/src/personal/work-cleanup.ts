@@ -2,7 +2,7 @@ import type {
   ManagedWorktree,
   WorkCleanupBlocker,
   WorkCleanupItem,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { runGit } from "../workspace-changes/git-run";
 
 export interface WorkCleanupDeps {

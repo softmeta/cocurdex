@@ -67,7 +67,7 @@ export function helpWidth(columns: number | undefined): number {
 }
 
 function commandOf(line: string): string | undefined {
-  const match = /^ {2}cocurdex ([a-z][a-z-]*)/.exec(line);
+  const match = /^ {2}windilo ([a-z][a-z-]*)/.exec(line);
   return match?.[1];
 }
 
@@ -137,7 +137,7 @@ export function formatCommandHelp(
   width: number,
 ): string {
   const body = lines.flatMap((line) => {
-    if (!line.startsWith("cocurdex ")) {
+    if (!line.startsWith("windilo ")) {
       return wrapLine(line, width - 2, "").map((row) => `  ${row}`);
     }
     const { usage, note } = splitUsageAndNote(line);
@@ -153,7 +153,7 @@ export function formatCommandHelp(
     }
     return rows;
   });
-  return [`Usage: cocurdex ${command} <action> [options]`, "", ...body].join(
+  return [`Usage: windilo ${command} <action> [options]`, "", ...body].join(
     "\n",
   );
 }
@@ -184,14 +184,14 @@ export function formatOverview(version: string): string {
     ),
   ]);
   return [
-    `Cocurdex CLI ${version}`,
+    `Windilo CLI ${version}`,
     "",
     "Usage:",
     ...padded([
-      ["cocurdex [path]", "Open a folder in the desktop app (like code .)"],
-      ["cocurdex <command> <action>", "Run a command"],
-      ["cocurdex <command> --help", "Show a command's actions and flags"],
-      ["cocurdex help --all", "Show every command's usage"],
+      ["windilo [path]", "Open a folder in the desktop app (like code .)"],
+      ["windilo <command> <action>", "Run a command"],
+      ["windilo <command> --help", "Show a command's actions and flags"],
+      ["windilo help --all", "Show every command's usage"],
     ]),
     ...sections,
     "",

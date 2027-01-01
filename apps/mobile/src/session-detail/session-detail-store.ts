@@ -1,16 +1,16 @@
-import type { HostConnection } from "@cocurdex/client-runtime";
+import type { HostConnection } from "@windilo/client-runtime";
 import {
   keepOlderPages,
   prependTranscriptPage,
   STREAM_RENDER_BATCH_MS,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import type {
   AgentMessageDeltaEvent,
   AgentToolCallRecord,
-  CocurdexDaemonEvent,
   MessageRecord,
   SessionObservationSnapshot,
-} from "@cocurdex/shared";
+  WindiloDaemonEvent,
+} from "@windilo/shared";
 
 export type SessionDetailConnection = Pick<
   HostConnection,
@@ -24,7 +24,7 @@ export interface SessionDetailSnapshot {
   observation: SessionObservationSnapshot | null;
 }
 
-const RELOAD_EVENTS = new Set<CocurdexDaemonEvent["type"]>([
+const RELOAD_EVENTS = new Set<WindiloDaemonEvent["type"]>([
   "state.changed",
   "run.updated",
   "turn.completed",
@@ -74,7 +74,7 @@ function appendDelta(
   ];
 }
 
-function eventSessionId(event: CocurdexDaemonEvent) {
+function eventSessionId(event: WindiloDaemonEvent) {
   return "sessionId" in event && typeof event.sessionId === "string"
     ? event.sessionId
     : null;
@@ -181,7 +181,7 @@ export function createSessionDetailStore(
     }));
   }
 
-  function handleEvent(event: CocurdexDaemonEvent) {
+  function handleEvent(event: WindiloDaemonEvent) {
     if (event.type === "data.changed") {
       if (event.areas.includes("agent")) void load();
       return;

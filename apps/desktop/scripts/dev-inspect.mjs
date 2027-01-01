@@ -19,8 +19,8 @@ const child = spawn(
     cwd: desktopDir,
     env: {
       ...process.env,
-      COCURDEX_REMOTE_DEBUGGING_PORT:
-        process.env.COCURDEX_REMOTE_DEBUGGING_PORT ?? "9222",
+      WINDILO_REMOTE_DEBUGGING_PORT:
+        process.env.WINDILO_REMOTE_DEBUGGING_PORT ?? "9222",
     },
     stdio: "inherit",
   },

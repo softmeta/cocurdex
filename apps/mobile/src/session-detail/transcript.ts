@@ -1,4 +1,4 @@
-import { getToolCallInputSummary } from "@cocurdex/client-runtime";
+import { getToolCallInputSummary } from "@windilo/client-runtime";
 import {
   type AgentToolCallRecord,
   type DelegationReportFold,
@@ -9,7 +9,7 @@ import {
   isImageAttachment,
   type MessageRecord,
   stripPeerEnvelope,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type PostedSource =
   | { kind: "brief" }

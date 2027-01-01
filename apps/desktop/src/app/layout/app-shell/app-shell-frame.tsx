@@ -1,4 +1,4 @@
-import type { MessageAttachment } from "@cocurdex/shared";
+import type { MessageAttachment } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import type { Ref } from "react";
 import { useCallback, useRef } from "react";

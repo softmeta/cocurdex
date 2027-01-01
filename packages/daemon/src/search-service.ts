@@ -9,8 +9,8 @@ import type {
   WorkspaceSearchDaemonEvent,
   WorkspaceSearchMatch,
   WorkspaceSearchStartPayload,
-} from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 
 const BATCH_SIZE = 50;
 const BATCH_INTERVAL_MS = 32;
@@ -59,7 +59,7 @@ async function resolveRipgrepPath(): Promise<string> {
   const executable = process.platform === "win32" ? "rg.exe" : "rg";
   const platformPkgDir = `@vscode/ripgrep-${process.platform}-${process.arch}`;
   const candidates = [
-    process.env.COCURDEX_RIPGREP_PATH,
+    process.env.WINDILO_RIPGREP_PATH,
     getProcessResourcesPath()
       ? path.join(
           getProcessResourcesPath() ?? "",

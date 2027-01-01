@@ -2,7 +2,7 @@ import {
   parseRoutineTime,
   type RoutineRunTrigger,
   type RoutineSchedule,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;

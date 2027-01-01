@@ -1,7 +1,4 @@
-import {
-  listAgentModels,
-  listPiProviderModels,
-} from "@cocurdex/agent-adapters";
+import { listAgentModels, listPiProviderModels } from "@windilo/agent-adapters";
 import {
   type CommitMessageModelSelection,
   type CompatibleProviderModel,
@@ -14,7 +11,7 @@ import {
   parseDisabledAgentIds,
   ReasonError,
   type ResolvedCommitMessageModel,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DaemonState } from "../state";
 
 const NO_MODEL_ERROR =

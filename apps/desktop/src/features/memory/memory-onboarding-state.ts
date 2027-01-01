@@ -1,14 +1,10 @@
-import { DEFAULT_MEMORY_SETTINGS, type MemoryStatus } from "@cocurdex/shared";
+import { DEFAULT_MEMORY_SETTINGS, type MemoryStatus } from "@windilo/shared";
 import { atom, useAtom } from "jotai";
 import { desktopApi } from "@/lib";
 import { revalidateMemory, useMemoryStatus } from "./memory-queries";
 
 export type MemoryOnboardingStage =
-  | "hidden"
-  | "off"
-  | "installing"
-  | "failed"
-  | "ready";
+  "hidden" | "off" | "installing" | "failed" | "ready";
 
 const memoryEnablingAtom = atom(false);
 const memoryEnableFailureAtom = atom<string | null>(null);

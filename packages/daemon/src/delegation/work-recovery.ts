@@ -1,10 +1,10 @@
-import type { DelegationRow } from "@cocurdex/db";
+import type { DelegationRow } from "@windilo/db";
 import {
   type AgentRoleRecord,
   type RunRecord,
   runFailureKind,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export const WORK_RETRY_DELAYS_MS = [5_000, 20_000] as const;
 export const WORK_RELAY_LIMIT = 2;
@@ -21,8 +21,7 @@ export interface WorkRecoveryDeps {
 }
 
 export type Recovery =
-  | { kind: "retry"; delayMs: number }
-  | { kind: "relay"; role: AgentRoleRecord };
+  { kind: "retry"; delayMs: number } | { kind: "relay"; role: AgentRoleRecord };
 
 function sameSupply(
   role: Pick<AgentRoleRecord, "agentId" | "providerId">,

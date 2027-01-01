@@ -1,4 +1,4 @@
-import type { ImageAttachment } from "@cocurdex/shared";
+import type { ImageAttachment } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 import {
   imagePreviewNeighbor,

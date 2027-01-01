@@ -1,5 +1,5 @@
-import { generateLocalSessionTitle } from "@cocurdex/client-runtime";
-import type { SessionRecord } from "@cocurdex/shared";
+import { generateLocalSessionTitle } from "@windilo/client-runtime";
+import type { SessionRecord } from "@windilo/shared";
 import { useSetAtom } from "jotai";
 import {
   applyRefinedSessionTitleAtom,

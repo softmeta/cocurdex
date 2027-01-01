@@ -1,4 +1,4 @@
-import type { KeyValueStorage } from "@cocurdex/client-runtime";
+import type { KeyValueStorage } from "@windilo/client-runtime";
 
 export interface ChunkStore {
   getItem(key: string): string | null;

@@ -1,6 +1,5 @@
 import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import { buildAppImageCliLauncher } from "@desktop/electron/cli-path/appimage-launcher";
 import {
   buildPathHint,
@@ -13,6 +12,7 @@ import {
   resolveBundledCliLauncherPath,
   uninstallCliFromPath,
 } from "@desktop/electron/cli-path/cli-path";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterEach, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -22,7 +22,7 @@ afterEach(async () => {
 });
 
 async function makeTempDir() {
-  const dir = await tempDirs.create("cocurdex-cli-path-");
+  const dir = await tempDirs.create("windilo-cli-path-");
   return dir;
 }
 
@@ -37,9 +37,9 @@ async function writeFileWithDirs(
 
 describe("cli-path helpers", () => {
   it("picks platform-specific launcher names", () => {
-    expect(getCliLauncherFileName("darwin")).toBe("cocurdex");
-    expect(getCliLauncherFileName("linux")).toBe("cocurdex");
-    expect(getCliLauncherFileName("win32")).toBe("cocurdex.cmd");
+    expect(getCliLauncherFileName("darwin")).toBe("windilo");
+    expect(getCliLauncherFileName("linux")).toBe("windilo");
+    expect(getCliLauncherFileName("win32")).toBe("windilo.cmd");
   });
 
   it("resolves user-local install directories", () => {
@@ -50,7 +50,7 @@ describe("cli-path helpers", () => {
       getCliInstallBinDir("win32", "C:\\Users\\me", {
         LOCALAPPDATA: "C:\\Users\\me\\AppData\\Local",
       }),
-    ).toBe(path.join("C:\\Users\\me\\AppData\\Local", "Cocurdex", "bin"));
+    ).toBe(path.join("C:\\Users\\me\\AppData\\Local", "Windilo", "bin"));
   });
 
   it("detects bin dir on PATH", () => {
@@ -66,15 +66,15 @@ describe("cli-path helpers", () => {
     ).toBe(false);
     expect(
       isBinDirOnPath(
-        "C:\\Users\\me\\AppData\\Local\\Cocurdex\\bin",
-        "C:\\Windows;C:\\Users\\me\\AppData\\Local\\Cocurdex\\bin",
+        "C:\\Users\\me\\AppData\\Local\\Windilo\\bin",
+        "C:\\Windows;C:\\Users\\me\\AppData\\Local\\Windilo\\bin",
         "win32",
       ),
     ).toBe(true);
   });
 
   it("resolves packaged vs dev launcher paths", () => {
-    const resourcesPath = "/Apps/Cocurdex.app/Contents/Resources";
+    const resourcesPath = "/Apps/Windilo.app/Contents/Resources";
     const desktopRoot = "/repo/apps/desktop";
 
     expect(
@@ -84,7 +84,7 @@ describe("cli-path helpers", () => {
         resourcesPath,
         desktopRoot,
       }),
-    ).toBe(path.join(resourcesPath, "cli", "cocurdex"));
+    ).toBe(path.join(resourcesPath, "cli", "windilo"));
 
     expect(
       resolveBundledCliLauncherPath({
@@ -93,13 +93,13 @@ describe("cli-path helpers", () => {
         resourcesPath: "/ignored",
         desktopRoot,
       }),
-    ).toBe(path.join(desktopRoot, "resources", "cli", "cocurdex"));
+    ).toBe(path.join(desktopRoot, "resources", "cli", "windilo"));
   });
 
   it("installs and uninstalls a posix symlink", async () => {
     const home = await makeTempDir();
     const sourceDir = path.join(home, "app", "cli");
-    const sourcePath = path.join(sourceDir, "cocurdex");
+    const sourcePath = path.join(sourceDir, "windilo");
     await writeFileWithDirs(sourcePath, "#!/bin/sh\necho ok\n", {
       mode: 0o755,
     });
@@ -114,7 +114,7 @@ describe("cli-path helpers", () => {
     expect(installed.installed).toBe(true);
     expect(installed.pointsToCurrentApp).toBe(true);
     expect(installed.installPath).toBe(
-      path.join(home, ".local", "bin", "cocurdex"),
+      path.join(home, ".local", "bin", "windilo"),
     );
     expect(installed.sourcePath).toBe(sourcePath);
 
@@ -132,10 +132,10 @@ describe("cli-path helpers", () => {
     const home = await makeTempDir();
     const sourcePath = path.join(
       home,
-      "Cocurdex",
+      "Windilo",
       "resources",
       "cli",
-      "cocurdex.cmd",
+      "windilo.cmd",
     );
     await writeFileWithDirs(sourcePath, "@echo off\r\n");
     let ensured: string | null = null;
@@ -152,16 +152,14 @@ describe("cli-path helpers", () => {
 
     expect(status.installed).toBe(true);
     expect(status.pointsToCurrentApp).toBe(true);
-    expect(ensured).toBe(
-      path.join(home, "AppData", "Local", "Cocurdex", "bin"),
-    );
+    expect(ensured).toBe(path.join(home, "AppData", "Local", "Windilo", "bin"));
     const shim = await readFile(status.installPath, "utf8");
     expect(shim).toContain(sourcePath);
   });
 
   it("reports status when nothing is installed", async () => {
     const home = await makeTempDir();
-    const sourcePath = path.join(home, "missing", "cocurdex");
+    const sourcePath = path.join(home, "missing", "windilo");
     const status = await readCliPathStatus({
       platform: "linux",
       sourcePath,
@@ -180,12 +178,12 @@ describe("cli-path helpers", () => {
     const home = await makeTempDir();
     const binDir = path.join(home, ".local", "bin");
     const installPath = getCliInstallPath("darwin", home, {});
-    const foreign = path.join(home, "other-cocurdex");
+    const foreign = path.join(home, "other-windilo");
     await writeFileWithDirs(foreign, "foreign");
     await mkdir(binDir, { recursive: true });
     await symlink(foreign, installPath);
 
-    const ourSource = path.join(home, "app", "cocurdex");
+    const ourSource = path.join(home, "app", "windilo");
     await writeFileWithDirs(ourSource, "ours");
 
     const status = await readCliPathStatus({
@@ -210,11 +208,11 @@ describe("cli-path helpers", () => {
 describe("AppImage script launcher", () => {
   it("installs a launcher script that survives the AppImage mount going away", async () => {
     const home = await makeTempDir();
-    const runtimeDir = path.join(home, ".config", "Cocurdex", "cli-runtime");
+    const runtimeDir = path.join(home, ".config", "Windilo", "cli-runtime");
     const cliScriptPath = path.join(runtimeDir, "cli.mjs");
     await writeFileWithDirs(cliScriptPath, "");
     const scriptLauncher = buildAppImageCliLauncher({
-      appImagePath: "/home/me/Apps/Cocurdex's.AppImage",
+      appImagePath: "/home/me/Apps/Windilo's.AppImage",
       cliScriptPath,
     });
 
@@ -231,7 +229,7 @@ describe("AppImage script launcher", () => {
     const installed = await readFile(status.installPath, "utf8");
     expect(installed).toBe(scriptLauncher);
     expect(installed).toContain(
-      "COCURDEX_APPIMAGE='/home/me/Apps/Cocurdex'\\''s.AppImage'",
+      "WINDILO_APPIMAGE='/home/me/Apps/Windilo'\\''s.AppImage'",
     );
   });
 
@@ -240,11 +238,11 @@ describe("AppImage script launcher", () => {
     const cliScriptPath = path.join(home, "runtime", "cli.mjs");
     await writeFileWithDirs(cliScriptPath, "");
     const oldLauncher = buildAppImageCliLauncher({
-      appImagePath: "/old/Cocurdex.AppImage",
+      appImagePath: "/old/Windilo.AppImage",
       cliScriptPath,
     });
     const newLauncher = buildAppImageCliLauncher({
-      appImagePath: "/new/Cocurdex.AppImage",
+      appImagePath: "/new/Windilo.AppImage",
       cliScriptPath,
     });
     await installCliOnPath({

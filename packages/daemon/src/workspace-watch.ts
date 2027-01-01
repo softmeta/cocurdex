@@ -1,6 +1,6 @@
 import { type FSWatcher, watch } from "node:fs";
 import path from "node:path";
-import type { WorkspaceWatchDaemonEvent } from "@cocurdex/shared";
+import type { WorkspaceWatchDaemonEvent } from "@windilo/shared";
 import { resolveGitRepositoryPaths } from "./git/git-client";
 
 const DEBOUNCE_MS = 300;

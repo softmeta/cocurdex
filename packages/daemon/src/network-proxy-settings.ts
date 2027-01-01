@@ -1,11 +1,11 @@
-import type { NetworkProxySettings } from "@cocurdex/shared";
+import type { NetworkProxySettings } from "@windilo/shared";
 import {
   isManualProxyIncomplete,
   isValidProxyUrl,
   normalizeNetworkProxySettings,
   parseNetworkProxySettings,
   serializeNetworkProxySettings,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { DaemonState } from "./state";
 
 type ProxySettingState = Pick<

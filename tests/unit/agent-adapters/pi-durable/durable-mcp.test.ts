@@ -1,10 +1,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { DurableMcpServers } from "@cocurdex/agent-adapters/internal/pi-durable/durable-mcp";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import type { Extension } from "@earendil-works/pi-durable";
+import { DurableMcpServers } from "@windilo/agent-adapters/internal/pi-durable/durable-mcp";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -26,8 +26,8 @@ async function waitFor<T>(read: () => T | undefined, timeoutMs = 5_000) {
 
 describe("DurableMcpServers", () => {
   it("skips project MCP servers when untrusted and bridges namespace and structured output when trusted", async () => {
-    const agentDir = await tempDirs.create("cocurdex-durable-mcp-agent-");
-    const workspaceRoot = await tempDirs.create("cocurdex-durable-mcp-ws-");
+    const agentDir = await tempDirs.create("windilo-durable-mcp-agent-");
+    const workspaceRoot = await tempDirs.create("windilo-durable-mcp-ws-");
     await mkdir(path.join(workspaceRoot, ".pi"), { recursive: true });
     await writeFile(
       path.join(workspaceRoot, ".pi", "mcp.json"),

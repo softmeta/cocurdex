@@ -3,8 +3,7 @@ import { type SizedMermaidSvg, sizeMermaidSvg } from "./mermaid-svg";
 import { type MermaidAppearance, mermaidThemeConfig } from "./mermaid-theme";
 
 export type MermaidRenderResult =
-  | { diagram: SizedMermaidSvg; ok: true }
-  | { error: string; ok: false };
+  { diagram: SizedMermaidSvg; ok: true } | { error: string; ok: false };
 
 const MAX_CACHED_RENDERS = 64;
 const UNSIZED_OUTPUT_ERROR = "Mermaid returned a diagram without a viewBox";
@@ -76,7 +75,7 @@ async function renderChart(
       }),
     );
     const { svg } = await mermaid.render(
-      `cocurdex-mermaid-${renderCount}`,
+      `windilo-mermaid-${renderCount}`,
       chart,
     );
     const diagram = sizeMermaidSvg(svg);

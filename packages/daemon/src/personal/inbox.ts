@@ -1,4 +1,4 @@
-import type { MessageRecord } from "@cocurdex/shared";
+import type { MessageRecord } from "@windilo/shared";
 import { isPostedMessage } from "./posted-messages";
 
 export function unansweredInputsBefore(

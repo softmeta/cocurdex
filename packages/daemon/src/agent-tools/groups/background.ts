@@ -1,4 +1,4 @@
-import type { BackgroundReport } from "@cocurdex/shared";
+import type { BackgroundReport } from "@windilo/shared";
 import type { AgentToolRegistry } from "../tool-registry";
 
 export interface BackgroundToolDependencies {

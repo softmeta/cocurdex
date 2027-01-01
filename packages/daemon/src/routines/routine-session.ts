@@ -1,12 +1,12 @@
 import crypto from "node:crypto";
-import type { PersonalAgentRow } from "@cocurdex/db";
+import type { PersonalAgentRow } from "@windilo/db";
 import {
   type CreateSessionPayload,
   PERSONAL_WORKSPACE_ID,
   type RoutineRecord,
   type SendSessionCommand,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SessionTurnOutcome } from "../session-control/execution-types";
 
 export const ROUTINE_RUN_TIMEOUT_MS = 20 * 60_000;

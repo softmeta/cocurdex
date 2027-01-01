@@ -2,7 +2,7 @@ import type {
   ContextFileAttachment,
   ContextFolderAttachment,
   ContextItemAttachment,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { atom } from "jotai";
 
 export type ChatContextInput =

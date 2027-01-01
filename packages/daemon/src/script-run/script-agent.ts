@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
 import {
   type AgentId,
   type AgentPermissionModeOption,
@@ -10,8 +11,7 @@ import {
   type ScriptRunRecord,
   type SendSessionCommand,
   type SessionRecord,
-} from "@cocurdex/shared";
-import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
+} from "@windilo/shared";
 import { Context, Effect, type Semaphore } from "effect";
 import { buildChildSession } from "../child-session";
 import type { SessionTurnOutcome } from "../session-control";
@@ -49,7 +49,7 @@ export interface ScriptAgentRun {
 export class ScriptAgentSlots extends Context.Service<
   ScriptAgentSlots,
   Semaphore.Semaphore
->()("cocurdex/ScriptAgentSlots") {}
+>()("windilo/ScriptAgentSlots") {}
 
 type ConverseResult = { value: unknown } | { error: string; cancelled?: true };
 

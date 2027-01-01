@@ -1,10 +1,10 @@
+import type { JSONContent } from "@tiptap/react";
 import {
   DECK_COLORS,
   type DeckColor,
   type TextParagraph,
   type TextRun,
-} from "@cocurdex/shared";
-import type { JSONContent } from "@tiptap/react";
+} from "@windilo/shared";
 
 export const SLIDE_COLOR_MARK = "slideColor";
 

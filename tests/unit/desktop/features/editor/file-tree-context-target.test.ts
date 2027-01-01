@@ -33,23 +33,23 @@ describe("resolveFileTreeContextTarget", () => {
 
 describe("resolveFileTreeTargetPaths", () => {
   it("resolves the workspace root to itself", () => {
-    expect(resolveFileTreeTargetPaths("/ws/cocurdex", "")).toEqual({
+    expect(resolveFileTreeTargetPaths("/ws/windilo", "")).toEqual({
       relativePath: "",
-      absolutePath: "/ws/cocurdex",
+      absolutePath: "/ws/windilo",
     });
   });
 
   it("joins a file row onto the root", () => {
-    expect(resolveFileTreeTargetPaths("/ws/cocurdex", "AGENTS.md")).toEqual({
+    expect(resolveFileTreeTargetPaths("/ws/windilo", "AGENTS.md")).toEqual({
       relativePath: "AGENTS.md",
-      absolutePath: "/ws/cocurdex/AGENTS.md",
+      absolutePath: "/ws/windilo/AGENTS.md",
     });
   });
 
   it("drops the directory marker from both paths", () => {
-    expect(resolveFileTreeTargetPaths("/ws/cocurdex", "apps/")).toEqual({
+    expect(resolveFileTreeTargetPaths("/ws/windilo", "apps/")).toEqual({
       relativePath: "apps",
-      absolutePath: "/ws/cocurdex/apps",
+      absolutePath: "/ws/windilo/apps",
     });
   });
 });

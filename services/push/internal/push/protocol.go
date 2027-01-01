@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	ProtocolVersion       = "cocurdex-push/1"
+	ProtocolVersion       = "windilo-push/1"
 	PlatformAPNs          = "apns"
 	PlatformFCM           = "fcm"
 	EnvironmentProduction = "production"

@@ -2,8 +2,8 @@ import {
   deliversToWatcher,
   MAX_WATCHED_SESSIONS,
   normalizeWatchedSessions,
-} from "@cocurdex/daemon/internal/session-event-filter";
-import type { CocurdexDaemonEvent } from "@cocurdex/shared";
+} from "@windilo/daemon/internal/session-event-filter";
+import type { WindiloDaemonEvent } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const delta = (sessionId: string) =>
@@ -15,21 +15,21 @@ const delta = (sessionId: string) =>
     kind: "response",
     delta: "Hi",
     createdAt: "2026-11-02T00:00:00.000Z",
-  }) as CocurdexDaemonEvent;
+  }) as WindiloDaemonEvent;
 
 const completed = (sessionId: string) =>
   ({
     type: "message.completed",
     sessionId,
     message: { id: "m1", sessionId },
-  }) as unknown as CocurdexDaemonEvent;
+  }) as unknown as WindiloDaemonEvent;
 
 const stateChanged = (sessionId: string) =>
   ({
     type: "state.changed",
     sessionId,
     state: "running",
-  }) as unknown as CocurdexDaemonEvent;
+  }) as unknown as WindiloDaemonEvent;
 
 describe("deliversToWatcher", () => {
   it("delivers everything to a client that never chose sessions", () => {

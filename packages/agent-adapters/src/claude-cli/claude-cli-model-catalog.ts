@@ -1,4 +1,4 @@
-import type { ClaudeReasoningEffort } from "@cocurdex/shared";
+import type { ClaudeReasoningEffort } from "@windilo/shared";
 
 export interface T3ClaudeModelCatalogEntry {
   modelId: string;

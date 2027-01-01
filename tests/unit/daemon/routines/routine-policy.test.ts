@@ -1,4 +1,4 @@
-import { routinePushAllowed } from "@cocurdex/daemon/internal/routines/routine-policy";
+import { routinePushAllowed } from "@windilo/daemon/internal/routines/routine-policy";
 import { describe, expect, it } from "vitest";
 
 describe("routinePushAllowed", () => {

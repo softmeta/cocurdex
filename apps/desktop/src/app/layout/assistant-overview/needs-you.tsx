@@ -1,5 +1,5 @@
-import type { AssistantNeed } from "@cocurdex/client-runtime";
-import type { InboxItem } from "@cocurdex/shared";
+import type { AssistantNeed } from "@windilo/client-runtime";
+import type { InboxItem } from "@windilo/shared";
 import { useAtomValue } from "jotai";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

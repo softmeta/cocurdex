@@ -1,9 +1,9 @@
+import type { Context } from "@earendil-works/pi-ai";
 import type {
   ProviderConfigRecord,
   ProviderModelRecord,
-} from "@cocurdex/shared";
-import { createProviderSnapshotForModel } from "@cocurdex/shared";
-import type { Context } from "@earendil-works/pi-ai";
+} from "@windilo/shared";
+import { createProviderSnapshotForModel } from "@windilo/shared";
 import {
   createPiModelRuntime,
   resolvePiRuntimeModel,

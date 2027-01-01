@@ -3,9 +3,9 @@ import path from "node:path";
 import {
   createCheckpointBlobStore,
   getTurnWorkspaceChangesRoot,
-} from "@cocurdex/daemon/internal/workspace-changes/blob-store";
-import { hashBuffer } from "@cocurdex/daemon/internal/workspace-changes/hash";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/workspace-changes/blob-store";
+import { hashBuffer } from "@windilo/daemon/internal/workspace-changes/hash";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -14,7 +14,7 @@ afterAll(() => tempDirs.cleanup());
 
 describe("checkpoint blob store", () => {
   it("counts identical content only once", async () => {
-    const userData = await tempDirs.create("cocurdex-blobs-");
+    const userData = await tempDirs.create("windilo-blobs-");
     const store = createCheckpointBlobStore(userData);
     const bytes = Buffer.from("shared-bytes");
     const first = await store.put(bytes);
@@ -27,7 +27,7 @@ describe("checkpoint blob store", () => {
   });
 
   it("allocates concurrent duplicate writes only once", async () => {
-    const userData = await tempDirs.create("cocurdex-blobs-");
+    const userData = await tempDirs.create("windilo-blobs-");
     const store = createCheckpointBlobStore(userData);
     const bytes = Buffer.from("race-bytes");
     const results = await Promise.all([store.put(bytes), store.put(bytes)]);
@@ -43,7 +43,7 @@ describe("checkpoint blob store", () => {
   });
 
   it("rejects and repairs a truncated blob at a content-addressed path", async () => {
-    const userData = await tempDirs.create("cocurdex-blobs-");
+    const userData = await tempDirs.create("windilo-blobs-");
     const store = createCheckpointBlobStore(userData);
     const bytes = Buffer.from("complete-checkpoint-content");
     const hash = hashBuffer(bytes);

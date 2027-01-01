@@ -2,16 +2,16 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { killProcessTree } from "@cocurdex/agent-adapters";
+import { killProcessTree } from "@windilo/agent-adapters";
 import {
   type RequestClientOptions,
   readDaemonMetadata,
   requestDaemon,
-} from "@cocurdex/daemon/client";
-import { getDaemonLogDirectory } from "@cocurdex/daemon/paths";
-import type { DaemonMetadata } from "@cocurdex/rpc";
-import { ReasonError } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/client";
+import { getDaemonLogDirectory } from "@windilo/daemon/paths";
+import type { DaemonMetadata } from "@windilo/rpc";
+import { ReasonError } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 
 const tempDirs = createTempDirs();
 const activeStops = new Set<() => Promise<number | null>>();
@@ -81,7 +81,7 @@ export async function waitForDaemonStatus(
   }
   const cause =
     lastError instanceof Error ? lastError.message : String(lastError);
-  throw new Error(`Cocurdex daemon did not answer daemon.status: ${cause}`);
+  throw new Error(`Windilo daemon did not answer daemon.status: ${cause}`);
 }
 
 export async function requestDaemonShutdown(metadata: DaemonMetadata) {
@@ -144,7 +144,7 @@ function daemonCommand(options: SpawnDaemonOptions) {
 export async function spawnDaemon(
   options: SpawnDaemonOptions = {},
 ): Promise<DaemonProcess> {
-  const userDataPath = options.userDataPath ?? tempDirs.createSync("cocu-e2e-");
+  const userDataPath = options.userDataPath ?? tempDirs.createSync("wnd-e2e-");
   const token = options.token ?? "e2e-daemon-token";
   const stderrChunks: Buffer[] = [];
   const command = daemonCommand(options);
@@ -153,10 +153,10 @@ export async function spawnDaemon(
     env: {
       ...process.env,
       ...options.env,
-      COCURDEX_USER_DATA_PATH: userDataPath,
-      COCURDEX_DAEMON_TOKEN: token,
-      COCURDEX_DAEMON_RUNTIME_FINGERPRINT: "e2e-runtime",
-      COCURDEX_DISABLE_MEMORY_AUTO_START: "1",
+      WINDILO_USER_DATA_PATH: userDataPath,
+      WINDILO_DAEMON_TOKEN: token,
+      WINDILO_DAEMON_RUNTIME_FINGERPRINT: "e2e-runtime",
+      WINDILO_DISABLE_MEMORY_AUTO_START: "1",
       PI_OFFLINE: "1",
       RSRS_DATA_DIR: path.join(userDataPath, "rsrs"),
       NO_COLOR: "1",
@@ -205,7 +205,7 @@ export async function spawnDaemon(
       lastError instanceof Error ? lastError.message : String(lastError);
     throw new ReasonError(
       startFailureReason(stderr()) ?? "daemon.notReady",
-      `Cocurdex daemon did not become ready in ${STARTUP_TIMEOUT_MS} ms.\nstderr:\n${stderr()}\nlast error: ${cause}\ndaemon log:\n${logTail}`,
+      `Windilo daemon did not become ready in ${STARTUP_TIMEOUT_MS} ms.\nstderr:\n${stderr()}\nlast error: ${cause}\ndaemon log:\n${logTail}`,
     );
   }
 

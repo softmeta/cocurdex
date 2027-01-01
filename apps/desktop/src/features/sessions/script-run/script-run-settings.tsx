@@ -3,7 +3,7 @@ import {
   SCRIPT_RUN_HARD_MAX_AGENTS,
   SCRIPT_RUN_MAX_SCHEMA_ATTEMPTS,
   type ScriptRunSettings,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

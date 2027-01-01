@@ -6,7 +6,7 @@ import {
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { promisify } from "node:util";
-import crossSpawn from "cross-spawn";
+import { spawn } from "cross-spawn";
 import { logAdapterDiagnostic } from "../diagnostics";
 
 const execFileAsync = promisify(execFile);
@@ -50,7 +50,7 @@ export function spawnCommand(
   args: readonly string[],
   options: SpawnOptions,
 ): ChildProcess {
-  const child = crossSpawn(command, [...args], {
+  const child = spawn(command, [...args], {
     windowsHide: true,
     ...options,
   });

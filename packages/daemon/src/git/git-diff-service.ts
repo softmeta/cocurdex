@@ -12,7 +12,7 @@ import type {
   WorkspaceGitStatusEntry,
   WorkspaceGitStatusResult,
   WorkspaceGitTreeStatus,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { SimpleGit } from "simple-git";
 import { createGitClient } from "./git-client";
 
@@ -23,9 +23,7 @@ const EMPTY_TREE_HASH = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 const DEFAULT_COMMIT_LIMIT = 50;
 
 type ContentSide =
-  | { kind: "rev"; rev: string }
-  | { kind: "index" }
-  | { kind: "worktree" };
+  { kind: "rev"; rev: string } | { kind: "index" } | { kind: "worktree" };
 
 interface ResolvedDiffSpec {
   diffArgs: string[];

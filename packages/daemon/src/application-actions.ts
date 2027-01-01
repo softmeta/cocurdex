@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { ApplicationActionRepository } from "@cocurdex/db";
+import type { ApplicationActionRepository } from "@windilo/db";
 import {
   type AgentRequestRecord,
   type ApplicationAction,
@@ -13,7 +13,7 @@ import {
   type ListApplicationActionsPayload,
   ReasonError,
   type SetApplicationRulePayload,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const LIST_LIMIT = 100;
 

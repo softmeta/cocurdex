@@ -1,4 +1,4 @@
-import type { SavedHost } from "@cocurdex/client-runtime";
+import type { SavedHost } from "@windilo/client-runtime";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
@@ -14,13 +14,7 @@ import type { SessionRow } from "./session-sections";
 import { sessionsStore } from "./sessions";
 
 type SessionAction =
-  | "pin"
-  | "unpin"
-  | "rename"
-  | "markUnread"
-  | "fork"
-  | "archive"
-  | "delete";
+  "pin" | "unpin" | "rename" | "markUnread" | "fork" | "archive" | "delete";
 
 const ACTION_ICONS: Record<
   SessionAction,

@@ -1,4 +1,4 @@
-import { externalLinkUrl } from "@cocurdex/mobile/internal/markdown/external-link";
+import { externalLinkUrl } from "@windilo/mobile/internal/markdown/external-link";
 import { describe, expect, it } from "vitest";
 
 describe("externalLinkUrl", () => {
@@ -17,7 +17,7 @@ describe("externalLinkUrl", () => {
     "file:///etc/hosts",
     "tel:+15555550100",
     "sms:+15555550100",
-    "cocurdex://session/s1",
+    "windilo://session/s1",
     "data:text/html,<b>hi</b>",
     "src/cart.ts",
     "",

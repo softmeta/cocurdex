@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   createSavedHostStore,
   type KeyValueStorage,
-} from "@cocurdex/client-runtime";
+} from "@windilo/client-runtime";
 import { writePrivateFile } from "../host-access/host-key-store";
 
 export const REMOTE_HOSTS_FILENAME = "remote-hosts.json";

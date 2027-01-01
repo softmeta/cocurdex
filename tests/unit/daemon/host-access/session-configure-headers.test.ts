@@ -1,6 +1,6 @@
-import { handleDaemonRequest } from "@cocurdex/daemon/internal/handler";
-import { CocurdexDaemonService } from "@cocurdex/daemon/internal/service";
-import type { DaemonRequest } from "@cocurdex/rpc";
+import { handleDaemonRequest } from "@windilo/daemon/internal/handler";
+import { WindiloDaemonService } from "@windilo/daemon/internal/service";
+import type { DaemonRequest } from "@windilo/rpc";
 import {
   type AgentProviderSnapshot,
   CHAT_WORKSPACE_ID,
@@ -9,8 +9,8 @@ import {
   type ProviderConfigRecord,
   type ProviderModelRecord,
   type SessionConfiguration,
-} from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -66,7 +66,7 @@ function configuration(
 }
 
 async function setup() {
-  const service = new CocurdexDaemonService({
+  const service = new WindiloDaemonService({
     runtimeFingerprint: "configure-headers-test",
     userDataPath: tempDirs.createSync("configure-headers-"),
   });

@@ -3,7 +3,7 @@ import {
   isChatSession,
   isPersonalSession,
   type SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { useMemo } from "react";
 import { usePersonalAgents } from "@/features/personal";
 

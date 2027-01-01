@@ -1,4 +1,4 @@
-import type { InstalledSkill, ProductSkillScope } from "@cocurdex/shared";
+import type { InstalledSkill, ProductSkillScope } from "@windilo/shared";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -167,7 +167,7 @@ export function SkillPackDetail({
     <section
       aria-label={t("skills.pack.title")}
       className="flex flex-col gap-6"
-      data-skill-detail="cocurdex"
+      data-skill-detail="windilo"
     >
       <div className="flex flex-col gap-1">
         <Text as="h2" size="display" weight="semibold">

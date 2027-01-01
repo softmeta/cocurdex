@@ -8,7 +8,7 @@ import type {
   MemoryRememberInput,
   MemoryRememberResult,
   MemoryUpdateInput,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface MemoryProviderRecallInput {
   query: string;

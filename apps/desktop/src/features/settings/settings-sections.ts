@@ -1,4 +1,4 @@
-import type { HostAccessScope } from "@cocurdex/shared";
+import type { HostAccessScope } from "@windilo/shared";
 import {
   Archive,
   Blocks,

@@ -3,8 +3,8 @@ import type {
   RoutineDeliver,
   RoutineRunRecord,
   SessionKind,
-} from "@cocurdex/shared";
-import { routineReportNeedsUser } from "@cocurdex/shared";
+} from "@windilo/shared";
+import { routineReportNeedsUser } from "@windilo/shared";
 import { routinePushAllowed } from "../routines";
 
 export type AlertSource = "turn" | "routine";

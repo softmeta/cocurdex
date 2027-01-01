@@ -1,4 +1,4 @@
-import type { AgentInputDelivery, MessageRecord } from "@cocurdex/shared";
+import type { AgentInputDelivery, MessageRecord } from "@windilo/shared";
 import type { SessionTurnOutcome } from "./execution-types";
 
 export type DeliveryDecision =

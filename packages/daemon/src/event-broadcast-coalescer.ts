@@ -3,7 +3,7 @@ import type {
   AgentMessageDeltaEvent,
   AgentToolStartedEvent,
   AgentToolUpdatedEvent,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 const FLUSH_DELAY_MS = 16;
 

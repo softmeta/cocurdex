@@ -1,10 +1,10 @@
-import { requestDaemon, subscribeDaemonEvents } from "@cocurdex/daemon/client";
-import type { CocurdexDaemonEvent } from "@cocurdex/shared";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
+import type { WindiloDaemonEvent } from "@windilo/shared";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   spawnDaemon,
   waitFor,
-} from "@cocurdex/test-harness/helpers/daemon-process";
+} from "@windilo/test-harness/helpers/daemon-process";
 import { afterAll, describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -14,7 +14,7 @@ describe("daemon event subscriptions", () => {
   it("streams data.changed events with sequence metadata", async () => {
     const daemon = await spawnDaemon();
     try {
-      const events: { event: CocurdexDaemonEvent; seq: number | null }[] = [];
+      const events: { event: WindiloDaemonEvent; seq: number | null }[] = [];
       const subscription = await subscribeDaemonEvents(
         (event, meta) => events.push({ event, seq: meta.seq }),
         daemon.options,
@@ -45,7 +45,7 @@ describe("daemon event subscriptions", () => {
         daemon.options,
       );
 
-      const events: CocurdexDaemonEvent[] = [];
+      const events: WindiloDaemonEvent[] = [];
       const subscription = await subscribeDaemonEvents(
         (event) => events.push(event),
         { ...daemon.options, afterSeq: 0 },
@@ -62,7 +62,7 @@ describe("daemon event subscriptions", () => {
   });
 
   it("flags replayGap when resuming across a daemon restart", async () => {
-    const userDataPath = tempDirs.createSync("cocurdex-e2e-epoch-");
+    const userDataPath = tempDirs.createSync("windilo-e2e-epoch-");
     const first = await spawnDaemon({ userDataPath });
     const initial = await subscribeDaemonEvents(() => {}, {
       ...first.options,

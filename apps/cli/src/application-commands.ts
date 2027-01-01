@@ -1,25 +1,25 @@
-import { requestDaemon } from "@cocurdex/daemon/client";
+import { requestDaemon } from "@windilo/daemon/client";
 import {
   APPLICATION_CATALOG,
   type ApplicationId,
   CUSTOM_APPLICATION_ID,
   isKnownApplicationId,
   type McpServerConfig,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import { assertKnownFlags, getRequiredFlag, parseArgs } from "./parse-args";
 import { readStdin } from "./read-stdin";
 
 export function applicationUsageLines() {
   return [
-    "  cocurdex apps catalog|list [--json]",
-    "  cocurdex apps add <notion|linear|github|custom> --name <name> [--stdin] [--assistants <id,id>|--all-assistants true|false] [--delegated true|false] [--work-sessions true|false] [--json]",
-    "  cocurdex apps update --stdin [--json]",
-    "  cocurdex apps check|tools|logout|remove <connection-id> [--json]",
-    "  cocurdex apps login <connection-id> [--json]",
-    "  cocurdex apps login-wait|login-cancel <connection-id> --login <id> [--json]",
-    "  cocurdex apps login-return <connection-id> --login <id> --stdin [--json]",
-    "  cocurdex apps read|call <connection-id> --tool <name> --stdin [--json]",
+    "  windilo apps catalog|list [--json]",
+    "  windilo apps add <notion|linear|github|custom> --name <name> [--stdin] [--assistants <id,id>|--all-assistants true|false] [--delegated true|false] [--work-sessions true|false] [--json]",
+    "  windilo apps update --stdin [--json]",
+    "  windilo apps check|tools|logout|remove <connection-id> [--json]",
+    "  windilo apps login <connection-id> [--json]",
+    "  windilo apps login-wait|login-cancel <connection-id> --login <id> [--json]",
+    "  windilo apps login-return <connection-id> --login <id> --stdin [--json]",
+    "  windilo apps read|call <connection-id> --tool <name> --stdin [--json]",
   ];
 }
 

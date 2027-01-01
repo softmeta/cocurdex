@@ -1,4 +1,4 @@
-import type { TurnChangeSet, TurnFileChange } from "@cocurdex/shared";
+import type { TurnChangeSet, TurnFileChange } from "@windilo/shared";
 
 export function hasMeaningfulLineStats(changeSet: TurnChangeSet) {
   if ((changeSet.additions ?? 0) > 0 || (changeSet.deletions ?? 0) > 0) {

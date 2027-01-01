@@ -1,4 +1,4 @@
-import type { McpServerStatus } from "@cocurdex/shared";
+import type { McpServerStatus } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { SettingsGroup } from "@/components/app";
 import { Text } from "@/components/ui";

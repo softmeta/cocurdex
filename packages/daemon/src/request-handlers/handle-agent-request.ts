@@ -2,10 +2,10 @@ import type {
   DaemonMethod,
   DaemonRequest,
   DaemonResultByMethod,
-} from "@cocurdex/rpc";
-import type { ProviderAuthMethod } from "@cocurdex/shared";
+} from "@windilo/rpc";
+import type { ProviderAuthMethod } from "@windilo/shared";
 import type { DaemonRequestContext } from "../host-access/request-context";
-import type { CocurdexDaemonService } from "../service";
+import type { WindiloDaemonService } from "../service";
 import {
   assertLocalPrincipal,
   assertWorkspaceForRemote,
@@ -43,7 +43,7 @@ function isProviderAuthMethod(value: unknown): value is ProviderAuthMethod {
 }
 
 export async function handleAgentRequest(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   request: DaemonRequest<AgentMethod>,
   context: DaemonRequestContext,
 ): Promise<DaemonResultByMethod[AgentMethod]> {
@@ -168,7 +168,7 @@ export async function handleAgentRequest(
 }
 
 async function handleProviderRequest(
-  service: CocurdexDaemonService,
+  service: WindiloDaemonService,
   request: DaemonRequest<ProviderMethod>,
 ): Promise<DaemonResultByMethod[ProviderMethod]> {
   const providers = service.providerService;

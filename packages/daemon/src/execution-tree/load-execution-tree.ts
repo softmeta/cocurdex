@@ -5,7 +5,7 @@ import type {
   SessionExecutionTree,
   SessionInteractionSnapshot,
   SessionRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { buildExecutionTree } from "./build-execution-tree";
 
 export const DEFAULT_EXECUTION_TREE_DEPTH = 4;

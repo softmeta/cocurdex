@@ -87,7 +87,7 @@ import type {
   UpdatePersonalAgentPayload,
   UpdateRoutinePayload,
   WorkCleanupItem,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export type AutomationRequests = {
   "team.get": { leadSessionId: string };

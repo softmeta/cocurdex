@@ -3,7 +3,7 @@ import type {
   AgentRequestOption,
   AgentRequestOutcome,
   AgentRequestRecord,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { Check, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

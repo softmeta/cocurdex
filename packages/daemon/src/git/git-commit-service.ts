@@ -1,5 +1,5 @@
-import type { GitCommitResult, GitPushResult } from "@cocurdex/shared";
-import { ReasonError } from "@cocurdex/shared";
+import type { GitCommitResult, GitPushResult } from "@windilo/shared";
+import { ReasonError } from "@windilo/shared";
 import { createGitClient } from "./git-client";
 
 export interface CommitGitChangesOptions {

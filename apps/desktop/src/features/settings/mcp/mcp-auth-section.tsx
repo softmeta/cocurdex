@@ -1,4 +1,4 @@
-import type { McpServerStatus } from "@cocurdex/shared";
+import type { McpServerStatus } from "@windilo/shared";
 import { LogIn, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {

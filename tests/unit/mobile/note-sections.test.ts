@@ -1,8 +1,8 @@
 import {
   noteSections,
   parentNoteChoices,
-} from "@cocurdex/mobile/internal/notes/note-sections";
-import type { NoteSummary, WorkspaceRecord } from "@cocurdex/shared";
+} from "@windilo/mobile/internal/notes/note-sections";
+import type { NoteSummary, WorkspaceRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const now = "2026-10-25T00:00:00.000Z";

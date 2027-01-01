@@ -1,11 +1,11 @@
 import { existsSync } from "node:fs";
-import type { SupportedLocale } from "@cocurdex/shared";
+import type { SupportedLocale } from "@windilo/shared";
 import { runCommand } from "./command";
 import { iosAppPath } from "./ios-build";
 import type { MobileTarget } from "./target";
 
 const PREFERRED_DEVICE_TYPE = "iPhone 16 Pro";
-const IOS_APP_ID = "dev.cocurdex.mobile";
+const IOS_APP_ID = "com.windilo.mobile";
 
 const IOS_LANGUAGES: Record<
   SupportedLocale,
@@ -63,7 +63,7 @@ async function latestIosRuntime() {
   return { runtime: runtime.identifier, deviceType: deviceType.identifier };
 }
 
-const SIMULATOR_PREFIX = "cocurdex-e2e-";
+const SIMULATOR_PREFIX = "windilo-e2e-";
 
 function processAlive(pid: number) {
   try {
@@ -219,7 +219,7 @@ export async function startIosTarget(
           "--style",
           "compact",
           "--predicate",
-          'process == "Cocurdex"',
+          'process == "Windilo"',
         ]).catch((error: unknown) => String(error));
         return `Simulator ${udid}:\n${devices.trim()}\nApp log:\n${appLog.trim()}`;
       },

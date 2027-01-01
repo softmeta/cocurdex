@@ -1,4 +1,4 @@
-import type { SessionConfiguration, SessionRecord } from "@cocurdex/shared";
+import type { SessionConfiguration, SessionRecord } from "@windilo/shared";
 import {
   CHAT_AGENT_ID,
   isChatSession,
@@ -7,7 +7,7 @@ import {
   isPersonalWorkspaceId,
   ReasonError,
   validateSessionConfiguration,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 function assertChatSessionShape(session: SessionRecord) {
   const chat = isChatSession(session);

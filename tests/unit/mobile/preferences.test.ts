@@ -4,7 +4,7 @@ import {
   resolveColorScheme,
   resolveLocale,
   scaledSize,
-} from "@cocurdex/mobile/internal/preferences/preferences";
+} from "@windilo/mobile/internal/preferences/preferences";
 import { describe, expect, it } from "vitest";
 
 describe("parsePreferences", () => {

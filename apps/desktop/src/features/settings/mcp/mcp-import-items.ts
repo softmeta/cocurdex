@@ -7,7 +7,7 @@ import {
   type McpServerConfig,
   parseMcpServersJson,
   sameMcpServerConfig,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 
 export interface McpImportItem {
   key: string;

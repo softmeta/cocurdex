@@ -3,7 +3,7 @@ import {
   type AgentRoleAvatar as AgentRoleAvatarValue,
   agentRoleInitial,
   resolveAgentRoleAvatar,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { User } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib";

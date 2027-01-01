@@ -1,6 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
 import {
   collectUniqueTexts,
   flattenPnpmLicenses,
@@ -12,6 +11,7 @@ import {
   sortOssLicenseEntries,
   uniqueId,
 } from "@desktop/scripts/oss-licenses-generate-lib.mjs";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { describe, expect, it } from "vitest";
 
 const tempDirs = createTempDirs();
@@ -33,9 +33,9 @@ describe("parsePnpmLicensesJson", () => {
 });
 
 describe("isExcludedPackage", () => {
-  it("drops Cocurdex workspace packages and build tooling", () => {
-    expect(isExcludedPackage("@cocurdex/shared")).toBe(true);
-    expect(isExcludedPackage("@cocurdex/desktop")).toBe(true);
+  it("drops Windilo workspace packages and build tooling", () => {
+    expect(isExcludedPackage("@windilo/shared")).toBe(true);
+    expect(isExcludedPackage("@windilo/desktop")).toBe(true);
     expect(isExcludedPackage("typescript")).toBe(true);
     expect(isExcludedPackage("vitest")).toBe(true);
     expect(isExcludedPackage("@types/react")).toBe(true);
@@ -136,10 +136,10 @@ describe("ids and text collection", () => {
       },
       {
         homepage: null,
-        id: "app:cocurdex",
+        id: "app:windilo",
         kind: "app",
         license: "FSL-1.1-ALv2",
-        name: "Cocurdex",
+        name: "Windilo",
         text: "FSL",
         version: "0.1.3",
       },
@@ -154,7 +154,7 @@ describe("ids and text collection", () => {
       },
     ]);
     expect(collected.entries.map((entry) => entry.id)).toEqual([
-      "app:cocurdex",
+      "app:windilo",
       "pkg:a",
       "pkg:b",
     ]);
@@ -187,7 +187,7 @@ describe("ids and text collection", () => {
         id: "app",
         kind: "app",
         license: "FSL-1.1-ALv2",
-        name: "Cocurdex",
+        name: "Windilo",
         textId: null,
         version: "0.1.3",
       },
@@ -202,7 +202,7 @@ describe("ids and text collection", () => {
 
 describe("readLicenseText", () => {
   it("reads the preferred license file from a package directory", async () => {
-    const dir = await tempDirs.create("cocurdex-oss-license-");
+    const dir = await tempDirs.create("windilo-oss-license-");
     try {
       await mkdir(dir, { recursive: true });
       await writeFile(path.join(dir, "NOTICE"), "notice");

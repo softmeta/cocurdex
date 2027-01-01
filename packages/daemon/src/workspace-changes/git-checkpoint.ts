@@ -9,7 +9,7 @@ import {
   ReasonError,
   type TurnFileChange,
   type TurnFileOperation,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { removeWorkspaceFile, writeFileAtomically } from "./atomic-write";
 import type {
   HostCheckpointAdapter,
@@ -34,7 +34,7 @@ function sanitizeRefPart(value: string) {
   return value.replace(/[^A-Za-z0-9._-]/g, "_");
 }
 
-const checkpointRefRoot = "refs/cocurdex/checkpoints";
+const checkpointRefRoot = "refs/windilo/checkpoints";
 
 export function gitCheckpointRef(
   sessionId: string,
@@ -232,7 +232,7 @@ async function withScratchIndex<T>(
   const key = path.resolve(workspaceRootPath);
   const indexFile = path.join(
     tmpdir(),
-    "cocurdex-git-index",
+    "windilo-git-index",
     `${createHash("sha1").update(key).digest("hex")}.index`,
   );
   await mkdir(path.dirname(indexFile), { recursive: true });
@@ -278,7 +278,7 @@ export function captureGitCommit(workspaceRootPath: string) {
           tree,
           ...(head ? ["-p", head] : []),
           "-m",
-          "cocurdex workspace checkpoint",
+          "windilo workspace checkpoint",
         ],
         { cwd: workspaceRootPath, env },
       )

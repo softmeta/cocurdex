@@ -4,7 +4,7 @@ import type { AppView } from "../right-panel-tab-sets";
 
 const appSidebarCollapsedAtom = atomWithStorage<
   Partial<Record<AppView, boolean>>
->("cocurdex.app-rail.sidebar-collapsed", {}, undefined, { getOnInit: true });
+>("windilo.app-rail.sidebar-collapsed", {}, undefined, { getOnInit: true });
 
 export const toggleAppSidebarAtom = atom(null, (get, set, app: AppView) => {
   const collapsed = get(appSidebarCollapsedAtom);

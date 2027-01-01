@@ -3,7 +3,7 @@ import type {
   SkillSourceSkill,
   SkillSourceSkillDetail,
   SkillSourceSnapshot,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import {
   type DiscoveredSkill,
   discoverLocalSkills,

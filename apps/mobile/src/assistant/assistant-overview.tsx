@@ -1,8 +1,8 @@
 import {
   assistantOverviewSections,
   type SavedHost,
-} from "@cocurdex/client-runtime";
-import type { PersonalAgentRecord, RoutineRecord } from "@cocurdex/shared";
+} from "@windilo/client-runtime";
+import type { PersonalAgentRecord, RoutineRecord } from "@windilo/shared";
 import { type Href, Stack, useRouter } from "expo-router";
 import { type AndroidSymbol, type SFSymbol, SymbolView } from "expo-symbols";
 import { useState } from "react";

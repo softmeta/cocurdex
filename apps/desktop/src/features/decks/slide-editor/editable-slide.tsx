@@ -7,13 +7,13 @@ import {
   resolveEmptySlots,
   resolveSlide,
   TEXT_INSET,
-} from "@cocurdex/deck";
+} from "@windilo/deck";
 import type {
   DeckContent,
   DeckTextTarget,
   Slide,
   TextParagraph,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { ImageUp, Trash2 } from "lucide-react";
 import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";

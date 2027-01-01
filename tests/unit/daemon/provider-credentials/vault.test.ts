@@ -6,8 +6,8 @@ import {
   createCredentialVault,
   credentialStoreUnavailableMessage,
   headlessCredentialStore,
-} from "@cocurdex/daemon/internal/provider-credentials/vault";
-import { createTempDirs } from "@cocurdex/test-fixtures/temp-dirs";
+} from "@windilo/daemon/internal/provider-credentials/vault";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const dirs = createTempDirs();

@@ -2,7 +2,7 @@ import {
   type RoutineRunRecord,
   type RoutineRunStatus,
   routineReportNeedsUser,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Text } from "@/components/ui";

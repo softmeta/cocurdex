@@ -1,4 +1,4 @@
-import { deleteAgentProviderSession } from "@cocurdex/agent-adapters";
+import { deleteAgentProviderSession } from "@windilo/agent-adapters";
 import {
   type AgentId,
   type ArchiveSessionsResult,
@@ -13,7 +13,7 @@ import {
   type SessionRecord,
   type SetSessionPinnedPayload,
   validateSessionId,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import type { AgentCatalog } from "../agents";
 import { logDaemonDiagnostic } from "../diagnostics";
 import type { MemoryService } from "../memory";
@@ -32,6 +32,7 @@ import { resolveForkPoint } from "./fork-point";
 import { forkProviderThreads } from "./native-fork";
 import type { SessionRunCoordinator } from "./run-coordinator";
 import type { SessionRuntimeStates } from "./runtime-states";
+import type { SessionConfigService } from "./session-config-service";
 
 function errorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
@@ -40,6 +41,7 @@ function errorMessage(error: unknown, fallback: string) {
 export interface SessionLifecycleDeps {
   state: DaemonState;
   agents: Pick<AgentCatalog, "ensureAvailable">;
+  sessionConfig: Pick<SessionConfigService, "resolveSwitchedAgent">;
   personalAgents: Pick<PersonalAgentService, "ownsHomeSession">;
   team: Pick<TeamModule, "onLeadStopped">;
   scriptRuns: Pick<ScriptRunModule, "cancelForRequester">;
@@ -360,15 +362,18 @@ export class SessionLifecycleService {
       this.assertNotPersonalHome(sessionId);
       if (session.agentType === agentType) return session;
       if (this.deps.runs.hasActiveRun(sessionId)) {
-        throw new Error("Stop the session before switching its agent");
+        throw new ReasonError(
+          "session.busy",
+          "Stop the session before switching its agent",
+        );
       }
-      await this.deps.agents.ensureAvailable(agentType);
+      const agent = await this.deps.agents.ensureAvailable(agentType);
+      await this.deps.disposeSessionRuntime(sessionId);
       const updated: SessionRecord = {
         ...session,
         agentType,
-        providerSnapshot: null,
+        ...(await this.deps.sessionConfig.resolveSwitchedAgent(session, agent)),
         sessionModeId: null,
-        permissionMode: undefined,
         updatedAt: new Date().toISOString(),
       };
       await this.deps.state.saveSession(updated);

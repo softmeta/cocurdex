@@ -1,7 +1,4 @@
-import type {
-  AssistantGoalRecord,
-  PersonalAgentRecord,
-} from "@cocurdex/shared";
+import type { AssistantGoalRecord, PersonalAgentRecord } from "@windilo/shared";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 import { FormRow, FormSection, FormText, useOptionSheet } from "@/ui";

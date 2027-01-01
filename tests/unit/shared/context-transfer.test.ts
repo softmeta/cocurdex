@@ -1,11 +1,11 @@
 import {
   resolveStartContext,
   type StartContextRun,
-} from "@cocurdex/shared/internal/context-transfer";
+} from "@windilo/shared/internal/context-transfer";
 import type {
   AgentId,
   MessageRecord,
-} from "@cocurdex/shared/internal/contracts";
+} from "@windilo/shared/internal/contracts";
 import { describe, expect, it } from "vitest";
 
 let clock = 0;
@@ -30,8 +30,13 @@ function message(
   };
 }
 
-function run(id: string, trigger: string, agentType: AgentId): StartContextRun {
-  return { id, triggerMessageId: trigger, agentType };
+function run(
+  id: string,
+  trigger: string,
+  agentType: AgentId,
+  status: StartContextRun["status"] = "completed",
+): StartContextRun {
+  return { id, triggerMessageId: trigger, agentType, status };
 }
 
 function turn(index: number, agent: AgentId) {
@@ -61,6 +66,33 @@ describe("resolveStartContext", () => {
       pendingFork: false,
     });
     expect(result).toEqual({ kind: "native" });
+  });
+
+  it("repeats the delta when the returning agent failed before it answered", () => {
+    const before = history(turn(1, "pi"), turn(2, "codex"));
+    const input = {
+      targetAgentType: "pi" as const,
+      priorMessages: [
+        ...before.priorMessages,
+        message("u3", "user", "question 3", "r3"),
+      ],
+      hasProviderThread: true,
+      pendingFork: false,
+    };
+    const resolved = resolveStartContext({
+      ...input,
+      runs: [...before.runs, run("r3", "u3", "pi", "failed")],
+    });
+    expect(resolved).toMatchObject({ kind: "handoff", strategy: "delta" });
+    expect(
+      resolved.kind === "handoff" && resolved.messages.map(({ id }) => id),
+    ).toEqual(["u2", "a2", "u3"]);
+    expect(
+      resolveStartContext({
+        ...input,
+        runs: [...before.runs, run("r3", "u3", "pi")],
+      }),
+    ).toEqual({ kind: "native" });
   });
 
   it("hands the whole conversation to a new agent on a fresh thread", () => {

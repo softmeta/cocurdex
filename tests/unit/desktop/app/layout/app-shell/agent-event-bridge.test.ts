@@ -6,7 +6,7 @@ import {
   type SessionRecord,
   type SyncPullInput,
   type SyncPullResult,
-} from "@cocurdex/shared";
+} from "@windilo/shared";
 import { createStore } from "jotai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {

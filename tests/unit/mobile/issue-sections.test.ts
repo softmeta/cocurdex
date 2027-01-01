@@ -1,7 +1,7 @@
-import type { IssuePlace } from "@cocurdex/client-runtime";
-import { EMPTY_ISSUE_FILTERS } from "@cocurdex/mobile/internal/issues/issue-filters";
-import { issueSections } from "@cocurdex/mobile/internal/issues/issue-sections";
-import type { IssueFieldOption, IssueRecord } from "@cocurdex/shared";
+import type { IssuePlace } from "@windilo/client-runtime";
+import { EMPTY_ISSUE_FILTERS } from "@windilo/mobile/internal/issues/issue-filters";
+import { issueSections } from "@windilo/mobile/internal/issues/issue-sections";
+import type { IssueFieldOption, IssueRecord } from "@windilo/shared";
 import { describe, expect, it } from "vitest";
 
 const now = "2026-10-25T00:00:00.000Z";
@@ -22,7 +22,7 @@ function issue(
   return {
     id: `issue-${number}`,
     number,
-    identifier: `COC-${number}`,
+    identifier: `WND-${number}`,
     columnId: status,
     columnIds: [status],
     viewId: "view",
@@ -73,10 +73,10 @@ describe("issueSections", () => {
         section.issues.map((entry) => entry.identifier),
       ]),
     ).toEqual([
-      ["doing", ["COC-5", "COC-4"]],
-      ["review", ["COC-3"]],
-      ["todo", ["COC-2"]],
-      ["done", ["COC-1"]],
+      ["doing", ["WND-5", "WND-4"]],
+      ["review", ["WND-3"]],
+      ["todo", ["WND-2"]],
+      ["done", ["WND-1"]],
     ]);
   });
 
@@ -90,16 +90,16 @@ describe("issueSections", () => {
         "cents",
         () => null,
       ).flatMap((section) => section.issues.map((entry) => entry.identifier)),
-    ).toEqual(["COC-3"]);
+    ).toEqual(["WND-3"]);
     expect(
       issueSections(
         issues,
         statuses,
         EMPTY_ISSUE_FILTERS,
         all,
-        "coc-6",
+        "wnd-6",
         () => null,
       ).flatMap((section) => section.issues.map((entry) => entry.identifier)),
-    ).toEqual(["COC-6"]);
+    ).toEqual(["WND-6"]);
   });
 });

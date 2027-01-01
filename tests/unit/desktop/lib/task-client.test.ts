@@ -28,7 +28,7 @@ describe("task client", () => {
 
   it("propagates daemon failures instead of fabricating messages", async () => {
     commandDaemon.mockRejectedValue(
-      new Error("The Cocurdex daemon is unavailable"),
+      new Error("The Windilo daemon is unavailable"),
     );
     // biome-ignore lint/plugin: the test injects this error; the message is its identity
     await expect(

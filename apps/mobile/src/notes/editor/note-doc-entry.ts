@@ -1,5 +1,5 @@
-import type { HostConnection } from "@cocurdex/client-runtime";
-import type { NoteRecord } from "@cocurdex/shared";
+import type { HostConnection } from "@windilo/client-runtime";
+import type { NoteRecord } from "@windilo/shared";
 import { createNoteDocSession, type NoteDocSession } from "./note-doc-session";
 
 export type NoteDocConnection = Pick<

@@ -51,11 +51,7 @@ export interface AgentUsageUpdatedEvent {
 }
 
 export type AgentRateLimitWindowKind =
-  | "five-hour"
-  | "weekly"
-  | "monthly"
-  | "primary"
-  | "secondary";
+  "five-hour" | "weekly" | "monthly" | "primary" | "secondary";
 
 export interface AgentRateLimitWindow {
   kind: AgentRateLimitWindowKind;
@@ -79,9 +75,7 @@ export interface AgentRateLimitsRecord {
 }
 
 export type AgentRateLimitsErrorCode =
-  | "authentication-required"
-  | "probe-failed"
-  | "timed-out";
+  "authentication-required" | "probe-failed" | "timed-out";
 
 export type AgentRateLimitsReadResult =
   | {

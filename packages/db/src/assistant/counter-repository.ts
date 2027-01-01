@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { AssistantMetric } from "@cocurdex/shared";
+import type { AssistantMetric } from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 
 export interface AssistantCounterRepository {

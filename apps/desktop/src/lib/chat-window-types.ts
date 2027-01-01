@@ -1,4 +1,4 @@
-import type { BrowserAnnotation } from "@cocurdex/shared";
+import type { BrowserAnnotation } from "@windilo/shared";
 import type { ChatContextInput } from "./chat-context-store";
 
 export interface ChatWindowState {

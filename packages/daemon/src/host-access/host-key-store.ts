@@ -7,7 +7,7 @@ import {
   type KeyPair,
   keyPairFromSecretKey,
   type NoiseCrypto,
-} from "@cocurdex/secure-channel";
+} from "@windilo/secure-channel";
 
 export const HOST_KEY_FILENAME = "remote-host-key.json";
 const HOST_KEY_FILE_VERSION = 1;
