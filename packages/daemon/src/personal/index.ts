@@ -1,4 +1,15 @@
 export {
+  AssistantBackground,
+  backgroundSources,
+} from "./assistant-background";
+export { AssistantMetrics } from "./assistant-metrics";
+export { renderAssistantTurnState } from "./assistant-turn-state";
+export {
+  BACKGROUND_SECTION,
+  backgroundRunPolicy,
+  backgroundSection,
+} from "./background-run-policy";
+export {
   FollowUpService,
   followUpMessageId,
   renderFollowUpMessage,
@@ -22,3 +33,4 @@ export {
   type PersonalAgentServiceDeps,
 } from "./personal-agent-service";
 export { isPostedMessage, postedMessagesSinceReply } from "./posted-messages";
+export { listWorkCleanup } from "./work-cleanup";

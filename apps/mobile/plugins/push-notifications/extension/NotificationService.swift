@@ -40,6 +40,7 @@ struct PushPayload: Decodable {
   let sessionTitle: String
   let detail: String?
   let requestId: String?
+  let at: String?
 
   func apply(to content: UNMutableNotificationContent, strings: PushStrings) {
     content.title = sessionTitle.isEmpty ? strings.text("PUSH_UNTITLED_SESSION") : sessionTitle
@@ -53,6 +54,7 @@ struct PushPayload: Decodable {
     content.threadIdentifier = "\(hostId):\(sessionId)"
     var data: [String: Any] = ["hostId": hostId, "sessionId": sessionId, "kind": kind]
     if let requestId { data["requestId"] = requestId }
+    if let at { data["at"] = at }
     var userInfo = content.userInfo
     userInfo.removeValue(forKey: "c")
     userInfo["body"] = data
@@ -65,6 +67,7 @@ struct PushPayload: Decodable {
     "plan": "PUSH_PLAN",
     "turnCompleted": "PUSH_TURN_COMPLETED",
     "turnFailed": "PUSH_TURN_FAILED",
+    "stalled": "PUSH_STALLED",
   ]
 
   static func decodeBase64Url(_ value: String) -> Data? {

@@ -314,6 +314,11 @@ export class DaemonState {
       pushOutbox: this.database.pushOutbox,
       delegations: this.database.delegations,
       workReports: this.database.workReports,
+      goals: this.database.goals,
+      assistantEvents: this.database.assistantEvents,
+      applicationActions: this.database.applicationActions,
+      waits: this.database.waits,
+      assistantCounters: this.database.assistantCounters,
       search: this.database.search,
     };
   }
@@ -585,6 +590,11 @@ export class DaemonState {
       providerId,
       secretId,
     );
+  }
+
+  async listSessionsWithQueuedInputs() {
+    const inputs = await this.database.queuedAgentInputs.list();
+    return [...new Set(inputs.map((input) => input.sessionId))];
   }
 
   listQueuedAgentInputs(sessionId: string) {

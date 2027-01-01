@@ -180,6 +180,20 @@ describe("context transfers", () => {
     ).toBe("second");
   });
 
+  it("releases the previous agent's runtime and refuses to switch mid-run", async () => {
+    const { service } = await fixture();
+    await send(service, "session-1", "first");
+    const dispose = vi.spyOn(service.runtime, "disposeSessionRuntime");
+    await service.switchSessionAgent("session-1", "codex");
+    expect(dispose).toHaveBeenCalledWith("session-1");
+
+    vi.spyOn(service.runs, "hasActiveRun").mockReturnValue(true);
+    await expect(
+      service.switchSessionAgent("session-1", "pi"),
+    ).rejects.toMatchObject({ reason: "session.busy" });
+    vi.mocked(service.runs.hasActiveRun).mockRestore();
+  });
+
   it("continues a fork on a natively forked provider thread", async () => {
     const { service, calls } = await fixture();
     const forkThread = vi

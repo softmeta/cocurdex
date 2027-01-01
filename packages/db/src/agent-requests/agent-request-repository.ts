@@ -1,4 +1,8 @@
-import type { AgentRequestRecord, AgentRequestStatus } from "@windilo/shared";
+import type {
+  AgentRequestAnswer,
+  AgentRequestRecord,
+  AgentRequestStatus,
+} from "@windilo/shared";
 
 export interface AgentRequestRepository {
   getById(id: string): AgentRequestRecord | null;
@@ -14,6 +18,11 @@ export interface AgentRequestRepository {
     status: Exclude<AgentRequestStatus, "open">,
     note: string | null,
     at: string,
+    outcome?: {
+      answer?: AgentRequestAnswer | null;
+      supersededBy?: string | null;
+    },
   ): boolean;
+  markReminded(id: string, at: string): void;
   markNotified(id: string, at: string): void;
 }

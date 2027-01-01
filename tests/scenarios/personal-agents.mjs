@@ -10,6 +10,7 @@ import {
   clickByRole,
   clickPoint,
   queryAllByRole,
+  rowName,
   waitForNoRole,
   waitForRole,
 } from "./lib/locate.mjs";
@@ -22,6 +23,7 @@ import {
 import { assistantApplicationsStep } from "./lib/personal-applications.mjs";
 import {
   assistantFilesStep,
+  assistantGoalsStep,
   assistantPanelsStep,
   assistantWorkStep,
 } from "./lib/personal-overview.mjs";
@@ -50,10 +52,6 @@ const FIRST_GREETING =
 const args = readScenarioArgs();
 let stub;
 const state = {};
-
-function rowName(name) {
-  return new RegExp(`^${RegExp.escape(name)}\\s`);
-}
 
 async function personas(session) {
   return daemonRequest(session, "personalAgent.list");
@@ -116,22 +114,17 @@ async function seedStubModel(session) {
 
 runScenario("personal-agents", {
   open: () => openScenarioApp(args, { isolated: true }),
-  setup: async ({ session, workspaceRoot }) => {
+  setup: async ({ workspaceRoot }) => {
     state.outputPath = path.join(workspaceRoot, "assistant-result.txt");
     await writeFile(state.outputPath, "Assistant result content", "utf8");
     stub = await startStubLlmServer();
-    await seedStubModel(session);
     return {};
   },
   steps: [
     [
-      "an empty assistants tab invites the user to create the first assistant",
+      "without a model the assistants tab leads to model settings",
       async ({ session }) => {
         await openAssistantsTab(session);
-        check(
-          (await personas(session)).length === 0,
-          "no assistant exists until the user creates one",
-        );
         const invite = {
           role: "region",
           name: await translate(session, "personal:empty.title"),
@@ -139,34 +132,66 @@ runScenario("personal-agents", {
         await waitForRole(session, invite, UI_TIMEOUT_MS);
         await clickByRole(session, {
           role: "button",
-          name: await translate(session, "personal:roster.new"),
+          name: await translate(session, "personal:empty.action"),
           within: invite,
         });
-        const dialog = {
+        await waitForRole(
+          session,
+          {
+            role: "heading",
+            name: await translate(session, "settings:sections.providers"),
+          },
+          UI_TIMEOUT_MS,
+        );
+        const editor = await queryAllByRole(session, {
           role: "dialog",
           name: await translate(session, "personal:edit.title"),
-        };
-        await waitForRole(session, dialog, UI_TIMEOUT_MS);
+        });
+        check(editor.length === 0, "no assistant form opens without a model");
         check(
           (await personas(session)).length === 0,
-          "opening the dialog creates nothing until it is saved",
+          "no assistant is created without a model",
         );
+        return {};
+      },
+    ],
+    [
+      "the default assistant appears once a model is set up",
+      async ({ session }) => {
         stub.plan = { kind: "stream", chunks: [FIRST_GREETING] };
-        await clickByRole(session, {
-          role: "button",
-          name: await translate(session, "settings:agentRoles.save"),
-          within: dialog,
-        });
-        await waitForNoRole(session, dialog, UI_TIMEOUT_MS);
-        const [assistant] = await personas(session);
+        await seedStubModel(session);
+        await openAssistantsTab(session);
+        await session.waitUntil(
+          () => document.querySelector("[data-personal-agent-id]") !== null,
+          null,
+          UI_TIMEOUT_MS,
+        );
+        const roster = await personas(session);
+        const [assistant] = roster;
         check(
-          assistant?.isDefault &&
+          roster.length === 1 &&
+            assistant.isDefault &&
             assistant.role.name.length > 0 &&
             assistant.role.modelId === "personal-model",
-          "the first assistant is the default, prefilled with a name and model",
-          assistant,
+          "one default assistant is ready with a name and model",
+          roster,
         );
-        await waitForNoRole(session, invite, UI_TIMEOUT_MS);
+        await waitForNoRole(
+          session,
+          {
+            role: "region",
+            name: await translate(session, "personal:empty.title"),
+          },
+          UI_TIMEOUT_MS,
+        );
+        await session.waitUntil(
+          (id) =>
+            document
+              .querySelector(`[data-personal-agent-id="${id}"]`)
+              ?.hasAttribute("data-active") ?? false,
+          assistant.id,
+          UI_TIMEOUT_MS,
+        );
         const selected = await session.run(
           (id) =>
             document
@@ -546,6 +571,7 @@ runScenario("personal-agents", {
       },
     ],
     assistantWorkStep(state, () => stub),
+    assistantGoalsStep(state, () => stub),
     [
       "a new assistant is named in the edit dialog",
       async ({ session }) => {
@@ -780,47 +806,6 @@ runScenario("personal-agents", {
           remaining.length === 1 && remaining[0].isDefault && home === null,
           "only the default assistant remains and the thread is gone",
           { remaining: remaining.map((agent) => agent.role.name), home },
-        );
-        return {};
-      },
-    ],
-    [
-      "creating an assistant without a model leads to model settings",
-      async ({ session }) => {
-        for (const agent of await personas(session)) {
-          await daemonRequest(session, "personalAgent.delete", {
-            id: agent.id,
-          });
-        }
-        await daemonRequest(session, "provider.config.delete", {
-          providerId: "personal-scenario",
-        });
-        const invite = {
-          role: "region",
-          name: await translate(session, "personal:empty.title"),
-        };
-        await waitForRole(session, invite, UI_TIMEOUT_MS);
-        await clickByRole(session, {
-          role: "button",
-          name: await translate(session, "personal:roster.new"),
-          within: invite,
-        });
-        await waitForRole(
-          session,
-          {
-            role: "heading",
-            name: await translate(session, "settings:sections.providers"),
-          },
-          UI_TIMEOUT_MS,
-        );
-        const editor = await queryAllByRole(session, {
-          role: "dialog",
-          name: await translate(session, "personal:edit.title"),
-        });
-        check(editor.length === 0, "no assistant form opens without a model");
-        check(
-          (await personas(session)).length === 0,
-          "no assistant is created without a model",
         );
         return {};
       },

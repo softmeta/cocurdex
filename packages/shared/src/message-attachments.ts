@@ -138,9 +138,7 @@ export function getContextItemRef(attachment: ContextItemAttachment) {
 }
 
 export type ContextAttachment =
-  | ContextFileAttachment
-  | ContextFolderAttachment
-  | ContextItemAttachment;
+  ContextFileAttachment | ContextFolderAttachment | ContextItemAttachment;
 
 export function getContextAttachmentKey(attachment: ContextAttachment) {
   if (isContextItemAttachment(attachment)) {

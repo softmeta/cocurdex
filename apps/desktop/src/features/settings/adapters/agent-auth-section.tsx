@@ -15,9 +15,7 @@ type LoginPhase =
   | { kind: "failed"; methodId: string; message: string };
 
 type PendingConfirm =
-  | { kind: "switch"; methodId: string }
-  | { kind: "logout" }
-  | null;
+  { kind: "switch"; methodId: string } | { kind: "logout" } | null;
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);

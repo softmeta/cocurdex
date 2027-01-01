@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import {
   createMacManifest,
   macUpdateChannelFileName,
   mergeMacManifests,
 } from "@desktop/scripts/mac-update-manifest.mjs";
+import { createTempDirs } from "@windilo/test-fixtures/temp-dirs";
 import { test } from "vitest";
 
 const tempDirs = createTempDirs();

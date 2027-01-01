@@ -1,5 +1,6 @@
 export * from "./agent-requests";
 export * from "./agents";
+export * from "./assistant";
 export * from "./decks";
 export * from "./delegation";
 export {

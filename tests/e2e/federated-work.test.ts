@@ -1,4 +1,6 @@
+import { readFile, writeFile } from "node:fs/promises";
 import net from "node:net";
+import path from "node:path";
 import { requestDaemon } from "@windilo/daemon/client";
 import {
   buildHostPairingLink,
@@ -22,6 +24,11 @@ import { afterAll, describe, expect, it } from "vitest";
 import { runCli } from "./helpers/cli";
 
 const tempDirs = createTempDirs();
+
+const RECEIPT = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
 
 afterAll(() => tempDirs.cleanup());
 
@@ -209,6 +216,7 @@ describe("federated work", () => {
         "--model",
         "e2e-agent-model",
       ]);
+      await cli(["persona", "update", "Coach", "--background", "off"]);
       stub.plan = {
         kind: "script",
         turns: [
@@ -231,7 +239,32 @@ describe("federated work", () => {
           { text: ["Checkout fixed"] },
         ],
       };
-      await cli(["persona", "send", "Coach", "Fix checkout on Shop", "--wait"]);
+      const receipt = path.join(
+        tempDirs.createSync("windilo-e2e-receipt-"),
+        "receipt.png",
+      );
+      await writeFile(receipt, RECEIPT);
+      await requestDaemon(
+        "session.send",
+        {
+          sessionId: coach.homeSessionId,
+          messageId: crypto.randomUUID(),
+          content: "Fix checkout on Shop",
+          attachments: [
+            {
+              kind: "image",
+              id: "receipt",
+              filePath: receipt,
+              mimeType: "image/png",
+              name: "receipt.png",
+              sizeBytes: RECEIPT.length,
+              width: 1,
+              height: 1,
+            },
+          ],
+        },
+        local.options,
+      );
 
       const [work] = await eventually(
         () => cli<DelegatedWorkRecord[]>(["persona", "work", "list", "Coach"]),
@@ -252,6 +285,10 @@ describe("federated work", () => {
         role: "user",
         origin: { kind: "remoteHost", hostName: "Laptop", senderName: "Coach" },
       });
+      const [sent] = remoteSnapshot?.messages[0]?.attachments ?? [];
+      if (sent?.kind !== "image") throw new Error("No image arrived");
+      expect(sent.filePath).not.toBe(receipt);
+      expect(await readFile(sent.filePath)).toEqual(RECEIPT);
 
       const localThread = async (): Promise<MessageRecord[]> =>
         (
@@ -282,6 +319,33 @@ describe("federated work", () => {
           local.options,
         ),
       ).toBeNull();
+
+      await requestDaemon(
+        "session.send",
+        {
+          sessionId: work.sessionId,
+          messageId: crypto.randomUUID(),
+          content: "I will take it from here",
+        },
+        remote.options,
+      );
+      const target = { personaId: coach.id, sessionId: work.sessionId };
+      const sendMore = () =>
+        requestDaemon(
+          "personalAgent.work.send",
+          { ...target, message: "Also support Safari" },
+          local.options,
+        );
+      await expect(sendMore()).rejects.toMatchObject({
+        reason: "delegation.workTakenOver",
+      });
+      await expect(
+        requestDaemon("personalAgent.work.stop", target, local.options),
+      ).rejects.toMatchObject({ reason: "delegation.workTakenOver" });
+      await expect(
+        requestDaemon("personalAgent.work.handBack", target, local.options),
+      ).resolves.toMatchObject({ userTookOver: false });
+      await expect(sendMore()).resolves.toMatchObject({ userTookOver: false });
 
       const removed = await run([
         "host",

@@ -2,9 +2,7 @@ import type { CSSProperties, MouseEvent } from "react";
 import { cn } from "@/lib";
 
 export type ResizeSeparatorPosition =
-  | "relative"
-  | "absolute-start"
-  | "absolute-end";
+  "relative" | "absolute-start" | "absolute-end";
 
 export function ResizeSeparator({
   ariaLabel,

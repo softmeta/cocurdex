@@ -14,10 +14,13 @@ export const agentToolGroupIds = [
   "decks",
   "settings",
   "history",
+  "wait",
   "work",
   "applications",
   "assistant",
+  "background",
   "follow_up",
+  "goal",
   "request",
 ] as const;
 

@@ -2,6 +2,7 @@ import {
   type NewSessionContext,
   resolveNewSession,
   resolveNewSessionDefaults,
+  resolveSwitchedAgent,
 } from "@windilo/daemon/internal/session-control/create-session";
 import type {
   AgentDescriptor,
@@ -453,6 +454,28 @@ describe("resolveNewSessionDefaults", () => {
       },
       permissionMode: "claude-default",
       permissionModes: ["claude-default"],
+    });
+  });
+});
+
+describe("resolveSwitchedAgent", () => {
+  it("gives the new agent a model to run on without borrowing another session's permissions", async () => {
+    const switched = await resolveSwitchedAgent(
+      agent("codex", ["codex-read-only", "codex-full-access"]),
+      {
+        compatibleModels: async () => [
+          compatible("one", "first"),
+          compatible("two", "second"),
+        ],
+        defaultModel: async () => ({ providerId: "two", modelId: "second" }),
+        workspaceSessions: [
+          previous("codex", { permissionMode: "codex-full-access" }),
+        ],
+      },
+    );
+    expect(switched).toMatchObject({
+      providerSnapshot: { providerId: "two", modelId: "second" },
+      permissionMode: "codex-read-only",
     });
   });
 });

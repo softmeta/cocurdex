@@ -1,12 +1,18 @@
-import type { AgentRequestOutcome, AgentRequestRecord } from "@windilo/shared";
-import useSWR from "swr";
+import type {
+  AgentRequestRecord,
+  ResolveAgentRequestPayload,
+} from "@windilo/shared";
+import { errorReason } from "@windilo/shared";
+import useSWR, { mutate as mutateGlobal } from "swr";
 import { desktopApi, requestDaemon, useMountEffect } from "@/lib";
 
+const REQUESTS_KEY = "agentRequest.list";
 const NO_REQUESTS: AgentRequestRecord[] = [];
 
-export function useOpenAgentRequests(sessionId: string) {
+/** What agents asked the user for and still wait on: of one session, or of all without one. */
+export function useOpenAgentRequests(sessionId: string | null) {
   const { data, mutate } = useSWR(
-    ["agentRequest.list", sessionId],
+    [REQUESTS_KEY, sessionId],
     () => requestDaemon("agentRequest.list", { sessionId }),
     { dedupingInterval: 0 },
   );
@@ -15,12 +21,16 @@ export function useOpenAgentRequests(sessionId: string) {
       if (event.areas.includes("agent")) void mutate();
     }),
   );
-  const open = (data ?? NO_REQUESTS).filter(
-    (request) => request.status === "open",
-  );
-  const resolve = async (id: string, outcome: AgentRequestOutcome) => {
-    await requestDaemon("agentRequest.resolve", { id, outcome });
-    await mutate();
-  };
-  return { open, resolve };
+  return (data ?? NO_REQUESTS).filter((request) => request.status === "open");
+}
+
+export async function resolveAgentRequest(payload: ResolveAgentRequestPayload) {
+  try {
+    await requestDaemon("agentRequest.resolve", payload);
+  } catch (error) {
+    // Answered on another device in the meantime: the list below drops it.
+    if (errorReason(error) !== "agentRequest.notOpen") throw error;
+  } finally {
+    await mutateGlobal((key) => Array.isArray(key) && key[0] === REQUESTS_KEY);
+  }
 }

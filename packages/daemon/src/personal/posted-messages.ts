@@ -2,6 +2,9 @@ import type { MessageOrigin, MessageRecord } from "@windilo/shared";
 
 function postedLabel(origin: MessageOrigin | null | undefined) {
   if (origin?.kind === "brief") return `Daily brief for ${origin.day}`;
+  if (origin?.kind === "background") {
+    return "What you told the user about background work";
+  }
   if (origin?.kind === "greeting") return "Your greeting to the user";
   if (origin?.kind === "routine") {
     return `Result of the routine "${origin.routineName}"`;

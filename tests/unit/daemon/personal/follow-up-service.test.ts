@@ -37,6 +37,7 @@ function followUp(id: string, dueAt: string): FollowUpRecord {
     createdAt: "2026-11-15T00:00:00.000Z",
     firedAt: null,
     canceledAt: null,
+    goalIssueId: null,
   };
 }
 

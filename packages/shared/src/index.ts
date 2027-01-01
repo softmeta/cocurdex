@@ -10,8 +10,13 @@ export * from "./agent-tools";
 export * from "./agent-traits";
 export * from "./agent-versions";
 export * from "./alert";
+export * from "./application-approval";
 export * from "./applications";
+export * from "./assistant-background";
+export * from "./assistant-goal";
+export * from "./assistant-metrics";
 export * from "./assistant-session";
+export * from "./assistant-wait";
 export * from "./attachment-http";
 export * from "./brief";
 export type { BrowserTab, BrowserTabsSnapshot } from "./browser-tabs";
@@ -40,6 +45,7 @@ export * from "./files";
 export * from "./follow-up";
 export * from "./git";
 export * from "./git-worktree";
+export * from "./goal-check";
 export * from "./host-access";
 export * from "./inbox";
 export * from "./issue-agent-activity";
@@ -74,6 +80,7 @@ export {
 } from "./provider-snapshot";
 export * from "./push";
 export * from "./routine";
+export * from "./run-failure";
 export * from "./run-limits";
 export * from "./script-run";
 export * from "./search";
@@ -86,6 +93,7 @@ export * from "./settings-changes";
 export * from "./skill-library";
 export * from "./skills";
 export * from "./subagent-session";
+export * from "./switch-session-agent";
 export type {
   SendSessionCommand,
   SessionConfiguration,
@@ -108,6 +116,7 @@ export {
   toolCallResourceLinkPath,
 } from "./tool-call";
 export * from "./unattended-execution";
+export * from "./work-cleanup";
 export * from "./workspace-change-diff";
 export * from "./workspace-change-tools";
 export * from "./workspace-changes";

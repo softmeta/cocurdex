@@ -62,6 +62,11 @@ export class InboxService {
           createdAt: approval.createdAt,
         })),
       },
+      backgroundSessionIds: new Set(
+        state.data.personalAgents
+          .list()
+          .flatMap((row) => row.backgroundSessionId ?? []),
+      ),
       routines: routines.list(),
       requests: state.data.agentRequests.listOpen(),
       latestRuns: routines.latestRuns(),
@@ -149,9 +154,10 @@ export class InboxService {
     sessionId: string,
     content: string,
     origin: MessageOrigin,
+    id: string = crypto.randomUUID(),
   ) {
     const message = await this.options.state.appendMessage({
-      id: crypto.randomUUID(),
+      id,
       sessionId,
       role: "assistant",
       kind: "response",

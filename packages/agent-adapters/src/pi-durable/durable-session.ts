@@ -270,30 +270,36 @@ export function createDurablePiSession(
         extensions: extensionsFor(target, cwd, projectTrusted),
         cwd,
         modelTools: await modelToolsFor(target, messagePayload),
+        tools:
+          messagePayload.delivery === "steer-active-run" ? undefined : null,
       },
       BACKGROUND_CONTEXT,
     );
+    if (messagePayload.delivery === "steer-active-run") return;
+    if (messagePayload.personaToolProfile === "delegated") {
+      const agent = await target.agent(BACKGROUND_CONTEXT);
+      await target.configure(
+        {
+          tools: {
+            remove: agent.callable.filter((tool: ToolRegistration) =>
+              DELEGATED_BLOCKED_TOOL_SET.has(tool.name),
+            ),
+          },
+        },
+        BACKGROUND_CONTEXT,
+      );
+    }
     const allowed = messagePayload.runPolicy?.allowedTools;
+    if (!allowed) return;
     const allowReadOnlyMcp =
       messagePayload.runPolicy?.allowReadOnlyMcpTools === true;
-    const delegatedOnly = messagePayload.personaToolProfile === "delegated";
-    if (
-      (allowed || delegatedOnly) &&
-      messagePayload.delivery !== "steer-active-run"
-    ) {
-      const agent = await target.agent(BACKGROUND_CONTEXT);
-      const offered = agent.callable.filter((tool: ToolRegistration) => {
-        if (delegatedOnly && DELEGATED_BLOCKED_TOOL_SET.has(tool.name)) {
-          return false;
-        }
-        if (!allowed) return true;
-        return (
-          allowed.includes(tool.name) ||
-          (allowReadOnlyMcp && host.mcp.isReadOnlyTool(tool.name))
-        );
-      });
-      await target.configure({ modelTools: offered }, BACKGROUND_CONTEXT);
-    }
+    const agent = await target.agent(BACKGROUND_CONTEXT);
+    const offered = agent.callable.filter(
+      (tool: ToolRegistration) =>
+        allowed.includes(tool.name) ||
+        (allowReadOnlyMcp && host.mcp.isReadOnlyTool(tool.name)),
+    );
+    await target.configure({ modelTools: offered }, BACKGROUND_CONTEXT);
   }
 
   /**

@@ -4,7 +4,7 @@ import net from "node:net";
 import { applyNodeGlobalProxy } from "@windilo/shared/node";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-const tunnels: string[] = [];
+const proxied: string[] = [];
 let proxyUrl = "";
 let targetPort = 0;
 
@@ -12,12 +12,18 @@ const target = http.createServer((_request, response) => {
   response.end("target");
 });
 
-const proxy = http.createServer((_request, response) => {
-  response.statusCode = 502;
-  response.end();
+const proxy = http.createServer((request, response) => {
+  const { host, pathname } = new URL(request.url ?? "");
+  proxied.push(host);
+  http
+    .get(
+      { agent: false, host: "127.0.0.1", port: targetPort, path: pathname },
+      (upstream) => upstream.pipe(response),
+    )
+    .on("error", () => response.destroy());
 });
 proxy.on("connect", (request, socket, head) => {
-  tunnels.push(request.url ?? "");
+  proxied.push(request.url ?? "");
   const upstream = net.connect(targetPort, "127.0.0.1", () => {
     socket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
     upstream.write(head);
@@ -42,11 +48,11 @@ function close(server: http.Server): Promise<void> {
 }
 
 async function fetchTarget(host: string) {
-  tunnels.length = 0;
+  proxied.length = 0;
   const response = await fetch(`http://${host}:${targetPort}/`, {
     signal: AbortSignal.timeout(5_000),
   });
-  return { body: await response.text(), tunnels: [...tunnels] };
+  return { body: await response.text(), proxied: [...proxied] };
 }
 
 beforeAll(async () => {
@@ -63,31 +69,31 @@ describe("applyNodeGlobalProxy", () => {
   it("routes fetch through a proxy applied at runtime and switches back", async () => {
     expect(await fetchTarget("127.0.0.1")).toEqual({
       body: "target",
-      tunnels: [],
+      proxied: [],
     });
 
     applyNodeGlobalProxy({ HTTP_PROXY: proxyUrl, NO_PROXY: "" });
     expect(await fetchTarget("proxied.invalid")).toEqual({
       body: "target",
-      tunnels: [`proxied.invalid:${targetPort}`],
+      proxied: [`proxied.invalid:${targetPort}`],
     });
 
     applyNodeGlobalProxy({ HTTP_PROXY: proxyUrl, NO_PROXY: "127.0.0.1" });
     expect(await fetchTarget("127.0.0.1")).toEqual({
       body: "target",
-      tunnels: [],
+      proxied: [],
     });
 
     applyNodeGlobalProxy({ HTTP_PROXY: proxyUrl, NO_PROXY: "" });
     expect(await fetchTarget("127.0.0.1")).toEqual({
       body: "target",
-      tunnels: [`127.0.0.1:${targetPort}`],
+      proxied: [`127.0.0.1:${targetPort}`],
     });
 
     applyNodeGlobalProxy({});
     expect(await fetchTarget("127.0.0.1")).toEqual({
       body: "target",
-      tunnels: [],
+      proxied: [],
     });
   });
 });

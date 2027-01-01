@@ -564,7 +564,7 @@ export function createClaudeCliAdapter(
           });
         }
 
-        if (message.type === "assistant") {
+        if (message.type === "assistant" && !message.parent_tool_use_id) {
           resumeSessionAt = message.uuid;
           persistProviderCursor();
         }

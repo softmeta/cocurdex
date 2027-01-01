@@ -18,6 +18,7 @@ import { LOCAL_REQUEST_CONTEXT } from "../host-access";
 import { type OutboxService, routineRunAlert } from "../outbox";
 import type { RoutineService } from "../routines";
 import type { DaemonState } from "../state";
+import type { AssistantBackground } from "./assistant-background";
 import { followUpMessageId, renderFollowUpMessage } from "./follow-up-service";
 import { personaRoleFromHomeThread } from "./persona-runtime";
 import type { PersonalAgentService } from "./personal-agent-service";
@@ -45,6 +46,7 @@ export interface PersonaDeliveryBridgeDeps {
   ): Promise<SessionRecord>;
   removeSession(sessionId: string): Promise<void>;
   submitSessionMessage(command: SendSessionCommand): Promise<MessageRecord>;
+  background: Pick<AssistantBackground, "handles" | "add" | "sessionIds">;
 }
 
 export class PersonaDeliveryBridge {
@@ -113,35 +115,80 @@ export class PersonaDeliveryBridge {
     );
     if (!persona)
       throw new Error(`Assistant ${followUp.agentId} was not found`);
-    await this.deps.submitSessionMessage({
-      sessionId: persona.homeSessionId,
-      messageId: followUpMessageId(followUp.id),
+    const message = {
       content: renderFollowUpMessage(followUp),
-      delivery: "queue-after-run",
       origin: {
-        kind: "followUp",
+        kind: "followUp" as const,
         followUpId: followUp.id,
         note: followUp.note,
         dueAt: followUp.dueAt,
       },
+    };
+    if (this.deps.background.handles(persona.id)) {
+      this.deps.background.add({
+        ...message,
+        id: followUpMessageId(followUp.id),
+        personaId: persona.id,
+        urgent: true,
+        goalIssueId: followUp.goalIssueId,
+      });
+      return;
+    }
+    await this.deps.submitSessionMessage({
+      ...message,
+      sessionId: persona.homeSessionId,
+      messageId: followUpMessageId(followUp.id),
+      delivery: "queue-after-run",
     });
+  }
+
+  /** The assistant that goes on with the answer when the asking thread cannot. */
+  private answerHandler(
+    request: AgentRequestRecord,
+    session: SessionRecord | null,
+  ) {
+    const unavailable = !session || session.archivedAt;
+    if (!request.background && !unavailable) return null;
+    const personaId =
+      (session
+        ? this.deps.personalAgents.personaForSession(session)?.id
+        : null) ??
+      this.deps.state.data.delegations.get(request.sessionId)?.personaId ??
+      null;
+    return personaId && this.deps.background.handles(personaId)
+      ? personaId
+      : null;
   }
 
   async deliverAgentRequestNotice(request: AgentRequestRecord) {
     const session = await this.deps.state.getSession(request.sessionId);
-    if (!session || session.archivedAt) return;
-    const outcome = request.status === "done" ? "done" : "declined";
-    await this.deps.submitSessionMessage({
-      sessionId: request.sessionId,
-      messageId: agentRequestNoticeMessageId(request.id),
+    const message = {
       content: renderAgentRequestNotice(request),
-      delivery: "queue-after-run",
       origin: {
-        kind: "agentRequest",
+        kind: "agentRequest" as const,
         requestId: request.id,
         title: request.title,
-        outcome,
+        outcome:
+          request.status === "done" ? ("done" as const) : ("declined" as const),
       },
+    };
+    const personaId = this.answerHandler(request, session);
+    if (personaId) {
+      this.deps.background.add({
+        ...message,
+        id: agentRequestNoticeMessageId(request.id),
+        personaId,
+        urgent: true,
+        goalIssueId: request.goalIssueId,
+      });
+      return;
+    }
+    if (!session || session.archivedAt) return;
+    await this.deps.submitSessionMessage({
+      ...message,
+      sessionId: request.sessionId,
+      messageId: agentRequestNoticeMessageId(request.id),
+      delivery: "queue-after-run",
     });
   }
 
@@ -169,7 +216,13 @@ export class PersonaDeliveryBridge {
     const routineSessionIds = this.deps.routines
       .list(agentId)
       .map((routine) => routine.sessionId);
-    for (const sessionId of [homeSessionId, ...routineSessionIds]) {
+    const backgroundSessionId =
+      this.deps.state.data.personalAgents.getById(agentId)?.backgroundSessionId;
+    for (const sessionId of [
+      homeSessionId,
+      ...routineSessionIds,
+      backgroundSessionId,
+    ]) {
       if (!sessionId) continue;
       const session = await this.deps.state.getSession(sessionId);
       if (!session || session.archivedAt) continue;

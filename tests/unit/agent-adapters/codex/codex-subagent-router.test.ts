@@ -149,4 +149,71 @@ describe("CodexSubagentRouter", () => {
       ]),
     );
   });
+
+  it("follows a multi-agent v2 child through its own turns", () => {
+    const events: AgentEvent[] = [];
+    let notifyChild: (value: CodexAppServerNotification) => void = () =>
+      undefined;
+    const router = new CodexSubagentRouter({
+      parentSession: {
+        id: "parent",
+        workspaceId: "workspace",
+        title: "Parent",
+        agentType: "codex",
+        status: "running",
+        writeMode: "native-write",
+        sessionModeId: null,
+        createdAt: "2026-08-31T00:00:00.000Z",
+        updatedAt: "2026-08-31T00:00:00.000Z",
+        lastMessageAt: null,
+        archivedAt: null,
+        providerSnapshot: null,
+      } as SessionRecord,
+      onEvent: (event) => events.push(event),
+      subscribe(_providerSessionId, onNotification) {
+        notifyChild = onNotification;
+      },
+    });
+    const started = {
+      id: "call-1",
+      type: "subAgentActivity" as const,
+      kind: "started" as const,
+      agentThreadId: "child-thread",
+      agentPath: "/root/review_changes",
+      model: "gpt-6-sol",
+    };
+
+    router.handleActivity(started);
+    router.handleActivity(started);
+    expect(
+      events.filter((event) => event.type === "tool.started"),
+    ).toMatchObject([
+      {
+        sessionId: "parent",
+        toolCall: {
+          id: "call-1",
+          status: "in_progress",
+          subagent: { description: "review_changes", type: "gpt-6-sol" },
+        },
+      },
+    ]);
+
+    notifyChild({
+      method: "turn/started",
+      params: { turn: { id: "child-turn", status: "inProgress" } },
+    });
+    expect(router.getActiveTurns()).toEqual([
+      { threadId: "child-thread", turnId: "child-turn" },
+    ]);
+
+    notifyChild({
+      method: "turn/completed",
+      params: { turn: { id: "child-turn", status: "failed" } },
+    });
+    expect(router.getActiveTurns()).toEqual([]);
+    expect(events.at(-1)).toMatchObject({
+      type: "tool.finished",
+      toolCall: { id: "call-1", status: "failed" },
+    });
+  });
 });

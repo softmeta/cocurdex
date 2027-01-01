@@ -103,6 +103,16 @@
     "description": "Sessions you start on {{host}} appear here.",
     "title": "No Sessions"
   },
+  "handoff": {
+    "delta_one": "Handed {{count}} new message from {{sources}} to {{target}}",
+    "delta_other": "Handed {{count}} new messages from {{sources}} to {{target}}",
+    "fork_one": "Forked with {{count}} message handed to {{target}}",
+    "fork_other": "Forked with {{count}} messages handed to {{target}}",
+    "full_one": "Handed {{count}} message from {{sources}} to {{target}}",
+    "full_other": "Handed {{count}} messages from {{sources}} to {{target}}",
+    "native_one": "Forked {{target}}'s own thread with {{count}} message",
+    "native_other": "Forked {{target}}'s own thread with {{count}} messages"
+  },
   "image": {
     "close": "Close"
   },
@@ -253,7 +263,7 @@
       "claude-bypass-permissions": "Skips every permission prompt",
       "claude-default": "Asks before edits and commands",
       "claude-plan": "Plans only; no edits or commands",
-      "codex-auto": "Edits workspace files and runs commands; asks before network or outside edits",
+      "codex-auto": "Edits workspace files and runs commands; Codex reviews network and outside edits and asks when needed",
       "codex-full-access": "Never asks; can edit files outside the workspace and reach the network",
       "codex-read-only": "Reads workspace files; asks before edits or network access",
       "grok-always-approve": "Approves every tool call automatically",
@@ -293,8 +303,19 @@
     "saving": "Saving"
   },
   "request": {
+    "answerBy": "Answer by {{time}}",
+    "approveAlways": "Always allow",
+    "approveGoal": "Allow for this goal",
+    "approveOnce": "Allow once",
+    "cancel": "Cancel",
     "decline": "Decline",
-    "done": "Done"
+    "deny": "Deny",
+    "done": "Done",
+    "other": "Other answer",
+    "otherPlaceholder": "Your answer",
+    "reason": "Recommendation: {{reason}}",
+    "recommended": "Recommended",
+    "send": "Send"
   },
   "runtime": {
     "default": "Default",
@@ -332,6 +353,8 @@
   },
   "search": "Search sessions",
   "sessionConfig": {
+    "agentHandoff": "Your next message hands this conversation to the new agent. Model and mode go back to that agent's defaults.",
+    "agentWhileRunning": "Stop the session before switching its agent.",
     "close": "Close",
     "mcp": "MCP servers",
     "mcpNone": "This session reports no MCP servers.",

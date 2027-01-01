@@ -2,24 +2,38 @@ import type {
   AddApplicationPayload,
   AgentRequestRecord,
   AgentRoleRecord,
+  ApplicationAction,
   ApplicationConnection,
+  ApplicationGrant,
   ApplicationTool,
+  AssistantGoalRecord,
+  AssistantMetricsReport,
+  AssistantQueueState,
+  AssistantWait,
   Brief,
   CreateFollowUpPayload,
+  CreateGoalPayload,
   CreatePersonalAgentPayload,
   CreateRoutinePayload,
   CreateScriptRunPayload,
   CreateTeamPayload,
+  CreateWaitPayload,
   DelegatedWorkRecord,
   DelegatedWorkTarget,
   DelegationCatalog,
   DelegationCatalogQuery,
   DraftPersonalAgentPayload,
+  DropGoalPayload,
   DuplicatePersonalAgentPayload,
+  EnsureDefaultPersonalAgentPayload,
   FollowUpRecord,
   FollowUpStatus,
+  GoalTarget,
   GreetPersonalAgentPayload,
   InboxItem,
+  ListApplicationActionsPayload,
+  ListGoalsPayload,
+  ListWaitsPayload,
   McpLoginOutcome,
   McpLoginStartResult,
   MemoryDoctorReport,
@@ -47,6 +61,7 @@ import type {
   RemoteWorkStartPayload,
   RemoteWorkStatus,
   RemoteWorkTarget,
+  ReopenGoalPayload,
   ResolveAgentRequestPayload,
   RoutineRecord,
   RoutineRunRecord,
@@ -56,6 +71,7 @@ import type {
   ScriptRunSettings,
   ScriptRunSnapshot,
   SendDelegatedWorkPayload,
+  SetApplicationRulePayload,
   SpawnedTeammate,
   SpawnTeammatePayload,
   SpawnTeamTemplatePayload,
@@ -67,8 +83,10 @@ import type {
   TeamSnapshot,
   TeamTemplateRecord,
   UpdateApplicationPayload,
+  UpdateGoalPayload,
   UpdatePersonalAgentPayload,
   UpdateRoutinePayload,
+  WorkCleanupItem,
 } from "@windilo/shared";
 
 export type AutomationRequests = {
@@ -143,6 +161,7 @@ export type AutomationRequests = {
   "agentRole.delete": { id: string };
   "personalAgent.list": undefined;
   "personalAgent.draft": DraftPersonalAgentPayload;
+  "personalAgent.ensureDefault": EnsureDefaultPersonalAgentPayload;
   "personalAgent.create": CreatePersonalAgentPayload;
   "personalAgent.greet": GreetPersonalAgentPayload;
   "personalAgent.update": UpdatePersonalAgentPayload;
@@ -153,12 +172,33 @@ export type AutomationRequests = {
   "personalAgent.work.start": StartDelegatedWorkPayload;
   "personalAgent.work.send": SendDelegatedWorkPayload;
   "personalAgent.work.stop": DelegatedWorkTarget;
+  "personalAgent.work.handBack": DelegatedWorkTarget;
   "personalAgent.work.archive": DelegatedWorkTarget;
+  "personalAgent.actions.list": ListApplicationActionsPayload;
+  "personalAgent.applicationRule.list": { personaId: string };
+  "personalAgent.applicationRule.set": SetApplicationRulePayload;
+  "personalAgent.goal.assign": { goal: string; personaId: string };
+  "personalAgent.cleanup.list": undefined;
+  "personalAgent.metrics.get": { personaId: string; days?: number | null };
+  "personalAgent.queue.get": undefined;
+  "personalAgent.queue.setPaused": { paused: boolean };
+  "personalAgent.wait.list": ListWaitsPayload;
+  "personalAgent.wait.create": CreateWaitPayload;
+  "personalAgent.wait.cancel": { id: string };
+  "personalAgent.goal.list": ListGoalsPayload;
+  "personalAgent.goal.get": GoalTarget;
+  "personalAgent.goal.create": CreateGoalPayload;
+  "personalAgent.goal.update": UpdateGoalPayload;
+  "personalAgent.goal.accept": GoalTarget;
+  "personalAgent.goal.reopen": ReopenGoalPayload;
+  "personalAgent.goal.drop": DropGoalPayload;
+  "personalAgent.goal.snooze": GoalTarget & { until: string };
   "delegation.remote.catalog": undefined;
   "delegation.remote.start": RemoteWorkStartPayload;
   "delegation.remote.status": { sessionIds: string[] };
   "delegation.remote.send": RemoteWorkSendPayload;
   "delegation.remote.stop": RemoteWorkTarget;
+  "delegation.remote.handBack": RemoteWorkTarget;
   "delegation.remote.archive": RemoteWorkTarget;
   "inbox.list": undefined;
   "inbox.read": { id: string };
@@ -241,6 +281,7 @@ export type AutomationResults = {
   "agentRole.delete": null;
   "personalAgent.list": PersonalAgentRecord[];
   "personalAgent.draft": PersonalAgentDraft;
+  "personalAgent.ensureDefault": PersonalAgentRecord[];
   "personalAgent.create": PersonalAgentRecord;
   "personalAgent.greet": boolean;
   "personalAgent.update": PersonalAgentRecord;
@@ -251,12 +292,33 @@ export type AutomationResults = {
   "personalAgent.work.start": DelegatedWorkRecord;
   "personalAgent.work.send": DelegatedWorkRecord;
   "personalAgent.work.stop": DelegatedWorkRecord;
+  "personalAgent.work.handBack": DelegatedWorkRecord;
   "personalAgent.work.archive": DelegatedWorkRecord;
+  "personalAgent.actions.list": ApplicationAction[];
+  "personalAgent.applicationRule.list": ApplicationGrant[];
+  "personalAgent.applicationRule.set": ApplicationGrant[];
+  "personalAgent.goal.assign": AssistantGoalRecord;
+  "personalAgent.cleanup.list": WorkCleanupItem[];
+  "personalAgent.metrics.get": AssistantMetricsReport;
+  "personalAgent.queue.get": AssistantQueueState;
+  "personalAgent.queue.setPaused": AssistantQueueState;
+  "personalAgent.wait.list": AssistantWait[];
+  "personalAgent.wait.create": AssistantWait;
+  "personalAgent.wait.cancel": AssistantWait;
+  "personalAgent.goal.list": AssistantGoalRecord[];
+  "personalAgent.goal.get": AssistantGoalRecord;
+  "personalAgent.goal.create": AssistantGoalRecord;
+  "personalAgent.goal.update": AssistantGoalRecord;
+  "personalAgent.goal.accept": AssistantGoalRecord;
+  "personalAgent.goal.reopen": AssistantGoalRecord;
+  "personalAgent.goal.drop": AssistantGoalRecord;
+  "personalAgent.goal.snooze": AssistantGoalRecord;
   "delegation.remote.catalog": DelegationCatalog;
   "delegation.remote.start": RemoteWorkStarted;
   "delegation.remote.status": RemoteWorkStatus[];
   "delegation.remote.send": RemoteWorkStatus;
   "delegation.remote.stop": RemoteWorkStatus;
+  "delegation.remote.handBack": RemoteWorkStatus;
   "delegation.remote.archive": RemoteWorkStatus;
   "inbox.list": InboxItem[];
   "inbox.read": null;

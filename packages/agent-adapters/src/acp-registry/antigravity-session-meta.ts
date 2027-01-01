@@ -2,6 +2,7 @@ import type { InitializeResponse } from "@agentclientprotocol/sdk/unstable";
 import { compareAgentVersions, parseAgentVersion } from "@windilo/shared";
 
 const RUN_WORKFLOW_SKILL_RELEASE_RANGE = ["1.4.2", "1.4.5"] as const;
+const PROMPT_STEERING_RELEASE = "1.5.0";
 
 /**
  * Antigravity 1.4.2 through 1.4.5 materialize `skills/system/run-workflow/SKILL.md`
@@ -19,6 +20,15 @@ export function antigravityWritesRunWorkflowSkill(
   return (
     compareAgentVersions(parsed, minimum) >= 0 &&
     compareAgentVersions(parsed, maximum) <= 0
+  );
+}
+
+/** From 1.5.0 a second `session/prompt` joins the running turn; older builds queue it. */
+export function antigravitySteersWithPrompt(initialized: InitializeResponse) {
+  const version = parseAgentVersion(initialized.agentInfo?.version);
+  return (
+    version !== null &&
+    compareAgentVersions(version, PROMPT_STEERING_RELEASE) >= 0
   );
 }
 

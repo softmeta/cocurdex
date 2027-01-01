@@ -9,6 +9,7 @@ export function createFollowUpsSchemaSql(): string {
       created_at TEXT NOT NULL,
       fired_at TEXT,
       canceled_at TEXT,
+      goal_issue_id TEXT,
       FOREIGN KEY (agent_id) REFERENCES personal_agents(id)
     );
 

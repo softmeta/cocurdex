@@ -208,8 +208,7 @@ export function getToolCallPreviewLocations(
 }
 
 export type ToolCallDisplayStatus =
-  | AgentToolCallRecord["status"]
-  | "interrupted";
+  AgentToolCallRecord["status"] | "interrupted";
 
 export function getToolCallDisplayStatus(
   toolCall: AgentToolCallRecord,

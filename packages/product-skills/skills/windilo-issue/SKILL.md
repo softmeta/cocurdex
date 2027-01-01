@@ -99,3 +99,8 @@ with the valid ids in the error. Omit `--status` to use the first status.
 Use `--view <id>` when the user names a non-default view. Treat `todo` and
 `ticket` as aliases for the same Issue domain. Report stable ids returned by the
 CLI. Repository publication is a separate explicit export action.
+
+An issue can also be a goal a personal assistant tracks for the user; its phase,
+checks, and conclusion live with the assistant (`windilo persona goal show
+<WND-12>`, see `/windilo-persona`). Closing such an issue ends the goal and
+reopening it resumes it, so change its status only when the user asks.

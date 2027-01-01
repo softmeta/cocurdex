@@ -10,6 +10,20 @@ import { useTranslation } from "react-i18next";
 import { Field, FieldLabel, Input, Textarea } from "@/components/ui";
 import { personalApi, revalidatePersonalAgents } from "@/features/personal";
 import { AgentRoleEditDialog } from "@/features/sessions/agent-role";
+import {
+  type PersonaPolicy,
+  PersonaPolicyFields,
+} from "./persona-policy-fields";
+
+function policyOf(agent: PersonalAgentRecord): PersonaPolicy {
+  return {
+    autonomy: agent.autonomy,
+    toolProfile: agent.toolProfile,
+    background: agent.background,
+    queueLimit: agent.queueLimit,
+    relayRoleIds: agent.relayRoleIds,
+  };
+}
 
 export function PersonaEditDialog({
   agent = null,
@@ -31,6 +45,8 @@ export function PersonaEditDialog({
     agent?.userAddress ?? draft?.userAddress ?? "",
   );
 
+  const [policy, setPolicy] = useState(() => (agent ? policyOf(agent) : null));
+
   const save = async (payload: SaveAgentRolePayload) => {
     const { id: _id, ...fields } = payload;
     const role = { ...fields, instructions: instructions.trim() || null };
@@ -40,6 +56,7 @@ export function PersonaEditDialog({
         role,
         soul,
         userAddress,
+        ...policy,
       });
       return saved.role;
     }
@@ -95,6 +112,15 @@ export function PersonaEditDialog({
           onChange={(event) => setSoul(event.target.value)}
         />
       </Field>
+      {agent && policy ? (
+        <PersonaPolicyFields
+          onChange={(patch) =>
+            setPolicy((current) => current && { ...current, ...patch })
+          }
+          ownRoleId={agent.role.id}
+          policy={policy}
+        />
+      ) : null}
     </AgentRoleEditDialog>
   );
 }

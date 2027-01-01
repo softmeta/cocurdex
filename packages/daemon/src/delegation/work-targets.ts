@@ -27,10 +27,16 @@ export type DelegationErrorCode =
   | "host_ambiguous"
   | "host_unreachable"
   | "remote_team"
-  | "remote_issue"
   | "issue_not_found"
   | "work_taken_over"
-  | "work_busy";
+  | "reclaim_needs_user"
+  | "work_busy"
+  | "mode_unsupported"
+  | "mode_and_template"
+  | "base_ref_unusable"
+  | "attachment_not_found"
+  | "remote_attachment"
+  | "remote_unsupported";
 
 function delegationReason(code: DelegationErrorCode) {
   const camel = code.replace(/_([a-z])/g, (_, letter: string) =>

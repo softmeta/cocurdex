@@ -21,6 +21,9 @@ export interface AcpAgentProfile {
 const inSession = "in-session" as const;
 
 const acpAgentProfiles: Readonly<Record<string, AcpAgentProfile>> = {
+  "antigravity-acp": {
+    supportsSteering: true,
+  },
   cursor: {
     runtimeAxes: { model: inSession, thinking: inSession },
   },

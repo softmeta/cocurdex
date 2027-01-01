@@ -952,6 +952,10 @@
       "body": "An agent is waiting for your answer.",
       "title": "Agent needs input"
     },
+    "stalled": {
+      "body": "An agent has shown no activity for an hour.",
+      "title": "Agent has gone quiet"
+    },
     "systemNotifications": {
       "description": "Show a system notification when an agent finishes or needs your attention.",
       "title": "System notifications"
@@ -1528,7 +1532,7 @@
     "roleMissing": "Role was deleted",
     "rolePlaceholder": "Choose a role",
     "runLimits": {
-      "description": "Runs that teammates and script agents start. Past a limit they wait in order; runs you start yourself never wait, but they count toward the limits.",
+      "description": "Runs that assistants, teammates, and script agents start. Past a limit they wait in order; runs you start yourself never wait, but they count toward the limits.",
       "invalid": "Enter whole numbers within the allowed range.",
       "maxConcurrentRuns": {
         "description": "Agent runs at once across all sessions, including yours (1–64).",

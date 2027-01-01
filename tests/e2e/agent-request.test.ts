@@ -1,6 +1,7 @@
-import { requestDaemon } from "@windilo/daemon/client";
+import { requestDaemon, subscribeDaemonEvents } from "@windilo/daemon/client";
 import type {
   AgentRequestRecord,
+  AlertEvent,
   InboxItem,
   PersonalAgentRecord,
 } from "@windilo/shared";
@@ -16,6 +17,10 @@ import { runCli } from "./helpers/cli";
 it("files a request without blocking the turn, and tells the agent the outcome once after the user resolves it", async () => {
   const stub = await startStubLlmServer();
   const daemon = await spawnDaemon();
+  const alerts: AlertEvent[] = [];
+  const subscription = await subscribeDaemonEvents((event) => {
+    if (event.type === "alert") alerts.push(event);
+  }, daemon.options);
   try {
     await saveStubProvider(daemon, stub);
     const now = new Date().toISOString();
@@ -73,6 +78,7 @@ it("files a request without blocking the turn, and tells the agent the outcome o
       kind: "script",
       turns: [fileTurn, fileTurn, { text: ["Asked you; drafting meanwhile"] }],
     };
+    const alertsBefore = alerts.length;
     await cli(["persona", "send", "Coach", "Plan my sprint", "--wait"]);
 
     const { value: open } = await cli<AgentRequestRecord[]>([
@@ -87,6 +93,13 @@ it("files a request without blocking the turn, and tells the agent the outcome o
       }),
     ]);
     const request = open?.[0] as AgentRequestRecord;
+    expect(alerts.slice(alertsBefore)).toEqual([
+      expect.objectContaining({
+        sessionId: homeSessionId,
+        kind: "question",
+        detail: "Sign in to Linear",
+      }),
+    ]);
     const { value: inbox } = await cli<InboxItem[]>(["inbox"]);
     expect(inbox).toContainEqual(
       expect.objectContaining({ kind: "request", requestId: request.id }),
@@ -130,6 +143,7 @@ it("files a request without blocking the turn, and tells the agent the outcome o
       expect.objectContaining({ kind: "request" }),
     );
   } finally {
+    subscription.close();
     await daemon.dispose();
     await stub.close();
   }

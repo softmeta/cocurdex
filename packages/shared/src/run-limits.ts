@@ -82,9 +82,16 @@ export function isDelegatedSession(session: {
   );
 }
 
-export type RunAdmission =
-  | { admit: true }
-  | { admit: false; limit: "host" | "agent" };
+/**
+ * Who a run is for. What the user starts always runs at once; work an assistant delegated and
+ * child agents share the run limits.
+ */
+export type RunSource = "user" | "assistant" | "childAgent";
+
+/** The limit a run waits on: the whole computer's, or its own agent's. */
+export type RunLimit = "host" | "agent";
+
+export type RunAdmission = { admit: true } | { admit: false; limit: RunLimit };
 
 export function decideRunAdmission(input: {
   agentType: AgentId;

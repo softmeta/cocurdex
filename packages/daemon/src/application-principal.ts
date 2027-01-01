@@ -36,7 +36,14 @@ export async function resolveApplicationPrincipal(
       if (personaId) return { personaId, delegated: false, workSession: false };
     }
     const personaId = deps.delegation(current);
-    if (personaId) return { personaId, delegated: true, workSession: false };
+    if (personaId) {
+      return {
+        personaId,
+        delegated: true,
+        workSession: false,
+        workSessionId: current,
+      };
+    }
     const lead = await deps.teamLead(current);
     current = session.parentSessionId ?? (lead !== current ? lead : null);
   }

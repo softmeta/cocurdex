@@ -1,9 +1,14 @@
 import type { DatabaseSync } from "node:sqlite";
-import { createAgentRequestsSchemaSql } from "./agent-requests/schema";
+import {
+  AGENT_REQUEST_DECISION_COLUMNS,
+  createAgentRequestsSchemaSql,
+} from "./agent-requests/schema";
+import { createAssistantSchemaSql } from "./assistant/schema";
 import { createDecksSchemaSql } from "./decks/deck-schema";
 import {
   createDelegationsSchemaSql,
   DELEGATION_REMOTE_COLUMNS,
+  DELEGATION_WORK_COLUMNS,
 } from "./delegation/schema";
 import { moveDurableTablesToOwnFile } from "./durable-database";
 import { createEntityLinksSchemaSql } from "./entity-links/entity-link-schema";
@@ -20,6 +25,7 @@ import {
   ensureIssueIndexes,
   migrateIssuesToAgentCore,
 } from "./issues/issue-schema";
+import { clearLegacyProviderSecrets } from "./legacy-provider-secrets";
 import { createMemoryEntriesSchemaSql } from "./memory/schema";
 import { migrateNotesToCollaborativeDocs } from "./notes/note-schema";
 import { createOutboxSchemaSql } from "./outbox/schema";
@@ -29,6 +35,7 @@ import {
   PERSONAL_AGENT_ALLOWED_SKILLS_COLUMN,
   PERSONAL_AGENT_TOOL_PROFILE_COLUMN,
   PERSONAL_AGENT_USER_ADDRESS_COLUMN,
+  PERSONAL_AGENT_WORK_COLUMNS,
 } from "./personal/schema";
 import {
   createRoutinesSchemaSql,
@@ -48,7 +55,7 @@ import { createWorkspaceTrustSchemaSql } from "./workspace-trust/schema";
 
 export const WINDILO_APPLICATION_ID = 0x434f4355;
 export const FIRST_MIGRATABLE_SCHEMA_VERSION = 5;
-export const CURRENT_SCHEMA_VERSION = 59;
+export const CURRENT_SCHEMA_VERSION = 61;
 
 interface PragmaNumberRow {
   application_id?: number;
@@ -360,7 +367,6 @@ function migrateAcpAgentIdsToRegistry(database: DatabaseSync): void {
   renameColumn("agent_roles", "provider_id");
   renameColumn("agent_provider_defaults", "agent_id");
   renameColumn("agent_provider_defaults", "provider_id");
-  renameJsonField("workflow_attempts", "executor_binding_json", "agentId");
   for (const field of ["agentId", "providerId"]) {
     if (hasTable(database, "app_settings")) {
       database.exec(
@@ -511,6 +517,50 @@ function addPersonalAgentCapabilities(database: DatabaseSync): void {
     database.exec(
       `ALTER TABLE personal_agents ADD COLUMN ${PERSONAL_AGENT_ALLOWED_SKILLS_COLUMN} TEXT`,
     );
+  }
+}
+
+function addColumns(
+  database: DatabaseSync,
+  table: string,
+  columns: Readonly<Record<string, string>>,
+) {
+  for (const [column, type] of Object.entries(columns)) {
+    if (!hasColumn(database, table, column)) {
+      database.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+    }
+  }
+}
+
+function addAssistantWork(database: DatabaseSync): void {
+  database.exec(createWorkReportsSchemaSql());
+  for (const column of ["handed_back_at", "mode"]) {
+    if (!hasColumn(database, "work_reports", column)) {
+      database.exec(`ALTER TABLE work_reports ADD COLUMN ${column} TEXT`);
+    }
+  }
+  addColumns(database, "delegations", DELEGATION_WORK_COLUMNS);
+  addColumns(database, "personal_agents", PERSONAL_AGENT_WORK_COLUMNS);
+  addColumns(database, "follow_ups", { goal_issue_id: "TEXT" });
+  addColumns(database, "agent_requests", AGENT_REQUEST_DECISION_COLUMNS);
+  database.exec(createAssistantSchemaSql());
+}
+
+const RETIRED_WORKFLOW_TABLES = [
+  "workflow_actions",
+  "workflow_suspensions",
+  "workflow_gate_decisions",
+  "workflow_artifacts",
+  "workflow_attempts",
+  "workflow_step_runs",
+  "workflow_runs",
+  "workflow_definitions",
+];
+
+function retireLegacyTables(database: DatabaseSync): void {
+  clearLegacyProviderSecrets(database);
+  for (const table of RETIRED_WORKFLOW_TABLES) {
+    database.exec(`DROP TABLE IF EXISTS ${table}`);
   }
 }
 
@@ -830,6 +880,8 @@ const MIGRATION_STEPS = new Map<number, MigrationStep>([
   [56, createWorkspaceTrustTable],
   [57, rebuildPaginationIndexes],
   [58, addPersonalAgentCapabilities],
+  [59, addAssistantWork],
+  [60, retireLegacyTables],
 ]);
 
 function runMigrationStep(database: DatabaseSync, step: MigrationStep): void {

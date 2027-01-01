@@ -1,11 +1,7 @@
 import { cn } from "@/lib";
 
 export type AppStatusTone =
-  | "success"
-  | "attention"
-  | "danger"
-  | "muted"
-  | "faint";
+  "success" | "attention" | "danger" | "muted" | "faint";
 
 export function AppStatusDot({
   label,

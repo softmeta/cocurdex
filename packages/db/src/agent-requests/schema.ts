@@ -12,6 +12,15 @@ export function createAgentRequestsSchemaSql(): string {
       created_at TEXT NOT NULL,
       resolved_at TEXT,
       notified_at TEXT,
+      options_json TEXT NOT NULL DEFAULT '[]',
+      recommended TEXT,
+      reason TEXT,
+      answer_json TEXT,
+      goal_issue_id TEXT,
+      expires_at TEXT,
+      reminded_at TEXT,
+      superseded_by TEXT,
+      background INTEGER NOT NULL DEFAULT 0,
       FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
     );
 
@@ -22,3 +31,17 @@ export function createAgentRequestsSchemaSql(): string {
       ON agent_requests(status, created_at);
   `;
 }
+
+/** Columns added so a request can be a decision the user makes. */
+export const AGENT_REQUEST_DECISION_COLUMNS: Readonly<Record<string, string>> =
+  {
+    options_json: "TEXT NOT NULL DEFAULT '[]'",
+    recommended: "TEXT",
+    reason: "TEXT",
+    answer_json: "TEXT",
+    goal_issue_id: "TEXT",
+    expires_at: "TEXT",
+    reminded_at: "TEXT",
+    superseded_by: "TEXT",
+    background: "INTEGER NOT NULL DEFAULT 0",
+  };

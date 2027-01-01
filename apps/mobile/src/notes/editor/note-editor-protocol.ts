@@ -74,8 +74,7 @@ export interface NoteOutline {
 }
 
 export type NoteEditorContent =
-  | { kind: "doc"; state: string }
-  | { kind: "markdown"; markdown: string };
+  { kind: "doc"; state: string } | { kind: "markdown"; markdown: string };
 
 export type NoteEditorInbound =
   | {

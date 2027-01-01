@@ -14,13 +14,7 @@ import type { SessionRow } from "./session-sections";
 import { sessionsStore } from "./sessions";
 
 type SessionAction =
-  | "pin"
-  | "unpin"
-  | "rename"
-  | "markUnread"
-  | "fork"
-  | "archive"
-  | "delete";
+  "pin" | "unpin" | "rename" | "markUnread" | "fork" | "archive" | "delete";
 
 const ACTION_ICONS: Record<
   SessionAction,

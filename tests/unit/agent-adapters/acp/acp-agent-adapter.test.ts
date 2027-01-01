@@ -11,6 +11,7 @@ import {
   type AcpConnection,
   type AcpConnectionFactory,
 } from "@windilo/agent-adapters/internal/acp/acp-agent-adapter";
+import { AgentSteeringUnavailableError } from "@windilo/agent-core";
 import type {
   AgentDescriptor,
   AgentEvent,
@@ -1690,5 +1691,122 @@ describe("AcpAgentAdapter", () => {
       configId: "speed",
       value: "standard",
     });
+  });
+});
+
+describe("AcpAgentAdapter prompt steering", () => {
+  function startSession(
+    overrides: Partial<AcpConnection>,
+    requestQuestion?: () => Promise<string | null>,
+  ) {
+    const events: AgentEvent[] = [];
+    let handlers: Parameters<AcpConnectionFactory>[0]["handlers"] | undefined;
+    const session = new AcpAgentAdapter(
+      {
+        args: ["acp"],
+        command: "agy",
+        descriptor,
+        steersWithPrompt: () => true,
+      },
+      async (options) => {
+        handlers = options.handlers;
+        return createAcpConnection(overrides);
+      },
+    ).createSession(
+      {
+        session: {
+          id: "session-1",
+          workspaceId: "workspace-1",
+          title: "Steering",
+          agentType: "acp:antigravity-acp",
+          status: "idle",
+          writeMode: "native-write",
+          sessionModeId: null,
+          createdAt: "2027-01-01T00:00:00.000Z",
+          updatedAt: "2027-01-01T00:00:00.000Z",
+          lastMessageAt: null,
+        },
+        workspaceRootPath: "/tmp/repo",
+        requestQuestion,
+      },
+      (event) => events.push(event),
+    );
+    return { events, session, getHandlers: () => handlers };
+  }
+
+  it("keeps the turn open until the steering prompt returns", async () => {
+    const replies: Array<(response: PromptResponse) => void> = [];
+    const prompt = vi.fn(
+      () =>
+        new Promise<PromptResponse>((resolve) => {
+          replies.push(resolve);
+        }),
+    );
+    const { events, session } = startSession({ prompt });
+    const turn = session.sendMessage({ content: "Start", history: [] });
+    await vi.waitFor(() => expect(prompt).toHaveBeenCalledTimes(1));
+    await session.sendMessage({
+      content: "Also check the tests",
+      history: [],
+      delivery: "steer-active-run",
+    });
+    expect(prompt).toHaveBeenCalledTimes(2);
+
+    replies[0]?.({ stopReason: "end_turn" });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(events.some((event) => event.type === "turn.completed")).toBe(false);
+
+    replies[1]?.({ stopReason: "end_turn" });
+    await turn;
+    expect(
+      events.filter((event) => event.type === "turn.completed"),
+    ).toHaveLength(1);
+  });
+
+  it("refuses to steer past an open question without failing the turn", async () => {
+    let answer: (value: string) => void = () => undefined;
+    let finish: (response: PromptResponse) => void = () => undefined;
+    const prompt = vi.fn(
+      () =>
+        new Promise<PromptResponse>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const { events, session, getHandlers } = startSession(
+      { prompt },
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const turn = session.sendMessage({ content: "Start", history: [] });
+    await vi.waitFor(() => expect(prompt).toHaveBeenCalledTimes(1));
+    const elicitation = getHandlers()?.requestElicitation?.({
+      sessionId: "new-session",
+      mode: "form",
+      message: "Question",
+      requestedSchema: {
+        type: "object",
+        properties: { name: { type: "string" } },
+      },
+    });
+
+    await expect(
+      session.sendMessage({
+        content: "Hurry",
+        history: [],
+        delivery: "steer-active-run",
+      }),
+    ).rejects.toBeInstanceOf(AgentSteeringUnavailableError);
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(events.some((event) => event.type === "error")).toBe(false);
+
+    answer("Ada");
+    await expect(elicitation).resolves.toEqual({
+      action: "accept",
+      content: { name: "Ada" },
+    });
+    finish({ stopReason: "end_turn" });
+    await turn;
   });
 });

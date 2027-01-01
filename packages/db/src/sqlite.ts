@@ -8,6 +8,18 @@ import {
   type AgentCapabilityCacheRepository,
   createSqliteAgentCapabilityCacheRepository,
 } from "./agents";
+import {
+  type ApplicationActionRepository,
+  type AssistantCounterRepository,
+  type AssistantEventRepository,
+  createSqliteApplicationActionRepository,
+  createSqliteAssistantCounterRepository,
+  createSqliteAssistantEventRepository,
+  createSqliteGoalRepository,
+  createSqliteWaitRepository,
+  type GoalRepository,
+  type WaitRepository,
+} from "./assistant";
 import { createSqliteDecksRepository, type DecksRepository } from "./decks";
 import {
   createSqliteDelegationRepository,
@@ -49,6 +61,7 @@ import {
   type PersonalAgentRepository,
 } from "./personal";
 import {
+  clearSnapshotProviderSecrets,
   preMigrationSnapshotPath,
   prunePreMigrationSnapshots,
   snapshotSuffix,
@@ -152,9 +165,6 @@ export interface WindiloDatabase {
   providerModels: ReturnType<
     typeof createProviderRepositories
   >["providerModels"];
-  providerSecrets: ReturnType<
-    typeof createProviderRepositories
-  >["providerSecrets"];
   agentProviderDefaults: ReturnType<
     typeof createProviderRepositories
   >["agentProviderDefaults"];
@@ -168,6 +178,11 @@ export interface WindiloDatabase {
   pushOutbox: PushOutboxRepository;
   delegations: DelegationRepository;
   workReports: WorkReportRepository;
+  goals: GoalRepository;
+  assistantEvents: AssistantEventRepository;
+  applicationActions: ApplicationActionRepository;
+  waits: WaitRepository;
+  assistantCounters: AssistantCounterRepository;
   workspaceTrust: WorkspaceTrustRepository;
   transaction<T>(fn: () => T): T;
   reclaimFreePages(maxPages: number): { reclaimed: number; remaining: number };
@@ -208,28 +223,39 @@ function ensureIncrementalAutoVacuum(database: DatabaseSync): void {
   database.exec("VACUUM");
 }
 
-function openDatabase(databasePath: string): DatabaseSync {
+function openDatabase(databasePath: string): {
+  database: DatabaseSync;
+  migrating: boolean;
+} {
   let database = new DatabaseSync(databasePath);
   if (shouldRecreateDatabase(database)) {
     database.close();
     backUpPreReleaseDatabase(databasePath);
     database = new DatabaseSync(databasePath);
   }
-  if (hasPendingMigration(database)) {
+  const migrating = hasPendingMigration(database);
+  if (migrating) {
     snapshotBeforeMigration(database, databasePath);
   }
   prunePreMigrationSnapshots(databasePath);
-  return database;
+  if (migrating) {
+    clearSnapshotProviderSecrets(databasePath);
+  }
+  return { database, migrating };
 }
 
 export function createWindiloDatabase(databasePath: string): WindiloDatabase {
-  const database = openDatabase(databasePath);
+  const { database, migrating } = openDatabase(databasePath);
   database.exec("PRAGMA journal_mode = WAL");
   database.exec("PRAGMA synchronous = NORMAL");
   database.exec("PRAGMA busy_timeout = 5000");
   database.exec("PRAGMA foreign_keys = ON");
   initializeDatabase(database);
   ensureIncrementalAutoVacuum(database);
+  if (migrating) {
+    // Until a checkpoint, the main file still holds the pages a migration erased.
+    database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+  }
 
   return {
     durableDatabasePath:
@@ -274,6 +300,11 @@ export function createWindiloDatabase(databasePath: string): WindiloDatabase {
     pushOutbox: createSqlitePushOutboxRepository(database),
     delegations: createSqliteDelegationRepository(database),
     workReports: createSqliteWorkReportRepository(database),
+    goals: createSqliteGoalRepository(database),
+    assistantEvents: createSqliteAssistantEventRepository(database),
+    applicationActions: createSqliteApplicationActionRepository(database),
+    waits: createSqliteWaitRepository(database),
+    assistantCounters: createSqliteAssistantCounterRepository(database),
     workspaceTrust: createSqliteWorkspaceTrustRepository(database),
     ...createProviderRepositories(database),
     transaction(fn) {

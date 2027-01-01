@@ -1,12 +1,12 @@
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { tmpdir } from "node:os";
-import { createInterface, type Interface } from "node:readline";
 import { logAdapterDiagnostic } from "../diagnostics";
 import {
   buildChildProcessEnv,
   shutdownChildProcess,
   spawnCommand,
 } from "../shared";
+import { readLines } from "../shared/line-reader";
 
 type RequestId = number;
 
@@ -66,6 +66,7 @@ export interface ThreadStartResult {
     id: string;
     name?: string | null;
   };
+  collaborationMode?: { mode?: string } | null;
 }
 
 export interface TurnStartResult {
@@ -107,13 +108,16 @@ function toErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+const STDIN_FAILURE_GRACE_MS = 1_000;
+
 export class CodexAppServerClient {
   #nextId = 0;
   #pendingRequests = new Map<RequestId, PendingRequest>();
   #process: ChildProcessWithoutNullStreams;
-  #readline: Interface;
+  #stopReading: () => void;
   #ready: Promise<void>;
   #closed = false;
+  #failure: Error | null = null;
   #options: CodexAppServerClientOptions;
 
   constructor(options: CodexAppServerClientOptions) {
@@ -123,9 +127,16 @@ export class CodexAppServerClient {
       env: buildChildProcessEnv(process.env),
       stdio: ["pipe", "pipe", "pipe"],
     }) as ChildProcessWithoutNullStreams;
-    this.#readline = createInterface({ input: this.#process.stdout });
+    this.#stopReading = readLines(this.#process.stdout, (line) =>
+      this.#handleLine(line),
+    );
     this.#bindProcessEvents();
     this.#ready = this.#initialize();
+    this.#ready.catch(() => undefined);
+  }
+
+  get failed() {
+    return this.#failure !== null;
   }
 
   async startThread(
@@ -225,7 +236,7 @@ export class CodexAppServerClient {
     }
 
     this.#closed = true;
-    this.#readline.close();
+    this.#stopReading();
     void shutdownChildProcess(this.#process).catch((error: unknown) =>
       logAdapterDiagnostic("warn", "[CodexAppServer] shutdown failed", {
         error: toErrorMessage(error),
@@ -249,10 +260,6 @@ export class CodexAppServerClient {
   }
 
   #bindProcessEvents() {
-    this.#readline.on("line", (line) => {
-      this.#handleLine(line);
-    });
-
     this.#process.stderr.on("data", (chunk) => {
       const message = chunk.toString().trim();
 
@@ -263,6 +270,11 @@ export class CodexAppServerClient {
       }
     });
 
+    this.#process.stdin.on("error", (error) => {
+      const timer = setTimeout(() => this.#fail(error), STDIN_FAILURE_GRACE_MS);
+      timer.unref?.();
+    });
+
     this.#process.on("error", (error) => {
       const normalized =
         (error as NodeJS.ErrnoException).code === "ENOENT"
@@ -270,25 +282,33 @@ export class CodexAppServerClient {
               "Codex CLI not found. Install it (npm install -g @openai/codex) and make sure `codex` is on PATH.",
             )
           : error;
-      this.#options.onError(normalized);
-      this.#rejectPending(normalized);
+      this.#fail(normalized);
     });
 
     this.#process.on("exit", (code, signal) => {
-      if (this.#closed) {
-        return;
-      }
-
       const detail = signal ? `signal ${signal}` : `code ${code ?? "unknown"}`;
-      const error = new Error(`Codex app-server exited with ${detail}`);
-      this.#options.onError(error);
-      this.#rejectPending(error);
+      this.#fail(new Error(`Codex app-server exited with ${detail}`));
     });
+  }
+
+  #fail(error: Error) {
+    if (this.#closed || this.#failure) {
+      return;
+    }
+
+    this.#failure = error;
+    this.#options.onError(error);
+    this.#rejectPending(error);
+    void shutdownChildProcess(this.#process).catch(() => undefined);
   }
 
   async #request(method: string, params?: unknown): Promise<unknown> {
     if (method !== "initialize") {
       await this.#ready;
+    }
+
+    if (this.#failure) {
+      throw this.#failure;
     }
 
     const id = this.#nextId++;
@@ -305,7 +325,7 @@ export class CodexAppServerClient {
   }
 
   #write(message: RpcRequest | RpcNotification | RpcSuccess | RpcFailure) {
-    if (this.#closed) {
+    if (this.#closed || this.#failure) {
       return;
     }
 
@@ -317,10 +337,14 @@ export class CodexAppServerClient {
 
     try {
       message = JSON.parse(line) as RpcMessage;
-    } catch (error) {
-      this.#options.onError(
-        new Error(`Invalid Codex app-server JSON: ${toErrorMessage(error)}`),
-      );
+    } catch {
+      logAdapterDiagnostic("warn", "[CodexAppServer] skipped non-JSON output", {
+        lineLength: line.length,
+      });
+      return;
+    }
+
+    if (typeof message !== "object" || message === null) {
       return;
     }
 

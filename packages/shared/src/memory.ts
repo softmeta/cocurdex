@@ -262,10 +262,7 @@ export interface MemoryDoctorReport {
 }
 
 export type MemoryInstallationState =
-  | "ready"
-  | "missing"
-  | "installing"
-  | "failed";
+  "ready" | "missing" | "installing" | "failed";
 
 export type MemoryRecallOutcome = "recalled" | "empty" | "failed";
 
@@ -427,8 +424,7 @@ export interface MemoryEntry {
 }
 
 export type MemoryPartition =
-  | { kind: "me" }
-  | { kind: "agent"; agentId: string };
+  { kind: "me" } | { kind: "agent"; agentId: string };
 
 const MEMORY_PARTITION_PREFIX = "windilo/";
 const ME_PARTITION_PROJECT = `${MEMORY_PARTITION_PREFIX}me`;
@@ -483,11 +479,7 @@ export interface MemoryUpdateInput {
 }
 
 export type MemoryHistoryAction =
-  | "create"
-  | "update"
-  | "delete"
-  | "restore"
-  | "purge";
+  "create" | "update" | "delete" | "restore" | "purge";
 
 export interface MemoryHistoryEntry {
   entryId: string;

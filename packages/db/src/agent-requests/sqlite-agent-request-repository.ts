@@ -2,9 +2,11 @@ import type { DatabaseSync } from "node:sqlite";
 import {
   AGENT_REQUEST_KINDS,
   AGENT_REQUEST_STATUSES,
+  type AgentRequestAnswer,
+  type AgentRequestOption,
   type AgentRequestRecord,
 } from "@windilo/shared";
-import type { SqliteRow } from "../sqlite-types";
+import { parseJson, type SqliteRow } from "../sqlite-types";
 import type { AgentRequestRepository } from "./agent-request-repository";
 
 function nullableString(value: unknown) {
@@ -26,6 +28,15 @@ function mapAgentRequest(row: SqliteRow): AgentRequestRecord {
     createdAt: String(row.created_at),
     resolvedAt: nullableString(row.resolved_at),
     notifiedAt: nullableString(row.notified_at),
+    options: parseJson<AgentRequestOption[]>(row.options_json, []),
+    recommended: nullableString(row.recommended),
+    reason: nullableString(row.reason),
+    answer: parseJson<AgentRequestAnswer | null>(row.answer_json, null),
+    goalIssueId: nullableString(row.goal_issue_id),
+    expiresAt: nullableString(row.expires_at),
+    remindedAt: nullableString(row.reminded_at),
+    supersededBy: nullableString(row.superseded_by),
+    background: Number(row.background) === 1,
   };
 }
 
@@ -68,8 +79,9 @@ export function createSqliteAgentRequestRepository(
         .prepare(
           `INSERT INTO agent_requests (
              id, session_id, kind, request_key, title, detail, status, note,
-             created_at, resolved_at, notified_at
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             created_at, resolved_at, notified_at, options_json, recommended,
+             reason, goal_issue_id, expires_at, background
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           request.id,
@@ -83,15 +95,33 @@ export function createSqliteAgentRequestRepository(
           request.createdAt,
           request.resolvedAt,
           request.notifiedAt,
+          JSON.stringify(request.options),
+          request.recommended,
+          request.reason,
+          request.goalIssueId,
+          request.expiresAt,
+          request.background ? 1 : 0,
         );
     },
-    close(id, status, note, at) {
+    close(id, status, note, at, outcome) {
       const result = database
         .prepare(
-          "UPDATE agent_requests SET status = ?, note = ?, resolved_at = ? WHERE id = ? AND status = 'open'",
+          "UPDATE agent_requests SET status = ?, note = ?, resolved_at = ?, answer_json = ?, superseded_by = ? WHERE id = ? AND status = 'open'",
         )
-        .run(status, note, at, id);
+        .run(
+          status,
+          note,
+          at,
+          outcome?.answer ? JSON.stringify(outcome.answer) : null,
+          outcome?.supersededBy ?? null,
+          id,
+        );
       return Number(result.changes) > 0;
+    },
+    markReminded(id, at) {
+      database
+        .prepare("UPDATE agent_requests SET reminded_at = ? WHERE id = ?")
+        .run(at, id);
     },
     markNotified(id, at) {
       database

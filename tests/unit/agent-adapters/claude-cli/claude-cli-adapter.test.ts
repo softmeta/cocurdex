@@ -635,6 +635,51 @@ describe("createClaudeCliAdapter", () => {
     session.dispose();
   });
 
+  it("keeps the resume cursor on the main conversation while a subagent replies", async () => {
+    const harness = createQueryHarness();
+    const states: string[] = [];
+    const session = createClaudeCliAdapter({
+      createQuery: (({
+        prompt,
+        options,
+      }: {
+        prompt: AsyncIterable<SDKUserMessage>;
+        options: ClaudeQueryOptions;
+      }) => {
+        harness.promptValue(prompt);
+        harness.optionsValue(options);
+        return harness.query;
+      }) as never,
+      lookupExecutable: async () => "/usr/local/bin/claude",
+    }).createSession(
+      {
+        ...createSessionPayload(),
+        onProviderSessionUpdate: (update) =>
+          states.push(update?.providerStateJson ?? "{}"),
+      },
+      () => undefined,
+    );
+    const turn = session.sendMessage({ content: "Start", history: [] });
+    await vi.waitFor(() => harness.nextPrompt());
+    const assistant = (uuid: string, parent: string | null) =>
+      ({
+        type: "assistant",
+        uuid,
+        session_id: "provider-session-1",
+        parent_tool_use_id: parent,
+        message: { id: uuid, role: "assistant", content: [] },
+      }) as never;
+    harness.emit(assistant("main-reply", null));
+    harness.emit(assistant("subagent-reply", "tool-1"));
+    harness.emit(createResultMessage());
+    await turn;
+
+    expect(JSON.parse(states.at(-1) ?? "{}")).toMatchObject({
+      resumeSessionAt: "main-reply",
+    });
+    session.dispose();
+  });
+
   it("does not attribute a resume handshake result to the user turn", async () => {
     const events: AgentEvent[] = [];
     const harness = createQueryHarness();

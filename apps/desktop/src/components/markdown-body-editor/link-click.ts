@@ -11,8 +11,7 @@ import { openEntity } from "@/lib/entity-events";
 const EXTERNAL_LINK_PROTOCOLS = ["http:", "https:", "mailto:"];
 
 export type LinkClickTarget =
-  | { kind: "entity"; ref: EntityRef | null }
-  | { kind: "external"; url: string };
+  { kind: "entity"; ref: EntityRef | null } | { kind: "external"; url: string };
 
 export function resolveLinkClickTarget(href: string): LinkClickTarget | null {
   if (href.startsWith(ENTITY_URI_PREFIX)) {

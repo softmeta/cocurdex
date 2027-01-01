@@ -1,5 +1,8 @@
 import { requestDaemon } from "@windilo/daemon/client";
-import type { PersonalAgentRecord } from "@windilo/shared";
+import {
+  PERSONAL_AGENT_DELEGATED_BLOCKED_TOOLS,
+  type PersonalAgentRecord,
+} from "@windilo/shared";
 import { saveStubProvider } from "@windilo/test-harness/helpers/chat-session";
 import { spawnDaemon } from "@windilo/test-harness/helpers/daemon-process";
 import { startStubLlmServer } from "@windilo/test-harness/helpers/llm-stub";
@@ -66,6 +69,15 @@ it("hands a code mode script a Windilo tool's result as a value", async () => {
 
     const replies = JSON.stringify(stub.requests.at(-1)?.body.messages);
     expect(replies).toContain("object:open:Install the GitHub CLI");
+    const request = stub.requests.at(-1);
+    const tools = (request?.body.tools ?? []) as {
+      function: { name: string };
+    }[];
+    const offered = tools.map((tool) => tool.function.name);
+    expect(offered).toEqual(expect.arrayContaining(["codemode", "read"]));
+    for (const blocked of PERSONAL_AGENT_DELEGATED_BLOCKED_TOOLS) {
+      expect(offered).not.toContain(blocked);
+    }
   } finally {
     await daemon.dispose();
     await stub.close();

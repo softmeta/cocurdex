@@ -15,11 +15,7 @@ export interface GitCommitInfo {
 }
 
 export type GitDiffScopeMode =
-  | "working"
-  | "unstaged"
-  | "staged"
-  | "commit"
-  | "branch";
+  "working" | "unstaged" | "staged" | "commit" | "branch";
 
 export type WorkspaceGitDiffQuery =
   | { mode: "working" }
@@ -51,12 +47,7 @@ export interface WorkspaceGitDiffResult {
 }
 
 export type WorkspaceGitTreeStatus =
-  | "added"
-  | "modified"
-  | "deleted"
-  | "renamed"
-  | "untracked"
-  | "ignored";
+  "added" | "modified" | "deleted" | "renamed" | "untracked" | "ignored";
 
 export interface WorkspaceGitStatusEntry {
   path: string;

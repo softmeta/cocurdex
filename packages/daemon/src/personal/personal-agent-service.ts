@@ -2,12 +2,16 @@ import crypto from "node:crypto";
 import type { PersonalAgentRepository, PersonalAgentRow } from "@windilo/db";
 import {
   type AgentRoleRecord,
+  ASSISTANT_QUEUE_LIMIT,
+  type AssistantAutonomy,
   assertPersonalAgentRuntime,
   type CompatibleProviderModel,
   type CreatePersonalAgentPayload,
   comparePersonalAgents,
+  DEFAULT_ASSISTANT_NAMES,
   type DraftPersonalAgentPayload,
   type DuplicatePersonalAgentPayload,
+  type EnsureDefaultPersonalAgentPayload,
   type GreetPersonalAgentPayload,
   matchSupportedLocale,
   normalizePersonalAgentAllowedSkills,
@@ -21,6 +25,7 @@ import {
   type PersonalAgentToolProfile,
   personalAgentRoleDraft,
   pickPersonaName,
+  ReasonError,
   resolveAgentRoleAvatar,
   type SaveAgentRolePayload,
   type SessionRecord,
@@ -43,6 +48,8 @@ export interface PersonalAgentServiceDeps {
   createHomeSession(role: AgentRoleRecord): Promise<SessionRecord>;
   removeSession(sessionId: string): Promise<void>;
   listModels(): Promise<CompatibleProviderModel[]>;
+  /** The model the user picked for the engine assistants run on. */
+  preferredModel(): Promise<{ providerId: string; modelId: string } | null>;
   hasMessages(sessionId: string): Promise<boolean>;
   writeGreeting(
     sessionId: string,
@@ -59,6 +66,13 @@ export interface PersonalAgentServiceDeps {
   now?: () => string;
 }
 
+function resolveLocale(locale: SupportedLocale | null | undefined) {
+  return (
+    locale ??
+    matchSupportedLocale([Intl.DateTimeFormat().resolvedOptions().locale])
+  );
+}
+
 function roleCopy(
   role: AgentRoleRecord,
   name: string,
@@ -70,6 +84,7 @@ function roleCopy(
 export class PersonalAgentService {
   private readonly now: () => string;
   private readonly greetings = new Map<string, Promise<boolean>>();
+  private ensuringDefault: Promise<PersonalAgentRecord[]> | null = null;
 
   constructor(private readonly deps: PersonalAgentServiceDeps) {
     this.now = deps.now ?? (() => new Date().toISOString());
@@ -119,6 +134,11 @@ export class PersonalAgentService {
     return this.deps.repository.findByHomeSession(sessionId) !== null;
   }
 
+  setBackgroundSession(id: string, sessionId: string) {
+    const row = this.require(id);
+    this.deps.repository.upsert({ ...row, backgroundSessionId: sessionId });
+  }
+
   personaForSession(
     session: Pick<SessionRecord, "id" | "sessionKind" | "agentRoleId">,
   ): {
@@ -151,9 +171,7 @@ export class PersonalAgentService {
     payload: DraftPersonalAgentPayload = {},
   ): Promise<PersonalAgentDraft> {
     const agents = await this.list();
-    const locale =
-      payload.locale ??
-      matchSupportedLocale([Intl.DateTimeFormat().resolvedOptions().locale]);
+    const locale = resolveLocale(payload.locale);
     const name = pickPersonaName(
       PERSONA_NAME_POOLS[locale],
       (await this.deps.listRoles()).map((role) => role.name),
@@ -173,6 +191,32 @@ export class PersonalAgentService {
     };
   }
 
+  /**
+   * Gives the user the assistant everyone starts with and answers the roster. Waits for a model that
+   * can run it.
+   */
+  ensureDefault(payload: EnsureDefaultPersonalAgentPayload) {
+    this.ensuringDefault ??= this.createDefault(
+      resolveLocale(payload.locale),
+    ).finally(() => {
+      this.ensuringDefault = null;
+    });
+    return this.ensuringDefault;
+  }
+
+  private async createDefault(locale: SupportedLocale) {
+    const agents = await this.list();
+    if (agents.length > 0) return agents;
+    const model = await this.defaultModel(agents);
+    if (!model) return agents;
+    const name = uniqueName(
+      DEFAULT_ASSISTANT_NAMES[locale],
+      (await this.deps.listRoles()).map((role) => role.name),
+    );
+    await this.create({ role: { ...personalAgentRoleDraft(name), ...model } });
+    return this.list();
+  }
+
   async create(payload: CreatePersonalAgentPayload) {
     const role =
       payload.role.providerId !== null
@@ -184,13 +228,16 @@ export class PersonalAgentService {
         payload.userAddress === undefined
           ? this.knownUserAddress()
           : payload.userAddress,
-      toolProfile: normalizePersonalAgentToolProfile(payload.toolProfile),
+      toolProfile: payload.toolProfile ?? "delegated",
       allowedSkills: normalizePersonalAgentAllowedSkills(payload.allowedSkills),
+      autonomy: payload.autonomy ?? "balanced",
     });
   }
 
   private async defaultModel(agents: readonly PersonalAgentRecord[]) {
-    const template = agents.find((agent) => agent.isDefault)?.role;
+    const template =
+      agents.find((agent) => agent.isDefault)?.role ??
+      (await this.deps.preferredModel());
     const models = await this.deps.listModels();
     const chosen =
       models.find(
@@ -281,6 +328,20 @@ export class PersonalAgentService {
       mutedAt,
       sortOrder: payload.sortOrder ?? row.sortOrder,
       updatedAt: now,
+      autonomy: payload.autonomy ?? row.autonomy,
+      autonomyNoticeAt: this.toggleStamp(
+        row.autonomyNoticeAt,
+        payload.autonomyNoticeSeen,
+        now,
+      ),
+      background: payload.background ?? row.background,
+      queuePausedAt: this.toggleStamp(
+        row.queuePausedAt,
+        payload.queuePaused,
+        now,
+      ),
+      queueLimit: payload.queueLimit ?? row.queueLimit,
+      relayRoleIds: payload.relayRoleIds ?? row.relayRoleIds,
     });
     this.deps.announceChanged();
     return this.requireRecord(row.id);
@@ -300,30 +361,24 @@ export class PersonalAgentService {
       userAddress: row.userAddress,
       toolProfile: row.toolProfile,
       allowedSkills: row.allowedSkills,
+      autonomy: row.autonomy,
     });
   }
 
   async delete(id: string) {
     const row = this.require(id);
+    if (row.isDefault) {
+      throw new ReasonError(
+        "personalAgent.defaultDelete",
+        "The default assistant cannot be deleted",
+      );
+    }
     this.greetings.delete(row.id);
     await this.deps.removeDependents(row.id);
     this.deps.repository.delete(row.id);
-    if (row.isDefault) await this.promoteDefault();
     await this.deps.removeSession(row.homeSessionId);
     await this.deps.deleteRole(row.roleId);
     this.deps.announceChanged();
-  }
-
-  private async promoteDefault() {
-    const [next] = await this.list();
-    const row = next ? this.deps.repository.getById(next.id) : null;
-    if (!row) return;
-    this.deps.repository.upsert({
-      ...row,
-      isDefault: true,
-      pinnedAt: null,
-      updatedAt: this.now(),
-    });
   }
 
   private async insert(
@@ -333,6 +388,7 @@ export class PersonalAgentService {
       userAddress: string | null;
       toolProfile: PersonalAgentToolProfile;
       allowedSkills: string[] | null;
+      autonomy: AssistantAutonomy;
     },
   ) {
     assertPersonalAgentRuntime(rolePayload.agentId);
@@ -357,6 +413,13 @@ export class PersonalAgentService {
         sortOrder: this.nextSortOrder(),
         createdAt: now,
         updatedAt: now,
+        autonomy: persona.autonomy,
+        autonomyNoticeAt: null,
+        background: true,
+        backgroundSessionId: null,
+        queuePausedAt: null,
+        queueLimit: ASSISTANT_QUEUE_LIMIT.default,
+        relayRoleIds: [],
       };
       this.deps.repository.upsert(row);
       this.deps.announceChanged();
@@ -431,6 +494,12 @@ export class PersonalAgentService {
       sortOrder: row.sortOrder,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      autonomy: row.autonomy,
+      autonomyNoticeAt: row.autonomyNoticeAt,
+      background: row.background,
+      queuePausedAt: row.queuePausedAt,
+      queueLimit: row.queueLimit,
+      relayRoleIds: row.relayRoleIds,
     };
   }
 }

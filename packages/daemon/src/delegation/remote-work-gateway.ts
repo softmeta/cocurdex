@@ -1,5 +1,8 @@
 import type {
   DelegationCatalog,
+  DocumentAttachment,
+  ImageAttachment,
+  MessageAttachment,
   RemoteHostStatus,
   RemoteWorkSendPayload,
   RemoteWorkStarted,
@@ -15,12 +18,18 @@ export interface RemoteWorkGateway {
     hostId: string,
     payload: RemoteWorkStartPayload,
   ): Promise<RemoteWorkStarted>;
+  /** Copies a file stored on this computer to the paired one. */
+  upload(
+    hostId: string,
+    attachment: ImageAttachment | DocumentAttachment,
+  ): Promise<MessageAttachment>;
   status(hostId: string, sessionIds: string[]): Promise<RemoteWorkStatus[]>;
   send(
     hostId: string,
     payload: RemoteWorkSendPayload,
   ): Promise<RemoteWorkStatus>;
   stop(hostId: string, target: RemoteWorkTarget): Promise<RemoteWorkStatus>;
+  handBack(hostId: string, target: RemoteWorkTarget): Promise<RemoteWorkStatus>;
   archive(hostId: string, target: RemoteWorkTarget): Promise<RemoteWorkStatus>;
   isUnreachable(error: unknown): boolean;
 }

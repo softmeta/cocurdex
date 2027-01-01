@@ -7,7 +7,7 @@ import {
   ReasonError,
 } from "@windilo/shared";
 import { writeLog } from "@windilo/shared/node";
-import crossSpawn from "cross-spawn";
+import { spawnSync } from "cross-spawn";
 
 export type { OpenCodeClient };
 
@@ -60,7 +60,7 @@ let verifiedCliVersion: string | null = null;
 function assertSupportedOpenCodeCli() {
   if (verifiedCliVersion) return;
 
-  const result = crossSpawn.sync("opencode", ["--version"], {
+  const result = spawnSync("opencode", ["--version"], {
     encoding: "utf8",
     windowsHide: true,
   });

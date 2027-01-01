@@ -17,12 +17,36 @@
     "muted": "免打扰",
     "working": "工作中"
   },
+  "autonomy": {
+    "ask": "每次都问",
+    "askDescription": "凡是会改动内容的应用调用，都先问你。",
+    "auto": "基本自主",
+    "autoDescription": "只有删除、合并、发布、付款等高风险操作才问你。",
+    "background": "在后台处理结果",
+    "backgroundDescription": "在单独的线程里处理工作会话的结果，只把重要的告诉你。",
+    "balanced": "平衡",
+    "balancedDescription": "你要求的事和本机改动直接做，其他会影响外部的操作先问你。",
+    "label": "应用操作审批",
+    "legacy": "从不询问",
+    "legacyDescription": "调用已连接的应用时从不询问，高风险操作也不例外。",
+    "noticeKeep": "保持现状",
+    "noticeText": "这个助理调用已连接的应用时不会询问你。开启审批后，删除、发布以及你没有要求过的操作都会先问你。",
+    "noticeTitle": "应用操作现在可以先审批",
+    "noticeTurnOn": "开启审批",
+    "profile": "本机工具",
+    "profileDelegated": "交给工作会话",
+    "profileFull": "直接使用",
+    "queueLimit": "同时推进的排队事项",
+    "relay": "额度用完时可换用",
+    "relayDescription": "工作会话的 Agent 额度用完时，可以换成这些角色继续。",
+    "section": "权限与自动化"
+  },
   "brief": {
     "title": "今天"
   },
   "empty": {
-    "description": "助理记住上下文、跟进工作，并向你汇报结果。",
-    "title": "还没有助理"
+    "description": "在电脑上连接模型后，总助会自动出现在这里。",
+    "title": "还没有可用的模型"
   },
   "form": {
     "avatar": {
@@ -69,6 +93,51 @@
     "userAddress": "怎么称呼你",
     "userAddressPlaceholder": "名字或昵称；留空时它会先问你"
   },
+  "goal": {
+    "accept": "确认完成",
+    "cancel": "取消",
+    "check": {
+      "blocked": "未验证",
+      "done": "已完成",
+      "todo": "待完成",
+      "unverified": "未验证：{{reason}}"
+    },
+    "checks": "检查项",
+    "conclusion": "目前结论",
+    "done": "已完成",
+    "doneWhen": "完成标准",
+    "drop": "放弃",
+    "dropped": "已放弃",
+    "feedbackPlaceholder": "需要改什么？",
+    "hold": {
+      "blocked": "被 {{issue}} 阻塞",
+      "hostOffline": "目标电脑离线",
+      "noSlot": "等待空位",
+      "noWorkspace": "缺少工作区",
+      "paused": "已暂停",
+      "startFailed": "启动失败：{{reason}}"
+    },
+    "inProgress": "进行中",
+    "inReview": "等你验收",
+    "later": "稍后再看",
+    "next": "下一步：{{action}}",
+    "noChecks": "没有记录检查项，结果未经验证。",
+    "openIssue": "打开 {{issue}}",
+    "queue": {
+      "pause": "暂停队列",
+      "pauseAll": "暂停所有助理",
+      "pausedAll": "所有助理的队列已暂停。",
+      "pausedOwn": "这个助理的队列已暂停。",
+      "pauseOwn": "暂停这个助理",
+      "resume": "继续",
+      "title": "排队"
+    },
+    "requestChanges": "要求修改",
+    "sendFeedback": "发送",
+    "verify": "如何验证",
+    "waiting": "等待中",
+    "waitingFor": "等待：{{what}}"
+  },
   "inbox": {
     "kind": {
       "approval": "等待批准",
@@ -86,31 +155,52 @@
   "overview": {
     "cancelFollowUp": "取消跟进",
     "description": "协调工作、记住上下文、跟进到底。",
+    "failure": {
+      "credential": "失败：需要重新登录",
+      "permission": "失败：没有权限",
+      "quota": "失败：额度已用完",
+      "transient": "失败：网络或服务异常"
+    },
     "followUps": "跟进",
+    "handBack": "交还给助理",
     "host": "定时任务在已连接的电脑上运行，需要它的后台服务在线。",
     "issues": "事项",
     "needsYou": "需要你处理",
     "nextRun": "下次运行：{{time}}",
     "notes": "笔记",
-    "noWork": "这个助理委派的工作会显示在这里。",
+    "noWork": "目前没有进行中的事。交给这个助理的事会出现在这里。",
     "paused": "已暂停",
     "pausedFailures": "多次失败后已暂停",
     "resources": "上下文与资料",
-    "results": "最近结果",
+    "results": "最近完成",
+    "review": "待验收",
     "routines": "定时任务",
     "routinesFailed": "定时任务加载失败。",
+    "rule": {
+      "allow": "始终允许",
+      "ask": "始终询问",
+      "reset": "清除这条规则",
+      "title": "应用规则"
+    },
+    "snoozed": "稍后验收",
     "state": {
       "archived": "已归档",
       "cancelled": "已取消",
       "completed": "本轮已完成",
       "failed": "失败",
+      "hostOffline": "{{host}} 离线",
       "idle": "空闲",
       "interrupted": "已中断",
-      "running": "运行中"
+      "queued": "排队中，等待空位",
+      "running": "运行中",
+      "stalled": "自 {{time}} 起没有进展",
+      "waitingForYou": "等你确认",
+      "waitingOnHost": "在 {{host}} 等你确认"
     },
     "title": "概览",
+    "tookOver": "你已接手",
     "unscheduled": "没有安排下次运行",
-    "work": "委派的工作",
+    "work": "进行中",
     "workFailed": "工作列表加载失败，下拉刷新后重试。"
   },
   "thread": {

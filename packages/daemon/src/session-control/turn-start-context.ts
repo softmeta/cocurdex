@@ -9,9 +9,14 @@ import {
   isChatSession,
   isHandoffVisibleMessage,
   resolveStartContext,
+  withPromptContext,
 } from "@windilo/shared";
+import { inspectRunPolicy } from "../delegation";
 import type { MemoryService } from "../memory";
 import {
+  BACKGROUND_SECTION,
+  backgroundRunPolicy,
+  backgroundSection,
   inboxTurnContent,
   isPostedMessage,
   type PersonalAgentService,
@@ -38,6 +43,10 @@ export interface TurnStartContextDeps {
   personalAgents: PersonalAgentService;
   memory: MemoryService;
   routines: RoutineService;
+  /** What the assistant has under way, rendered for the start of its turn. */
+  assistantState(personaId: string, sessionId: string): Promise<string | null>;
+  /** Whether the session is an assistant's background thread working through a batch. */
+  handlingEvents(sessionId: string): boolean;
   announceAgentChange(): void;
 }
 
@@ -85,6 +94,7 @@ export class TurnStartContext {
       ? await this.deps.state.getAgentRole(persona.roleId)
       : null;
     const routine = this.deps.routines.runningRoutine(session.id);
+    const background = this.deps.handlingEvents(session.id);
     const systemSections = persona
       ? {
           ...personaSystemSections({
@@ -95,10 +105,23 @@ export class TurnStartContext {
           ...(routine
             ? { [ROUTINE_RUN_SECTION]: routineRunSection(routine) }
             : {}),
+          ...(background ? { [BACKGROUND_SECTION]: backgroundSection() } : {}),
         }
       : undefined;
-    const runPolicy = routine ? routineRunPolicy(routine.access) : null;
-    const memoryText = memoryContext?.brief ? `${memoryContext.brief}\n\n` : "";
+    const runPolicy = routine
+      ? routineRunPolicy(routine.access)
+      : background
+        ? backgroundRunPolicy()
+        : userMessage.origin &&
+            this.deps.state.data.workReports.mode(session.id) === "inspect"
+          ? inspectRunPolicy(session.agentType)
+          : null;
+    const assistantState = persona
+      ? await this.deps.assistantState(persona.id, session.id)
+      : null;
+    const turnContext = [memoryContext?.brief, assistantState]
+      .filter(Boolean)
+      .join("\n\n");
     if (resolution.kind === "native") {
       if (pending?.kind === "fork") {
         this.consumeNativeFork(pending, session, userMessage, priorMessages);
@@ -110,7 +133,7 @@ export class TurnStartContext {
           )
         : userMessage.content;
       return {
-        content: `${memoryText}${content}`,
+        content: withPromptContext(turnContext, content),
         history: persona
           ? history.filter((message) => !isPostedMessage(message))
           : history,
@@ -176,7 +199,7 @@ export class TurnStartContext {
     }
     this.deps.announceAgentChange();
     return {
-      content: `${memoryText}${userMessage.content}`,
+      content: withPromptContext(turnContext, userMessage.content),
       history: resolution.freshProviderThread ? [userMessage] : history,
       contextHandoff: {
         text: handoff.text,

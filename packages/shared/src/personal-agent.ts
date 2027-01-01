@@ -13,6 +13,26 @@ export const PERSONAL_AGENT_TOOL_PROFILES = ["full", "delegated"] as const;
 export type PersonalAgentToolProfile =
   (typeof PERSONAL_AGENT_TOOL_PROFILES)[number];
 
+/**
+ * How much an assistant does outside this computer without asking. `legacy` checks nothing: it is
+ * where assistants from before levels existed stay until the user picks one.
+ */
+export const ASSISTANT_AUTONOMY = [
+  "ask",
+  "balanced",
+  "auto",
+  "legacy",
+] as const;
+export type AssistantAutonomy = (typeof ASSISTANT_AUTONOMY)[number];
+
+export function normalizeAssistantAutonomy(
+  value: string | null | undefined,
+): AssistantAutonomy {
+  return ASSISTANT_AUTONOMY.find((level) => level === value) ?? "legacy";
+}
+
+export const ASSISTANT_QUEUE_LIMIT = { min: 1, max: 10, default: 2 } as const;
+
 /** Product skills that rely on work-session-only tools (`team_*`, `script_run_*`, `settings_*`). */
 export const WORK_SESSION_ONLY_SKILL_NAMES = [
   "windilo-team",
@@ -78,6 +98,14 @@ export interface PersonalAgentRecord {
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
+  autonomy: AssistantAutonomy;
+  /** Set once the user has seen that levels exist; only matters while `autonomy` is `legacy`. */
+  autonomyNoticeAt: string | null;
+  background: boolean;
+  queuePausedAt: string | null;
+  queueLimit: number;
+  /** Agent roles work may move to, in this order, when its agent runs out of quota. */
+  relayRoleIds: string[];
 }
 
 export type PersonalAgentRolePayload = Omit<SaveAgentRolePayload, "id">;
@@ -88,6 +116,7 @@ export interface CreatePersonalAgentPayload {
   userAddress?: string | null;
   toolProfile?: PersonalAgentToolProfile;
   allowedSkills?: string[] | null;
+  autonomy?: AssistantAutonomy;
 }
 
 export interface GreetPersonalAgentPayload {
@@ -105,11 +134,28 @@ export interface UpdatePersonalAgentPayload {
   pinned?: boolean;
   muted?: boolean;
   sortOrder?: number;
+  autonomy?: AssistantAutonomy;
+  /** The user saw the note about levels and keeps the assistant as it is. */
+  autonomyNoticeSeen?: boolean;
+  background?: boolean;
+  queuePaused?: boolean;
+  queueLimit?: number;
+  relayRoleIds?: string[];
 }
 
 export interface DraftPersonalAgentPayload {
   locale?: SupportedLocale | null;
 }
+
+export interface EnsureDefaultPersonalAgentPayload {
+  locale?: SupportedLocale | null;
+}
+
+/** What the assistant everyone starts with is called until the user renames it. */
+export const DEFAULT_ASSISTANT_NAMES: Record<SupportedLocale, string> = {
+  "en-US": "Chief of Staff",
+  "zh-CN": "总助",
+};
 
 export interface PersonalAgentDraft {
   role: PersonalAgentRolePayload;

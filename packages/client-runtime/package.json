@@ -17,6 +17,6 @@
     "@windilo/rpc": "workspace:*",
     "@windilo/secure-channel": "workspace:*",
     "@windilo/shared": "workspace:*",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.4"
   }
 }

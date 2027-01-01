@@ -20,15 +20,10 @@ export type AgentMcpServer =
     };
 
 export type AgentMcpUnsupportedReason =
-  | "invalid"
-  | "command-value"
-  | "provider-auth"
-  | "cwd"
-  | "missing-env";
+  "invalid" | "command-value" | "provider-auth" | "cwd" | "missing-env";
 
 export type AgentMcpConversion =
-  | { server: AgentMcpServer }
-  | { unsupported: AgentMcpUnsupportedReason };
+  { server: AgentMcpServer } | { unsupported: AgentMcpUnsupportedReason };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

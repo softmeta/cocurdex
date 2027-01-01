@@ -13,13 +13,7 @@ import {
 import { revalidateAssistant } from "./assistant-queries";
 
 type AgentAction =
-  | "edit"
-  | "pin"
-  | "unpin"
-  | "mute"
-  | "unmute"
-  | "duplicate"
-  | "delete";
+  "edit" | "pin" | "unpin" | "mute" | "unmute" | "duplicate" | "delete";
 
 const ACTION_ICONS: Record<
   AgentAction,
@@ -113,7 +107,7 @@ export function useAgentActions(
       ...pin,
       agent.mutedAt ? "unmute" : "mute",
       "duplicate",
-      "delete",
+      ...(agent.isDefault ? [] : (["delete"] as const)),
     ];
     const agentHandlers = handlers(agent);
     menu.open(anchor, {

@@ -1,5 +1,6 @@
 import { createAgentRequestsSchemaSql } from "./agent-requests/schema";
 import { createAgentCapabilityCacheSchemaSql } from "./agents/schema";
+import { createAssistantSchemaSql } from "./assistant/schema";
 import { createDecksSchemaSql } from "./decks/deck-schema";
 import { createDelegationsSchemaSql } from "./delegation/schema";
 import { createEntityLinksSchemaSql } from "./entity-links/entity-link-schema";
@@ -12,7 +13,6 @@ import { createRoutinesSchemaSql } from "./routines/schema";
 import { createScriptRunSchemaSql } from "./script-run/schema";
 import { createTeamSchemaSql } from "./team/schema";
 import { createWorkReportsSchemaSql } from "./work-reports/schema";
-import { createWorkflowSchemaSql } from "./workflow/schema";
 import { createWorkspaceTrustSchemaSql } from "./workspace-trust/schema";
 
 export function createCommandReceiptsSql() {
@@ -347,8 +347,6 @@ export function createSchemaSql() {
       updated_at TEXT NOT NULL
     );
 
-    ${createWorkflowSchemaSql()}
-
     CREATE TABLE IF NOT EXISTS app_settings (
       key TEXT PRIMARY KEY,
       value_json TEXT NOT NULL,
@@ -610,6 +608,7 @@ export function createSchemaSql() {
     ${createOutboxSchemaSql()}
     ${createDelegationsSchemaSql()}
     ${createWorkReportsSchemaSql()}
+    ${createAssistantSchemaSql()}
     ${createWorkspaceTrustSchemaSql()}
     ${createMemoryEntriesSchemaSql()}
   `;

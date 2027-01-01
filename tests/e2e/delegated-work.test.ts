@@ -1,6 +1,11 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { requestDaemon } from "@windilo/daemon/client";
 import type {
+  AgentRequestRecord,
   AgentRoleRecord,
+  AssistantGoalRecord,
+  AssistantWait,
   DelegatedWorkRecord,
   MessageRecord,
   PersonalAgentRecord,
@@ -37,13 +42,13 @@ async function eventually<T>(
   return value;
 }
 
-async function saveModel(daemon: Daemon) {
+async function saveModel(daemon: Daemon, providerId = "e2e-stub") {
   const now = new Date().toISOString();
   await requestDaemon(
     "provider.model.save",
     {
       model: {
-        providerId: "e2e-stub",
+        providerId,
         modelId: "e2e-agent-model",
         name: "e2e-agent-model",
         api: "openai-completions",
@@ -58,13 +63,13 @@ async function saveModel(daemon: Daemon) {
   );
 }
 
-function saveRole(daemon: Daemon, name: string) {
+function saveRole(daemon: Daemon, name: string, providerId = "e2e-stub") {
   return requestDaemon(
     "agentRole.save",
     {
       name,
       agentId: "pi",
-      providerId: "e2e-stub",
+      providerId,
       modelId: "e2e-agent-model",
       modelName: "e2e-agent-model",
       permissionMode: null,
@@ -124,6 +129,7 @@ async function setUp() {
     stub,
     daemon,
     builder,
+    workspace,
     run,
     cli,
     createPersona,
@@ -141,6 +147,7 @@ describe("delegated work", () => {
       await setUp();
     try {
       const coach = await createPersona("Coach");
+      await cli(["persona", "update", "Coach", "--background", "off"]);
       stub.plan = {
         kind: "script",
         turns: [
@@ -189,6 +196,7 @@ describe("delegated work", () => {
         origin: { kind: "peer", sessionId: coach.homeSessionId },
       });
       expect(briefing.content).toContain("Fix the checkout bug");
+      expect(briefing.content).toContain("> Fix the checkout bug in Shop");
 
       const thread = await eventually(
         () => messages(coach.homeSessionId),
@@ -217,6 +225,497 @@ describe("delegated work", () => {
       expect(report?.origin).toMatchObject({ outcome: "finished" });
       expect(report?.content).toContain('Work session "Fix checkout"');
       expect(report?.content).toContain("Checkout fixed");
+
+      stub.plan = { kind: "stream", chunks: ["It is done"] };
+      await cli(["persona", "send", "Coach", "How is checkout?", "--wait"]);
+      const asked = stub.requests
+        .map((request) => JSON.stringify(request.body.messages))
+        .findLast((text) => text.includes("How is checkout?"));
+      expect(asked).toMatch(
+        new RegExp(
+          `<assistant_state [^]*\\[${work.sessionId}\\] Fix checkout[^]*</assistant_state>[^]*How is checkout\\?`,
+        ),
+      );
+      const stored = (await messages(coach.homeSessionId)).filter((item) =>
+        item.content.includes("How is checkout?"),
+      );
+      expect(stored.map((item) => item.content)).toEqual(["How is checkout?"]);
+    } finally {
+      await dispose();
+    }
+  });
+
+  it("keeps inspect work from changing files and refuses a base that does not exist", async () => {
+    const {
+      stub,
+      daemon,
+      workspace,
+      run,
+      cli,
+      createPersona,
+      messages,
+      dispose,
+    } = await setUp();
+    try {
+      const coach = await createPersona("Coach");
+      await cli(["persona", "update", "Coach", "--background", "off"]);
+      const target = path.join(workspace.rootPaths[0] ?? "", "changed.txt");
+      const write = {
+        name: "write",
+        arguments: { path: target, content: "changed" },
+      };
+      stub.plan = {
+        kind: "script",
+        turns: [
+          { toolCalls: [write] },
+          { text: ["Rounded per line"] },
+          { text: ["Rounded per line"] },
+        ],
+      };
+      await cli([
+        "persona",
+        "work",
+        "start",
+        "Coach",
+        "--workspace",
+        "Shop",
+        "--prompt",
+        "Explain how totals are rounded",
+        "--role",
+        "Builder",
+        "--mode",
+        "inspect",
+        "--user-words",
+        "Why are totals one cent off?",
+        "--next-step",
+        "Tell the user which file decides it",
+      ]);
+      const [work] = await eventually(
+        () => cli<DelegatedWorkRecord[]>(["persona", "work", "list", "Coach"]),
+        (works) => works[0]?.state === "completed",
+      );
+      expect(existsSync(target)).toBe(false);
+      const [briefing] = await messages(work.sessionId);
+      expect(briefing.content).toContain("> Why are totals one cent off?");
+      const thread = await eventually(
+        () => messages(coach.homeSessionId),
+        (items) => items.some((item) => item.origin?.kind === "delegation"),
+      );
+      expect(
+        thread.find((item) => item.origin?.kind === "delegation")?.content,
+      ).toContain("Tell the user which file decides it");
+
+      const sessionsBefore = await requestDaemon(
+        "session.list",
+        daemon.options,
+      );
+      const missingBase = await run([
+        "persona",
+        "work",
+        "start",
+        "Coach",
+        "--workspace",
+        "Shop",
+        "--prompt",
+        "x",
+        "--role",
+        "Builder",
+        "--base",
+        "no-such-branch",
+      ]);
+      expect(missingBase.code).not.toBe(0);
+      expect(await requestDaemon("session.list", daemon.options)).toHaveLength(
+        sessionsBefore.length,
+      );
+    } finally {
+      await dispose();
+    }
+  });
+
+  it("keeps several sessions, their checks, and the user's feedback in one goal", async () => {
+    const {
+      stub,
+      daemon,
+      workspace,
+      run,
+      cli,
+      createPersona,
+      messages,
+      dispose,
+    } = await setUp();
+    try {
+      await createPersona("Coach");
+      const start = (...args: string[]) =>
+        cli<DelegatedWorkRecord>([
+          "persona",
+          "work",
+          "start",
+          "Coach",
+          "--workspace",
+          "Shop",
+          "--role",
+          "Builder",
+          ...args,
+        ]);
+      const goalOf = (ref: string) =>
+        cli<AssistantGoalRecord>(["persona", "goal", "show", ref]);
+      const report = (input: Record<string, unknown>) => ({
+        toolCalls: [{ name: "work_report", arguments: input }],
+      });
+      const done = { text: ["Done"] };
+
+      stub.plan = { kind: "stream", chunks: ["Looked around"] };
+      const first = await start(
+        "--prompt",
+        "Find why totals are off",
+        "--title",
+        "Totals are off",
+      );
+      const ref = first.goal?.identifier ?? "";
+      expect(first.goal?.title).toBe("Totals are off");
+      await eventually(
+        () => goalOf(ref),
+        (goal) => goal.work[0]?.state === "completed",
+      );
+      await cli([
+        "persona",
+        "goal",
+        "update",
+        ref,
+        "--checks",
+        '["Run the totals tests"]',
+      ]);
+
+      stub.plan = {
+        kind: "script",
+        turns: [
+          {
+            toolCalls: [
+              {
+                name: "write",
+                arguments: {
+                  path: path.join(workspace.rootPaths[0] ?? "", "totals.txt"),
+                  content: "fixed",
+                },
+              },
+            ],
+          },
+          report({
+            status: "ready",
+            summary: "Totals fixed",
+            checks: [{ id: "c1", state: "done", result: "12 tests passed" }],
+          }),
+          done,
+          done,
+        ],
+      };
+      const second = await start(
+        "--prompt",
+        "Fix it",
+        "--from",
+        first.sessionId,
+      );
+      expect(second.goal?.identifier).toBe(ref);
+      const reviewed = await eventually(
+        () => goalOf(ref),
+        (goal) => goal.phase === "review",
+      );
+      expect(reviewed).toMatchObject({
+        conclusion: "Totals fixed",
+        checks: [{ id: "c1", state: "done", result: "12 tests passed" }],
+      });
+      expect(reviewed.work.map((work) => work.sessionId)).toEqual([
+        second.sessionId,
+        first.sessionId,
+      ]);
+      expect(
+        await cli<AssistantGoalRecord[]>(["persona", "goal", "list", "Coach"]),
+      ).toHaveLength(1);
+
+      stub.plan = { kind: "stream", chunks: ["Changing it"] };
+      const reopened = await cli<AssistantGoalRecord>([
+        "persona",
+        "goal",
+        "reopen",
+        ref,
+        "--feedback",
+        "Round per order instead",
+      ]);
+      expect(reopened.phase).toBe("active");
+      expect(
+        (await messages(second.sessionId)).some(
+          (message) =>
+            message.role === "user" &&
+            message.content.includes("Round per order instead"),
+        ),
+      ).toBe(true);
+
+      await requestDaemon(
+        "issue.update",
+        { viewId: "project", id: reopened.issueId, status: "done" },
+        daemon.options,
+      );
+      expect((await goalOf(ref)).phase).toBe("done");
+      const accepted = await run(["persona", "goal", "drop", ref]);
+      expect(accepted.code).not.toBe(0);
+    } finally {
+      await dispose();
+    }
+  });
+
+  it("starts a queued issue by itself once the queue is not paused", async () => {
+    const { stub, cli, createPersona, dispose } = await setUp();
+    try {
+      await createPersona("Coach");
+      stub.plan = { kind: "hang" };
+      await cli(["persona", "queue", "pause"]);
+      const issue = await cli<{ identifier: string }>([
+        "issue",
+        "create",
+        "--title",
+        "Add a footer",
+      ]);
+      await cli([
+        "persona",
+        "goal",
+        "queue",
+        "Coach",
+        "--issue",
+        issue.identifier,
+        "--workspace",
+        "Shop",
+        "--role",
+        "Builder",
+      ]);
+      const goal = () =>
+        cli<AssistantGoalRecord>(["persona", "goal", "show", issue.identifier]);
+      const held = await eventually(goal, (item) => item.hold !== null);
+      expect(held).toMatchObject({
+        phase: "queued",
+        hold: { reason: "paused" },
+        work: [],
+      });
+
+      await cli(["persona", "queue", "resume"]);
+      const started = await eventually(goal, (item) => item.work.length > 0);
+      expect(started).toMatchObject({
+        phase: "active",
+        hold: null,
+        work: [{ title: "Add a footer" }],
+      });
+    } finally {
+      await dispose();
+    }
+  });
+
+  it("moves work to another allowed agent when one runs out of quota, then puts both away", async () => {
+    const { stub, daemon, builder, cli, createPersona, dispose } =
+      await setUp();
+    const spare = await startStubLlmServer();
+    try {
+      await createPersona("Coach");
+      await saveStubProvider(daemon, spare, "e2e-spare");
+      await saveModel(daemon, "e2e-spare");
+      const backup = await saveRole(daemon, "Backup", "e2e-spare");
+      await cli(["persona", "update", "Coach", "--relay-roles", "Backup"]);
+      stub.plan = {
+        kind: "fail",
+        status: 402,
+        message: "You have hit your usage limit",
+      };
+      spare.plan = {
+        kind: "script",
+        turns: [
+          {
+            toolCalls: [
+              {
+                name: "work_report",
+                arguments: { status: "ready", summary: "Totals add up" },
+              },
+            ],
+          },
+          { text: ["Done"] },
+        ],
+      };
+      const first = await cli<DelegatedWorkRecord>([
+        "persona",
+        "work",
+        "start",
+        "Coach",
+        "--workspace",
+        "Shop",
+        "--role",
+        "Builder",
+        "--prompt",
+        "Check the totals",
+      ]);
+      const done = await eventually(
+        () =>
+          cli<AssistantGoalRecord>([
+            "persona",
+            "goal",
+            "show",
+            first.goal?.identifier ?? "",
+          ]),
+        (goal) =>
+          goal.phase === "done" &&
+          goal.work.every((work) => work.state === "archived"),
+      );
+      expect(done.conclusion).toBe("Totals add up");
+      expect(done.work.map((work) => [work.agentRoleId, work.failure])).toEqual(
+        [
+          [backup.id, null],
+          [builder.id, "quota"],
+        ],
+      );
+    } finally {
+      await dispose();
+      await spare.close();
+    }
+  });
+
+  it("tells the assistant when an issue it waits for closes", async () => {
+    const { stub, daemon, cli, createPersona, messages, dispose } =
+      await setUp();
+    try {
+      const coach = await createPersona("Coach");
+      await cli(["persona", "update", "Coach", "--background", "off"]);
+      const goal = await cli<AssistantGoalRecord>([
+        "persona",
+        "goal",
+        "create",
+        "Coach",
+        "--title",
+        "Announce the release",
+      ]);
+      const blocker = await cli<{ id: string; identifier: string }>([
+        "issue",
+        "create",
+        "--title",
+        "Ship the release",
+      ]);
+      stub.plan = { kind: "stream", chunks: ["Announcing"] };
+      const wait = await cli<AssistantWait>([
+        "persona",
+        "wait",
+        "add",
+        "Coach",
+        "--source",
+        "issue",
+        "--target",
+        blocker.identifier,
+        "--for",
+        "closed",
+        "--goal",
+        goal.identifier,
+      ]);
+      const goalPhase = async () =>
+        (
+          await cli<AssistantGoalRecord>([
+            "persona",
+            "goal",
+            "show",
+            goal.identifier,
+          ])
+        ).phase;
+      expect(await goalPhase()).toBe("waiting_event");
+
+      await requestDaemon(
+        "issue.update",
+        { viewId: "project", id: blocker.id, status: "done" },
+        daemon.options,
+      );
+      await eventually(
+        () => messages(coach.homeSessionId),
+        (items) =>
+          items.some(
+            (message) =>
+              message.origin?.kind === "followUp" &&
+              message.origin.followUpId === wait.id,
+          ),
+      );
+      await eventually(goalPhase, (phase) => phase === "active");
+    } finally {
+      await dispose();
+    }
+  });
+
+  it("works out a question in the background and carries on with the user's answer", async () => {
+    const { stub, cli, createPersona, messages, dispose } = await setUp();
+    try {
+      const coach = await createPersona("Coach");
+      const call = (name: string, args: Record<string, unknown>) => ({
+        toolCalls: [{ name, arguments: args }],
+      });
+      stub.plan = {
+        kind: "script",
+        turns: [
+          call("work_report", {
+            status: "needs_you",
+            summary: "Two ways to round",
+            question: "Per line or per order?",
+          }),
+          { text: ["Waiting"] },
+          call("request_decide", {
+            key: "rounding",
+            question: "How should totals round?",
+            options: [{ label: "Per line" }, { label: "Per order" }],
+            recommended: "Per order",
+          }),
+          call("background_report", { message: "I need one decision" }),
+          { text: ["Reported"] },
+        ],
+      };
+      await cli([
+        "persona",
+        "work",
+        "start",
+        "Coach",
+        "--workspace",
+        "Shop",
+        "--prompt",
+        "Fix rounding",
+        "--role",
+        "Builder",
+      ]);
+      const thread = await eventually(
+        () => messages(coach.homeSessionId),
+        (items) => items.length > 0,
+      );
+      expect(thread).toHaveLength(1);
+      expect(thread[0]).toMatchObject({
+        role: "assistant",
+        content: "I need one decision",
+        origin: { kind: "background" },
+      });
+      const [request] = await cli<AgentRequestRecord[]>(["inbox", "requests"]);
+      expect(request).toMatchObject({
+        kind: "decision",
+        sessionId: coach.homeSessionId,
+      });
+
+      stub.plan = {
+        kind: "script",
+        turns: [
+          call("background_report", { message: "Rounding per order now" }),
+          { text: ["Reported"] },
+        ],
+      };
+      await cli([
+        "inbox",
+        "resolve",
+        request?.id ?? "",
+        "--answer",
+        "Per order",
+      ]);
+      const answered = await eventually(
+        () => messages(coach.homeSessionId),
+        (items) => items.length > 1,
+      );
+      expect(answered.map((item) => item.content)).toEqual([
+        "I need one decision",
+        "Rounding per order now",
+      ]);
     } finally {
       await dispose();
     }
@@ -306,9 +805,95 @@ describe("delegated work", () => {
     }
   });
 
+  it("keeps the assistant out of a session the user took over until it is handed back", async () => {
+    const { stub, daemon, cli, createPersona, messages, dispose } =
+      await setUp();
+    try {
+      const coach = await createPersona("Coach");
+      stub.plan = { kind: "stream", chunks: ["Done"] };
+      const target = { personaId: coach.id };
+      const work = await cli<DelegatedWorkRecord>([
+        "persona",
+        "work",
+        "start",
+        "Coach",
+        "--workspace",
+        "Shop",
+        "--prompt",
+        "Fix checkout",
+        "--role",
+        "Builder",
+      ]);
+      const { sessionId } = work;
+      const idle = () =>
+        eventually(
+          () =>
+            requestDaemon("session.snapshot", { sessionId }, daemon.options),
+          (value) => value?.activeRun == null,
+        );
+      const takeOver = async () => {
+        await idle();
+        await requestDaemon(
+          "session.send",
+          {
+            sessionId,
+            messageId: crypto.randomUUID(),
+            content: "I will take it from here",
+          },
+          daemon.options,
+        );
+        await idle();
+      };
+      const send = (message: string) =>
+        requestDaemon(
+          "personalAgent.work.send",
+          { ...target, sessionId, message },
+          daemon.options,
+        );
+      const settledCount = async () => {
+        await idle();
+        return (await messages(sessionId)).length;
+      };
+
+      await takeOver();
+      const before = await settledCount();
+      await expect(send("Also support Safari")).rejects.toMatchObject({
+        reason: "delegation.workTakenOver",
+      });
+      await expect(
+        requestDaemon(
+          "personalAgent.work.stop",
+          { ...target, sessionId },
+          daemon.options,
+        ),
+      ).rejects.toMatchObject({ reason: "delegation.workTakenOver" });
+      expect(await settledCount()).toBe(before);
+
+      expect(
+        await cli<DelegatedWorkRecord>([
+          "persona",
+          "work",
+          "hand-back",
+          "Coach",
+          sessionId,
+        ]),
+      ).toMatchObject({ userTookOver: false });
+      await send("Also support Safari");
+      expect(await settledCount()).toBeGreaterThan(before);
+
+      await takeOver();
+      await expect(send("And Firefox")).rejects.toMatchObject({
+        reason: "delegation.workTakenOver",
+      });
+    } finally {
+      await dispose();
+    }
+  });
+
   it("stops a deleted assistant's running work, keeps the session, and leaves the user's own turn running", async () => {
     const { stub, daemon, cli, createPersona, dispose } = await setUp();
     try {
+      await createPersona("Chief");
       await createPersona("Coach");
       const never = new Promise<void>(() => {});
       stub.plan = {
@@ -375,7 +960,7 @@ describe("delegated work", () => {
     }
   });
 
-  it("wakes the assistant only for reported outcomes and tracks them on the issue", async () => {
+  it("posts a reported result without waking a model and tracks it on the issue", async () => {
     const { stub, cli, createPersona, messages, dispose } = await setUp();
     try {
       const coach = await createPersona("Coach");
@@ -411,7 +996,6 @@ describe("delegated work", () => {
             ],
           },
           { text: ["Long worker transcript"] },
-          { text: ["Totals are fixed"] },
         ],
       };
       const work = await cli<DelegatedWorkRecord>([
@@ -442,23 +1026,17 @@ describe("delegated work", () => {
       ]);
       const thread = await eventually(
         () => messages(coach.homeSessionId),
-        (items) =>
-          items.some(
-            (item) => item.role === "assistant" && item.kind === "response",
-          ),
+        (items) => items.some((item) => item.origin?.kind === "background"),
       );
-      const reports = thread.filter(
-        (item) => item.origin?.kind === "delegation",
-      );
-      expect(reports).toHaveLength(1);
-      expect(reports[0]?.origin).toMatchObject({
-        sessionId: work.sessionId,
-        outcome: "ready",
+      expect(thread).toHaveLength(1);
+      expect(thread[0]).toMatchObject({
+        role: "assistant",
+        content: "Totals fixed; rounding untested on refunds",
+        origin: {
+          kind: "background",
+          sources: [{ sessionId: work.sessionId, outcome: "ready" }],
+        },
       });
-      expect(reports[0]?.content).toContain(
-        "Summary: Totals fixed; rounding untested on refunds",
-      );
-      expect(reports[0]?.content).not.toContain("Long worker transcript");
 
       const detail = await cli<{
         issue: { statusCategory: string | null };

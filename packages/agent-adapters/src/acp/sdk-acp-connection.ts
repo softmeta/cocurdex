@@ -70,6 +70,12 @@ export const createSdkAcpConnection: AcpConnectionFactory = async ({
     .onNotification(methods.client.session.update, ({ params }) =>
       handlers.onSessionUpdate(params),
     );
+  const requestElicitation = handlers.requestElicitation;
+  if (requestElicitation) {
+    app.onRequest(methods.client.elicitation.create, ({ params }) =>
+      requestElicitation(params),
+    );
+  }
   const onExtRequest = handlers.onExtRequest;
   if (onExtRequest) {
     for (const method of extRequestMethods ?? []) {

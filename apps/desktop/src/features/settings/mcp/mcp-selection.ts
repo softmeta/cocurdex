@@ -6,8 +6,7 @@ import type {
 import type { McpDotState } from "./mcp-status-dot";
 
 export type McpSelection =
-  | { scope: McpServerScope; name: string }
-  | { scope: "new" };
+  { scope: McpServerScope; name: string } | { scope: "new" };
 
 export function serverSummary(config: McpServerConfig) {
   if (typeof config.url === "string") return config.url;

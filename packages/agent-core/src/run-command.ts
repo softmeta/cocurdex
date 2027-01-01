@@ -1,4 +1,4 @@
-import crossSpawn from "cross-spawn";
+import { spawn } from "cross-spawn";
 
 export interface RunCommandOptions {
   cwd?: string;
@@ -14,7 +14,7 @@ export function runCommand(
   options: RunCommandOptions = {},
 ): Promise<{ stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
-    const child = crossSpawn(command, [...args], {
+    const child = spawn(command, [...args], {
       cwd: options.cwd,
       env: options.env,
       stdio: ["ignore", "pipe", "pipe"],

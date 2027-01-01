@@ -55,7 +55,7 @@ Right-panel features (files, Git, notes, issues, decks, browser, PDF, terminal) 
 Persisted user data outlives any single release. Never delete, recreate, or rewrite a database on version changes.
 
 - Migrate `windilo.sqlite` forward in `packages/db/src/migrations.ts`, bumping `CURRENT_SCHEMA_VERSION` and adding a value-preserving step to `MIGRATION_STEPS` (add and backfill columns before dropping old ones).
-- Treat persisted JSON columns (`provider_snapshot_json`, `attachments_json`, `origin_json`, workflow artifacts) as versioned data: read old shapes, or migrate stored values in the same release.
+- Treat persisted JSON columns (`provider_snapshot_json`, `attachments_json`, `origin_json`) as versioned data: read old shapes, or migrate stored values in the same release.
 - Keep `getDefaultUserDataPath()` and `DATABASE_FILENAME` stable across channels and flavors.
 - Recreate only a file missing the `COCU` marker after moving it to `.bak-<timestamp>`. Refuse databases with a newer schema version without modifying them.
 - Pre-migration snapshots (`windilo.sqlite.pre-migration-<timestamp>`) keep the newest snapshot and up to three total once older than 14 days.

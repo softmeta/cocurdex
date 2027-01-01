@@ -8,11 +8,7 @@ import type {
 
 export type TeamStatus = "active" | "stopped";
 export type TeamMemberStatus =
-  | "spawning"
-  | "running"
-  | "idle"
-  | "error"
-  | "stopped";
+  "spawning" | "running" | "idle" | "error" | "stopped";
 
 export interface TeamRosterMember {
   name: string;
@@ -173,10 +169,7 @@ export const TEAM_TASK_STATUSES = [
 export type TeamTaskStatus = (typeof TEAM_TASK_STATUSES)[number];
 
 export type TeamTaskRejection =
-  | "TASK_BLOCKED"
-  | "EVIDENCE_REQUIRED"
-  | "REVIEW_REQUIRED"
-  | "SELF_APPROVAL";
+  "TASK_BLOCKED" | "EVIDENCE_REQUIRED" | "REVIEW_REQUIRED" | "SELF_APPROVAL";
 
 export function checkTeamTaskUpdate(input: {
   task: { status: string; assigneeSessionId: string | null };
@@ -306,11 +299,7 @@ export function renderTeammateBriefing(input: {
 }
 
 export type TeammateReportOutcome =
-  | "finished"
-  | "failed"
-  | "cancelled"
-  | "interrupted"
-  | "waiting";
+  "finished" | "failed" | "cancelled" | "interrupted" | "waiting";
 
 const TEAMMATE_REPORT_HEADERS: Record<TeammateReportOutcome, string> = {
   finished: "finished",

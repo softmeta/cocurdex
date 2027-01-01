@@ -1,13 +1,10 @@
 import type { DeckContent } from "@windilo/shared";
 
 export type PresenterMessage =
-  | { type: "show"; content: DeckContent; index: number }
-  | { type: "end" };
+  { type: "show"; content: DeckContent; index: number } | { type: "end" };
 
 export type AudienceMessage =
-  | { type: "ready" }
-  | { type: "navigate"; index: number }
-  | { type: "closed" };
+  { type: "ready" } | { type: "navigate"; index: number } | { type: "closed" };
 
 const CHANNEL_PREFIX = "windilo-deck-audience:";
 

@@ -1,6 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { readdirSync, rmSync } from "node:fs";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { clearLegacyProviderSecrets } from "./legacy-provider-secrets";
 
 const PRE_MIGRATION_SNAPSHOT_PREFIX = ".pre-migration-";
 const MAX_RETAINED_SNAPSHOTS = 3;
@@ -72,5 +74,22 @@ export function prunePreMigrationSnapshots(
   );
   for (const name of expired) {
     rmSync(path.join(directory, name), { force: true });
+  }
+}
+
+export function clearSnapshotProviderSecrets(databasePath: string): void {
+  const directory = path.dirname(databasePath);
+  const prefix = `${path.basename(databasePath)}${PRE_MIGRATION_SNAPSHOT_PREFIX}`;
+  for (const name of readdirSync(directory)) {
+    if (!name.startsWith(prefix)) continue;
+    let snapshot: DatabaseSync | null = null;
+    try {
+      snapshot = new DatabaseSync(path.join(directory, name));
+      clearLegacyProviderSecrets(snapshot);
+    } catch {
+      // An unreadable backup must not keep the app from opening its database.
+    } finally {
+      snapshot?.close();
+    }
   }
 }

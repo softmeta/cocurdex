@@ -4,11 +4,7 @@ import { desktopApi } from "@/lib";
 import { revalidateMemory, useMemoryStatus } from "./memory-queries";
 
 export type MemoryOnboardingStage =
-  | "hidden"
-  | "off"
-  | "installing"
-  | "failed"
-  | "ready";
+  "hidden" | "off" | "installing" | "failed" | "ready";
 
 const memoryEnablingAtom = atom(false);
 const memoryEnableFailureAtom = atom<string | null>(null);

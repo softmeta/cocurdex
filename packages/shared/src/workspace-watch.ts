@@ -9,8 +9,7 @@ export interface WorkspaceGitStateChangedDaemonEvent {
 }
 
 export type WorkspaceWatchDaemonEvent =
-  | WorkspaceFilesChangedDaemonEvent
-  | WorkspaceGitStateChangedDaemonEvent;
+  WorkspaceFilesChangedDaemonEvent | WorkspaceGitStateChangedDaemonEvent;
 
 export function isWorkspaceWatchDaemonEvent(event: {
   type: string;

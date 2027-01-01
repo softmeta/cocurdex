@@ -1,5 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { requestDaemon } from "@windilo/daemon/client";
+import {
+  DELEGATED_WORK_DELIVERIES,
+  DELEGATED_WORK_MODES,
+} from "@windilo/shared";
 import { withDaemon } from "./daemon-command";
 import {
   getRequiredFlag,
@@ -12,10 +16,12 @@ import { findPersonaByRef } from "./persona-commands";
 
 const LIST_USAGE = "windilo persona work list <persona> [--json]";
 const START_USAGE =
-  "windilo persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> [--title <title>] [--role <role>|--team <template>] [--worktree] [--host <paired computer>] [--issue <WND-12|id>] [--json]";
+  "windilo persona work start <persona> --workspace <id|name> --prompt <text>|--prompt-file <path> [--title <title>] [--role <role> [--pin-agent]|--team <template>] [--worktree] [--host <paired computer>] [--issue <WND-12|id>] [--mode inspect|plan|edit] [--base <ref>] [--from <session-id>] [--user-words <text>] [--attachments <id,id>] [--next-step <text>] [--goal <WND-12|id>] [--done-when <text>] [--json]";
 const SEND_USAGE =
-  "windilo persona work send <persona> <session-id> <message> [--json]";
+  "windilo persona work send <persona> <session-id> <message> [--delivery auto|steer|queue] [--json]";
 const STOP_USAGE = "windilo persona work stop <persona> <session-id> [--json]";
+const HAND_BACK_USAGE =
+  "windilo persona work hand-back <persona> <session-id> [--json]";
 const ARCHIVE_USAGE =
   "windilo persona work archive <persona> <session-id> [--json]";
 
@@ -26,7 +32,9 @@ export function personaWorkUsageLines() {
     `  ${START_USAGE}`,
     `  ${SEND_USAGE}`,
     `  ${STOP_USAGE}`,
+    `  ${HAND_BACK_USAGE}`,
     `  ${ARCHIVE_USAGE}`,
+    "  windilo persona work cleanup [--json]",
   ];
 }
 
@@ -41,6 +49,18 @@ async function promptFlag(parsed: ParsedArgs) {
   return getRequiredFlag(parsed, "prompt");
 }
 
+function choiceFlag<T extends string>(
+  parsed: ParsedArgs,
+  name: string,
+  choices: readonly T[],
+): T | null {
+  const value = stringFlag(parsed, name);
+  if (value === undefined) return null;
+  const choice = choices.find((item) => item === value);
+  if (!choice) throw new Error(`--${name} must be ${choices.join(", ")}`);
+  return choice;
+}
+
 function requiredArg(value: string | undefined, usage: string) {
   if (!value) throw new Error(`Usage: ${usage}`);
   return value;
@@ -51,6 +71,26 @@ export async function handlePersonaWorkCommand(
   parsed: ParsedArgs,
 ) {
   const [action, personaRef, ...rest] = args;
+  if (action === "cleanup") {
+    const items = await withDaemon(() =>
+      requestDaemon("personalAgent.cleanup.list"),
+    );
+    if (parsed.flags.has("json")) {
+      printResult(items, parsed);
+      return;
+    }
+    printRows(
+      items.map((item) => ({
+        ...item,
+        suggestion: item.removable
+          ? "can be removed"
+          : `keep: ${item.blockers.join(", ")}`,
+      })),
+      ["path", "branch", "suggestion"],
+      parsed,
+    );
+    return;
+  }
   if (action === "catalog") {
     printResult(
       await withDaemon(() =>
@@ -100,10 +140,20 @@ export async function handlePersonaWorkCommand(
         prompt,
         title: stringFlag(parsed, "title") ?? null,
         agentRole: stringFlag(parsed, "role") ?? null,
+        pinAgent: parsed.flags.get("pin-agent") === true,
         teamTemplate: stringFlag(parsed, "team") ?? null,
         isolateWorktree: parsed.flags.get("worktree") === true,
         host: stringFlag(parsed, "host") ?? null,
         issue: stringFlag(parsed, "issue") ?? null,
+        mode: choiceFlag(parsed, "mode", DELEGATED_WORK_MODES),
+        baseRef: stringFlag(parsed, "base") ?? null,
+        fromSessionId: stringFlag(parsed, "from") ?? null,
+        userWords: stringFlag(parsed, "user-words") ?? null,
+        attachments:
+          stringFlag(parsed, "attachments")?.split(",").filter(Boolean) ?? null,
+        nextStep: stringFlag(parsed, "next-step") ?? null,
+        goal: stringFlag(parsed, "goal") ?? null,
+        doneWhen: stringFlag(parsed, "done-when") ?? null,
       }),
     );
     printResult(work, parsed);
@@ -117,6 +167,7 @@ export async function handlePersonaWorkCommand(
         personaId: await personaId(personaRef, SEND_USAGE),
         sessionId,
         message,
+        delivery: choiceFlag(parsed, "delivery", DELEGATED_WORK_DELIVERIES),
       }),
     );
     printResult(work, parsed);
@@ -127,6 +178,17 @@ export async function handlePersonaWorkCommand(
     const work = await withDaemon(async () =>
       requestDaemon("personalAgent.work.stop", {
         personaId: await personaId(personaRef, STOP_USAGE),
+        sessionId,
+      }),
+    );
+    printResult(work, parsed);
+    return;
+  }
+  if (action === "hand-back") {
+    const sessionId = requiredArg(rest[0], HAND_BACK_USAGE);
+    const work = await withDaemon(async () =>
+      requestDaemon("personalAgent.work.handBack", {
+        personaId: await personaId(personaRef, HAND_BACK_USAGE),
         sessionId,
       }),
     );

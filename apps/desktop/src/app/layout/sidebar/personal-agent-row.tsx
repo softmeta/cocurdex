@@ -1,3 +1,4 @@
+import { previewLine } from "@windilo/client-runtime";
 import type { PersonalAgentRecord, SessionRecord } from "@windilo/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
@@ -55,13 +56,6 @@ function useHomeSessionState(sessionId: string) {
       questions?.some((question) => question.status === "pending"),
   );
   return { canMarkUnread, isUnread, needsAttention };
-}
-
-function previewLine(content: string) {
-  return content
-    .replace(/[`*_>#~]+/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 export function PersonalAgentRow({
@@ -177,14 +171,18 @@ export function PersonalAgentRow({
         >
           {t("menu.duplicate")}
         </SidebarContextMenuItem>
-        <ContextMenuSeparator />
-        <SidebarContextMenuItem
-          destructive
-          icon={Trash2}
-          onClick={() => actions.onDelete(agent)}
-        >
-          {t("menu.delete")}
-        </SidebarContextMenuItem>
+        {agent.isDefault ? null : (
+          <>
+            <ContextMenuSeparator />
+            <SidebarContextMenuItem
+              destructive
+              icon={Trash2}
+              onClick={() => actions.onDelete(agent)}
+            >
+              {t("menu.delete")}
+            </SidebarContextMenuItem>
+          </>
+        )}
       </ContextMenuContent>
     </ContextMenu>
   );

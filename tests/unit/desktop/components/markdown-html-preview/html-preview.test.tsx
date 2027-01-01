@@ -54,11 +54,11 @@ describe("HTML code fence preview", () => {
   it("keeps the stable code container at the latest line when streaming completes", async () => {
     const store = createStore();
     store.set(htmlPreviewLocationAtom, "browser");
-    const code = `<main>\n${"<p>Line</p>\n".repeat(80)}</main>`;
+    const partial = `\`\`\`html\n<main>\n${"<p>Line</p>\n".repeat(80)}`;
     const renderContent = (streaming: boolean) => (
       <Provider store={store}>
         <MarkdownRenderer
-          content={`\`\`\`html\n${code}\n\`\`\``}
+          content={streaming ? partial : `${partial}</main>\n\`\`\``}
           streaming={streaming}
         />
       </Provider>

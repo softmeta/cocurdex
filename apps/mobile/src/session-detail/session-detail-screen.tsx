@@ -24,6 +24,12 @@ import {
   usePersonaOfSession,
 } from "@/assistant";
 import { hostConnection } from "@/connection";
+import {
+  AgentRequestStrip,
+  type InteractionActions,
+  InteractionDock,
+  pendingInteraction,
+} from "@/interactions";
 import { usePreferences } from "@/preferences";
 import {
   ChatSessionRuntime,
@@ -38,11 +44,10 @@ import {
   useHeaderOverlap,
   useTransitionSettled,
 } from "@/ui";
-import { AgentRequestStrip } from "./agent-request-strip";
 import { Composer } from "./composer";
+import { useContextHandoffs } from "./context-handoffs";
 import { conversationTranscript } from "./conversation-transcript";
 import { pickImages, uploadImage } from "./image-attachments";
-import { type InteractionActions, InteractionDock } from "./interaction-dock";
 import {
   observedMessages,
   observedPhase,
@@ -63,7 +68,7 @@ import {
 import { SessionTitle } from "./session-title";
 import { sessionWorkspace, sessionWorkspacePath } from "./session-workspace";
 import { StatusLine } from "./status-line";
-import { buildTranscript, pendingInteraction } from "./transcript";
+import { buildTranscript } from "./transcript";
 import { condenseTranscript } from "./transcript-activity";
 import { type TranscriptHandle, TranscriptView } from "./transcript-view";
 import { useResponseStall } from "./use-response-stall";
@@ -160,6 +165,11 @@ export function SessionDetailScreen({
   );
   const conversation = persona !== null || chat;
   const presentation = sessionPresentation(persona !== null, chat);
+  const handoffs = useContextHandoffs(
+    host.hostId,
+    sessionId,
+    presentation === "work",
+  );
   const { activityDisplay } = usePreferences();
   const items = useMemo(() => {
     const transcriptItems = [
@@ -451,6 +461,7 @@ export function SessionDetailScreen({
           onAsk: canInteract ? ask : null,
           onRewind: canRewind && !running ? rewind : null,
           assistantRole: persona?.role ?? null,
+          handoffs,
           onOpenTool: (toolCallId) =>
             router.push({
               pathname: "/tool-call/[hostId]/[sessionId]/[toolCallId]",

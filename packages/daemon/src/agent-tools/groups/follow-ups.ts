@@ -12,6 +12,7 @@ export interface FollowUpToolDependencies {
   get(id: string): FollowUpRecord | null;
   create(payload: CreateFollowUpPayload): FollowUpRecord;
   cancel(id: string): FollowUpRecord;
+  resolveGoal(goal: string, personaId: string): Promise<string>;
   now?: () => Date;
 }
 
@@ -80,18 +81,28 @@ export function registerFollowUpTools(
             type: "integer",
             description: "When, as minutes from now; pass this or at",
           },
+          goal: {
+            type: "string",
+            description:
+              "The goal it is for, such as WND-12; it is cancelled when the goal closes",
+          },
         },
         required: ["note"],
         additionalProperties: false,
       },
     },
     isAvailable: isPersonal,
-    execute: async (caller, input) =>
-      deps.create({
-        agentId: await persona(caller),
+    execute: async (caller, input) => {
+      const agentId = await persona(caller);
+      return deps.create({
+        agentId,
         note: String(input.note),
         dueAt: followUpDueAt(input, deps.now?.() ?? new Date()),
-      }),
+        ...(typeof input.goal === "string" && input.goal.trim()
+          ? { goalIssueId: await deps.resolveGoal(input.goal, agentId) }
+          : {}),
+      });
+    },
   });
 
   registry.register({

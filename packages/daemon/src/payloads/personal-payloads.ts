@@ -1,4 +1,6 @@
 import {
+  ASSISTANT_AUTONOMY,
+  ASSISTANT_QUEUE_LIMIT,
   PERSONAL_AGENT_SOUL_MAX_LENGTH,
   PERSONAL_AGENT_TOOL_PROFILES,
   PERSONAL_AGENT_USER_ADDRESS_MAX_LENGTH,
@@ -30,6 +32,7 @@ const userAddressSchema = z
   .max(PERSONAL_AGENT_USER_ADDRESS_MAX_LENGTH * 4)
   .nullish();
 const toolProfileSchema = z.enum(PERSONAL_AGENT_TOOL_PROFILES).optional();
+const autonomySchema = z.enum(ASSISTANT_AUTONOMY).optional();
 const allowedSkillsSchema = z
   .array(boundedTextSchema(128).min(1))
   .max(256)
@@ -43,11 +46,15 @@ export const personalPayloadSchemas: PayloadSchemas = {
       userAddress: userAddressSchema,
       toolProfile: toolProfileSchema,
       allowedSkills: allowedSkillsSchema,
+      autonomy: autonomySchema,
     }),
   ),
   "personalAgent.draft": exact<Payload<"personalAgent.draft">>()(
     z.object({ locale: z.enum(supportedLocales).nullish() }),
   ),
+  "personalAgent.ensureDefault": exact<
+    Payload<"personalAgent.ensureDefault">
+  >()(z.object({ locale: z.enum(supportedLocales).nullish() })),
   "personalAgent.greet": exact<Payload<"personalAgent.greet">>()(
     z.object({
       id: idSchema,
@@ -65,6 +72,16 @@ export const personalPayloadSchemas: PayloadSchemas = {
       pinned: z.boolean().optional(),
       muted: z.boolean().optional(),
       sortOrder: z.number().finite().optional(),
+      autonomy: autonomySchema,
+      autonomyNoticeSeen: z.boolean().optional(),
+      background: z.boolean().optional(),
+      queuePaused: z.boolean().optional(),
+      relayRoleIds: z.array(z.string().min(1).max(200)).max(20).optional(),
+      queueLimit: z
+        .int()
+        .min(ASSISTANT_QUEUE_LIMIT.min)
+        .max(ASSISTANT_QUEUE_LIMIT.max)
+        .optional(),
     }),
   ),
   "personalAgent.duplicate": exact<Payload<"personalAgent.duplicate">>()(

@@ -34,7 +34,10 @@ import {
   listGrokBuildProviderModels,
   readGrokBuildRateLimits,
 } from "../grok-build";
-import { antigravitySessionMeta } from "./antigravity-session-meta";
+import {
+  antigravitySessionMeta,
+  antigravitySteersWithPrompt,
+} from "./antigravity-session-meta";
 import {
   antigravityDetachedReplies,
   normalizeAntigravityToolCall,
@@ -50,6 +53,7 @@ interface AcpAgentAdapterProfile {
   sessionMeta?(
     initialized: InitializeResponse,
   ): Record<string, unknown> | undefined;
+  steersWithPrompt?: AcpAgentAdapterOptions["steersWithPrompt"];
   createAdapter?(
     launch: AcpLaunch,
     connectionFactory?: AcpConnectionFactory,
@@ -67,6 +71,7 @@ const adapterProfiles: Readonly<Record<string, AcpAgentAdapterProfile>> = {
     detachedReplies: antigravityDetachedReplies,
     normalizeToolCall: normalizeAntigravityToolCall,
     sessionMeta: antigravitySessionMeta,
+    steersWithPrompt: antigravitySteersWithPrompt,
   },
   cursor: {
     authMethodPriority: () => ["cursor_login"],
@@ -128,6 +133,7 @@ export function createAcpRegistryAdapter(
     detachedReplies: profile.detachedReplies,
     normalizeToolCall: profile.normalizeToolCall,
     sessionMeta: profile.sessionMeta,
+    steersWithPrompt: profile.steersWithPrompt,
   };
   return new AcpAgentAdapter(options, connectionFactory);
 }

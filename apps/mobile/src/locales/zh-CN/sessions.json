@@ -92,6 +92,12 @@
     "description": "在 {{host}} 上开始的会话会显示在这里。",
     "title": "没有会话"
   },
+  "handoff": {
+    "delta_other": "已将 {{sources}} 的 {{count}} 条新消息交接给 {{target}}",
+    "fork_other": "分叉会话，已将 {{count}} 条消息交接给 {{target}}",
+    "full_other": "已将 {{sources}} 的 {{count}} 条消息交接给 {{target}}",
+    "native_other": "沿用 {{target}} 的原生会话分叉，包含 {{count}} 条消息"
+  },
   "image": {
     "close": "关闭"
   },
@@ -237,7 +243,7 @@
       "claude-bypass-permissions": "跳过所有权限确认",
       "claude-default": "编辑和命令前都会询问",
       "claude-plan": "只做计划，不编辑也不执行命令",
-      "codex-auto": "读写工作区文件并执行命令，联网或越界编辑前询问",
+      "codex-auto": "读写工作区文件并执行命令，联网或越界编辑由 Codex 自动审查，必要时询问",
       "codex-full-access": "不再询问，可编辑工作区外文件并联网",
       "codex-read-only": "只读取工作区文件，编辑和联网前询问",
       "grok-always-approve": "自动批准所有工具调用",
@@ -277,8 +283,19 @@
     "saving": "正在保存"
   },
   "request": {
+    "answerBy": "请在 {{time}} 前答复",
+    "approveAlways": "始终允许",
+    "approveGoal": "这件事内都允许",
+    "approveOnce": "允许一次",
+    "cancel": "取消",
     "decline": "不做",
-    "done": "已完成"
+    "deny": "拒绝",
+    "done": "已完成",
+    "other": "其他答案",
+    "otherPlaceholder": "写下你的答案",
+    "reason": "推荐理由：{{reason}}",
+    "recommended": "推荐",
+    "send": "发送"
   },
   "runtime": {
     "default": "默认",
@@ -316,6 +333,8 @@
   },
   "search": "搜索会话",
   "sessionConfig": {
+    "agentHandoff": "发送下一条消息时，会把当前对话交接给新的 Agent。模型和模式会恢复为该 Agent 的默认值。",
+    "agentWhileRunning": "先停止会话，再切换 Agent。",
     "close": "关闭",
     "mcp": "MCP 服务器",
     "mcpNone": "此会话没有报告 MCP 服务器。",

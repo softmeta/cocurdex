@@ -20,7 +20,7 @@ export function inboxUsageLines() {
     "  windilo inbox brief [--tz <zone>] [--json]",
     "  windilo inbox brief post [--tz <zone>] [--locale en-US|zh-CN] [--json]",
     "  windilo inbox requests [--session <session-id>] [--json]",
-    "  windilo inbox resolve <request-id> --done|--decline [--note <text>] [--json]",
+    "  windilo inbox resolve <request-id> --done|--decline|--answer <option or text> [--note <text>] [--json]",
   ];
 }
 
@@ -51,6 +51,22 @@ function briefLines(brief: Brief) {
     ),
     ...section("Failures", brief.failures.map(itemLine)),
   ];
+}
+
+/** An option of the request by id or label, or what the user wrote instead. */
+async function answerTo(id: string, answer: string) {
+  const requests = await requestDaemon("agentRequest.list", {
+    sessionId: null,
+  });
+  const wanted = answer.trim().toLocaleLowerCase();
+  const option = requests
+    .find((request) => request.id === id)
+    ?.options.find(
+      (item) => item.id === wanted || item.label.toLocaleLowerCase() === wanted,
+    );
+  return option
+    ? { option: option.id, text: null }
+    : { option: null, text: answer };
 }
 
 export async function handleInboxCommand(
@@ -127,16 +143,21 @@ export async function handleInboxCommand(
     const id = args[0];
     const done = parsed.flags.get("done") === true;
     const declined = parsed.flags.get("decline") === true;
-    if (!id || done === declined) {
+    const answer = stringFlag(parsed, "answer");
+    if (
+      !id ||
+      [done, declined, answer !== undefined].filter(Boolean).length !== 1
+    ) {
       throw new Error(
-        "Usage: windilo inbox resolve <request-id> --done|--decline [--note <text>]",
+        "Usage: windilo inbox resolve <request-id> --done|--decline|--answer <option or text> [--note <text>]",
       );
     }
-    const request = await withDaemon(() =>
+    const request = await withDaemon(async () =>
       requestDaemon("agentRequest.resolve", {
         id,
-        outcome: done ? "done" : "declined",
+        outcome: declined ? "declined" : "done",
         note: stringFlag(parsed, "note") ?? null,
+        answer: answer === undefined ? null : await answerTo(id, answer),
       }),
     );
     printResult(request, parsed);

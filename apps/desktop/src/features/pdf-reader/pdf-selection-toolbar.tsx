@@ -28,8 +28,7 @@ interface PdfHighlightSelectionToolbarProps {
 }
 
 export type PdfSelectionToolbarProps =
-  | PdfTextSelectionToolbarProps
-  | PdfHighlightSelectionToolbarProps;
+  PdfTextSelectionToolbarProps | PdfHighlightSelectionToolbarProps;
 
 export function PdfSelectionToolbar(props: PdfSelectionToolbarProps) {
   const { t } = useTranslation("editor");

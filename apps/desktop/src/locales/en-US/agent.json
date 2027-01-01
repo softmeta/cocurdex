@@ -40,9 +40,20 @@
     "workedFor": "Worked for {{duration}}"
   },
   "agentRequest": {
+    "answerBy": "Answer by {{time}}",
+    "approveAlways": "Always allow",
+    "approveGoal": "Allow for this goal",
+    "approveOnce": "Allow once",
+    "cancel": "Cancel",
     "decline": "Decline",
+    "deny": "Deny",
     "done": "Done",
-    "panelLabel": "Asked of you"
+    "other": "Other answer",
+    "otherPlaceholder": "Your answer",
+    "panelLabel": "Asked of you",
+    "reason": "Recommendation: {{reason}}",
+    "recommended": "Recommended",
+    "send": "Send"
   },
   "assistantMessage": {
     "askAbout": "Ask about this",
@@ -140,10 +151,10 @@
     "allowed": "Allowed",
     "allowOnce": "Allow once",
     "alwaysAllow": "Always allow",
-    "claudeAction": "Allow Claude to {{action}} {{target}}?",
     "command": "Command",
     "denied": "Denied",
     "deny": "Deny",
+    "fileAction": "Allow the agent to {{action}} {{target}}?",
     "files": "Files",
     "path": "Path",
     "pattern": "Pattern",

@@ -6,12 +6,7 @@ import {
 export type { AppUpdateChannel } from "./app-update-channel";
 
 export type AppUpdateStatus =
-  | "checking"
-  | "downloading"
-  | "error"
-  | "idle"
-  | "ready"
-  | "unsupported";
+  "checking" | "downloading" | "error" | "idle" | "ready" | "unsupported";
 
 export interface AppUpdateState {
   availableVersion: string | null;

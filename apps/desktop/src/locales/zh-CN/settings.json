@@ -943,6 +943,10 @@
       "body": "有 Agent 正在等待你的回答。",
       "title": "Agent 需要输入"
     },
+    "stalled": {
+      "body": "有智能体已一小时没有任何活动。",
+      "title": "智能体长时间没有进展"
+    },
     "systemNotifications": {
       "description": "Agent 运行结束或需要你关注时显示系统通知。",
       "title": "系统通知"
@@ -1515,7 +1519,7 @@
     "roleMissing": "角色已被删除",
     "rolePlaceholder": "选择角色",
     "runLimits": {
-      "description": "队友和脚本 agent 发起的运行。达到上限后按顺序排队；你自己发起的运行不会等待，但计入上限。",
+      "description": "助理派出的工作、队友和脚本 agent 发起的运行。达到上限后按顺序排队；你自己发起的运行不会等待，但计入上限。",
       "invalid": "请输入允许范围内的整数。",
       "maxConcurrentRuns": {
         "description": "所有会话合计同时运行的数量，包括你发起的（1–64）。",

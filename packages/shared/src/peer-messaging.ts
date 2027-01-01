@@ -52,8 +52,7 @@ export function choosePeerDelivery(target: {
 export type RequesterReportDelivery = PeerMessageDelivery | "hold";
 
 export type RequesterReportDecision =
-  | { kind: "skip" }
-  | { kind: "deliver"; delivery: RequesterReportDelivery };
+  { kind: "skip" } | { kind: "deliver"; delivery: RequesterReportDelivery };
 
 export function decideRequesterReport(input: {
   dropped: boolean;

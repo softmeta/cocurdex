@@ -7,7 +7,9 @@ import {
 } from "expo-notifications";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
+import { AppState } from "react-native";
 import { hosts, selectHost } from "@/hosts";
+import { withdrawSettledNotifications } from "./withdraw-settled";
 
 setNotificationHandler({
   handleNotification: async () => ({
@@ -43,7 +45,13 @@ function subscribeNotificationRoutes(router: AppRouter) {
   const subscription = addNotificationResponseReceivedListener((response) =>
     openSession(router, response),
   );
-  return () => subscription.remove();
+  const withdraw = () => void withdrawSettledNotifications().catch(() => {});
+  const appState = AppState.addEventListener("change", withdraw);
+  withdraw();
+  return () => {
+    subscription.remove();
+    appState.remove();
+  };
 }
 
 export function useNotificationRoutes() {

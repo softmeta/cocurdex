@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { requestDaemon } from "@windilo/daemon/client";
 import {
+  ASSISTANT_AUTONOMY,
   type MessageRecord,
   type PersonalAgentRecord,
   type PersonalAgentRolePayload,
@@ -25,8 +26,8 @@ export function personaUsageLines() {
   return [
     "  windilo persona list [--json]",
     "  windilo persona show <persona> [--json]",
-    "  windilo persona create --name <name> [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--json]",
-    "  windilo persona update <persona> [--name <name>] [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--pin|--unpin] [--mute|--unmute] [--json]",
+    "  windilo persona create --name <name> [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto|legacy] [--json]",
+    "  windilo persona update <persona> [--name <name>] [--provider <id> --model <id>] [--description <text>] [--instructions <text>|--instructions-file <path>] [--soul <text>|--soul-file <path>] [--user-address <text>] [--tool-profile full|delegated] [--allowed-skills <names|all>] [--autonomy ask|balanced|auto|legacy] [--background on|off] [--pause-queue|--resume-queue] [--queue-limit <n>] [--relay-roles <role,role>] [--pin|--unpin] [--mute|--unmute] [--json]",
     "  windilo persona duplicate <persona> --name <name> [--json]",
     "  windilo persona delete <persona>",
     "  windilo persona send <persona> <message> [--wait] [--timeout <seconds>] [--json]",
@@ -263,6 +264,26 @@ function toolProfileFlag(parsed: ParsedArgs) {
   throw new Error("--tool-profile must be 'full' or 'delegated'");
 }
 
+function autonomyFlag(parsed: ParsedArgs) {
+  const value = parsed.flags.get("autonomy");
+  if (value === undefined) return undefined;
+  const level = ASSISTANT_AUTONOMY.find((item) => item === value);
+  if (level) return level;
+  throw new Error(`--autonomy must be ${ASSISTANT_AUTONOMY.join(", ")}`);
+}
+
+function backgroundFlag(parsed: ParsedArgs) {
+  const value = parsed.flags.get("background");
+  if (value === undefined) return undefined;
+  if (value === "on" || value === "off") return value === "on";
+  throw new Error("--background must be 'on' or 'off'");
+}
+
+function queueLimitFlag(parsed: ParsedArgs) {
+  const value = stringFlag(parsed, "queue-limit");
+  return value === undefined ? undefined : Number(value);
+}
+
 function allowedSkillsFlag(parsed: ParsedArgs): string[] | null | undefined {
   const value = parsed.flags.get("allowed-skills");
   if (value === undefined) return undefined;
@@ -286,6 +307,7 @@ async function createPersona(parsed: ParsedArgs) {
   const userAddress = userAddressFlag(parsed);
   const toolProfile = toolProfileFlag(parsed);
   const allowedSkills = allowedSkillsFlag(parsed);
+  const autonomy = autonomyFlag(parsed);
   return withDaemon(() =>
     requestDaemon("personalAgent.create", {
       role: { ...personalAgentRoleDraft(name), ...changes },
@@ -293,6 +315,7 @@ async function createPersona(parsed: ParsedArgs) {
       ...(userAddress === undefined ? {} : { userAddress }),
       ...(toolProfile === undefined ? {} : { toolProfile }),
       ...(allowedSkills === undefined ? {} : { allowedSkills }),
+      ...(autonomy === undefined ? {} : { autonomy }),
     }),
   );
 }
@@ -303,8 +326,16 @@ async function updatePersona(args: string[], parsed: ParsedArgs) {
   const userAddress = userAddressFlag(parsed);
   const toolProfile = toolProfileFlag(parsed);
   const allowedSkills = allowedSkillsFlag(parsed);
+  const autonomy = autonomyFlag(parsed);
   const pinned = toggleFlag(parsed, "pin", "unpin");
   const muted = toggleFlag(parsed, "mute", "unmute");
+  const background = backgroundFlag(parsed);
+  const queuePaused = toggleFlag(parsed, "pause-queue", "resume-queue");
+  const queueLimit = queueLimitFlag(parsed);
+  const relayRoles = stringFlag(parsed, "relay-roles")
+    ?.split(",")
+    .map((ref) => ref.trim())
+    .filter(Boolean);
   return withDaemon(async () => {
     const agent = await findPersona(args, "windilo persona update <persona>");
     const payload: UpdatePersonalAgentPayload = { id: agent.id };
@@ -317,6 +348,21 @@ async function updatePersona(args: string[], parsed: ParsedArgs) {
     if (allowedSkills !== undefined) payload.allowedSkills = allowedSkills;
     if (pinned !== undefined) payload.pinned = pinned;
     if (muted !== undefined) payload.muted = muted;
+    if (autonomy !== undefined) payload.autonomy = autonomy;
+    if (background !== undefined) payload.background = background;
+    if (queuePaused !== undefined) payload.queuePaused = queuePaused;
+    if (queueLimit !== undefined) payload.queueLimit = queueLimit;
+    if (relayRoles !== undefined) {
+      const roles = await requestDaemon("agentRole.list");
+      payload.relayRoleIds = relayRoles.map((ref) => {
+        const role = roles.find(
+          (item) =>
+            item.id === ref || item.name.toLowerCase() === ref.toLowerCase(),
+        );
+        if (!role) throw new Error(`No agent role matches "${ref}"`);
+        return role.id;
+      });
+    }
     return requestDaemon("personalAgent.update", payload);
   });
 }

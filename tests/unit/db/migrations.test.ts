@@ -9,6 +9,7 @@ import {
   UnsupportedDatabaseVersionError,
   WINDILO_APPLICATION_ID,
 } from "@windilo/db/internal/migrations";
+import { createSqlitePersonalAgentRepository } from "@windilo/db/internal/personal/sqlite-personal-agent-repository";
 import { createSqliteMessageTurnStatsRepository } from "@windilo/db/internal/repositories/sqlite-message-turn-stats-repository";
 import { createSqliteWorkReportRepository } from "@windilo/db/internal/work-reports/sqlite-work-report-repository";
 import { createSqliteWorkspaceTrustRepository } from "@windilo/db/internal/workspace-trust/sqlite-workspace-trust-repository";
@@ -1395,6 +1396,15 @@ describe("initializeDatabase", () => {
       createdAt: now,
       resolvedAt: null,
       notifiedAt: null,
+      options: [],
+      recommended: null,
+      reason: null,
+      answer: null,
+      goalIssueId: null,
+      expiresAt: null,
+      remindedAt: null,
+      supersededBy: null,
+      background: false,
     };
     requests.insert(request);
     expect(() => requests.insert({ ...request, id: "q2" })).toThrow();
@@ -2675,5 +2685,95 @@ describe("initializeDatabase", () => {
     expect(database.prepare("SELECT title FROM issues").all()).toEqual([
       { title: "Follow up" },
     ]);
+  });
+
+  it("migrates v59 to v60 adding goals and background work while existing assistants keep acting as they did", () => {
+    const database = new DatabaseSync(":memory:");
+    initializeDatabase(database);
+    const now = "2026-12-30T00:00:00.000Z";
+    database.exec(`
+      DROP TABLE assistant_goals;
+      DROP TABLE assistant_events;
+      DROP TABLE assistant_waits;
+      DROP TABLE assistant_counters;
+      ALTER TABLE delegations DROP COLUMN relay_of;
+      ALTER TABLE delegations DROP COLUMN agent_pinned;
+      DROP TABLE application_actions;
+      DROP TABLE application_grants;
+      ALTER TABLE follow_ups DROP COLUMN goal_issue_id;
+      DROP TABLE assistant_batches;
+      ALTER TABLE personal_agents DROP COLUMN autonomy;
+      ALTER TABLE personal_agents DROP COLUMN background;
+      ALTER TABLE delegations DROP COLUMN goal_issue_id;
+      ALTER TABLE agent_requests DROP COLUMN options_json;
+      ALTER TABLE agent_requests DROP COLUMN background;
+      DROP TABLE work_reports;
+      CREATE TABLE work_reports (
+        session_id TEXT PRIMARY KEY,
+        run_id TEXT,
+        report_json TEXT,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+      );
+      INSERT INTO workspaces (id, name, root_paths, created_at, updated_at, last_opened_at)
+      VALUES ('w1', 'Shop', '[]', '${now}', '${now}', '${now}');
+      INSERT INTO sessions (id, workspace_id, title, agent_type, status, write_mode, created_at, updated_at)
+      VALUES ('s1', 'w1', 'Fix checkout', 'pi', 'idle', 'read-only', '${now}', '${now}');
+      INSERT INTO messages (id, session_id, role, content, attachments_json, created_at)
+      VALUES ('m1', 's1', 'user', 'hello', '[]', '${now}');
+      INSERT INTO notes (id, workspace_id, kind, title, body_markdown, created_at, updated_at)
+      VALUES ('n1', 'w1', 'note', 'Spec', 'body', '${now}', '${now}');
+      INSERT INTO issues (id, title, workspace_id, created_at, updated_at)
+      VALUES ('i1', 'Bug', 'w1', '${now}', '${now}');
+      INSERT INTO work_reports (session_id, run_id, report_json, updated_at)
+      VALUES ('s1', 'r1', '{"status":"ready","summary":"Fixed"}', '${now}');
+      INSERT INTO agent_roles (id, name, agent_id, created_at, updated_at)
+      VALUES ('r1', 'Coach', 'pi', '${now}', '${now}');
+      INSERT INTO personal_agents (id, role_id, home_session_id, tool_profile, created_at, updated_at)
+      VALUES ('p1', 'r1', 's1', 'full', '${now}', '${now}');
+      INSERT INTO delegations (work_session_id, persona_id, requester_session_id, created_at)
+      VALUES ('s1', 'p1', 's1', '${now}');
+      INSERT INTO agent_requests (id, session_id, kind, request_key, title, detail, created_at)
+      VALUES ('q1', 's1', 'sign-in', 'mcp:linear', 'Sign in', '', '${now}');
+      PRAGMA user_version = 59;
+    `);
+
+    initializeDatabase(database);
+
+    expect(database.prepare("SELECT * FROM work_reports").all()).toEqual([
+      {
+        session_id: "s1",
+        run_id: "r1",
+        report_json: '{"status":"ready","summary":"Fixed"}',
+        updated_at: now,
+        handed_back_at: null,
+        mode: null,
+      },
+    ]);
+    expect(
+      createSqlitePersonalAgentRepository(database).getById("p1"),
+    ).toMatchObject({
+      autonomy: "legacy",
+      toolProfile: "full",
+      background: true,
+      queueLimit: 2,
+    });
+    expect(
+      createSqliteAgentRequestRepository(database).getById("q1"),
+    ).toMatchObject({ status: "open", options: [], background: false });
+    expect(
+      database.prepare("SELECT goal_issue_id FROM delegations").all(),
+    ).toEqual([{ goal_issue_id: null }]);
+    for (const [table, id] of [
+      ["workspaces", "w1"],
+      ["sessions", "s1"],
+      ["messages", "m1"],
+      ["notes", "n1"],
+      ["issues", "i1"],
+    ]) {
+      expect(database.prepare(`SELECT id FROM ${table}`).all()).toEqual([
+        { id },
+      ]);
+    }
   });
 });

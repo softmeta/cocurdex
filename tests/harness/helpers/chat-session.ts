@@ -11,10 +11,11 @@ import type { StubLlmServer } from "./llm-stub";
 export async function saveStubProvider(
   daemon: DaemonProcess,
   stub: StubLlmServer,
+  providerId = "e2e-stub",
 ) {
   const now = new Date().toISOString();
   const provider: ProviderConfigRecord = {
-    id: "e2e-stub",
+    id: providerId,
     name: "E2E Stub",
     baseUrl: stub.baseUrl,
     enabled: true,
@@ -24,7 +25,7 @@ export async function saveStubProvider(
     updatedAt: now,
   };
   const model: ProviderModelRecord = {
-    providerId: "e2e-stub",
+    providerId,
     modelId: "e2e-model",
     name: "E2E Model",
     api: "openai-completions",

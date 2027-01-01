@@ -19,12 +19,36 @@ export default interface Resources {
       muted: "Muted";
       working: "Working";
     };
+    autonomy: {
+      ask: "Ask every time";
+      askDescription: "Asks before every application call that changes something.";
+      auto: "Mostly on its own";
+      autoDescription: "Asks only before high-risk calls such as deleting, merging, publishing, or paying.";
+      background: "Handle results in the background";
+      backgroundDescription: "Reads what its work sessions return in a separate thread and tells you only what matters.";
+      balanced: "Balanced";
+      balancedDescription: "Does what you asked for and local changes; asks before anything else that reaches outside.";
+      label: "Approval for applications";
+      legacy: "Never ask";
+      legacyDescription: "Calls connected applications without asking, even for high-risk actions.";
+      noticeKeep: "Keep as is";
+      noticeText: "This assistant calls connected applications without asking you. Turn on approval to be asked before it deletes, publishes, or does something you did not request.";
+      noticeTitle: "Approval is available for application calls";
+      noticeTurnOn: "Turn on approval";
+      profile: "Local tools";
+      profileDelegated: "Through work sessions";
+      profileFull: "Used directly";
+      queueLimit: "Queued goals worked on at once";
+      relay: "Agents to fall back on";
+      relayDescription: "When a work session's agent runs out of quota, its work may move to one of these.";
+      section: "Permissions and automation";
+    };
     brief: {
       title: "Today";
     };
     empty: {
-      description: "Assistants keep context, follow up on work, and report back to you.";
-      title: "No assistants yet";
+      description: "Connect a model on your computer and your chief of staff appears here.";
+      title: "No model connected yet";
     };
     form: {
       avatar: {
@@ -71,6 +95,51 @@ export default interface Resources {
       userAddress: "How it addresses you";
       userAddressPlaceholder: "Your name or nickname; it asks if left empty";
     };
+    goal: {
+      accept: "Confirm done";
+      cancel: "Cancel";
+      check: {
+        blocked: "Not verified";
+        done: "Done";
+        todo: "To do";
+        unverified: "Not verified: {{reason}}";
+      };
+      checks: "Checks";
+      conclusion: "Result so far";
+      done: "Done";
+      doneWhen: "Done when";
+      drop: "Drop";
+      dropped: "Dropped";
+      feedbackPlaceholder: "What should change?";
+      hold: {
+        blocked: "Blocked by {{issue}}";
+        hostOffline: "The computer is offline";
+        noSlot: "Waiting for a free place";
+        noWorkspace: "Needs a workspace";
+        paused: "Paused";
+        startFailed: "Could not start: {{reason}}";
+      };
+      inProgress: "In progress";
+      inReview: "Ready for your review";
+      later: "Look at it later";
+      next: "Next: {{action}}";
+      noChecks: "No checks were recorded, so nothing here is verified.";
+      openIssue: "Open {{issue}}";
+      queue: {
+        pause: "Pause queue";
+        pauseAll: "Pause for all assistants";
+        pauseOwn: "Pause for this assistant";
+        pausedAll: "The queue is paused for all assistants.";
+        pausedOwn: "This assistant's queue is paused.";
+        resume: "Resume";
+        title: "Queued";
+      };
+      requestChanges: "Request changes";
+      sendFeedback: "Send";
+      verify: "How to verify";
+      waiting: "Waiting";
+      waitingFor: "Waiting for: {{what}}";
+    };
     inbox: {
       kind: {
         approval: "Needs approval";
@@ -88,31 +157,52 @@ export default interface Resources {
     overview: {
       cancelFollowUp: "Cancel follow-up";
       description: "Coordinate work, keep context, and follow through.";
+      failure: {
+        credential: "Failed: sign-in needed";
+        permission: "Failed: access refused";
+        quota: "Failed: out of quota";
+        transient: "Failed: connection trouble";
+      };
       followUps: "Follow-ups";
+      handBack: "Hand back";
       host: "Routines run on the connected computer while its background service is online.";
       issues: "Issues";
       needsYou: "Needs you";
       nextRun: "Next run: {{time}}";
-      noWork: "Work delegated by this assistant will appear here.";
+      noWork: "Nothing in progress. What you ask this assistant for appears here.";
       notes: "Notes";
       paused: "Paused";
       pausedFailures: "Paused after failures";
       resources: "Context and resources";
-      results: "Recent results";
+      results: "Recently finished";
+      review: "To review";
       routines: "Routines";
       routinesFailed: "Routines couldn't load.";
+      rule: {
+        allow: "Always allowed";
+        ask: "Always asks";
+        reset: "Clear this rule";
+        title: "Application rules";
+      };
+      snoozed: "Review later";
       state: {
         archived: "Archived";
         cancelled: "Cancelled";
         completed: "Turn completed";
         failed: "Failed";
+        hostOffline: "{{host}} is offline";
         idle: "Idle";
         interrupted: "Interrupted";
+        queued: "Waiting for a free slot";
         running: "Running";
+        stalled: "No activity since {{time}}";
+        waitingForYou: "Waiting for you";
+        waitingOnHost: "Waiting for you on {{host}}";
       };
       title: "Overview";
+      tookOver: "You took over";
       unscheduled: "No next run scheduled";
-      work: "Delegated work";
+      work: "In progress";
       workFailed: "Work couldn't load.";
     };
     thread: {
@@ -585,6 +675,16 @@ export default interface Resources {
       description: "Sessions you start on {{host}} appear here.";
       title: "No Sessions";
     };
+    handoff: {
+      delta_one: "Handed {{count}} new message from {{sources}} to {{target}}";
+      delta_other: "Handed {{count}} new messages from {{sources}} to {{target}}";
+      fork_one: "Forked with {{count}} message handed to {{target}}";
+      fork_other: "Forked with {{count}} messages handed to {{target}}";
+      full_one: "Handed {{count}} message from {{sources}} to {{target}}";
+      full_other: "Handed {{count}} messages from {{sources}} to {{target}}";
+      native_one: "Forked {{target}}'s own thread with {{count}} message";
+      native_other: "Forked {{target}}'s own thread with {{count}} messages";
+    };
     image: {
       close: "Close";
     };
@@ -735,7 +835,7 @@ export default interface Resources {
         "claude-bypass-permissions": "Skips every permission prompt";
         "claude-default": "Asks before edits and commands";
         "claude-plan": "Plans only; no edits or commands";
-        "codex-auto": "Edits workspace files and runs commands; asks before network or outside edits";
+        "codex-auto": "Edits workspace files and runs commands; Codex reviews network and outside edits and asks when needed";
         "codex-full-access": "Never asks; can edit files outside the workspace and reach the network";
         "codex-read-only": "Reads workspace files; asks before edits or network access";
         "grok-always-approve": "Approves every tool call automatically";
@@ -775,8 +875,19 @@ export default interface Resources {
       saving: "Saving";
     };
     request: {
+      answerBy: "Answer by {{time}}";
+      approveAlways: "Always allow";
+      approveGoal: "Allow for this goal";
+      approveOnce: "Allow once";
+      cancel: "Cancel";
       decline: "Decline";
+      deny: "Deny";
       done: "Done";
+      other: "Other answer";
+      otherPlaceholder: "Your answer";
+      reason: "Recommendation: {{reason}}";
+      recommended: "Recommended";
+      send: "Send";
     };
     runtime: {
       default: "Default";
@@ -814,6 +925,8 @@ export default interface Resources {
     };
     search: "Search sessions";
     sessionConfig: {
+      agentHandoff: "Your next message hands this conversation to the new agent. Model and mode go back to that agent's defaults.";
+      agentWhileRunning: "Stop the session before switching its agent.";
       close: "Close";
       mcp: "MCP servers";
       mcpNone: "This session reports no MCP servers.";

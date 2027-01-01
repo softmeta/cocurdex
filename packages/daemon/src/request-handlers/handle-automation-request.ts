@@ -22,6 +22,8 @@ const AUTOMATION_PREFIXES = [
   "teamTemplate.",
 ] as const;
 
+const USER_ACTOR = { kind: "user" } as const;
+
 type AutomationMethod = Extract<
   DaemonMethod,
   `${(typeof AUTOMATION_PREFIXES)[number]}${string}`
@@ -172,6 +174,8 @@ export async function handleAutomationRequest(
       return service.personalAgents.draft(request.params);
     case "personalAgent.create":
       return service.personalAgents.create(request.params);
+    case "personalAgent.ensureDefault":
+      return service.personalAgents.ensureDefault(request.params);
     case "personalAgent.greet":
       return service.personalAgents.greet(request.params);
     case "personalAgent.update":
@@ -191,8 +195,55 @@ export async function handleAutomationRequest(
       return service.delegations.send(request.params);
     case "personalAgent.work.stop":
       return service.delegations.stop(request.params);
+    case "personalAgent.work.handBack":
+      return service.delegations.handBack(request.params);
     case "personalAgent.work.archive":
       return service.delegations.archive(request.params);
+    case "personalAgent.actions.list":
+      return service.applicationActions.list(request.params);
+    case "personalAgent.applicationRule.list":
+      return service.applicationActions.rules(request.params.personaId);
+    case "personalAgent.applicationRule.set":
+      return service.applicationActions.setRule(request.params);
+    case "personalAgent.goal.assign":
+      return service.goals.assign(
+        request.params.goal,
+        request.params.personaId,
+        USER_ACTOR,
+      );
+    case "personalAgent.cleanup.list":
+      return service.workCleanup();
+    case "personalAgent.metrics.get":
+      return service.assistantMetrics.report(
+        request.params.personaId,
+        request.params.days ?? undefined,
+      );
+    case "personalAgent.queue.get":
+      return service.assistantQueue();
+    case "personalAgent.queue.setPaused":
+      return service.setAssistantQueuePaused(request.params.paused);
+    case "personalAgent.wait.list":
+      return service.waits.list(request.params);
+    case "personalAgent.wait.create":
+      return service.waits.create(request.params);
+    case "personalAgent.wait.cancel":
+      return service.waits.cancel(request.params.id);
+    case "personalAgent.goal.list":
+      return service.goals.list(request.params);
+    case "personalAgent.goal.get":
+      return service.goals.read(request.params);
+    case "personalAgent.goal.create":
+      return service.goals.create(request.params, USER_ACTOR);
+    case "personalAgent.goal.update":
+      return service.goals.update(request.params, USER_ACTOR);
+    case "personalAgent.goal.accept":
+      return service.goals.accept(request.params, USER_ACTOR);
+    case "personalAgent.goal.reopen":
+      return service.reopenGoal(request.params, USER_ACTOR);
+    case "personalAgent.goal.drop":
+      return service.goals.drop(request.params, USER_ACTOR);
+    case "personalAgent.goal.snooze":
+      return service.goals.snooze(request.params, request.params.until);
     case "delegation.remote.catalog":
       return service.remoteWork.catalog();
     case "delegation.remote.start":
@@ -209,6 +260,8 @@ export async function handleAutomationRequest(
       );
     case "delegation.remote.stop":
       return service.remoteWork.stop(request.params);
+    case "delegation.remote.handBack":
+      return service.remoteWork.handBack(request.params);
     case "delegation.remote.archive":
       return service.remoteWork.archive(request.params);
     case "inbox.list":

@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import os, { homedir } from "node:os";
 import { closeDurableHosts } from "@windilo/agent-adapters";
 import { loginPiProvider } from "@windilo/agent-adapters/provider-auth";
+import type { PersonalAgentRow } from "@windilo/db";
 import { DAEMON_PROTOCOL_VERSION } from "@windilo/rpc";
 import type {
   AgentEvent,
@@ -38,15 +39,22 @@ import type {
 } from "@windilo/shared";
 import {
   type AgentRequestRecord,
+  ASSISTANT_QUEUE_PAUSED_SETTING_KEY,
+  type AssistantGoal,
+  type AssistantQueueState,
   buildPolicy,
   type HostPrincipal,
+  handoffFiles,
+  type IssueActor,
   isAgentEvent,
   isFeatureEnabled,
   isSessionRuntimeEvent,
   isToolCallId,
+  type MessageOrigin,
   OFFICIAL_PUSH_GATEWAY_URL,
   PERSONAL_AGENT_RUNTIME_ID,
   PERSONAL_WORKSPACE_ID,
+  type ReopenGoalPayload,
   toolMayMutateWorkspace,
   untrustedPermissionMode,
   validateSessionId,
@@ -55,6 +63,7 @@ import { AcpRegistryService, AgentAuthService } from "./acp-registry";
 import { AgentRequestService } from "./agent-requests";
 import { AgentToolBridge, registerDaemonAgentTools } from "./agent-tools";
 import { AgentCatalog, AgentRoleService } from "./agents";
+import { ApplicationActions } from "./application-actions";
 import { ApplicationService } from "./application-service";
 import { AssistantSessions } from "./assistant/assistant-sessions";
 import { DaemonAttachmentStore } from "./attachment-store";
@@ -65,12 +74,23 @@ import { DaemonDataService } from "./data-service";
 import { DaemonDeckService, DeckAssetStore } from "./decks";
 import {
   DelegationModule,
+  type OwnershipDependencies,
   pendingInteractionKind,
   RemoteWorkHost,
+  sessionTakenOver,
   WorkReports,
+  WorkStallMonitor,
 } from "./delegation";
+import { isWorkWorkspace } from "./delegation/work-targets";
 import { logDaemonDiagnostic } from "./diagnostics";
 import { loadExecutionTree } from "./execution-tree";
+import {
+  createGoalIssues,
+  GoalQueue,
+  GoalService,
+  reopenGoal,
+  WorkGoals,
+} from "./goals";
 import {
   createTrafficMeter,
   HostAccessService,
@@ -91,10 +111,15 @@ import { getDefaultUserDataPath } from "./paths";
 import { DaemonPdfAnnotationsService } from "./pdf-annotations";
 import { PeerMessagingService } from "./peer-messaging";
 import {
+  AssistantBackground,
+  AssistantMetrics,
   FollowUpService,
+  listWorkCleanup,
   PersonaDeliveryBridge,
   PersonalAgentService,
   personaGreetingPrompt,
+  renderAssistantTurnState,
+  unansweredInputsBefore,
 } from "./personal";
 import { DaemonProviderService } from "./provider";
 import { generateSessionText } from "./provider/session-title";
@@ -139,6 +164,12 @@ import { createKeepAwake } from "./system";
 import { TeamModule, type TeammateReportCommand } from "./team";
 import { TerminalService } from "./terminal";
 import {
+  createWaitService,
+  isWaitSignIn,
+  type WaitService,
+  waitLabel,
+} from "./waits";
+import {
   createWorkspaceChangeCoordinator,
   type WorkspaceChangeCoordinator,
 } from "./workspace-changes";
@@ -169,6 +200,11 @@ function errorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
 
+/** Past this the provider has dropped its cache, so a new thread costs less than the old history. */
+/** Changes that can make room for, unblock, or add queued work. */
+const QUEUE_AREAS = new Set<string>(["personal", "issues", "workspaces"]);
+
+const BACKGROUND_THREAD_IDLE_MS = 60 * 60 * 1000;
 const CHECKPOINT_RECONCILE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 export class WindiloDaemonService {
@@ -179,6 +215,8 @@ export class WindiloDaemonService {
   readonly peerMessaging: PeerMessagingService;
   readonly team: TeamModule;
   readonly delegations: DelegationModule;
+  private readonly workOwnership: OwnershipDependencies;
+  private readonly workStalls: WorkStallMonitor;
   readonly remoteHosts: RemoteHosts;
   readonly remoteWork: RemoteWorkHost;
   readonly scriptRuns: ScriptRunModule;
@@ -196,6 +234,8 @@ export class WindiloDaemonService {
   readonly agentAuth: AgentAuthService;
   readonly providerCredentials: ProviderCredentials;
   readonly providerLogins: ProviderLoginSessions;
+  /** Sessions whose running turn already asked the user; its end is not announced on top. */
+  private readonly askedThisTurn = new Set<string>();
   private startupRecovery: Promise<void> | null = null;
   private stopping = false;
   readonly commitMessageService: DaemonCommitMessageService;
@@ -211,6 +251,12 @@ export class WindiloDaemonService {
   private readonly personaDelivery: PersonaDeliveryBridge;
   readonly mcp: DaemonMcpService;
   readonly applications: ApplicationService;
+  readonly goals: GoalService;
+  readonly applicationActions: ApplicationActions;
+  readonly waits: WaitService;
+  readonly assistantMetrics: AssistantMetrics;
+  private readonly goalQueue: GoalQueue;
+  readonly assistantBackground: AssistantBackground;
   readonly pdfAnnotationsService: DaemonPdfAnnotationsService;
   readonly attachments: DaemonAttachmentStore;
   readonly workspaces: WorkspaceHost;
@@ -341,6 +387,8 @@ export class WindiloDaemonService {
         this.providerService.listCompatibleProviderModels(
           PERSONAL_AGENT_RUNTIME_ID,
         ),
+      preferredModel: () =>
+        this.state.getAgentProviderDefault(PERSONAL_AGENT_RUNTIME_ID),
       hasMessages: async (sessionId) =>
         (await this.state.listMessagesBySessionId(sessionId)).length > 0,
       writeGreeting: async (sessionId, input) => {
@@ -365,8 +413,15 @@ export class WindiloDaemonService {
       },
       removeDependents: async (agentId) => {
         await this.delegations.forgetPersona(agentId);
+        this.goals.forgetPersona(agentId);
+        this.applicationActions.forgetPersona(agentId);
+        const threads = this.assistantBackground.sessionIds(agentId);
+        this.assistantBackground.forgetPersona(agentId);
+        for (const sessionId of threads) await this.removeSession(sessionId);
         await this.removeRoutinesOf(agentId);
         this.followUps.deleteForAgent(agentId);
+        this.waits.forgetPersona(agentId);
+        this.assistantMetrics.forgetPersona(agentId);
       },
       applyRole: (agentId, homeSessionId, role) =>
         this.applyPersonaRole(agentId, homeSessionId, role),
@@ -412,6 +467,42 @@ export class WindiloDaemonService {
           areas: ["routines"],
         }),
     });
+    const backgroundTurns = createRoutineSessions({
+      getPersona: (id) => this.state.data.personalAgents.getById(id),
+      createSession: (input) => this.createSession(input),
+      archiveSession: (sessionId) => this.archiveSession(sessionId),
+      sendSessionMessage: (command) => this.sendSessionMessage(command),
+      waitForSessionTurn: (sessionId) => this.waitForSessionTurn(sessionId),
+      stopSessionTurn: (sessionId) => this.stopSessionWork(sessionId),
+    });
+    this.assistantMetrics = new AssistantMetrics({
+      repository: this.state.data.assistantCounters,
+      personaOfHome: (sessionId) =>
+        this.state.data.personalAgents.findByHomeSession(sessionId)?.id ?? null,
+    });
+    this.assistantBackground = new AssistantBackground({
+      repository: this.state.data.assistantEvents,
+      persona: (id) => this.state.data.personalAgents.getById(id),
+      ensureSession: (persona) => this.backgroundSession(persona),
+      getMessage: (id) => this.state.getMessageById(id),
+      hasActiveRun: (sessionId) => this.runs.hasActiveRun(sessionId),
+      send: (command) => this.submitSessionMessage(command),
+      awaitTurn: backgroundTurns.awaitTurn,
+      onTurn: (persona) =>
+        this.assistantMetrics.count(persona.id, "backgroundTurns"),
+      onCredential: (persona) => {
+        this.agentRequests.create({
+          sessionId: persona.homeSessionId,
+          kind: "sign-in",
+          key: "assistant-credential",
+          title: "My model needs a working sign-in",
+          detail:
+            "I cannot reach my model, so what came back from my work is waiting. Check the provider's sign-in or key in Settings; I try again every half hour.",
+          background: true,
+        });
+      },
+      post: (persona, message) => this.postBackgroundResult(persona, message),
+    });
     this.followUps = new FollowUpService({
       repository: this.state.data.followUps,
       personaExists: (id) =>
@@ -426,10 +517,75 @@ export class WindiloDaemonService {
     this.agentRequests = new AgentRequestService({
       repository: this.state.data.agentRequests,
       deliver: (request) => this.deliverAgentRequestNotice(request),
+      onCreated: (request) => {
+        this.assistantMetrics.count(
+          this.state.data.personalAgents.findByHomeSession(request.sessionId)
+            ?.id ??
+            this.state.data.delegations.get(request.sessionId)?.personaId,
+          "questions",
+        );
+        if (this.runs.hasActiveRun(request.sessionId)) {
+          this.askedThisTurn.add(request.sessionId);
+        }
+        this.raiseAlert({
+          sessionId: request.sessionId,
+          kind: request.kind === "approval" ? "approval" : "question",
+          detail: request.title,
+          requestId: request.id,
+          at: request.createdAt,
+        });
+      },
+      onResolved: (request) => {
+        this.applicationActions.resolved(request);
+        if (request.status === "done" && isWaitSignIn(request)) {
+          this.waits.resumeUnavailable();
+        }
+      },
+      remind: (request) =>
+        this.outbox.alert(
+          {
+            sessionId: request.sessionId,
+            kind: "question",
+            detail: request.title,
+            requestId: null,
+            at: new Date().toISOString(),
+          },
+          "turn",
+        ),
       announceChanged: () =>
         this.events.emit("daemon.event", {
           type: "data.changed",
           areas: ["agent"],
+        }),
+    });
+    this.applicationActions = new ApplicationActions({
+      repository: this.state.data.applicationActions,
+      autonomy: (personaId) =>
+        this.state.data.personalAgents.getById(personaId)?.autonomy ?? "ask",
+      request: (payload) => this.agentRequests.create(payload),
+      announceChanged: () =>
+        this.events.emit("daemon.event", {
+          type: "data.changed",
+          areas: ["personal"],
+        }),
+    });
+    this.applicationActions.recover();
+    this.waits = createWaitService({
+      state: this.state,
+      goals: () => this.goals,
+      delegations: () => this.delegations,
+      requests: () => this.agentRequests,
+      background: this.assistantBackground,
+      resolveIssue: (ref) => this.dataService.resolveIssue(ref),
+      gitHubToken: (personaId) => this.applications.gitHubToken(personaId),
+      hasActiveRun: (sessionId) => this.runs.hasActiveRun(sessionId),
+      submit: (command) => this.submitSessionMessage(command),
+      onExpired: (personaId) =>
+        this.assistantMetrics.count(personaId, "waitsExpired"),
+      announceChanged: () =>
+        this.events.emit("daemon.event", {
+          type: "data.changed",
+          areas: ["personal"],
         }),
     });
     this.outbox = new OutboxService({
@@ -489,6 +645,10 @@ export class WindiloDaemonService {
       personalAgents: this.personalAgents,
       memory: this.memory,
       routines: this.routines,
+      assistantState: (personaId, sessionId) =>
+        this.assistantState(personaId, sessionId),
+      handlingEvents: (sessionId) =>
+        this.assistantBackground.reporting(sessionId),
       announceAgentChange: () =>
         this.events.emit("daemon.event", {
           type: "data.changed",
@@ -595,8 +755,10 @@ export class WindiloDaemonService {
       getRunReply: (sessionId, runId) =>
         this.state.getRunReply(sessionId, runId),
       latestRun: (sessionId) => this.state.getLatestRun(sessionId),
-      stopSession: (sessionId, options) =>
-        this.stopTeammateSession(sessionId, options),
+      stopSession: async (sessionId, options) => {
+        await this.stopTeammateSession(sessionId, options);
+        this.delegations.onTeammateStopped(sessionId);
+      },
       track: (work) => void this.runs.track(work),
       onReportFailed: (error) =>
         logDaemonDiagnostic("warn", "team.reportFailed", {
@@ -615,45 +777,118 @@ export class WindiloDaemonService {
         });
       },
     });
+    this.workOwnership = {
+      reports: new WorkReports(this.state.data.workReports),
+      hasDirectUserMessage: (sessionId) =>
+        this.state.hasDirectUserMessage(sessionId),
+    };
+    this.workStalls = new WorkStallMonitor({
+      hasActiveRun: (sessionId) => this.runs.hasActiveRun(sessionId),
+      waitingFor: (sessionId) =>
+        pendingInteractionKind(
+          this.runtime.getPendingInteractions(),
+          sessionId,
+        ),
+      watches: async (sessionId) =>
+        this.isAssistantWork(sessionId) &&
+        !(await sessionTakenOver(this.workOwnership, sessionId)),
+      announceChanged: () => this.announceSessionsChanged(),
+      notify: (sessionId, since) =>
+        this.outbox.alert(
+          {
+            sessionId,
+            kind: "stalled",
+            detail: null,
+            requestId: null,
+            at: since,
+          },
+          "turn",
+        ),
+      onFailed: (error) =>
+        logDaemonDiagnostic("warn", "delegation.stallCheckFailed", { error }),
+    });
     const workSessions = {
       createSession: (input: CreateSessionPayload) => this.createSession(input),
       saveSession: (session: SessionRecord) => this.state.saveSession(session),
-      createWorktree: (input: { workspaceId: string; branch: string }) =>
-        this.worktrees.createWorktree(input),
+      createWorktree: (input: {
+        workspaceId: string;
+        branch: string;
+        startPoint?: string;
+      }) => this.worktrees.createWorktree(input),
       sendSessionMessage: (command: SendSessionCommand) =>
         this.sendSessionMessage(command),
       hasActiveRun: (sessionId: string) => this.runs.hasActiveRun(sessionId),
       teamBusy: (sessionId: string) => this.team.leadTeamBusy(sessionId),
+      teamProgress: (sessionId: string, turnEndedAt: string | null) =>
+        this.team.progressSince(sessionId, turnEndedAt),
+      waitingFor: (sessionId: string) =>
+        pendingInteractionKind(
+          this.runtime.getPendingInteractions(),
+          sessionId,
+        ),
+      ...this.workOwnership,
+      queuedBy: (sessionId: string) => this.runCapacity.limitOn(sessionId),
+      stalledSince: (sessionId: string) =>
+        this.workStalls.stalledSince(sessionId),
       supportsSteering: (session: SessionRecord) =>
         this.agents.supportsSteering(session),
-      listMessages: (sessionId: string) =>
-        this.state.listMessagesBySessionId(sessionId),
-      hasDirectUserMessage: (sessionId: string) =>
-        this.state.hasDirectUserMessage(sessionId),
+      changedFiles: (sessionId: string) => this.changedFiles(sessionId),
       archiveSession: (sessionId: string) => this.archiveSession(sessionId),
       deleteSession: (sessionId: string) =>
         this.sessionLifecycle.deleteSession(sessionId),
     };
-    const waitingFor = (sessionId: string) =>
-      pendingInteractionKind(this.runtime.getPendingInteractions(), sessionId);
-    const workReports = new WorkReports(this.state.data.workReports);
     this.remoteWork = new RemoteWorkHost({
       ...workSessions,
-      reports: workReports,
       listWorkspaces: () => this.state.listWorkspaces(),
       listRoles: () => this.listAgentRoles(),
       getSession: (sessionId) => this.state.getSession(sessionId),
       stopSession: (sessionId) => this.stopSessionWork(sessionId),
+      assertUploaded: (attachments) =>
+        this.workspaces.assertUploadedAttachments(attachments),
       latestRun: (sessionId) => this.state.getLatestRun(sessionId),
       getRunReply: (sessionId, runId) =>
         this.state.getRunReply(sessionId, runId),
-      waitingFor,
       announceChanged: () => this.announceSessionsChanged(),
     });
+    const goalIssues = createGoalIssues(this.dataService);
+    const workOf = (issueId: string) => this.delegations.workOf(issueId);
+    const openWaits = (issueId: string) => this.goalWaits(issueId);
+    this.goals = new GoalService({
+      repository: this.state.data.goals,
+      issues: goalIssues,
+      personaExists: (id) =>
+        this.state.data.personalAgents.getById(id) !== null,
+      workOf,
+      openWaits,
+      onClosed: (goal) => {
+        this.agentRequests.withdrawForGoal(goal.issueId);
+        this.waits.cancelForGoal(goal.issueId);
+        this.followUps.cancelForGoal(goal.issueId);
+        this.onGoalClosed(goal);
+      },
+      announceChanged: () =>
+        this.events.emit("daemon.event", {
+          type: "data.changed",
+          areas: ["personal"],
+        }),
+    });
+    this.dataService.onIssueChanged = (issue, actor) => {
+      if (actor?.kind !== "session") this.goals.onIssueChanged(issue);
+      this.waits.poke("issue", issue.id);
+    };
     this.delegations = new DelegationModule({
       ...workSessions,
-      waitingFor,
-      reports: workReports,
+      goals: new WorkGoals({
+        goals: this.goals,
+        workOf,
+        openWaits,
+        deleteIssue: (id) => goalIssues.delete(id),
+      }),
+      leadOf: async (sessionId) =>
+        (await this.team.findForSession(sessionId))?.team.leadSessionId ?? null,
+      userTurnMessage: (sessionId) => this.userTurnMessage(sessionId),
+      listMessages: (sessionId) =>
+        this.state.listMessagesBySessionId(sessionId),
       issues: {
         resolve: async (ref) => {
           const issue = await this.dataService.resolveIssue(ref);
@@ -663,6 +898,8 @@ export class WindiloDaemonService {
           this.dataService.startIssueWork(issueId, sessionId),
         comment: (sessionId, body) =>
           this.dataService.commentSessionIssues(sessionId, body),
+        commentOn: (issueId, body, sessionId) =>
+          goalIssues.comment(issueId, body, { kind: "session", sessionId }),
       },
       remote: remoteWorkGateway(this.remoteHosts),
       repository: this.state.data.delegations,
@@ -685,6 +922,22 @@ export class WindiloDaemonService {
         this.submitSessionMessage(command, options),
       stopSession: (sessionId) => this.stopSessionWork(sessionId),
       latestRun: (sessionId) => this.state.getLatestRun(sessionId),
+      failedCalls: (sessionId, runId) => this.failedCalls(sessionId, runId),
+      background: this.assistantBackground,
+      acted: async (sessionId, runId) =>
+        (await this.state.listToolCallsBySessionId(sessionId)).some(
+          (call) => call.runId === runId,
+        ),
+      relayRoles: (personaId) =>
+        this.state.data.personalAgents.getById(personaId)?.relayRoleIds ?? [],
+      hasOpenRequest: (sessionId) =>
+        this.agentRequests
+          .listOpen()
+          .some((request) => request.sessionId === sessionId),
+      onStarted: (personaId) =>
+        this.assistantMetrics.count(personaId, "workSessions"),
+      onRelayed: (personaId) =>
+        this.assistantMetrics.count(personaId, "relays"),
       getRunReply: (sessionId, runId) =>
         this.state.getRunReply(sessionId, runId),
       getMessage: (messageId) => this.state.getMessageById(messageId),
@@ -698,6 +951,33 @@ export class WindiloDaemonService {
           error: errorMessage(error, "Unknown error"),
         }),
       announceChanged: () => this.announceSessionsChanged(),
+    });
+    this.goalQueue = new GoalQueue({
+      goals: this.goals,
+      persona: (id) => this.state.data.personalAgents.getById(id),
+      paused: async () => (await this.assistantQueue()).paused,
+      activeRuns: () => this.runs.activeRuns().length,
+      limits: () => this.settings.readAgentRunLimits(),
+      relations: async (issueId) =>
+        (await this.dataService.getIssueDetail({ id: issueId }))?.relations ??
+        [],
+      onlyWorkspace: async () => {
+        const known = (await this.state.listWorkspaces()).filter(
+          isWorkWorkspace,
+        );
+        return known.length === 1 ? (known[0]?.id ?? null) : null;
+      },
+      hosts: async () => (await this.delegations.catalog()).hosts ?? [],
+      start: (payload) => this.delegations.start(payload),
+      digest: (personaId, titles) => this.alertQueueDigest(personaId, titles),
+    });
+    this.events.on("daemon.event", (event: WindiloDaemonEvent) => {
+      if (
+        event.type === "data.changed" &&
+        event.areas.some((area) => QUEUE_AREAS.has(area))
+      ) {
+        this.goalQueue.poke();
+      }
     });
     this.scriptRuns = new ScriptRunModule({
       repository: this.state.scriptRuns,
@@ -735,6 +1015,10 @@ export class WindiloDaemonService {
         }),
     );
     registerDaemonAgentTools(this.agentTools.registry, {
+      applicationActions: this.applicationActions,
+      askedByUser: (sessionId) => this.askedByUser(sessionId),
+      goals: this.goals,
+      background: this.assistantBackground,
       state: this.state,
       peerMessaging: this.peerMessaging,
       team: this.team,
@@ -746,7 +1030,9 @@ export class WindiloDaemonService {
       delegations: this.delegations,
       remoteWork: this.remoteWork,
       routines: this.routines,
+      workCleanup: () => this.workCleanup(),
       followUps: this.followUps,
+      waits: this.waits,
       agentRequests: this.agentRequests,
       workspaces: this.workspaces,
       settings: this.settings,
@@ -760,18 +1046,23 @@ export class WindiloDaemonService {
       emit: (event) => this.runtime.emitAgentEvent(event),
       afterPersistedEvents: (work) => this.runtime.withEventPersistence(work),
       onRunSettled: (run) => {
-        void this.startNextQueuedFollowUp(run.sessionId);
+        void this.continueQueue(run.sessionId).finally(() =>
+          this.waits.poke("session", run.sessionId),
+        );
       },
-      onRunEnded: (run) => this.runCapacity.onRunEnded(run),
+      onRunEnded: (run) => {
+        this.runCapacity.onRunEnded(run);
+        this.goalQueue.poke();
+      },
       now: () => new Date().toISOString(),
       createId: () => crypto.randomUUID(),
     });
     this.runCapacity = new RunCapacity({
       readLimits: () => this.settings.readAgentRunLimits(),
-      activeAgentTypes: () => this.activeAgentTypes(),
+      activeRuns: () => this.runs.activeRuns(),
       getSession: (sessionId) => this.state.getSession(sessionId),
       hasActiveRun: (sessionId) => this.runs.hasActiveRun(sessionId),
-      dispatchQueued: (sessionId) => this.startNextQueuedFollowUp(sessionId),
+      dispatchQueued: (sessionId) => this.resumeQueuedSession(sessionId),
       expireRun: (sessionId, runId, reason) =>
         this.expireRun(sessionId, runId, reason),
       track: (work) => void this.runs.track(work),
@@ -854,6 +1145,9 @@ export class WindiloDaemonService {
       queuedFollowUps: this.queuedFollowUps,
       personaIdForSession: (session) =>
         this.personalAgents.personaForSession(session)?.id ?? null,
+      isAssistantWork: (sessionId) => this.isAssistantWork(sessionId),
+      endHandBack: (sessionId) =>
+        this.workOwnership.reports.endHandBack(sessionId),
       isStopping: () => this.stopping,
       dispatchSteeringMessage: (payload, userMessage, providerConfig) =>
         this.dispatchSteeringMessage(payload, userMessage, providerConfig),
@@ -862,6 +1156,7 @@ export class WindiloDaemonService {
     this.sessionLifecycle = new SessionLifecycleService({
       state: this.state,
       agents: this.agents,
+      sessionConfig: this.sessionConfig,
       personalAgents: this.personalAgents,
       team: this.team,
       scriptRuns: this.scriptRuns,
@@ -936,6 +1231,7 @@ export class WindiloDaemonService {
         this.applySessionRuntime(payload, principal),
       removeSession: (sessionId) => this.removeSession(sessionId),
       submitSessionMessage: (command) => this.submitSessionMessage(command),
+      background: this.assistantBackground,
     });
     void this.reconcileWorkspaceChanges();
     this.checkpointReconcileTimer = setInterval(
@@ -980,15 +1276,20 @@ export class WindiloDaemonService {
           messageId: event.messageId,
         });
       }
+      this.assistantMetrics.onAgentEvent(event);
       await this.team.onAgentEvent(event);
+      this.workStalls.onAgentEvent(event);
       await this.delegations.onAgentEvent(event);
       const alert = pushTriggerForEvent(event, new Date());
-      if (alert && !this.reportedByAssistant(alert)) {
-        void this.outbox
-          .alert(alert, "turn")
-          .catch((error: unknown) =>
-            logDaemonDiagnostic("warn", "outbox.alertFailed", { error }),
-          );
+      const asked =
+        event.type === "turn.completed" &&
+        this.askedThisTurn.delete(event.sessionId);
+      if (
+        alert &&
+        !(asked && alert.kind === "turnCompleted") &&
+        !this.reportedByAssistant(alert)
+      ) {
+        this.raiseAlert(alert);
       }
       if (event.type === "state.changed" && event.status === "error") {
         await this.workspaceChanges.failTurn(event.sessionId, "failed");
@@ -1007,12 +1308,21 @@ export class WindiloDaemonService {
     }
   }
 
+  private raiseAlert(alert: PushTrigger) {
+    void this.outbox
+      .alert(alert, "turn")
+      .catch((error: unknown) =>
+        logDaemonDiagnostic("warn", "outbox.alertFailed", { error }),
+      );
+  }
+
   private reportedByAssistant(alert: PushTrigger) {
     const turnEnd =
       alert.kind === "turnCompleted" || alert.kind === "turnFailed";
     return (
       turnEnd &&
-      (this.delegations.reporting(alert.sessionId) ||
+      (this.isBackgroundThread(alert.sessionId) ||
+        this.delegations.reporting(alert.sessionId) ||
         this.remoteWork.reporting(alert.sessionId))
     );
   }
@@ -1031,13 +1341,18 @@ export class WindiloDaemonService {
       await this.scriptRuns.resumeInterrupted();
       await this.team.recoverReports();
       await this.delegations.recoverReports();
+      if (!this.stopping) await this.requeueHeldWork();
       await this.decks.collectUnusedImages();
       await this.personalAgents.reconcileRoles();
       if (!this.stopping) {
         this.routines.start();
         this.followUps.start();
+        this.waits.start();
+        this.goalQueue.start();
         this.agentRequests.start();
+        this.assistantBackground.start();
         this.outbox.start();
+        this.workStalls.start();
       }
     } catch {
       logDaemonDiagnostic("warn", "daemon.recoveryUnavailable");
@@ -1335,6 +1650,11 @@ export class WindiloDaemonService {
     return this.sessionTurns.getSessionExecutionContext(sessionId);
   }
 
+  getSessionInteractions(sessionId: string) {
+    validateSessionId(sessionId);
+    return this.runtime.getSessionInteractions(sessionId);
+  }
+
   getSessionRuntimeState(sessionId: string) {
     validateSessionId(sessionId);
     return this.sessionRuntimeStates.get(sessionId);
@@ -1483,15 +1803,293 @@ export class WindiloDaemonService {
     return this.sessionTurns.waitForSessionTurn(sessionId);
   }
 
-  private async activeAgentTypes() {
-    const sessions = await Promise.all(
-      this.runs.activeRuns().map((run) => this.state.getSession(run.sessionId)),
+  private isAssistantWork(sessionId: string) {
+    return (
+      this.delegations.reporting(sessionId) ||
+      this.remoteWork.reporting(sessionId)
     );
-    return sessions.flatMap((session) => (session ? [session.agentType] : []));
+  }
+
+  /** The next queued input runs at once, except an assistant's, which waits its turn for a slot. */
+  private async continueQueue(sessionId: string) {
+    const next = this.queuedFollowUps.peek(sessionId);
+    if (next?.payload.origin && this.isAssistantWork(sessionId)) {
+      this.runCapacity.hold(sessionId, null);
+      this.runCapacity.startWaiting();
+      return;
+    }
+    await this.startNextQueuedFollowUp(sessionId);
+  }
+
+  /** Delegated work that waited for a slot when the daemon stopped gets back in line. */
+  private async requeueHeldWork() {
+    for (const sessionId of await this.state.listSessionsWithQueuedInputs()) {
+      if (!this.isAssistantWork(sessionId)) continue;
+      if (this.runs.hasActiveRun(sessionId)) continue;
+      const status = this.state.getLatestRun(sessionId)?.status ?? "completed";
+      if (status !== "completed") continue;
+      if (await sessionTakenOver(this.workOwnership, sessionId)) continue;
+      this.runCapacity.hold(sessionId, null);
+    }
+    this.runCapacity.startWaiting();
   }
 
   private expireRun(sessionId: string, runId: string, reason: string) {
     return this.sessionTurns.expireRun(sessionId, runId, reason);
+  }
+
+  private async assistantState(personaId: string, sessionId: string) {
+    try {
+      const work = await this.delegations.known(personaId);
+      const home =
+        this.state.data.personalAgents.getById(personaId)?.homeSessionId;
+      const sessionIds = new Set([
+        sessionId,
+        home,
+        ...work.map((item) => item.sessionId),
+      ]);
+      return renderAssistantTurnState({
+        now: new Date(),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        goals: await this.goals.list({ personaId }),
+        work,
+        requests: this.agentRequests
+          .listOpen()
+          .filter((request) => sessionIds.has(request.sessionId)),
+        followUps: this.followUps.list(personaId, "pending"),
+      });
+    } catch (error) {
+      logDaemonDiagnostic("warn", "persona.turnStateFailed", { error });
+      return null;
+    }
+  }
+
+  private async changedFiles(sessionId: string) {
+    const [toolCalls, changes] = await Promise.all([
+      this.state.listToolCallsBySessionId(sessionId),
+      this.state.turnChangeSets.listBySessionId(sessionId),
+    ]);
+    return [
+      ...new Set([
+        ...handoffFiles(toolCalls).changed,
+        ...Object.values(changes).flatMap((change) =>
+          change.files.map((file) => file.path),
+        ),
+      ]),
+    ];
+  }
+
+  /** What a goal waits for besides its running sessions. */
+  private goalWaits(issueId: string): string[] {
+    const sessions = new Set(
+      this.state.data.delegations
+        .listByGoal(issueId)
+        .map((row) => row.workSessionId),
+    );
+    return [
+      ...this.agentRequests
+        .listOpen()
+        .filter(
+          (request) =>
+            request.goalIssueId === issueId || sessions.has(request.sessionId),
+        )
+        .map((request) => request.title),
+      ...this.waits.openFor(issueId).map(waitLabel),
+    ];
+  }
+
+  workCleanup() {
+    return listWorkCleanup({
+      worktrees: () => this.worktrees.listManagedWorktrees(),
+      workOf: (sessionId) => this.delegations.holding(sessionId),
+    });
+  }
+
+  private onGoalClosed(goal: AssistantGoal) {
+    this.delegations.archiveFinished(goal.issueId);
+    if (goal.phase !== "done") return;
+    this.assistantMetrics.count(goal.personaId, "goalsDone");
+    void this.delegations
+      .workOf(goal.issueId)
+      .then((work) => {
+        if (work.every((item) => !item.userTookOver)) {
+          this.assistantMetrics.count(goal.personaId, "goalsUnaided");
+        }
+      })
+      .catch((error: unknown) =>
+        logDaemonDiagnostic("warn", "assistantMetrics.goalFailed", { error }),
+      );
+  }
+
+  async assistantQueue(): Promise<AssistantQueueState> {
+    const stored = await this.state.getAppSetting(
+      ASSISTANT_QUEUE_PAUSED_SETTING_KEY,
+    );
+    return { paused: stored === "true" };
+  }
+
+  async setAssistantQueuePaused(paused: boolean) {
+    await this.state.setAppSetting(
+      ASSISTANT_QUEUE_PAUSED_SETTING_KEY,
+      String(paused),
+    );
+    this.events.emit("daemon.event", {
+      type: "data.changed",
+      areas: ["personal"],
+    });
+    return { paused };
+  }
+
+  private alertQueueDigest(personaId: string, titles: readonly string[]) {
+    const persona = this.state.data.personalAgents.getById(personaId);
+    if (!persona) return;
+    this.alertHomeThread(
+      persona.homeSessionId,
+      titles.join("\n"),
+      new Date().toISOString(),
+    );
+  }
+
+  private alertHomeThread(sessionId: string, detail: string, at: string) {
+    this.assistantMetrics.count(
+      this.state.data.personalAgents.findByHomeSession(sessionId)?.id,
+      "notifications",
+    );
+    void this.outbox
+      .alert(
+        { sessionId, kind: "turnCompleted", detail, requestId: null, at },
+        "turn",
+      )
+      .catch((error: unknown) =>
+        logDaemonDiagnostic("warn", "outbox.alertFailed", { error }),
+      );
+  }
+
+  async reopenGoal(payload: ReopenGoalPayload, actor: IssueActor) {
+    const goal = await reopenGoal(
+      {
+        goals: this.goals,
+        issues: createGoalIssues(this.dataService),
+        delegations: this.delegations,
+        restoreSession: (sessionId) => this.restoreSession(sessionId),
+        tellAssistant: (personaId, content) =>
+          this.tellAssistant(personaId, content),
+      },
+      payload,
+      actor,
+    );
+    this.assistantMetrics.count(goal.personaId, "goalsReopened");
+    return goal;
+  }
+
+  /** The thread an assistant handles events in, started over once its model cache has gone cold. */
+  private async backgroundSession(persona: PersonalAgentRow) {
+    const current = persona.backgroundSessionId
+      ? await this.state.getSession(persona.backgroundSessionId)
+      : null;
+    const role = await this.state.getAgentRole(persona.roleId);
+    const fresh =
+      current &&
+      !current.archivedAt &&
+      current.agentType === role?.agentId &&
+      Date.now() - Date.parse(current.lastMessageAt ?? current.createdAt) <
+        BACKGROUND_THREAD_IDLE_MS;
+    if (current && fresh) return current.id;
+    const session = await this.createSession({
+      workspaceId: PERSONAL_WORKSPACE_ID,
+      agentRoleId: persona.roleId,
+      title: role?.name ?? "Assistant",
+    });
+    this.personalAgents.setBackgroundSession(persona.id, session.id);
+    if (current && !current.archivedAt) {
+      await this.archiveSession(current.id).catch(() => undefined);
+    }
+    return session.id;
+  }
+
+  private async postBackgroundResult(
+    persona: PersonalAgentRow,
+    message: {
+      id: string;
+      content: string;
+      origin: MessageOrigin;
+      goalIssueId?: string | null;
+    },
+  ) {
+    const posted = await this.inbox.postToSession(
+      persona.homeSessionId,
+      message.content,
+      message.origin,
+      message.id,
+    );
+    await this.state.sessionAttention.recordPosted(
+      persona.homeSessionId,
+      posted.createdAt,
+    );
+    const goal = message.goalIssueId
+      ? this.goals.get(message.goalIssueId)
+      : null;
+    if (goal?.plan) {
+      this.goalQueue.finished(persona.id, message.content);
+      return;
+    }
+    this.alertHomeThread(
+      persona.homeSessionId,
+      message.content,
+      posted.createdAt,
+    );
+  }
+
+  private isBackgroundThread(sessionId: string) {
+    return (
+      this.state.data.personalAgents.findByBackgroundSession(sessionId) !== null
+    );
+  }
+
+  private async failedCalls(sessionId: string, runId: string) {
+    return (await this.state.listToolCallsBySessionId(sessionId))
+      .filter((call) => call.runId === runId && call.status === "failed")
+      .slice(-5)
+      .map((call) => {
+        const output =
+          typeof call.rawOutput === "string"
+            ? call.rawOutput
+            : JSON.stringify(call.rawOutput ?? "");
+        return `${call.title}: ${output.slice(0, 300)}`;
+      });
+  }
+
+  private async tellAssistant(personaId: string, content: string) {
+    const persona = this.state.data.personalAgents.getById(personaId);
+    if (!persona) return;
+    await this.submitSessionMessage({
+      sessionId: persona.homeSessionId,
+      messageId: crypto.randomUUID(),
+      content,
+      delivery: "queue-after-run",
+    });
+  }
+
+  private async userTurnMessage(sessionId: string) {
+    const run = this.runs
+      .activeRuns()
+      .find((active) => active.sessionId === sessionId);
+    if (!run || this.routines.runningRoutine(sessionId)) return null;
+    const trigger = await this.state.getMessageById(run.triggerMessageId);
+    return trigger?.role === "user" && !trigger.origin ? trigger : null;
+  }
+
+  /** False as soon as anything but the user's own words went into the running turn. */
+  private async askedByUser(sessionId: string) {
+    const trigger = await this.userTurnMessage(sessionId);
+    if (!trigger) return false;
+    const messages = await this.state.listMessagesBySessionId(sessionId);
+    const start = messages.findIndex((message) => message.id === trigger.id);
+    const inputs = [
+      ...unansweredInputsBefore(messages.slice(0, start)),
+      ...messages.slice(start).filter((message) => message.role === "user"),
+    ];
+    return inputs.every((message) => !message.origin);
   }
 
   resumeQueuedSession(sessionId: string) {
@@ -1590,8 +2188,12 @@ export class WindiloDaemonService {
     await this.startupRecovery;
     this.routines.stop();
     await this.followUps.stop();
+    await this.waits.stop();
+    await this.goalQueue.stop();
     this.agentRequests.stop();
+    await this.assistantBackground.stop();
     this.outbox.stop();
+    this.workStalls.stop();
     clearInterval(this.checkpointReconcileTimer);
     this.keepAwake.dispose();
     await this.scriptRuns.shutdown();

@@ -13,7 +13,8 @@ export function ActionButton({
   label: string;
   variant?: ActionButtonVariant;
   disabled?: boolean;
-  grow?: boolean;
+  /** true: shares the row evenly. content: keeps the label whole, so a row that wraps can break. */
+  grow?: boolean | "content";
   onPress(): void;
 }) {
   const colors = useThemeColors();
@@ -30,7 +31,8 @@ export function ActionButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        grow && styles.grow,
+        grow === true && styles.grow,
+        grow === "content" && styles.growContent,
         { backgroundColor: palette.background },
         (pressed || disabled) && styles.dimmed,
       ]}
@@ -51,6 +53,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   grow: { flexGrow: 1, flexBasis: 0 },
+  growContent: { flexGrow: 1 },
   label: { fontSize: 15, fontWeight: "500" },
   dimmed: { opacity: 0.5 },
 });

@@ -7,7 +7,8 @@
       "PUSH_QUESTION": "Has a question for you",
       "PUSH_PLAN": "Plan ready for review",
       "PUSH_TURN_COMPLETED": "Finished",
-      "PUSH_TURN_FAILED": "Stopped with an error"
+      "PUSH_TURN_FAILED": "Stopped with an error",
+      "PUSH_STALLED": "No activity for a while"
     }
   }
 }

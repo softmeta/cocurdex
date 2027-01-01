@@ -89,9 +89,11 @@ export function LayoutMenu({
       icon={<LayoutTemplate className="size-3.5" />}
       disabled={disabled}
     >
-      <DropdownMenuRadioGroup
+      <DropdownMenuRadioGroup<SlideLayoutId | "">
         value={layout ?? ""}
-        onValueChange={(value: SlideLayoutId) => onChange(value)}
+        onValueChange={(value) => {
+          if (value) onChange(value);
+        }}
       >
         {SLIDE_LAYOUT_IDS.map((id) => (
           <DropdownMenuRadioItem key={id} value={id}>

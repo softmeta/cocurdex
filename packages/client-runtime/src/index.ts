@@ -1,10 +1,12 @@
 export * from "./agent-brand-icons";
+export * from "./assistant-overview";
 export { type BackoffPolicy, backoffDelay } from "./backoff";
 export * from "./chat-elapsed";
 export * from "./chat-jump-button";
 export * from "./chat-thinking-level";
 export * from "./compact-relative-time";
 export * from "./conversation-time";
+export * from "./delegated-work-status";
 export * from "./file-path-candidates";
 export {
   type ForegroundWakeup,
@@ -50,6 +52,7 @@ export {
   type MermaidAppearance,
   type MermaidThemeVariables,
 } from "./mermaid-theme";
+export * from "./notification-settled";
 export {
   describePermissionRequest,
   filterDetailsCoveredByText,
@@ -57,6 +60,7 @@ export {
   type PermissionRequestDisplay,
   type PermissionRequestSummary,
 } from "./permission-request-display";
+export * from "./personal-agents";
 export type {
   HostEndpoint,
   HostPlatform,
@@ -66,6 +70,7 @@ export type {
   PairedHostEndpoint,
   PlatformSignals,
 } from "./platform";
+export * from "./preview-line";
 export {
   type ConnectedOrigin,
   type ConnectReachableOriginOptions,

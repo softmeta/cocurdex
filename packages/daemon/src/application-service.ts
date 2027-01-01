@@ -10,6 +10,7 @@ import {
   type ApplicationConnection,
   type ApplicationPrincipal,
   applicationAllows,
+  applicationRisk,
   CUSTOM_APPLICATION_ID,
   jsonEqual,
   type McpLoginOutcome,
@@ -21,6 +22,7 @@ import {
   type UpdateApplicationPayload,
   withApplicationMetadata,
 } from "@windilo/shared";
+import type { ApplicationCall } from "./application-actions";
 import {
   createGitHubLoginClient,
   type GitHubLoginClient,
@@ -33,6 +35,12 @@ function connectionRevision(config: McpServerConfig) {
   const { windilo: _metadata, enabled, ...connection } = config;
   return JSON.stringify({ ...connection, enabled: enabled !== false });
 }
+
+/** Stands between a session's call and the application. */
+export type ApplicationCallGuard = (
+  call: ApplicationCall,
+  execute: () => Promise<unknown>,
+) => Promise<unknown>;
 
 interface DeviceLogin {
   connectionId: string;
@@ -302,6 +310,22 @@ export class ApplicationService {
     };
   }
 
+  /** The token of a GitHub connection this assistant may use. */
+  async gitHubToken(personaId: string) {
+    const location = await this.mcp.location();
+    const servers = await this.mcp.config.readServers();
+    for (const [id, config] of Object.entries(servers)) {
+      const metadata = readApplicationMetadata(config);
+      if (metadata?.applicationId !== "github" || config.enabled === false)
+        continue;
+      if (!metadata.allPersonas && !metadata.personaIds.includes(personaId))
+        continue;
+      const token = readPiMcpAccessToken(location, id);
+      if (token) return token;
+    }
+    return null;
+  }
+
   private async githubTokenInUse(token: string, exceptId: string) {
     const location = await this.mcp.location();
     const servers = await this.mcp.config.readServers();
@@ -342,8 +366,9 @@ export class ApplicationService {
     tool: string,
     args: Record<string, unknown>,
     principal?: ApplicationPrincipal,
+    guard?: ApplicationCallGuard,
   ) {
-    return this.execute(id, tool, args, principal, false);
+    return this.execute(id, tool, args, principal, false, guard);
   }
 
   private async execute(
@@ -352,6 +377,7 @@ export class ApplicationService {
     args: Record<string, unknown>,
     principal: ApplicationPrincipal | undefined,
     readOnly: boolean,
+    guard?: ApplicationCallGuard,
   ) {
     const id = await this.resolveId(requestedId, principal);
     const config = await this.require(id, principal);
@@ -377,7 +403,20 @@ export class ApplicationService {
           "Application configuration changed. Try again.",
         );
       this.assertActive(id, client);
-      return await client.call(tool, args);
+      const execute = () => client.call(tool, args);
+      if (!guard) return await execute();
+      const metadata = this.metadata(config);
+      return await guard(
+        {
+          connectionId: id,
+          connectionRevision: metadata.revision,
+          applicationName: metadata.displayName,
+          tool,
+          risk: applicationRisk(selected),
+          args,
+        },
+        execute,
+      );
     } finally {
       await this.releaseClient(id, client);
     }

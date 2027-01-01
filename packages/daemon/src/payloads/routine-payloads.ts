@@ -102,6 +102,7 @@ export const routinePayloadSchemas: PayloadSchemas = {
       note: boundedTextSchema(FOLLOW_UP_NOTE_MAX_LENGTH).pipe(
         z.string().trim().min(1),
       ),
+      goalIssueId: idSchema.nullish(),
     }),
   ),
   "followUp.cancel": exact<Payload<"followUp.cancel">>()(

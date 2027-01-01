@@ -1,5 +1,9 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { RoutineReport, RoutineReportStatus } from "@windilo/shared";
+import {
+  DELEGATED_WORK_MODES,
+  type RoutineReportStatus,
+  type WorkReport,
+} from "@windilo/shared";
 import type { SqliteRow } from "../sqlite-types";
 import type {
   RecordedWorkReport,
@@ -14,7 +18,7 @@ const REPORT_STATUSES: ReadonlySet<string> = new Set<RoutineReportStatus>([
   "failed",
 ]);
 
-function parseReport(json: unknown): RoutineReport | null {
+function parseReport(json: unknown): WorkReport | null {
   if (typeof json !== "string") return null;
   try {
     const value = JSON.parse(json) as Record<string, unknown>;
@@ -24,6 +28,13 @@ function parseReport(json: unknown): RoutineReport | null {
       status: value.status as RoutineReportStatus,
       summary: typeof value.summary === "string" ? value.summary : "",
       question: typeof value.question === "string" ? value.question : null,
+      ...(Array.isArray(value.checks)
+        ? { checks: value.checks as WorkReport["checks"] }
+        : {}),
+      ...(value.deliverable === true ? { deliverable: true } : {}),
+      ...(Array.isArray(value.verify)
+        ? { verify: value.verify.map(String) }
+        : {}),
     };
   } catch {
     return null;
@@ -49,6 +60,26 @@ export function createSqliteWorkReportRepository(
   const get = database.prepare(
     "SELECT run_id, report_json FROM work_reports WHERE session_id = ?",
   );
+  const getHandedBack = database.prepare(
+    "SELECT handed_back_at FROM work_reports WHERE session_id = ?",
+  );
+  const handBack = database.prepare(`
+    INSERT INTO work_reports (session_id, updated_at, handed_back_at)
+    VALUES (?, ?, ?)
+    ON CONFLICT(session_id) DO UPDATE SET
+      handed_back_at = excluded.handed_back_at
+  `);
+  const endHandBack = database.prepare(
+    "UPDATE work_reports SET handed_back_at = NULL WHERE session_id = ?",
+  );
+  const getMode = database.prepare(
+    "SELECT mode FROM work_reports WHERE session_id = ?",
+  );
+  const setMode = database.prepare(`
+    INSERT INTO work_reports (session_id, updated_at, mode)
+    VALUES (?, ?, ?)
+    ON CONFLICT(session_id) DO UPDATE SET mode = excluded.mode
+  `);
   const remove = database.prepare(
     "DELETE FROM work_reports WHERE session_id = ?",
   );
@@ -71,6 +102,25 @@ export function createSqliteWorkReportRepository(
         runId: typeof row.run_id === "string" ? row.run_id : null,
         report,
       };
+    },
+    handedBackAt(sessionId) {
+      const row = getHandedBack.get(sessionId) as SqliteRow | undefined;
+      return typeof row?.handed_back_at === "string"
+        ? row.handed_back_at
+        : null;
+    },
+    handBack(sessionId, now) {
+      handBack.run(sessionId, now, now);
+    },
+    endHandBack(sessionId) {
+      endHandBack.run(sessionId);
+    },
+    mode(sessionId) {
+      const row = getMode.get(sessionId) as SqliteRow | undefined;
+      return DELEGATED_WORK_MODES.find((mode) => mode === row?.mode) ?? null;
+    },
+    setMode(sessionId, mode, now) {
+      setMode.run(sessionId, now, mode);
     },
     delete(sessionId) {
       remove.run(sessionId);

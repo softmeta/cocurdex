@@ -38,13 +38,18 @@ export function FormText({
 export function FormSupportingText({
   children,
   tone = "muted",
+  numberOfLines,
 }: {
   children: ReactNode;
   tone?: FormTextTone;
+  numberOfLines?: number;
 }) {
   const colors = useThemeColors();
   return (
-    <Text style={[styles.supporting, { color: toneColor(colors, tone) }]}>
+    <Text
+      numberOfLines={numberOfLines}
+      style={[styles.supporting, { color: toneColor(colors, tone) }]}
+    >
       {children}
     </Text>
   );

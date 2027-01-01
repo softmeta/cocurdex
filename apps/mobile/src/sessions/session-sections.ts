@@ -23,11 +23,7 @@ import {
 } from "@windilo/shared";
 
 export type SessionRowStatus =
-  | "needs-you"
-  | "failed"
-  | "running"
-  | "unread"
-  | "none";
+  "needs-you" | "failed" | "running" | "unread" | "none";
 
 export interface SessionRow {
   id: string;

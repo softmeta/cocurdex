@@ -81,6 +81,7 @@ describe("buildInbox", () => {
   it("puts what needs the user first, then failures, then results, newest first", () => {
     const items = buildInbox({
       delegatedSessionIds: new Set<string>(),
+      backgroundSessionIds: new Set<string>(),
       sessions: [
         personalSession("done"),
         personalSession("broken"),
@@ -132,6 +133,7 @@ describe("buildInbox", () => {
   it("reports a routine's latest result once and drops it after the thread is visited", () => {
     const sources = {
       delegatedSessionIds: new Set<string>(),
+      backgroundSessionIds: new Set<string>(),
       sessions: [session("brief-thread", { sessionKind: "personal" })],
       pending: noPending,
       routines: [routine("brief")],
@@ -170,6 +172,7 @@ describe("buildInbox", () => {
   it("shows routine failures and auto-pauses but keeps silent routines out", () => {
     const items = buildInbox({
       delegatedSessionIds: new Set<string>(),
+      backgroundSessionIds: new Set<string>(),
       sessions: [],
       attention: [],
       pending: noPending,
@@ -199,6 +202,7 @@ describe("buildInbox", () => {
   it("asks the user about a run that needs them even when silent, and hides dropped runs", () => {
     const items = buildInbox({
       delegatedSessionIds: new Set<string>(),
+      backgroundSessionIds: new Set<string>(),
       sessions: [],
       attention: [],
       pending: noPending,
@@ -234,6 +238,7 @@ describe("buildInbox", () => {
   it("leaves work and chat sessions to their own modes", () => {
     const items = buildInbox({
       delegatedSessionIds: new Set<string>(),
+      backgroundSessionIds: new Set<string>(),
       sessions: [session("work"), session("chat", { sessionKind: "chat" })],
       attention: [
         attention("work", { runtimeState: "failed" }),
@@ -260,6 +265,7 @@ describe("buildInbox", () => {
   it("keeps the approvals of delegated work but leaves its results to the persona", () => {
     const items = buildInbox({
       delegatedSessionIds: new Set(["delegated", "finished"]),
+      backgroundSessionIds: new Set<string>(),
       sessions: [session("delegated"), session("finished")],
       attention: [
         attention("finished", { attentionState: "completed-unread" }),
@@ -287,6 +293,7 @@ describe("buildInbox", () => {
   it("ignores archived sessions and subagents", () => {
     const items = buildInbox({
       delegatedSessionIds: new Set<string>(),
+      backgroundSessionIds: new Set<string>(),
       sessions: [
         session("old", {
           sessionKind: "personal",

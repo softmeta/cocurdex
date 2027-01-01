@@ -3,9 +3,7 @@ import type { AdapterStatusKind } from "@/features/sessions";
 import { cn } from "@/lib";
 
 export type AdapterDisplayStatus =
-  | AdapterStatusKind
-  | "needs-login"
-  | "update-available";
+  AdapterStatusKind | "needs-login" | "update-available";
 
 export function useAdapterStatusLabel(kind: AdapterDisplayStatus) {
   const { t } = useTranslation("settings");

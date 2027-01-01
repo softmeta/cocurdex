@@ -28,8 +28,7 @@ export const APPLICATION_CATALOG = [
 export const CUSTOM_APPLICATION_ID = "custom" as const;
 
 export type ApplicationId =
-  | (typeof APPLICATION_CATALOG)[number]["id"]
-  | typeof CUSTOM_APPLICATION_ID;
+  (typeof APPLICATION_CATALOG)[number]["id"] | typeof CUSTOM_APPLICATION_ID;
 
 export function isKnownApplicationId(value: unknown): value is ApplicationId {
   return (
@@ -83,6 +82,8 @@ export interface ApplicationPrincipal {
   personaId: string | null;
   delegated: boolean;
   workSession: boolean;
+  /** The delegated session the caller is, or works for. */
+  workSessionId?: string;
 }
 
 export interface ApplicationTool {
@@ -90,6 +91,9 @@ export interface ApplicationTool {
   description: string | null;
   inputSchema: Record<string, unknown>;
   readOnly: boolean;
+  /** The provider's own hints; null when it says nothing. */
+  destructive?: boolean | null;
+  openWorld?: boolean | null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

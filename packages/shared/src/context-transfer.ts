@@ -35,7 +35,7 @@ export interface ForkSessionPayload {
 
 export type StartContextRun = Pick<
   RunRecord,
-  "id" | "triggerMessageId" | "agentType"
+  "id" | "triggerMessageId" | "agentType" | "status"
 >;
 
 export interface StartContextInput {
@@ -66,6 +66,19 @@ export function messageAgentLookup(runs: readonly StartContextRun[]) {
       byTrigger.get(message.id);
     return run?.agentType ?? null;
   };
+}
+
+/** A prompt whose run ended without completing or answering may never have left the daemon. */
+function reachedAgentLookup(runs: readonly StartContextRun[]) {
+  const completed = new Set(
+    runs.flatMap((run) =>
+      run.status === "completed" ? [run.id, run.triggerMessageId] : [],
+    ),
+  );
+  return (message: MessageRecord) =>
+    message.role !== "user" ||
+    completed.has(message.id) ||
+    (message.runId ? completed.has(message.runId) : false);
 }
 
 export function isHandoffVisibleMessage(message: MessageRecord) {
@@ -122,9 +135,12 @@ export function resolveStartContext(
     };
   }
 
+  const reached = reachedAgentLookup(input.runs);
   let lastNativeIndex = -1;
   priorMessages.forEach((message, index) => {
-    if (agentOf(message) === targetAgentType) lastNativeIndex = index;
+    if (agentOf(message) === targetAgentType && reached(message)) {
+      lastNativeIndex = index;
+    }
   });
   const unseen = priorMessages.slice(lastNativeIndex + 1);
   const sourceAgentTypes = foreign(unseen);

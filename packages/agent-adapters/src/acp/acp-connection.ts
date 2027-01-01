@@ -1,6 +1,8 @@
 import type {
   AuthenticateRequest,
   AuthenticateResponse,
+  CreateElicitationRequest,
+  CreateElicitationResponse,
   ForkSessionRequest,
   ForkSessionResponse,
   InitializeRequest,
@@ -64,6 +66,9 @@ export interface AcpConnectionHandlers {
   requestPermission(
     request: RequestPermissionRequest,
   ): Promise<RequestPermissionResponse>;
+  requestElicitation?(
+    request: CreateElicitationRequest,
+  ): Promise<CreateElicitationResponse>;
   onClose?(): void;
   onExtRequest?(method: string, params: unknown): Promise<unknown>;
 }

@@ -49,6 +49,7 @@ import {
   AcpDetachedReplies,
   type AcpDetachedReplyProtocol,
 } from "./acp-detached-replies";
+import { requestAcpElicitation } from "./acp-elicitation";
 import {
   createAcpConnectionLostError,
   createAcpSignInRequiredError,
@@ -129,6 +130,8 @@ export interface AcpAgentAdapterOptions {
       providerSessionId: string;
     }): Record<string, unknown>;
   };
+  /** True when another `session/prompt` joins the running turn instead of waiting for it. */
+  steersWithPrompt?(initialized: InitializeResponse): boolean;
   subagentProtocol?: AcpSubagentProtocol;
   detachedReplies?: AcpDetachedReplyProtocol;
   normalizeToolCall?(toolCall: AgentToolCallRecord): AgentToolCallRecord;
@@ -170,6 +173,7 @@ function settlesWithin(promise: Promise<unknown>, timeoutMs: number) {
 
 function buildAcpInitializeRequest(
   initializeMeta: Record<string, unknown> | undefined,
+  { formElicitation = false }: { formElicitation?: boolean } = {},
 ) {
   return {
     protocolVersion: 1,
@@ -179,6 +183,7 @@ function buildAcpInitializeRequest(
         writeTextFile: false,
       },
       terminal: false,
+      ...(formElicitation ? { elicitation: { form: {} } } : {}),
     },
     clientInfo: {
       name: "Windilo",
@@ -374,7 +379,18 @@ export class AcpAgentAdapter implements AgentAdapter {
     const mcpChangeNotificationMethods =
       this.options.mcpServersRequest?.changeNotifications ?? [];
     const buildInitializeRequest = () =>
-      buildAcpInitializeRequest(this.options.initializeMeta);
+      buildAcpInitializeRequest(this.options.initializeMeta, {
+        formElicitation: payload.requestQuestion !== undefined,
+      });
+    let pendingInteractions = 0;
+    const trackInteraction = async <T>(interaction: Promise<T>) => {
+      pendingInteractions += 1;
+      try {
+        return await interaction;
+      } finally {
+        pendingInteractions -= 1;
+      }
+    };
     let suppressSessionUpdates = false;
     const mapperForProviderSession = (providerSessionId: string) => {
       const childSession = subagentBridge?.getChildSession(providerSessionId);
@@ -463,7 +479,7 @@ export class AcpAgentAdapter implements AgentAdapter {
 
           const locations =
             request.toolCall.locations ?? startedToolCall?.locations;
-          const resolution = await payload.requestPermission({
+          const permission = payload.requestPermission({
             id: request.toolCall.toolCallId,
             sessionId: payload.session.id,
             providerId: payload.session.agentType,
@@ -485,8 +501,13 @@ export class AcpAgentAdapter implements AgentAdapter {
               labelSource: "provider" as const,
             })),
           });
-          return mapPermissionDecision(request, resolution);
+          return mapPermissionDecision(
+            request,
+            await trackInteraction(permission),
+          );
         },
+        requestElicitation: (request) =>
+          trackInteraction(requestAcpElicitation(payload, request)),
         async onExtRequest(method, params) {
           if (
             !planApprovalRequest ||
@@ -599,6 +620,7 @@ export class AcpAgentAdapter implements AgentAdapter {
           capabilities: AgentNegotiatedCapabilities;
           connection: AcpConnection;
           providerSessionId: string;
+          steersWithPrompt: boolean;
         }>
       | undefined;
     let activeProviderSessionId: string | undefined;
@@ -862,7 +884,12 @@ export class AcpAgentAdapter implements AgentAdapter {
         });
         void refreshRateLimits(connection);
         void refreshMcpServers(connection, providerSessionId);
-        return { capabilities, connection, providerSessionId };
+        return {
+          capabilities,
+          connection,
+          providerSessionId,
+          steersWithPrompt: this.options.steersWithPrompt?.(response) ?? false,
+        };
       })();
       initialized = startup;
       try {
@@ -884,16 +911,23 @@ export class AcpAgentAdapter implements AgentAdapter {
       async sendMessage(messagePayload: SendAgentMessagePayload) {
         const startedAt = Date.now();
         const userMessageId = messagePayload.messageId ?? crypto.randomUUID();
-        mapper.beginTurn(userMessageId);
+        const steering = messagePayload.delivery === "steer-active-run";
+        if (!steering) {
+          mapper.beginTurn(userMessageId);
+        }
         let turnConnection: Promise<AcpConnection> | undefined;
         let prompt: Promise<PromptResponse> | undefined;
         try {
-          const { capabilities, connection, providerSessionId } =
-            await ensureInitialized(messagePayload.history);
+          const {
+            capabilities,
+            connection,
+            providerSessionId,
+            steersWithPrompt,
+          } = await ensureInitialized(messagePayload.history);
           turnConnection = connectionPromise;
-          if (messagePayload.delivery === "steer-active-run") {
-            if (!steeringRequest) {
-              throw new Error(
+          if (steering) {
+            if (!steeringRequest && !steersWithPrompt) {
+              throw new AgentSteeringUnavailableError(
                 `${agentLabel} does not support steering active turns`,
               );
             }
@@ -904,14 +938,27 @@ export class AcpAgentAdapter implements AgentAdapter {
               capabilities,
             );
             try {
-              await connection.extRequest(
-                steeringRequest.method,
-                steeringRequest.buildParams({
-                  messageId,
+              if (steeringRequest) {
+                await connection.extRequest(
+                  steeringRequest.method,
+                  steeringRequest.buildParams({
+                    messageId,
+                    prompt,
+                    providerSessionId,
+                  }),
+                );
+              } else {
+                if (!activePrompt || pendingInteractions > 0) {
+                  throw new AgentSteeringUnavailableError(
+                    `${agentLabel} cannot take a message right now`,
+                  );
+                }
+                activePrompt = connection.prompt({
+                  sessionId: providerSessionId,
                   prompt,
-                  providerSessionId,
-                }),
-              );
+                });
+                activePrompt.catch(() => undefined);
+              }
             } catch (error) {
               if (error instanceof RequestError && error.code === -32601) {
                 throw new AgentSteeringUnavailableError(
@@ -920,6 +967,7 @@ export class AcpAgentAdapter implements AgentAdapter {
               }
               throw error;
             }
+            mapper.beginTurn(messageId);
             return {
               id: messageId,
               sessionId: payload.session.id,
@@ -1053,11 +1101,12 @@ export class AcpAgentAdapter implements AgentAdapter {
             prompt: promptContent,
           });
           activePrompt = prompt;
-          const response = await prompt.finally(() => {
-            if (activePrompt === prompt) {
-              activePrompt = null;
-            }
-          });
+          let response = await prompt;
+          while (activePrompt && activePrompt !== prompt) {
+            prompt = activePrompt;
+            response = await prompt;
+          }
+          activePrompt = null;
           const detachedOutcome =
             detachedReplies && response.stopReason === "end_turn"
               ? await detachedReplies.afterPrompt()
@@ -1076,7 +1125,16 @@ export class AcpAgentAdapter implements AgentAdapter {
           });
           return message;
         } catch (caught) {
-          if (prompt && prompt === retiredPrompt) {
+          if (caught instanceof AgentSteeringUnavailableError) {
+            throw caught;
+          }
+          const wasRetired =
+            retiredPrompt !== null &&
+            (prompt === retiredPrompt || activePrompt === retiredPrompt);
+          if (prompt) {
+            activePrompt = null;
+          }
+          if (wasRetired) {
             const message = mapper.complete(
               "cancelled",
               Date.now() - startedAt,

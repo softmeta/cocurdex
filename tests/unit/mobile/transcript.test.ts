@@ -1,7 +1,5 @@
-import {
-  buildTranscript,
-  pendingInteraction,
-} from "@windilo/mobile/internal/session-detail/transcript";
+import { pendingInteraction } from "@windilo/mobile/internal/interactions/pending-interaction";
+import { buildTranscript } from "@windilo/mobile/internal/session-detail/transcript";
 import type {
   AgentToolCallRecord,
   ImageAttachment,

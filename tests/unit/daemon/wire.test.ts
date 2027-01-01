@@ -130,6 +130,7 @@ describe("startDaemonServer", () => {
     });
     const emit = (scope: string) =>
       daemon.service.events.emit("daemon.event", {
+        areas: [],
         scope,
         type: "data.changed",
       });

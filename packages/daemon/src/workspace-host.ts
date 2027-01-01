@@ -298,6 +298,22 @@ export class WorkspaceHost {
     );
   }
 
+  /** For attachments another computer names: only files it uploaded here, or quoted text. */
+  assertUploadedAttachments(attachments: readonly MessageAttachment[]) {
+    for (const attachment of attachments) {
+      if (attachment.kind === "context-item") continue;
+      if (
+        (attachment.kind === "image" || attachment.kind === "document") &&
+        this.deps.attachments.isStoredFile(attachment)
+      )
+        continue;
+      throw new ReasonError(
+        "attachment.notStoredUpload",
+        "Attachment is not a stored upload",
+      );
+    }
+  }
+
   async assertClientAttachmentsAccess(
     principal: HostPrincipal,
     attachments: readonly MessageAttachment[] | undefined,

@@ -1,4 +1,4 @@
-import type { SavedHost } from "@windilo/client-runtime";
+import { previewLine, type SavedHost } from "@windilo/client-runtime";
 import type { PersonalAgentRecord } from "@windilo/shared";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -74,13 +74,6 @@ function AgentRoster({
       onLongPress={onLongPress}
     />
   );
-}
-
-function previewLine(content: string) {
-  return content
-    .replace(/[`*_>#~]+/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 export function AssistantHome({

@@ -75,10 +75,7 @@ async function appendMarkdownThroughDaemon(noteId: string, clip: string) {
 }
 
 export type InsertMarkdownIntoNoteResult =
-  | "inserted"
-  | "created"
-  | "failed"
-  | "no-root";
+  "inserted" | "created" | "failed" | "no-root";
 
 export const insertMarkdownIntoActiveNoteAtom = atom(
   null,

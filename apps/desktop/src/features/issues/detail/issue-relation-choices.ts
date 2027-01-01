@@ -5,11 +5,7 @@ import type {
 } from "@windilo/shared";
 
 export type IssueRelationChoice =
-  | "blocks"
-  | "blockedBy"
-  | "related"
-  | "duplicateOf"
-  | "duplicatedBy";
+  "blocks" | "blockedBy" | "related" | "duplicateOf" | "duplicatedBy";
 
 interface RelationChoiceSpec {
   kind: IssueRelationKind;

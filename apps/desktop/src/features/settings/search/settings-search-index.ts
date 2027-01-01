@@ -8,8 +8,7 @@ type SettingsKey = ParseKeys<"settings">;
 type MemoryKey = ParseKeys<"memory">;
 
 export type SettingsSearchTextKey =
-  | { ns: "settings"; key: SettingsKey }
-  | { ns: "memory"; key: MemoryKey };
+  { ns: "settings"; key: SettingsKey } | { ns: "memory"; key: MemoryKey };
 
 export interface SettingsSearchEntry<Id extends string = string> {
   id: Id;

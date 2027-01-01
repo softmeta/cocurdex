@@ -59,11 +59,26 @@ import {
   printRows,
   stringFlag,
 } from "./parse-args";
+import {
+  handlePersonaActionsCommand,
+  handlePersonaRuleCommand,
+  personaApplicationUsageLines,
+} from "./persona-application-commands";
 import { handlePersonaCommand, personaUsageLines } from "./persona-commands";
 import {
   handlePersonaFollowUpCommand,
   personaFollowUpUsageLines,
 } from "./persona-follow-up-commands";
+import {
+  handlePersonaGoalCommand,
+  handlePersonaMetricsCommand,
+  handlePersonaQueueCommand,
+  personaGoalUsageLines,
+} from "./persona-goal-commands";
+import {
+  handlePersonaWaitCommand,
+  personaWaitUsageLines,
+} from "./persona-wait-commands";
 import {
   handlePersonaWorkCommand,
   personaWorkUsageLines,
@@ -175,6 +190,36 @@ async function main(rawArgs: string[]) {
     if (handled) {
       return;
     }
+  }
+
+  if (resource === "persona" && action === "goal") {
+    await handlePersonaGoalCommand(args, parsed);
+    return;
+  }
+
+  if (resource === "persona" && action === "actions") {
+    await handlePersonaActionsCommand(args, parsed);
+    return;
+  }
+
+  if (resource === "persona" && action === "rule") {
+    await handlePersonaRuleCommand(args, parsed);
+    return;
+  }
+
+  if (resource === "persona" && action === "queue") {
+    await handlePersonaQueueCommand(args, parsed);
+    return;
+  }
+
+  if (resource === "persona" && action === "metrics") {
+    await handlePersonaMetricsCommand(args, parsed);
+    return;
+  }
+
+  if (resource === "persona" && action === "wait") {
+    await handlePersonaWaitCommand(args, parsed);
+    return;
   }
 
   if (resource === "persona" && action === "follow-up") {
@@ -580,7 +625,10 @@ function usageLines(): string[] {
     "  windilo session stop <session-id>",
     ...personaUsageLines(),
     ...personaWorkUsageLines(),
+    ...personaGoalUsageLines(),
     ...personaFollowUpUsageLines(),
+    ...personaWaitUsageLines(),
+    ...personaApplicationUsageLines(),
     ...routineUsageLines(),
     ...inboxUsageLines(),
     ...teamUsageLines(),

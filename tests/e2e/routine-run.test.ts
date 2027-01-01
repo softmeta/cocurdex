@@ -75,20 +75,24 @@ async function setUp() {
     expect(result.code).toBe(0);
     return JSON.parse(result.stdout) as T;
   };
-  const coach = await cli<PersonalAgentRecord>([
-    "persona",
-    "create",
-    "--name",
-    "Coach",
-    "--provider",
-    "e2e-stub",
-    "--model",
-    "e2e-agent-model",
-  ]);
+  const createPersona = (name: string) =>
+    cli<PersonalAgentRecord>([
+      "persona",
+      "create",
+      "--name",
+      name,
+      "--provider",
+      "e2e-stub",
+      "--model",
+      "e2e-agent-model",
+    ]);
+  const chief = await createPersona("Chief");
+  const coach = await createPersona("Coach");
   return {
     stub,
     daemon,
     cli,
+    chief,
     coach,
     alerts,
     async dispose() {
@@ -101,7 +105,7 @@ async function setUp() {
 
 describe("routines", () => {
   it("runs a routine from the CLI in its own thread and cleans up with the persona", async () => {
-    const { stub, daemon, cli, coach, dispose } = await setUp();
+    const { stub, daemon, cli, chief, coach, dispose } = await setUp();
     try {
       const routine = await cli<RoutineRecord>([
         "routine",
@@ -232,7 +236,7 @@ describe("routines", () => {
         "- **Morning check** · Three meetings today",
       );
       expect(posted).toMatchObject({
-        sessionId: coach.homeSessionId,
+        sessionId: chief.homeSessionId,
         origin: { kind: "brief", day: brief.day },
       });
       expect(await cli(["inbox", "brief", "post", "--tz", "UTC"])).toBeNull();
