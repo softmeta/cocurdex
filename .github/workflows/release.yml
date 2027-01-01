@@ -613,7 +613,9 @@ jobs:
           releaseFiles: ${{ env.ANDROID_BUNDLE }}
           releaseName: ${{ env.WINDILO_MOBILE_VERSION }} (${{ env.WINDILO_MOBILE_BUILD_NUMBER }})
           track: internal
-          status: completed
+          # Play rejects completed releases until an app's first rollout, which
+          # happens in the Play Console; set the variable to draft until then.
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
 
       - name: Build signed APKs
         working-directory: apps/mobile/android
