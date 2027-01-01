@@ -109,7 +109,7 @@ describe("permission mapping", () => {
             question: "Which file should I inspect?",
             isOther: false,
             isSecret: false,
-            options: null,
+            options: [{ label: "src/app.tsx", description: "Entry point" }],
           },
         ],
         autoResolutionMs: null,
@@ -120,9 +120,11 @@ describe("permission mapping", () => {
       answers: { "question-1": { answers: ["Use src/app.tsx"] } },
     });
     expect(requestPayload.requestQuestion).toHaveBeenCalledWith({
-      id: "question-1",
+      id: "item_1:question-1",
       providerId: "codex",
       question: "Which file should I inspect?",
+      header: "File",
+      options: [{ label: "src/app.tsx", description: "Entry point" }],
       sessionId: "session-1",
     });
   });

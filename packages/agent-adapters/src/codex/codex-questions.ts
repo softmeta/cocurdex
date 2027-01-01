@@ -1,4 +1,5 @@
 import type { CreateAgentSessionPayload } from "@cocurdex/agent-core";
+import type { AgentQuestionOption } from "@cocurdex/shared";
 import type { CodexAppServerRequest } from "./codex-app-server-client";
 import { isRecord } from "./codex-app-server-events";
 
@@ -7,7 +8,8 @@ const requestUserInputMethod = "item/tool/requestUserInput";
 interface CodexUserInputQuestion {
   id: string;
   question: string;
-  options: string[];
+  header: string | null;
+  options: AgentQuestionOption[];
 }
 
 function getString(value: unknown) {
@@ -34,20 +36,16 @@ function parseQuestions(params: unknown): CodexUserInputQuestion[] {
     const options = Array.isArray(question.options)
       ? question.options.flatMap((option) => {
           const label = isRecord(option) ? getString(option.label) : null;
-          return label ? [label] : [];
+          return label
+            ? [{ label, description: getString(option.description) ?? "" }]
+            : [];
         })
       : [];
 
-    return [{ id, question: text, options }];
+    return [
+      { id, question: text, header: getString(question.header), options },
+    ];
   });
-}
-
-function formatQuestionText(question: CodexUserInputQuestion) {
-  if (question.options.length === 0) {
-    return question.question;
-  }
-
-  return `${question.question}\nOptions: ${question.options.join(" | ")}`;
 }
 
 export function canHandleCodexQuestionRequest(method: string) {
@@ -64,14 +62,19 @@ export async function requestCodexQuestion(
     throw new Error(`Unsupported Codex question payload: ${request.method}`);
   }
 
+  const itemId = isRecord(request.params)
+    ? getString(request.params.itemId)
+    : null;
   const answers: Record<string, { answers: string[] }> = {};
 
   for (const question of questions) {
     const answer = await payload.requestQuestion?.({
-      id: question.id,
+      id: itemId ? `${itemId}:${question.id}` : question.id,
       sessionId: payload.session.id,
       providerId: "codex",
-      question: formatQuestionText(question),
+      question: question.question,
+      ...(question.header ? { header: question.header } : {}),
+      ...(question.options.length > 0 ? { options: question.options } : {}),
     });
 
     if (typeof answer === "string" && answer.length > 0) {

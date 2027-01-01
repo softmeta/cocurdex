@@ -8,6 +8,7 @@ import {
   type CodexThreadItem,
   createToolCallRecord,
   isAgentMessageItem,
+  isPlanItem,
   isReasoningItem,
   isRecord,
   isToolItem,
@@ -266,7 +267,7 @@ export function createCodexTurnStream({
   }
 
   function handleItem(item: CodexThreadItem, isCompleted: boolean) {
-    if (isAgentMessageItem(item)) {
+    if (isAgentMessageItem(item) || isPlanItem(item)) {
       ensureAssistantMessage(item.id);
 
       if (isCompleted) {
