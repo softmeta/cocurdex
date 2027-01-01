@@ -30,7 +30,7 @@ cocurdex persona thread <persona> [--limit <n>] --json
 - `send` posts to the persona's home thread and returns the message id. With `--wait` it returns the reply once the turn settles, and fails with the persona's error when the turn fails. Without `--wait`, read the reply later with `thread`.
 - `--user-address` is how this persona addresses the user (`userAddress` in the JSON output); each persona keeps its own, and an empty string clears it. `persona create` without the flag carries over the address the user most recently gave any persona, so a new persona does not ask again; pass `--user-address ""` to start without one. A persona without one asks the user in its first greeting and saves the answer itself with its `assistant_set_user_address` tool; every later turn, including routine runs and reports, uses it.
 - Instructions describe the job; the soul describes who the persona is to the user. Keep both short and specific, and pass long text with the `-file` flags.
-- Deleting a persona also deletes its role and home thread. Confirm with the user first.
+- Deleting a persona also deletes its role and home thread. Confirm with the user first. The default persona (`isDefault`), which the app creates once a model is configured, cannot be deleted; rename or edit it instead.
 - `list` and `show` read back what you changed; verify after every write.
 
 ## Memory

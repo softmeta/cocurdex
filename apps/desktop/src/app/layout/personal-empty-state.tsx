@@ -1,6 +1,6 @@
 import type { PersonalAgentRecord } from "@cocurdex/shared";
 import { useSetAtom } from "jotai";
-import { Bot, Plus } from "lucide-react";
+import { Bot } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, EmptyState } from "@/components/ui";
@@ -42,8 +42,7 @@ export function PersonalEmptyState({
       <EmptyState
         action={
           <Button onClick={() => void createAssistant()}>
-            <Plus />
-            {t("roster.new")}
+            {t("empty.action")}
           </Button>
         }
         className="max-w-sm"

@@ -220,6 +220,7 @@ export const DAEMON_METHOD_SCOPES: Record<DaemonMethod, HostAccessScope> = {
   "agentRole.save": "interact",
   "agentRole.delete": "interact",
   "personalAgent.create": "interact",
+  "personalAgent.ensureDefault": "interact",
   "personalAgent.greet": "interact",
   "personalAgent.update": "interact",
   "personalAgent.duplicate": "interact",

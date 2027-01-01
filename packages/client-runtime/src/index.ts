@@ -60,6 +60,7 @@ export {
   type PermissionRequestDisplay,
   type PermissionRequestSummary,
 } from "./permission-request-display";
+export * from "./personal-agents";
 export type {
   HostEndpoint,
   HostPlatform,

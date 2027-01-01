@@ -171,14 +171,18 @@ export function PersonalAgentRow({
         >
           {t("menu.duplicate")}
         </SidebarContextMenuItem>
-        <ContextMenuSeparator />
-        <SidebarContextMenuItem
-          destructive
-          icon={Trash2}
-          onClick={() => actions.onDelete(agent)}
-        >
-          {t("menu.delete")}
-        </SidebarContextMenuItem>
+        {agent.isDefault ? null : (
+          <>
+            <ContextMenuSeparator />
+            <SidebarContextMenuItem
+              destructive
+              icon={Trash2}
+              onClick={() => actions.onDelete(agent)}
+            >
+              {t("menu.delete")}
+            </SidebarContextMenuItem>
+          </>
+        )}
       </ContextMenuContent>
     </ContextMenu>
   );

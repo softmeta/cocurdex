@@ -45,8 +45,8 @@
     "title": "今天"
   },
   "empty": {
-    "description": "助理记住上下文、跟进工作，并向你汇报结果。",
-    "title": "还没有助理"
+    "description": "在电脑上连接模型后，总助会自动出现在这里。",
+    "title": "还没有可用的模型"
   },
   "form": {
     "avatar": {

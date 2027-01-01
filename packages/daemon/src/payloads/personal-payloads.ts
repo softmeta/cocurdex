@@ -52,6 +52,9 @@ export const personalPayloadSchemas: PayloadSchemas = {
   "personalAgent.draft": exact<Payload<"personalAgent.draft">>()(
     z.object({ locale: z.enum(supportedLocales).nullish() }),
   ),
+  "personalAgent.ensureDefault": exact<
+    Payload<"personalAgent.ensureDefault">
+  >()(z.object({ locale: z.enum(supportedLocales).nullish() })),
   "personalAgent.greet": exact<Payload<"personalAgent.greet">>()(
     z.object({
       id: idSchema,

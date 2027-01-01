@@ -174,6 +174,8 @@ export async function handleAutomationRequest(
       return service.personalAgents.draft(request.params);
     case "personalAgent.create":
       return service.personalAgents.create(request.params);
+    case "personalAgent.ensureDefault":
+      return service.personalAgents.ensureDefault(request.params);
     case "personalAgent.greet":
       return service.personalAgents.greet(request.params);
     case "personalAgent.update":

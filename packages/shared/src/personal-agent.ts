@@ -147,6 +147,16 @@ export interface DraftPersonalAgentPayload {
   locale?: SupportedLocale | null;
 }
 
+export interface EnsureDefaultPersonalAgentPayload {
+  locale?: SupportedLocale | null;
+}
+
+/** What the assistant everyone starts with is called until the user renames it. */
+export const DEFAULT_ASSISTANT_NAMES: Record<SupportedLocale, string> = {
+  "en-US": "Chief of Staff",
+  "zh-CN": "总助",
+};
+
 export interface PersonalAgentDraft {
   role: PersonalAgentRolePayload;
   modelAvailable: boolean;

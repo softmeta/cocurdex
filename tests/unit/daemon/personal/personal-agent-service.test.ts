@@ -36,6 +36,7 @@ interface Harness {
   announcements: () => number;
   greetings: { sessionId: string; content: string }[];
   models: CompatibleProviderModel[];
+  preferred: { model: { providerId: string; modelId: string } | null };
   writeGreeting: (
     write: (input: PersonaGreetingInput) => Promise<string | null>,
   ) => void;
@@ -57,6 +58,7 @@ async function createHarness(): Promise<Harness> {
   let nextId = 0;
   const greetings: Harness["greetings"] = [];
   const models: CompatibleProviderModel[] = [];
+  const preferred: Harness["preferred"] = { model: null };
   let write: (input: PersonaGreetingInput) => Promise<string | null> =
     async () => null;
   const service = new PersonalAgentService({
@@ -102,6 +104,7 @@ async function createHarness(): Promise<Harness> {
     },
     removeSession: (id) => database.sessions.delete(id),
     listModels: async () => models,
+    preferredModel: async () => preferred.model,
     hasMessages: async (sessionId) =>
       greetings.some((greeting) => greeting.sessionId === sessionId),
     writeGreeting: (_sessionId, input) => write(input),
@@ -124,6 +127,7 @@ async function createHarness(): Promise<Harness> {
     announcements: () => announced,
     greetings,
     models,
+    preferred,
     writeGreeting: (next) => {
       write = next;
     },
@@ -180,6 +184,28 @@ describe("PersonalAgentService", () => {
 
     expect([first.isDefault, second.isDefault]).toEqual([true, false]);
     expect(harness.greetings).toHaveLength(0);
+  });
+
+  it("starts the user off with one default assistant once a model can run it", async () => {
+    expect(await harness.service.ensureDefault({ locale: "zh-CN" })).toEqual(
+      [],
+    );
+    harness.models.push(compatible("a", "first"), compatible("b", "picked"));
+    harness.preferred.model = { providerId: "b", modelId: "picked" };
+
+    const [agents] = await Promise.all([
+      harness.service.ensureDefault({ locale: "zh-CN" }),
+      harness.service.ensureDefault({ locale: "zh-CN" }),
+    ]);
+
+    expect(agents).toHaveLength(1);
+    expect(agents[0]).toMatchObject({
+      isDefault: true,
+      role: { name: "总助", providerId: "b", modelId: "picked" },
+    });
+    expect(await harness.service.ensureDefault({ locale: "en-US" })).toEqual(
+      agents,
+    );
   });
 
   it("greets once with the assistant's own words, however often it is asked", async () => {
@@ -403,35 +429,13 @@ describe("PersonalAgentService", () => {
     expect(harness.announcements()).toBe(3);
   });
 
-  it("hands the default to the next agent when the default is deleted", async () => {
-    const assistant = await harness.service.create({
-      role: { ...coachRole, name: "助理" },
-    });
-    const coach = await harness.service.create({ role: coachRole });
-    const writer = await harness.service.create({
-      role: { ...coachRole, name: "Writer" },
-    });
-    await harness.service.update({ id: writer.id, pinned: true });
-
-    await harness.service.delete(assistant.id);
-
-    expect(harness.service.ownsHomeSession(assistant.homeSessionId)).toBe(
-      false,
-    );
-    const remaining = await harness.service.list();
-    expect(remaining.map((agent) => [agent.id, agent.isDefault])).toEqual([
-      [writer.id, true],
-      [coach.id, false],
-    ]);
-  });
-
-  it("leaves no default when the last agent is deleted", async () => {
+  it("keeps the default assistant when asked to delete it", async () => {
     const assistant = await harness.service.create({ role: coachRole });
 
-    await harness.service.delete(assistant.id);
+    await expect(harness.service.delete(assistant.id)).rejects.toMatchObject({
+      reason: "personalAgent.defaultDelete",
+    });
 
-    expect(await harness.service.list()).toEqual([]);
-    const fresh = await harness.service.create({ role: coachRole });
-    expect(fresh.isDefault).toBe(true);
+    expect(await harness.service.list()).toEqual([assistant]);
   });
 });

@@ -385,6 +385,8 @@ export class CocurdexDaemonService {
         this.providerService.listCompatibleProviderModels(
           PERSONAL_AGENT_RUNTIME_ID,
         ),
+      preferredModel: () =>
+        this.state.getAgentProviderDefault(PERSONAL_AGENT_RUNTIME_ID),
       hasMessages: async (sessionId) =>
         (await this.state.listMessagesBySessionId(sessionId)).length > 0,
       writeGreeting: async (sessionId, input) => {

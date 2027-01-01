@@ -1,4 +1,7 @@
-import { isUnknownDaemonMethodError } from "@cocurdex/client-runtime";
+import {
+  isUnknownDaemonMethodError,
+  loadPersonalAgents,
+} from "@cocurdex/client-runtime";
 import {
   type AssistantGoalRecord,
   type DelegatedWorkRecord,
@@ -26,10 +29,21 @@ const ASSISTANT_METHODS = new Set([
   "session.lastMessage",
 ]);
 
+function uiLocale() {
+  return isSupportedLocale(i18n.language) ? i18n.language : null;
+}
+
 export function usePersonalAgents(hostId: string) {
   return useSWR(
     ["personalAgent.list", hostId] as const,
-    ([method, id]) => hostConnection(id).request(method),
+    ([method, id]) =>
+      loadPersonalAgents(
+        () => hostConnection(id).request(method),
+        () =>
+          hostConnection(id).request("personalAgent.ensureDefault", {
+            locale: uiLocale(),
+          }),
+      ),
     DAEMON_READ,
   );
 }
@@ -42,7 +56,7 @@ export function useAssistantDraft(hostId: string | null) {
     hostId ? (["personalAgent.draft", hostId, request] as const) : null,
     ([method, id]) =>
       hostConnection(id).request(method, {
-        locale: isSupportedLocale(i18n.language) ? i18n.language : null,
+        locale: uiLocale(),
       }),
     { ...DAEMON_READ, revalidateOnFocus: false },
   );

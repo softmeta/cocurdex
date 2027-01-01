@@ -1,3 +1,4 @@
+import { loadPersonalAgents } from "@cocurdex/client-runtime";
 import {
   type CreatePersonalAgentPayload,
   type DuplicatePersonalAgentPayload,
@@ -12,7 +13,12 @@ function uiLocale() {
 }
 
 export const personalApi = {
-  list: () => requestDaemon("personalAgent.list"),
+  list: () =>
+    loadPersonalAgents(
+      () => requestDaemon("personalAgent.list"),
+      () =>
+        requestDaemon("personalAgent.ensureDefault", { locale: uiLocale() }),
+    ),
   draft: () => requestDaemon("personalAgent.draft", { locale: uiLocale() }),
   create: (payload: CreatePersonalAgentPayload) =>
     requestDaemon("personalAgent.create", payload),

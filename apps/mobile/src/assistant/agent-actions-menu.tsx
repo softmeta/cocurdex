@@ -113,7 +113,7 @@ export function useAgentActions(
       ...pin,
       agent.mutedAt ? "unmute" : "mute",
       "duplicate",
-      "delete",
+      ...(agent.isDefault ? [] : (["delete"] as const)),
     ];
     const agentHandlers = handlers(agent);
     menu.open(anchor, {

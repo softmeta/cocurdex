@@ -25,6 +25,7 @@ import type {
   DraftPersonalAgentPayload,
   DropGoalPayload,
   DuplicatePersonalAgentPayload,
+  EnsureDefaultPersonalAgentPayload,
   FollowUpRecord,
   FollowUpStatus,
   GoalTarget,
@@ -160,6 +161,7 @@ export type AutomationRequests = {
   "agentRole.delete": { id: string };
   "personalAgent.list": undefined;
   "personalAgent.draft": DraftPersonalAgentPayload;
+  "personalAgent.ensureDefault": EnsureDefaultPersonalAgentPayload;
   "personalAgent.create": CreatePersonalAgentPayload;
   "personalAgent.greet": GreetPersonalAgentPayload;
   "personalAgent.update": UpdatePersonalAgentPayload;
@@ -279,6 +281,7 @@ export type AutomationResults = {
   "agentRole.delete": null;
   "personalAgent.list": PersonalAgentRecord[];
   "personalAgent.draft": PersonalAgentDraft;
+  "personalAgent.ensureDefault": PersonalAgentRecord[];
   "personalAgent.create": PersonalAgentRecord;
   "personalAgent.greet": boolean;
   "personalAgent.update": PersonalAgentRecord;
