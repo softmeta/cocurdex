@@ -174,7 +174,11 @@ runScenario("remote-hosts", {
           await waitForRole(remote, { role: "StaticText", name: host.name });
           const errors = await remote.run(() => window.__scenario.errors);
           check(errors.length === 0, "remote window renderer errors", errors);
-          await remote.run(() => window.close());
+          await remote.run(() => window.close()).catch(() => undefined);
+          await eventually(
+            () => session.pageUrls(),
+            (urls) => !urls.some((url) => url.includes("remoteHost=")),
+          );
         } finally {
           remote.close();
         }
