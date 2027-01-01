@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { withWindowsGuiSubsystem } from "./pe-subsystem.mjs";
 
-const HEADLESS_NODE_VERSION = "24.22.2";
+const HEADLESS_NODE_VERSION = "26.15.1";
 const DOWNLOAD_TIMEOUT_MS = 120_000;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
