@@ -42,6 +42,7 @@ Reusable product capabilities belong in `packages/daemon`, exposed through `@coc
 | Daemon | Sessions, worktrees, notes, issues, providers, agent roles, product settings, permissions, plan approvals, headless workspace Git/filesystem operations, and all SQLite persistence. |
 | Shared contracts | Types and invariants in `@cocurdex/shared`; named product RPC methods in `@cocurdex/rpc`. Do not add product behavior to `storage.call`. |
 | Electron host (`apps/desktop/electron`) | Windows, menus, native dialogs, system appearance/fonts, protocols, BrowserView, PTY, `BrowserWindow`-bound file watching, updates, and thin `requestDaemon(...)` forwarding. |
+| Hosted services (`services/*`, Go) | Relay and push gateway. They never read end-to-end encrypted content. |
 | Clients (desktop/web renderer, mobile app, CLI) | UI and navigation orchestration over daemon contracts; no duplicate business protocols or client-owned product policies. |
 
 Capabilities needed by the CLI must live in the daemon, not IPC.
@@ -49,6 +50,16 @@ Capabilities needed by the CLI must live in the daemon, not IPC.
 The daemon serves remote principals (paired devices, web client) as well as the local user. Every filesystem-touching RPC must check the caller's principal in the daemon handler before touching disk: non-local principals may access only real paths inside registered workspaces (checking the existing parent directory on writes), covered by a test verifying refusal outside workspaces.
 
 Right-panel features (files, Git, notes, issues, decks, browser, PDF, terminal) are agent-native: capabilities people use in the UI should also be exposed through the `cocurdex` CLI and product skills over the same daemon RPC, unless a host limitation prevents it (note any exception in the PR).
+
+## Individuals and organizations
+
+Cocurdex serves individuals, teams, and enterprises from one product. The local single-user loop must keep working offline, without an account.
+
+- Use "organization" and "member" for people. "Team" means a group of agents, and "workspace" means a local project; do not reuse either for a company.
+- New tables holding content that people may share carry `space_id` (default `local`), as notes and issues do. Record who acted, and keep the person distinct from the agent acting for them.
+- Authorize every non-local request in the handler, against the caller and the specific record, not only its method scope. Test refusal across spaces.
+- Keep provider keys, local paths, and personal assistant data (memory, private sessions) out of shared spaces unless the user shares them explicitly.
+- Organization policy may narrow what a member or agent can do, never widen it. Audit access, permission, and policy changes without logging content or secrets.
 
 ## Data compatibility
 
