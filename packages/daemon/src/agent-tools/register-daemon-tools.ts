@@ -122,7 +122,7 @@ export function registerDaemonAgentTools(
     catalog: (query) => deps.delegations.catalog(query),
     start: (payload) => deps.delegations.start(payload),
     list: (personaId) => deps.delegations.list(personaId),
-    send: (payload) => deps.delegations.send(payload),
+    send: (payload, options) => deps.delegations.send(payload, options),
     stop: (target) => deps.delegations.stop(target),
     archive: (target) => deps.delegations.archive(target),
     reporting: (sessionId) =>

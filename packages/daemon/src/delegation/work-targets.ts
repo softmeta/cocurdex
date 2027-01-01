@@ -30,6 +30,7 @@ export type DelegationErrorCode =
   | "remote_issue"
   | "issue_not_found"
   | "work_taken_over"
+  | "reclaim_needs_user"
   | "work_busy";
 
 function delegationReason(code: DelegationErrorCode) {

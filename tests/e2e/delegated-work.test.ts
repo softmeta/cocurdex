@@ -306,6 +306,91 @@ describe("delegated work", () => {
     }
   });
 
+  it("keeps the assistant out of a session the user took over until it is handed back", async () => {
+    const { stub, daemon, cli, createPersona, messages, dispose } =
+      await setUp();
+    try {
+      const coach = await createPersona("Coach");
+      stub.plan = { kind: "stream", chunks: ["Done"] };
+      const target = { personaId: coach.id };
+      const work = await cli<DelegatedWorkRecord>([
+        "persona",
+        "work",
+        "start",
+        "Coach",
+        "--workspace",
+        "Shop",
+        "--prompt",
+        "Fix checkout",
+        "--role",
+        "Builder",
+      ]);
+      const { sessionId } = work;
+      const idle = () =>
+        eventually(
+          () =>
+            requestDaemon("session.snapshot", { sessionId }, daemon.options),
+          (value) => value?.activeRun == null,
+        );
+      const takeOver = async () => {
+        await idle();
+        await requestDaemon(
+          "session.send",
+          {
+            sessionId,
+            messageId: crypto.randomUUID(),
+            content: "I will take it from here",
+          },
+          daemon.options,
+        );
+        await idle();
+      };
+      const send = (message: string) =>
+        requestDaemon(
+          "personalAgent.work.send",
+          { ...target, sessionId, message },
+          daemon.options,
+        );
+      const settledCount = async () => {
+        await idle();
+        return (await messages(sessionId)).length;
+      };
+
+      await takeOver();
+      const before = await settledCount();
+      await expect(send("Also support Safari")).rejects.toMatchObject({
+        reason: "delegation.workTakenOver",
+      });
+      await expect(
+        requestDaemon(
+          "personalAgent.work.stop",
+          { ...target, sessionId },
+          daemon.options,
+        ),
+      ).rejects.toMatchObject({ reason: "delegation.workTakenOver" });
+      expect(await settledCount()).toBe(before);
+
+      expect(
+        await cli<DelegatedWorkRecord>([
+          "persona",
+          "work",
+          "hand-back",
+          "Coach",
+          sessionId,
+        ]),
+      ).toMatchObject({ userTookOver: false });
+      await send("Also support Safari");
+      expect(await settledCount()).toBeGreaterThan(before);
+
+      await takeOver();
+      await expect(send("And Firefox")).rejects.toMatchObject({
+        reason: "delegation.workTakenOver",
+      });
+    } finally {
+      await dispose();
+    }
+  });
+
   it("stops a deleted assistant's running work, keeps the session, and leaves the user's own turn running", async () => {
     const { stub, daemon, cli, createPersona, dispose } = await setUp();
     try {

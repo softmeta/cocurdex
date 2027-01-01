@@ -94,6 +94,8 @@ export interface RemoteWorkTarget {
 
 export interface RemoteWorkSendPayload extends RemoteWorkTarget {
   message: string;
+  /** The user asked the assistant to continue a session they had taken over. */
+  reclaim?: boolean;
   requesterName: string;
 }
 
@@ -108,6 +110,7 @@ export interface RemoteWorkStatus {
   report?: RoutineReport | null;
   /** Hosts before this field never report it; treat a missing value as false. */
   userTookOver?: boolean;
+  unsummarized?: boolean;
 }
 
 export interface SendDelegatedWorkPayload {
@@ -152,6 +155,11 @@ export function delegationReportOutcome(
   return report.status === "dropped" ? null : report.status;
 }
 
+/** Whether a team lead's turn outcome is only a step until its teammates are done. */
+export function isInterimTeamOutcome(outcome: DelegationReportOutcome | null) {
+  return outcome === null || outcome === "finished" || outcome === "ready";
+}
+
 export function delegatedWorkReportMessageId(runId: string) {
   return `delegation-report-${runId}`;
 }
@@ -183,11 +191,15 @@ export function renderDelegatedWorkReport(input: {
   report: RoutineReport | null;
   reply: string | null;
   readMore: string | null;
+  unsummarized?: boolean;
 }) {
   const header = `[Work session "${input.title}" you delegated ${OUTCOME_HEADERS[input.outcome]}. The user does not see this message. Tell them in your own words what came out of it, what they must review or decide, and how sure the result is; do not retell how the work was done or repeat an outcome you already told them. Link the session as cocurdex://session/${input.sessionId}.]`;
   const report = input.report;
   const body = [
     input.error ? `Error: ${input.error}` : "",
+    input.unsummarized
+      ? "Its teammates finished after this, and the lead has not summed up their results."
+      : "",
     report ? `Summary: ${report.summary}` : "",
     report?.question ? `Question for the user: ${report.question}` : "",
     !report && input.reply ? shortenedReply(input.reply, input.readMore) : "",

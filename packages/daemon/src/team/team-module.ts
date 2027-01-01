@@ -90,6 +90,13 @@ export interface TeammateReportCommand {
   delivery: RequesterReportDelivery;
 }
 
+export interface TeamProgress {
+  /** A teammate is still working, or the lead is on what they reported. */
+  working: boolean;
+  /** A teammate finished after the lead's last turn, so that turn does not cover its result. */
+  unsummarized: boolean;
+}
+
 export interface TeamModuleDependencies {
   repository: TeamRepository;
   getSession(sessionId: string): Promise<SessionRecord | null>;
@@ -402,6 +409,25 @@ export class TeamModule {
         member.status !== "stopped" &&
         this.deps.isSessionBusy(member.sessionId),
     );
+  }
+
+  /** How the team moved on since the lead's last turn ended, once reports already on their way are in. */
+  async progressSince(
+    leadSessionId: string,
+    turnEndedAt: string | null,
+  ): Promise<TeamProgress | null> {
+    await this.reports;
+    const snapshot = await this.deps.repository.getByLead(leadSessionId);
+    if (!snapshot) return null;
+    const working =
+      this.deps.isSessionBusy(leadSessionId) ||
+      (await this.leadTeamBusy(leadSessionId));
+    const since = turnEndedAt ? Date.parse(turnEndedAt) : Number.NaN;
+    const unsummarized = snapshot.members.some((member) => {
+      const endedAt = this.deps.latestRun(member.sessionId)?.endedAt;
+      return Boolean(endedAt) && Date.parse(endedAt ?? "") > since;
+    });
+    return { working, unsummarized };
   }
 
   async stopLeadTeam(leadSessionId: string, { force = false } = {}) {

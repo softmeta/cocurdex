@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
 import type {
   AgentRoleRecord,
-  DelegatedWorkWaitingFor,
   DelegationCatalog,
   MessageOrigin,
   MessageRecord,
@@ -14,12 +13,18 @@ import type {
   SessionRecord,
   WorkspaceRecord,
 } from "@cocurdex/shared";
-import { renderDelegatedWorkBriefing } from "@cocurdex/shared";
-import type { WorkReports } from "./work-reports";
+import {
+  delegationReportOutcome,
+  isInterimTeamOutcome,
+  renderDelegatedWorkBriefing,
+} from "@cocurdex/shared";
 import {
   archiveWorkSession,
+  claimWorkSession,
   createWorkSession,
   followUpDelivery,
+  handBackWorkSession,
+  requireAssistantOwns,
   sessionTakenOver,
   type WorkSessionDependencies,
 } from "./work-session";
@@ -39,14 +44,12 @@ export interface RemoteWorkSender {
 }
 
 export interface RemoteWorkHostDependencies extends WorkSessionDependencies {
-  reports: WorkReports;
   listWorkspaces(): Promise<WorkspaceRecord[]>;
   listRoles(): Promise<AgentRoleRecord[]>;
   getSession(sessionId: string): Promise<SessionRecord | null>;
   stopSession(sessionId: string): Promise<unknown>;
   latestRun(sessionId: string): RunRecord | null;
   getRunReply(sessionId: string, runId: string): Promise<MessageRecord | null>;
-  waitingFor(sessionId: string): DelegatedWorkWaitingFor | null;
   announceChanged(): void;
 }
 
@@ -140,6 +143,7 @@ export class RemoteWorkHost {
   ): Promise<RemoteWorkStatus> {
     const message = requirePrompt(payload.message, "The message is empty.");
     const session = await this.requireSession(payload.sessionId);
+    await claimWorkSession(this.deps, session.id, payload.reclaim === true);
     await this.deps.sendSessionMessage({
       sessionId: session.id,
       messageId: crypto.randomUUID(),
@@ -156,20 +160,33 @@ export class RemoteWorkHost {
 
   async stop(target: { sessionId: string }): Promise<RemoteWorkStatus> {
     await this.requireSession(target.sessionId);
+    await requireAssistantOwns(this.deps, target.sessionId);
     await this.deps.stopSession(target.sessionId);
     return this.describe(await this.requireSession(target.sessionId));
   }
 
+  async handBack(target: { sessionId: string }): Promise<RemoteWorkStatus> {
+    const session = await this.requireEnrolled(target.sessionId);
+    await handBackWorkSession(this.deps, session.id);
+    this.deps.announceChanged();
+    return this.describe(session);
+  }
+
   async archive(target: { sessionId: string }): Promise<RemoteWorkStatus> {
-    const session = await this.requireSession(target.sessionId);
+    const session = await this.requireEnrolled(target.sessionId);
+    await archiveWorkSession(this.deps, session);
+    return this.describe(await this.requireSession(target.sessionId));
+  }
+
+  private async requireEnrolled(sessionId: string) {
+    const session = await this.requireSession(sessionId);
     if (!this.deps.reports.isEnrolled(session.id)) {
       throw new DelegationError(
         "work_not_found",
-        "Only work started from another computer can be archived from there.",
+        "Only work started from another computer can be managed from there.",
       );
     }
-    await archiveWorkSession(this.deps, session);
-    return this.describe(await this.requireSession(target.sessionId));
+    return session;
   }
 
   private async requireSession(sessionId: string) {
@@ -186,24 +203,42 @@ export class RemoteWorkHost {
   private async describe(session: SessionRecord): Promise<RemoteWorkStatus> {
     const active = this.deps.hasActiveRun(session.id);
     const run = this.deps.latestRun(session.id);
-    const finished = run && run.status !== "running" ? run : null;
+    const ended = run && run.status !== "running" ? run : null;
+    const team = ended
+      ? await this.deps.teamProgress(session.id, ended.endedAt ?? null)
+      : null;
+    const interim =
+      ended !== null &&
+      team?.working === true &&
+      isInterimTeamOutcome(
+        delegationReportOutcome(
+          ended.status,
+          this.deps.reports.forRun(session.id, ended.id),
+        ),
+      );
+    const finished = interim ? null : ended;
     const reply = finished
       ? await this.deps.getRunReply(session.id, finished.id)
       : null;
     return {
       sessionId: session.id,
       title: session.title,
-      state: workState(session, active, run),
+      state: workState(session, active || team?.working === true, run),
       waitingFor: this.deps.waitingFor(session.id),
       userTookOver: await sessionTakenOver(this.deps, session.id),
       updatedAt: session.updatedAt,
       latestRun: run
-        ? { id: run.id, status: run.status, error: run.error ?? null }
+        ? {
+            id: run.id,
+            status: interim ? "running" : run.status,
+            error: run.error ?? null,
+          }
         : null,
       reply: reply?.content ?? null,
       report: finished
         ? this.deps.reports.forRun(session.id, finished.id)
         : null,
+      unsummarized: finished !== null && team?.unsummarized === true,
     };
   }
 }

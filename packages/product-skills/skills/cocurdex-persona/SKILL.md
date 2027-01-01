@@ -107,6 +107,7 @@ cocurdex persona work start <persona> --workspace <id|name> --prompt <text>|--pr
   [--title <title>] [--role <role>|--team <template>] [--worktree] [--issue <COC-12|id>] [--host <computer>] --json
 cocurdex persona work send <persona> <session-id> <message> --json
 cocurdex persona work stop <persona> <session-id> --json
+cocurdex persona work hand-back <persona> <session-id> --json
 cocurdex persona work archive <persona> <session-id> --json
 ```
 
@@ -118,6 +119,8 @@ cocurdex persona work archive <persona> <session-id> --json
 - The session runs with the workspace's usual permission mode; approvals and questions reach the user through the assistant overview and notifications, never the persona. A delegated session's finished or failed turn sends no notification and adds no unread inbox item of its own: the persona's answer does.
 - `send` delivers a follow-up into the session's current turn when its agent supports it, otherwise after it. A persona can only see, message, stop, and archive the sessions it delegated.
 - `list` returns `userTookOver: true` once the user wrote in a session themselves; from then on it is theirs, so the persona leaves it alone unless the user asks.
+- Once the user writes in a delegated session themselves, it is theirs (`userTookOver`): `send`, `stop`, and `archive` are refused with `work_taken_over`. `hand-back` returns it to the persona; run it only when the user says so. Their next message in the session takes it over again. Inside a thread, `work_send` with `reclaim` does the same, only in a turn the user started and while the session is idle.
+- While a session leads a team, its finished turns are reported only once its teammates are done; `needs_you`, `blocked`, and `failed` are reported at once.
 - `archive` takes a finished session out of the work sidebar once its result is handled. It is refused with `work_busy` while the session runs or waits for the user, and with `work_taken_over` once the user took it over. The session's worktree and branch stay; removing them is the user's call.
 - Inside a persona's thread, the `work` tool group (`work_catalog`, `work_start`, `work_list`, `work_send`, `work_stop`, `work_archive`) does the same; `work_report` exists only inside a delegated session. A routine can delegate only with `full` access.
 

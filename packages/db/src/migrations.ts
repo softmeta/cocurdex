@@ -48,7 +48,7 @@ import { createWorkspaceTrustSchemaSql } from "./workspace-trust/schema";
 
 export const COCURDEX_APPLICATION_ID = 0x434f4355;
 export const FIRST_MIGRATABLE_SCHEMA_VERSION = 5;
-export const CURRENT_SCHEMA_VERSION = 59;
+export const CURRENT_SCHEMA_VERSION = 60;
 
 interface PragmaNumberRow {
   application_id?: number;
@@ -514,6 +514,13 @@ function addPersonalAgentCapabilities(database: DatabaseSync): void {
   }
 }
 
+function addWorkHandBack(database: DatabaseSync): void {
+  database.exec(createWorkReportsSchemaSql());
+  if (!hasColumn(database, "work_reports", "handed_back_at")) {
+    database.exec("ALTER TABLE work_reports ADD COLUMN handed_back_at TEXT");
+  }
+}
+
 function createFollowUpsTable(database: DatabaseSync): void {
   database.exec(createFollowUpsSchemaSql());
 }
@@ -830,6 +837,7 @@ const MIGRATION_STEPS = new Map<number, MigrationStep>([
   [56, createWorkspaceTrustTable],
   [57, rebuildPaginationIndexes],
   [58, addPersonalAgentCapabilities],
+  [59, addWorkHandBack],
 ]);
 
 function runMigrationStep(database: DatabaseSync, step: MigrationStep): void {

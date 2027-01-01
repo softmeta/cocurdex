@@ -2676,4 +2676,56 @@ describe("initializeDatabase", () => {
       { title: "Follow up" },
     ]);
   });
+
+  it("migrates v59 to v60 adding the work hand-back time while preserving existing rows", () => {
+    const database = new DatabaseSync(":memory:");
+    initializeDatabase(database);
+    const now = "2026-12-30T00:00:00.000Z";
+    database.exec(`
+      DROP TABLE work_reports;
+      CREATE TABLE work_reports (
+        session_id TEXT PRIMARY KEY,
+        run_id TEXT,
+        report_json TEXT,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+      );
+      INSERT INTO workspaces (id, name, root_paths, created_at, updated_at, last_opened_at)
+      VALUES ('w1', 'Shop', '[]', '${now}', '${now}', '${now}');
+      INSERT INTO sessions (id, workspace_id, title, agent_type, status, write_mode, created_at, updated_at)
+      VALUES ('s1', 'w1', 'Fix checkout', 'pi', 'idle', 'read-only', '${now}', '${now}');
+      INSERT INTO messages (id, session_id, role, content, attachments_json, created_at)
+      VALUES ('m1', 's1', 'user', 'hello', '[]', '${now}');
+      INSERT INTO notes (id, workspace_id, kind, title, body_markdown, created_at, updated_at)
+      VALUES ('n1', 'w1', 'note', 'Spec', 'body', '${now}', '${now}');
+      INSERT INTO issues (id, title, workspace_id, created_at, updated_at)
+      VALUES ('i1', 'Bug', 'w1', '${now}', '${now}');
+      INSERT INTO work_reports (session_id, run_id, report_json, updated_at)
+      VALUES ('s1', 'r1', '{"status":"ready","summary":"Fixed"}', '${now}');
+      PRAGMA user_version = 59;
+    `);
+
+    initializeDatabase(database);
+
+    expect(database.prepare("SELECT * FROM work_reports").all()).toEqual([
+      {
+        session_id: "s1",
+        run_id: "r1",
+        report_json: '{"status":"ready","summary":"Fixed"}',
+        updated_at: now,
+        handed_back_at: null,
+      },
+    ]);
+    for (const [table, id] of [
+      ["workspaces", "w1"],
+      ["sessions", "s1"],
+      ["messages", "m1"],
+      ["notes", "n1"],
+      ["issues", "i1"],
+    ]) {
+      expect(database.prepare(`SELECT id FROM ${table}`).all()).toEqual([
+        { id },
+      ]);
+    }
+  });
 });

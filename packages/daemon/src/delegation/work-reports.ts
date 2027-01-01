@@ -20,6 +20,20 @@ export class WorkReports {
     this.repository.record(sessionId, runId, report, this.now());
   }
 
+  handedBackAt(sessionId: string) {
+    return this.repository.handedBackAt(sessionId);
+  }
+
+  /** Covers every message the user has written so far, even one stamped by a clock ahead of ours. */
+  handBack(sessionId: string, lastDirectMessageAt: string) {
+    const now = this.now();
+    const at =
+      Date.parse(lastDirectMessageAt) > Date.parse(now)
+        ? lastDirectMessageAt
+        : now;
+    this.repository.handBack(sessionId, at, now);
+  }
+
   forRun(sessionId: string, runId: string): RoutineReport | null {
     const recorded = this.repository.latest(sessionId);
     return recorded && recorded.runId === runId ? recorded.report : null;

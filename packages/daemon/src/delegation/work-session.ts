@@ -1,13 +1,17 @@
 import type {
   AgentInputDelivery,
   CreateSessionPayload,
+  DelegatedWorkWaitingFor,
   MessageRecord,
   SendSessionCommand,
   SessionRecord,
 } from "@cocurdex/shared";
+import type { TeamProgress } from "../team";
+import type { WorkReports } from "./work-reports";
 import { branchSlug, DelegationError } from "./work-targets";
 
 export interface WorkSessionDependencies {
+  reports: WorkReports;
   createSession(input: CreateSessionPayload): Promise<SessionRecord>;
   saveSession(session: SessionRecord): Promise<void>;
   createWorktree(input: {
@@ -18,26 +22,85 @@ export interface WorkSessionDependencies {
   hasActiveRun(sessionId: string): boolean;
   /** Whether the session leads a team with a teammate still working. */
   teamBusy(sessionId: string): Promise<boolean>;
+  /** How the team the session leads moved on since its last turn ended; null when it leads none. */
+  teamProgress(
+    sessionId: string,
+    turnEndedAt: string | null,
+  ): Promise<TeamProgress | null>;
   supportsSteering(session: SessionRecord): Promise<boolean>;
-  listMessages(sessionId: string): Promise<MessageRecord[]>;
-  hasDirectUserMessage?(sessionId: string): Promise<boolean>;
+  latestDirectUserMessageAt(sessionId: string): Promise<string | null>;
+  waitingFor(sessionId: string): DelegatedWorkWaitingFor | null;
   archiveSession(sessionId: string): Promise<unknown>;
   deleteSession?(sessionId: string): Promise<unknown>;
 }
 
-/** Briefings, follow-ups, and peers all carry an origin; only what the user typed has none. */
-export function userTookOver(messages: readonly MessageRecord[]) {
-  return messages.some((message) => message.role === "user" && !message.origin);
-}
+type OwnershipDependencies = Pick<
+  WorkSessionDependencies,
+  "reports" | "latestDirectUserMessageAt"
+>;
 
+type IdleCheckDependencies = Pick<
+  WorkSessionDependencies,
+  "hasActiveRun" | "teamBusy" | "waitingFor"
+>;
+
+/** Briefings, follow-ups, and peers all carry an origin; only what the user typed has none. */
 export async function sessionTakenOver(
-  deps: Pick<WorkSessionDependencies, "listMessages" | "hasDirectUserMessage">,
+  deps: OwnershipDependencies,
   sessionId: string,
 ) {
-  if (deps.hasDirectUserMessage) {
-    return deps.hasDirectUserMessage(sessionId);
+  const typedAt = await deps.latestDirectUserMessageAt(sessionId);
+  if (!typedAt) return false;
+  const handedBackAt = deps.reports.handedBackAt(sessionId);
+  return !handedBackAt || Date.parse(typedAt) > Date.parse(handedBackAt);
+}
+
+export function takenOverError() {
+  return new DelegationError(
+    "work_taken_over",
+    "The user took this session over; leave it to them.",
+  );
+}
+
+export async function requireAssistantOwns(
+  deps: OwnershipDependencies,
+  sessionId: string,
+) {
+  if (await sessionTakenOver(deps, sessionId)) throw takenOverError();
+}
+
+async function requireIdle(deps: IdleCheckDependencies, sessionId: string) {
+  if (
+    deps.hasActiveRun(sessionId) ||
+    deps.waitingFor(sessionId) ||
+    (await deps.teamBusy(sessionId))
+  ) {
+    throw new DelegationError(
+      "work_busy",
+      "The session is still working or waiting for the user; wait until it finishes.",
+    );
   }
-  return userTookOver(await deps.listMessages(sessionId));
+}
+
+/** The user returns a session they took over; their next message in it takes it over again. */
+export async function handBackWorkSession(
+  deps: OwnershipDependencies,
+  sessionId: string,
+) {
+  const typedAt = await deps.latestDirectUserMessageAt(sessionId);
+  if (typedAt) deps.reports.handBack(sessionId, typedAt);
+}
+
+/** Lets an instruction through to the assistant's own session, or to one it reclaims while idle. */
+export async function claimWorkSession(
+  deps: OwnershipDependencies & IdleCheckDependencies,
+  sessionId: string,
+  reclaim: boolean,
+) {
+  if (!(await sessionTakenOver(deps, sessionId))) return;
+  if (!reclaim) throw takenOverError();
+  await requireIdle(deps, sessionId);
+  await handBackWorkSession(deps, sessionId);
 }
 
 /**
@@ -45,33 +108,14 @@ export async function sessionTakenOver(
  * unmerged work in it is the user's to keep or remove.
  */
 export async function archiveWorkSession(
-  deps: Pick<
-    WorkSessionDependencies,
-    | "hasActiveRun"
-    | "teamBusy"
-    | "listMessages"
-    | "hasDirectUserMessage"
-    | "archiveSession"
-  > & { waitingFor(sessionId: string): unknown },
+  deps: OwnershipDependencies &
+    IdleCheckDependencies &
+    Pick<WorkSessionDependencies, "archiveSession">,
   session: SessionRecord,
 ) {
   if (session.archivedAt) return;
-  if (await sessionTakenOver(deps, session.id)) {
-    throw new DelegationError(
-      "work_taken_over",
-      "The user took this session over; leave it to them.",
-    );
-  }
-  if (
-    deps.hasActiveRun(session.id) ||
-    deps.waitingFor(session.id) ||
-    (await deps.teamBusy(session.id))
-  ) {
-    throw new DelegationError(
-      "work_busy",
-      "The session is still working or waiting for the user; stop it or wait for its report first.",
-    );
-  }
+  await requireAssistantOwns(deps, session.id);
+  await requireIdle(deps, session.id);
   await deps.archiveSession(session.id);
 }
 

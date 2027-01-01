@@ -74,17 +74,16 @@ export function createSqliteMessageRepository(
         .get(sessionId) as SqliteRow | undefined;
       return row ? mapMessage(row) : null;
     },
-    async hasDirectUserMessage(sessionId) {
+    async latestDirectUserMessageAt(sessionId) {
       const row = database
         .prepare(
-          `SELECT 1 FROM messages
+          `SELECT MAX(created_at) AS at FROM messages
            WHERE session_id = ?
              AND role = 'user'
-             AND origin_json IS NULL
-           LIMIT 1`,
+             AND origin_json IS NULL`,
         )
-        .get(sessionId);
-      return row !== undefined;
+        .get(sessionId) as SqliteRow | undefined;
+      return typeof row?.at === "string" ? row.at : null;
     },
     async append(message) {
       const existing = database

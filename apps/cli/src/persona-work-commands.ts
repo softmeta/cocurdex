@@ -16,6 +16,8 @@ const START_USAGE =
 const SEND_USAGE =
   "cocurdex persona work send <persona> <session-id> <message> [--json]";
 const STOP_USAGE = "cocurdex persona work stop <persona> <session-id> [--json]";
+const HAND_BACK_USAGE =
+  "cocurdex persona work hand-back <persona> <session-id> [--json]";
 const ARCHIVE_USAGE =
   "cocurdex persona work archive <persona> <session-id> [--json]";
 
@@ -26,6 +28,7 @@ export function personaWorkUsageLines() {
     `  ${START_USAGE}`,
     `  ${SEND_USAGE}`,
     `  ${STOP_USAGE}`,
+    `  ${HAND_BACK_USAGE}`,
     `  ${ARCHIVE_USAGE}`,
   ];
 }
@@ -127,6 +130,17 @@ export async function handlePersonaWorkCommand(
     const work = await withDaemon(async () =>
       requestDaemon("personalAgent.work.stop", {
         personaId: await personaId(personaRef, STOP_USAGE),
+        sessionId,
+      }),
+    );
+    printResult(work, parsed);
+    return;
+  }
+  if (action === "hand-back") {
+    const sessionId = requiredArg(rest[0], HAND_BACK_USAGE);
+    const work = await withDaemon(async () =>
+      requestDaemon("personalAgent.work.handBack", {
+        personaId: await personaId(personaRef, HAND_BACK_USAGE),
         sessionId,
       }),
     );

@@ -49,6 +49,15 @@ export function createSqliteWorkReportRepository(
   const get = database.prepare(
     "SELECT run_id, report_json FROM work_reports WHERE session_id = ?",
   );
+  const getHandedBack = database.prepare(
+    "SELECT handed_back_at FROM work_reports WHERE session_id = ?",
+  );
+  const handBack = database.prepare(`
+    INSERT INTO work_reports (session_id, updated_at, handed_back_at)
+    VALUES (?, ?, ?)
+    ON CONFLICT(session_id) DO UPDATE SET
+      handed_back_at = excluded.handed_back_at
+  `);
   const remove = database.prepare(
     "DELETE FROM work_reports WHERE session_id = ?",
   );
@@ -71,6 +80,15 @@ export function createSqliteWorkReportRepository(
         runId: typeof row.run_id === "string" ? row.run_id : null,
         report,
       };
+    },
+    handedBackAt(sessionId) {
+      const row = getHandedBack.get(sessionId) as SqliteRow | undefined;
+      return typeof row?.handed_back_at === "string"
+        ? row.handed_back_at
+        : null;
+    },
+    handBack(sessionId, at, now) {
+      handBack.run(sessionId, now, at);
     },
     delete(sessionId) {
       remove.run(sessionId);

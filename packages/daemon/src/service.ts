@@ -622,22 +622,24 @@ export class CocurdexDaemonService {
         this.sendSessionMessage(command),
       hasActiveRun: (sessionId: string) => this.runs.hasActiveRun(sessionId),
       teamBusy: (sessionId: string) => this.team.leadTeamBusy(sessionId),
+      teamProgress: (sessionId: string, turnEndedAt: string | null) =>
+        this.team.progressSince(sessionId, turnEndedAt),
+      waitingFor: (sessionId: string) =>
+        pendingInteractionKind(
+          this.runtime.getPendingInteractions(),
+          sessionId,
+        ),
+      reports: new WorkReports(this.state.data.workReports),
       supportsSteering: (session: SessionRecord) =>
         this.agents.supportsSteering(session),
-      listMessages: (sessionId: string) =>
-        this.state.listMessagesBySessionId(sessionId),
-      hasDirectUserMessage: (sessionId: string) =>
-        this.state.hasDirectUserMessage(sessionId),
+      latestDirectUserMessageAt: (sessionId: string) =>
+        this.state.latestDirectUserMessageAt(sessionId),
       archiveSession: (sessionId: string) => this.archiveSession(sessionId),
       deleteSession: (sessionId: string) =>
         this.sessionLifecycle.deleteSession(sessionId),
     };
-    const waitingFor = (sessionId: string) =>
-      pendingInteractionKind(this.runtime.getPendingInteractions(), sessionId);
-    const workReports = new WorkReports(this.state.data.workReports);
     this.remoteWork = new RemoteWorkHost({
       ...workSessions,
-      reports: workReports,
       listWorkspaces: () => this.state.listWorkspaces(),
       listRoles: () => this.listAgentRoles(),
       getSession: (sessionId) => this.state.getSession(sessionId),
@@ -645,13 +647,13 @@ export class CocurdexDaemonService {
       latestRun: (sessionId) => this.state.getLatestRun(sessionId),
       getRunReply: (sessionId, runId) =>
         this.state.getRunReply(sessionId, runId),
-      waitingFor,
       announceChanged: () => this.announceSessionsChanged(),
     });
     this.delegations = new DelegationModule({
       ...workSessions,
-      waitingFor,
-      reports: workReports,
+      leadOf: async (sessionId) =>
+        (await this.team.findForSession(sessionId))?.team.leadSessionId ?? null,
+      userStartedTurn: (sessionId) => this.userStartedTurn(sessionId),
       issues: {
         resolve: async (ref) => {
           const issue = await this.dataService.resolveIssue(ref);
@@ -1490,6 +1492,15 @@ export class CocurdexDaemonService {
 
   private expireRun(sessionId: string, runId: string, reason: string) {
     return this.sessionTurns.expireRun(sessionId, runId, reason);
+  }
+
+  private async userStartedTurn(sessionId: string) {
+    const run = this.runs
+      .activeRuns()
+      .find((active) => active.sessionId === sessionId);
+    if (!run || this.routines.runningRoutine(sessionId)) return false;
+    const trigger = await this.state.getMessageById(run.triggerMessageId);
+    return trigger?.role === "user" && !trigger.origin;
   }
 
   resumeQueuedSession(sessionId: string) {

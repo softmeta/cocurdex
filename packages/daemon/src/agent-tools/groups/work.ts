@@ -15,7 +15,10 @@ export interface WorkToolDependencies {
   catalog(query: DelegationCatalogQuery): Promise<DelegationCatalog>;
   start(payload: StartDelegatedWorkPayload): Promise<DelegatedWorkRecord>;
   list(personaId: string): Promise<DelegatedWorkRecord[]>;
-  send(payload: SendDelegatedWorkPayload): Promise<DelegatedWorkRecord>;
+  send(
+    payload: SendDelegatedWorkPayload,
+    options: { reclaimFrom: string | null },
+  ): Promise<DelegatedWorkRecord>;
   stop(target: {
     personaId: string;
     sessionId: string;
@@ -149,7 +152,7 @@ export function registerWorkTools(
       name: "list",
       readOnly: true,
       description:
-        "List the work sessions you delegated, newest first, with their state (running, completed, failed, cancelled, interrupted, idle, archived), what each waits for (permission, question, plan) when the user must answer in it, whether the user took it over by writing in it themselves (userTookOver: then it is theirs, so do not send to or archive it unless they ask), and the paired computer (host) it runs on, if any.",
+        "List the work sessions you delegated, newest first, with their state (running, completed, failed, cancelled, interrupted, idle, archived), what each waits for (permission, question, plan) when the user must answer in it, whether the user took it over by writing in it themselves (userTookOver: then it is theirs, so send, stop, and archive are refused until they hand it back), and the paired computer (host) it runs on, if any.",
       inputSchema: {
         type: "object",
         properties: {},
@@ -166,12 +169,17 @@ export function registerWorkTools(
       name: "send",
       deferred: true,
       description:
-        "Send a follow-up instruction to a work session you delegated, for example the user's answer or a correction. A running session receives it in its current turn when it can, otherwise after it.",
+        "Send a follow-up instruction to a work session you delegated, for example the user's answer or a correction. A running session receives it in its current turn when it can, otherwise after it. Refused once the user took the session over, unless they ask you to continue it (reclaim).",
       inputSchema: {
         type: "object",
         properties: {
           sessionId: SESSION_ID,
           message: { type: "string", description: "The instruction" },
+          reclaim: {
+            type: "boolean",
+            description:
+              "Continue a session the user took over. Only when the user asks for it in their current message, and only while the session is idle.",
+          },
         },
         required: ["sessionId", "message"],
         additionalProperties: false,
@@ -179,11 +187,14 @@ export function registerWorkTools(
     },
     isAvailable: isPersonal,
     execute: async (caller, input) =>
-      deps.send({
-        personaId: await persona(caller),
-        sessionId: String(input.sessionId),
-        message: String(input.message),
-      }),
+      deps.send(
+        {
+          personaId: await persona(caller),
+          sessionId: String(input.sessionId),
+          message: String(input.message),
+        },
+        { reclaimFrom: input.reclaim === true ? caller.sessionId : null },
+      ),
   });
 
   registry.register({
@@ -192,7 +203,7 @@ export function registerWorkTools(
       name: "stop",
       deferred: true,
       description:
-        "Stop the current turn of a work session you delegated. Only do this when the user asks.",
+        "Stop the current turn of a work session you delegated. Only do this when the user asks. Refused once the user took the session over.",
       inputSchema: {
         type: "object",
         properties: { sessionId: SESSION_ID },

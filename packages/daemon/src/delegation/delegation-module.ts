@@ -5,13 +5,13 @@ import {
   type AgentRoleRecord,
   DELEGATED_REPLY_MAX_LENGTH,
   type DelegatedWorkRecord,
-  type DelegatedWorkWaitingFor,
   type DelegationCatalog,
   type DelegationCatalogQuery,
   type DelegationReportOutcome,
   decideRequesterReport,
   delegatedWorkReportMessageId,
   delegationReportOutcome,
+  isInterimTeamOutcome,
   type MessageOrigin,
   type MessageRecord,
   type RoutineReport,
@@ -28,12 +28,15 @@ import {
 } from "@cocurdex/shared";
 import type { RemoteWorkGateway } from "./remote-work-gateway";
 import { RemoteWorkWatcher } from "./remote-work-watcher";
-import type { WorkReports } from "./work-reports";
 import {
   archiveWorkSession,
+  claimWorkSession,
   createWorkSession,
   followUpDelivery,
+  handBackWorkSession,
+  requireAssistantOwns,
   sessionTakenOver,
+  takenOverError,
   type WorkSessionDependencies,
 } from "./work-session";
 import {
@@ -69,7 +72,6 @@ export interface DelegationIssues {
 
 export interface DelegationModuleDependencies extends WorkSessionDependencies {
   repository: DelegationRepository;
-  reports: WorkReports;
   issues: DelegationIssues;
   getPersona(personaId: string): Promise<DelegationPersona | null>;
   getSession(sessionId: string): Promise<SessionRecord | null>;
@@ -88,7 +90,9 @@ export interface DelegationModuleDependencies extends WorkSessionDependencies {
   latestRun(sessionId: string): RunRecord | null;
   getRunReply(sessionId: string, runId: string): Promise<MessageRecord | null>;
   getMessage(messageId: string): Promise<MessageRecord | null>;
-  waitingFor(sessionId: string): DelegatedWorkWaitingFor | null;
+  leadOf(sessionId: string): Promise<string | null>;
+  /** Whether the session's running turn was started by what the user wrote, not by an event. */
+  userStartedTurn(sessionId: string): Promise<boolean>;
   remote?: RemoteWorkGateway;
   remotePollIntervalMs?: number;
   track(work: Promise<unknown>): void;
@@ -105,6 +109,7 @@ interface FinishedTurn {
   reply: string | null;
   report: RoutineReport | null;
   host: { id: string; name: string } | null;
+  unsummarized: boolean;
 }
 
 const LIST_LIMIT = 50;
@@ -113,6 +118,8 @@ const LIST_REFRESH_WAIT_MS = 3_000;
 export class DelegationModule {
   private reports: Promise<void> = Promise.resolve();
   private readonly watcher: RemoteWorkWatcher | null;
+  /** The latest result of each team lead whose team is still working. */
+  private readonly interim = new Map<string, FinishedTurn>();
 
   constructor(private readonly deps: DelegationModuleDependencies) {
     const remote = deps.remote;
@@ -136,6 +143,7 @@ export class DelegationModule {
                 host: row.remote
                   ? { id: row.remote.hostId, name: row.remote.hostName }
                   : null,
+                unsummarized: status.unsummarized === true,
               },
               false,
             ),
@@ -264,16 +272,32 @@ export class DelegationModule {
     return records;
   }
 
-  async send(payload: SendDelegatedWorkPayload): Promise<DelegatedWorkRecord> {
+  /**
+   * `reclaimFrom` is the assistant session whose turn asks to continue work the user took over;
+   * only a turn the user started may do that.
+   */
+  async send(
+    payload: SendDelegatedWorkPayload,
+    { reclaimFrom = null }: { reclaimFrom?: string | null } = {},
+  ): Promise<DelegatedWorkRecord> {
     const message = requirePrompt(payload.message, "The message is empty.");
     const row = this.requireRow(payload);
+    const reclaim = reclaimFrom !== null;
+    if (reclaim && !(await this.deps.userStartedTurn(reclaimFrom))) {
+      throw new DelegationError(
+        "reclaim_needs_user",
+        "Only the user can return a session they took over, by asking for it in this conversation.",
+      );
+    }
     const persona = await this.requirePersona(payload.personaId);
     if (row.remote) {
       const host = this.requireHost(row.remote.hostId);
+      if (!reclaim) this.requireRemoteOwned(row);
       const status = await this.remoteCall(host, (remote) =>
         remote.send(host.hostId, {
           sessionId: row.workSessionId,
           message,
+          ...(reclaim ? { reclaim } : {}),
           requesterName: persona.name,
         }),
       );
@@ -281,6 +305,7 @@ export class DelegationModule {
       return this.describeRemote(row);
     }
     const session = await this.requireSession(row);
+    await claimWorkSession(this.deps, session.id, reclaim);
     await this.deps.sendSessionMessage({
       sessionId: session.id,
       messageId: crypto.randomUUID(),
@@ -298,14 +323,37 @@ export class DelegationModule {
     const row = this.requireRow(target);
     if (row.remote) {
       const host = this.requireHost(row.remote.hostId);
+      this.requireRemoteOwned(row);
       const status = await this.remoteCall(host, (remote) =>
         remote.stop(host.hostId, { sessionId: row.workSessionId }),
       );
       this.watcher?.remember(status);
       return this.describeRemote(row);
     }
+    await requireAssistantOwns(this.deps, target.sessionId);
     await this.deps.stopSession(target.sessionId);
     const session = await this.requireSession(row);
+    return await this.describe(row, session, await this.deps.listWorkspaces());
+  }
+
+  /** The user returns a session they took over to the assistant. */
+  async handBack(target: {
+    personaId: string;
+    sessionId: string;
+  }): Promise<DelegatedWorkRecord> {
+    const row = this.requireRow(target);
+    if (row.remote) {
+      const host = this.requireHost(row.remote.hostId);
+      const status = await this.remoteCall(host, (remote) =>
+        remote.handBack(host.hostId, { sessionId: row.workSessionId }),
+      );
+      this.watcher?.remember(status);
+      this.deps.announceChanged();
+      return this.describeRemote(row);
+    }
+    const session = await this.requireSession(row);
+    await handBackWorkSession(this.deps, session.id);
+    this.deps.announceChanged();
     return await this.describe(row, session, await this.deps.listWorkspaces());
   }
 
@@ -374,13 +422,53 @@ export class DelegationModule {
 
   async onAgentEvent(event: AgentEvent) {
     if (event.type !== "run.updated" || event.run.status === "running") return;
-    const row = this.deps.repository.get(event.sessionId);
-    if (!row || row.remote) return;
     const run = event.run;
     this.enqueue(async () => {
-      const turn = await this.localTurn(row, run);
-      if (turn) await this.report(row, turn, false);
+      const row = this.deps.repository.get(event.sessionId);
+      if (row) {
+        if (!row.remote) await this.reportLocal(row, run, false);
+        return;
+      }
+      await this.reportIdleLead(event.sessionId);
     });
+  }
+
+  /** A teammate ended. Its lead normally wakes on that and reports; when nothing wakes it, deliver what it left. */
+  private async reportIdleLead(teammateSessionId: string) {
+    const leadId = await this.deps.leadOf(teammateSessionId);
+    const row = leadId ? this.deps.repository.get(leadId) : null;
+    if (!row || row.remote) return;
+    const run = this.deps.latestRun(row.workSessionId);
+    if (run && run.status !== "running") {
+      await this.reportLocal(row, run, false);
+    }
+  }
+
+  private async reportLocal(
+    row: DelegationRow,
+    run: RunRecord,
+    recovering: boolean,
+  ) {
+    const turn = await this.localTurn(row, run);
+    if (!turn) return;
+    const outcome = delegationReportOutcome(run.status, turn.report);
+    const team = isInterimTeamOutcome(outcome)
+      ? await this.deps.teamProgress(row.workSessionId, run.endedAt ?? null)
+      : null;
+    if (team?.working) {
+      if (outcome) this.interim.set(row.workSessionId, turn);
+      return;
+    }
+    const held = this.interim.get(row.workSessionId) ?? null;
+    this.interim.delete(row.workSessionId);
+    await this.report(
+      row,
+      {
+        ...(outcome === null && held ? held : turn),
+        unsummarized: team?.unsummarized === true,
+      },
+      recovering,
+    );
   }
 
   async recoverReports() {
@@ -388,8 +476,7 @@ export class DelegationModule {
       if (row.remote) continue;
       const run = this.deps.latestRun(row.workSessionId);
       if (!run || run.status === "running") continue;
-      const turn = await this.localTurn(row, run).catch(() => null);
-      if (turn) await this.report(row, turn, true).catch(() => undefined);
+      await this.reportLocal(row, run, true).catch(() => undefined);
     }
     this.watcher?.start();
   }
@@ -479,6 +566,7 @@ export class DelegationModule {
       reply: reply?.content ?? null,
       report: this.deps.reports.forRun(work.id, run.id),
       host: null,
+      unsummarized: false,
     };
   }
 
@@ -514,6 +602,7 @@ export class DelegationModule {
           error: turn.run.error,
           report: turn.report,
           reply: turn.reply,
+          unsummarized: turn.unsummarized,
           readMore: turn.host
             ? `The whole reply is in the session on ${turn.host.name}.`
             : `Read the whole reply with history_read sessionId=${turn.workSessionId}.`,
@@ -624,7 +713,8 @@ export class DelegationModule {
       worktreePath: session.worktreePath ?? null,
       state: workState(
         session,
-        this.deps.hasActiveRun(session.id),
+        this.deps.hasActiveRun(session.id) ||
+          (await this.deps.teamBusy(session.id)),
         this.deps.latestRun(session.id),
       ),
       waitingFor: this.deps.waitingFor(session.id),
@@ -672,6 +762,12 @@ export class DelegationModule {
       throw new DelegationError("persona_not_found", "Persona was not found.");
     }
     return persona;
+  }
+
+  private requireRemoteOwned(row: DelegationRow) {
+    if (this.watcher?.status(row.workSessionId)?.userTookOver) {
+      throw takenOverError();
+    }
   }
 
   private requireRow(target: { personaId: string; sessionId: string }) {

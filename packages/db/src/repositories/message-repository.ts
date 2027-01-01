@@ -14,7 +14,7 @@ export interface MessageRepository {
   ): Promise<MessageRecord[]>;
   getById(messageId: string): Promise<MessageRecord | null>;
   latestReplyBySessionId(sessionId: string): Promise<MessageRecord | null>;
-  hasDirectUserMessage(sessionId: string): Promise<boolean>;
+  latestDirectUserMessageAt(sessionId: string): Promise<string | null>;
   append(message: MessageRecord): Promise<number | null>;
   moveToEnd(messageId: string, sessionId: string): Promise<number | null>;
   assignRun(messageId: string, runId: string): Promise<void>;
