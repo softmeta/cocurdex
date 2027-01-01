@@ -367,7 +367,6 @@ function migrateAcpAgentIdsToRegistry(database: DatabaseSync): void {
   renameColumn("agent_roles", "provider_id");
   renameColumn("agent_provider_defaults", "agent_id");
   renameColumn("agent_provider_defaults", "provider_id");
-  renameJsonField("workflow_attempts", "executor_binding_json", "agentId");
   for (const field of ["agentId", "providerId"]) {
     if (hasTable(database, "app_settings")) {
       database.exec(
@@ -545,6 +544,24 @@ function addAssistantWork(database: DatabaseSync): void {
   addColumns(database, "follow_ups", { goal_issue_id: "TEXT" });
   addColumns(database, "agent_requests", AGENT_REQUEST_DECISION_COLUMNS);
   database.exec(createAssistantSchemaSql());
+}
+
+const RETIRED_WORKFLOW_TABLES = [
+  "workflow_actions",
+  "workflow_suspensions",
+  "workflow_gate_decisions",
+  "workflow_artifacts",
+  "workflow_attempts",
+  "workflow_step_runs",
+  "workflow_runs",
+  "workflow_definitions",
+];
+
+function retireLegacyTables(database: DatabaseSync): void {
+  clearLegacyProviderSecrets(database);
+  for (const table of RETIRED_WORKFLOW_TABLES) {
+    database.exec(`DROP TABLE IF EXISTS ${table}`);
+  }
 }
 
 function createFollowUpsTable(database: DatabaseSync): void {
@@ -864,7 +881,7 @@ const MIGRATION_STEPS = new Map<number, MigrationStep>([
   [57, rebuildPaginationIndexes],
   [58, addPersonalAgentCapabilities],
   [59, addAssistantWork],
-  [60, clearLegacyProviderSecrets],
+  [60, retireLegacyTables],
 ]);
 
 function runMigrationStep(database: DatabaseSync, step: MigrationStep): void {

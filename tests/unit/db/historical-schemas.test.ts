@@ -138,6 +138,56 @@ describe("historical schema fixtures", () => {
     }
   });
 
+  it("drops stored workflow runs from version 60 and keeps the sessions they used", () => {
+    const database = new DatabaseSync(":memory:");
+    try {
+      seedHistoricalDatabase(database, 60, "/acme-shop");
+      const now = "2026-11-01T00:00:00.000Z";
+      database.exec(`
+        INSERT INTO workflow_runs (
+          id, workspace_id, workspace_root_path, root_prompt, definition_id,
+          definition_version, frozen_definition_json, frozen_bindings_json,
+          status, revision, transition_counts_json, created_at, updated_at
+        ) VALUES (
+          'run', 'historical-workspace', '/acme-shop', 'prompt', 'definition',
+          1, '{}', '{}', 'running', 1, '{}', '${now}', '${now}'
+        );
+        INSERT INTO workflow_step_runs (
+          id, workflow_run_id, step_id, kind, status, attempt_count, created_at, updated_at
+        ) VALUES ('step', 'run', 'build', 'agent', 'running', 1, '${now}', '${now}');
+        INSERT INTO workflow_attempts (
+          id, workflow_run_id, step_run_id, sequence, executor_binding_json,
+          session_id, runtime_identity_json, status, created_at, updated_at
+        ) VALUES (
+          'attempt', 'run', 'step', 1, '{}', 'historical-session', '{}', 'running',
+          '${now}', '${now}'
+        );
+      `);
+
+      initializeDatabase(database);
+
+      expect(
+        database
+          .prepare(
+            "SELECT name FROM sqlite_master WHERE name LIKE '%workflow%'",
+          )
+          .all(),
+      ).toEqual([]);
+      for (const [table, id] of [
+        ["workspaces", "historical-workspace"],
+        ["sessions", "historical-session"],
+        ["messages", "historical-message"],
+      ]) {
+        expect(database.prepare(`SELECT id FROM ${table}`).all()).toEqual([
+          { id },
+        ]);
+      }
+      expect(database.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+    } finally {
+      database.close();
+    }
+  });
+
   it("cover every migratable schema version", () => {
     const expected = Array.from(
       { length: CURRENT_SCHEMA_VERSION - FIRST_MIGRATABLE_SCHEMA_VERSION },
