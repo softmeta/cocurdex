@@ -1,6 +1,10 @@
 import http from "node:http";
 import net from "node:net";
 import { createRemoteAccessListener } from "@windilo/daemon/internal/host-access/remote-listener";
+import {
+  attachDaemonWebSocketServer,
+  closeWebSocketServer,
+} from "@windilo/daemon/internal/wire-websocket";
 import { afterEach, describe, expect, it } from "vitest";
 
 function freePort() {
@@ -30,6 +34,15 @@ function createServer() {
         server.close(() => resolve());
       }),
   };
+}
+
+function createWebSocketServer() {
+  const { server } = createServer();
+  const wss = attachDaemonWebSocketServer(server, {
+    authorize: () => true,
+    onConnection: () => undefined,
+  });
+  return { server, close: () => closeWebSocketServer(wss) };
 }
 
 const listeners: ReturnType<typeof createRemoteAccessListener>[] = [];
@@ -69,7 +82,7 @@ describe("createRemoteAccessListener", () => {
     );
     const address = blocker.address();
     const port = typeof address === "object" && address ? address.port : 0;
-    const listener = createRemoteAccessListener(createServer);
+    const listener = createRemoteAccessListener(createWebSocketServer);
     listeners.push(listener);
 
     const state = await listener.apply({
