@@ -56,6 +56,8 @@ export const GROK_BUILD_INITIALIZE_META = {
   },
 };
 
+// Grok's other advertised method, `grok.com`, opens a browser sign-in page, so
+// only these silent methods may run outside an explicit login.
 export function getGrokBuildAuthMethodPriority(
   env: NodeJS.ProcessEnv = process.env,
 ) {

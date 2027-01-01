@@ -43,6 +43,7 @@ import {
   createNativeSessionRecoveryError,
   requiresNativeSessionRecovery,
 } from "../shared/session-recovery";
+import { selectAcpAuthMethod } from "./acp-auth-method";
 import type { AcpConnection, AcpConnectionFactory } from "./acp-connection";
 import {
   AcpDetachedReplies,
@@ -1193,28 +1194,21 @@ export class AcpAgentAdapter implements AgentAdapter {
     };
   }
 
-  private selectAuthMethod(available: string[]) {
-    for (const method of this.options.authMethodPriority ?? []) {
-      if (available.includes(method)) {
-        return method;
-      }
-    }
-    return available[0];
-  }
-
   private async maybeAuthenticate(
     connection: AcpConnection,
     authMethods: { id: string }[] | undefined,
   ) {
-    if (this.options.skipAuthenticate) {
+    if (this.options.skipAuthenticate || !authMethods?.length) {
       return;
     }
-    const authMethod = this.selectAuthMethod(
-      authMethods?.map((method) => method.id) ?? [],
+    const authMethod = selectAcpAuthMethod(
+      this.options.authMethodPriority ?? [],
+      authMethods,
     );
-    if (authMethod) {
-      await connection.authenticate({ methodId: authMethod });
+    if (!authMethod) {
+      throw createAcpSignInRequiredError(this.options.descriptor.label);
     }
+    await connection.authenticate({ methodId: authMethod });
   }
 
   private async openProviderSession({
